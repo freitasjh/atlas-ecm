@@ -1,0 +1,416 @@
+package br.com.fusionlf.ecm.company.impl.service;
+
+import br.com.fusionlf.ecm.commons.api.exceptions.BaseException;
+import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
+import br.com.fusionlf.ecm.commons.api.exceptions.ObjectNotFoundException;
+import br.com.fusionlf.ecm.company.api.domain.Company;
+import br.com.fusionlf.ecm.company.api.domain.CompanyFilter;
+import br.com.fusionlf.ecm.company.api.domain.CompanyStatus;
+import br.com.fusionlf.ecm.company.api.exception.CompanyAccessDeniedException;
+import br.com.fusionlf.ecm.company.api.exception.CompanyAlreadyExistsException;
+import br.com.fusionlf.ecm.company.api.exception.CompanyImmutableFieldException;
+import br.com.fusionlf.ecm.company.fake.CompanyFake;
+import br.com.fusionlf.ecm.company.impl.context.CompanyContext;
+import br.com.fusionlf.ecm.company.impl.entity.CompanyEntity;
+import br.com.fusionlf.ecm.company.impl.ratelimit.CompanyCreateRateLimiter;
+import br.com.fusionlf.ecm.company.impl.repository.CompanyRepository;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+
+@ExtendWith(MockitoExtension.class)
+class CompanyServiceImplTest {
+
+    @Mock
+    private CompanyRepository repository;
+
+    @Mock
+    private CompanyCreateRateLimiter rateLimiter;
+
+    @InjectMocks
+    private CompanyServiceImpl service;
+
+    @BeforeEach
+    void setUp() {
+        CompanyContext.clear();
+    }
+
+    @AfterEach
+    void tearDown() {
+        CompanyContext.clear();
+    }
+
+    @Test
+    void whenCreate_thenReturnSuccess_withAutoSlug() {
+        Company input = CompanyFake.fakeWithoutSlug();
+        input.setSlug(null);
+        CompanyEntity savedEntity = CompanyFake.fakeEntity();
+        savedEntity.setSlug("acme-corp");
+
+        doNothing().when(rateLimiter).checkAllowed(any(), any());
+        doReturn(false).when(repository).existsByDocument(any());
+        doReturn(false).when(repository).existsBySlug(any());
+        doReturn(savedEntity).when(repository).save(any(CompanyEntity.class));
+
+        Company result = service.create(input);
+
+        assertThat(result).isNotNull();
+        assertThat(result.getSlug()).isEqualTo("acme-corp");
+        assertThat(result.getDocument().value()).isEqualTo("52998224725");
+        assertThat(result.getStatus()).isEqualTo(CompanyStatus.PENDING_APPROVAL);
+
+        ArgumentCaptor<CompanyEntity> captor = ArgumentCaptor.forClass(CompanyEntity.class);
+        verify(repository).save(captor.capture());
+        assertThat(captor.getValue().getSlug()).isEqualTo("acme-corp");
+        verify(rateLimiter).checkAllowed(any(), any());
+    }
+
+    @Test
+    void whenCreate_thenReturnSuccess_withExplicitSlugUnique() {
+        Company input = CompanyFake.fake();
+        input.setSlug("my-company");
+        input.setWebsite("https://example.com");
+        CompanyEntity savedEntity = CompanyFake.fakeEntity();
+        savedEntity.setSlug("my-company");
+
+        doNothing().when(rateLimiter).checkAllowed(any(), any());
+        doReturn(false).when(repository).existsByDocument(any());
+        doReturn(false).when(repository).existsBySlug(eq("my-company"));
+        doReturn(savedEntity).when(repository).save(any(CompanyEntity.class));
+
+        Company result = service.create(input);
+
+        assertThat(result.getSlug()).isEqualTo("my-company");
+        verify(repository).save(any(CompanyEntity.class));
+    }
+
+    @Test
+    void whenCreate_thenGenerateUniqueSlug_whenSlugAlreadyExists() {
+        Company input = CompanyFake.fake();
+        input.setSlug("acme-corp");
+        CompanyEntity savedEntity = CompanyFake.fakeEntity();
+        savedEntity.setSlug("acme-corp-2");
+
+        doNothing().when(rateLimiter).checkAllowed(any(), any());
+        doReturn(false).when(repository).existsByDocument(any());
+        doReturn(true).when(repository).existsBySlug(eq("acme-corp"));
+        doReturn(false).when(repository).existsBySlug(eq("acme-corp-2"));
+        doReturn(savedEntity).when(repository).save(any(CompanyEntity.class));
+
+        Company result = service.create(input);
+
+        assertThat(result.getSlug()).isEqualTo("acme-corp-2");
+        ArgumentCaptor<CompanyEntity> captor = ArgumentCaptor.forClass(CompanyEntity.class);
+        verify(repository).save(captor.capture());
+        assertThat(captor.getValue().getSlug()).isEqualTo("acme-corp-2");
+    }
+
+    @Test
+    void whenCreate_thenThrowDocumentAlreadyExists() {
+        Company input = CompanyFake.fake();
+        doNothing().when(rateLimiter).checkAllowed(any(), any());
+        doReturn(true).when(repository).existsByDocument(eq("52998224725"));
+
+        assertThatThrownBy(() -> service.create(input))
+                .isInstanceOf(CompanyAlreadyExistsException.class)
+                .hasMessageContaining("document");
+
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void whenCreate_thenThrowWhenDocumentNull() {
+        Company input = CompanyFake.fakeWithoutDocument();
+        doNothing().when(rateLimiter).checkAllowed(any(), any());
+
+        assertThatThrownBy(() -> service.create(input))
+                .isInstanceOf(DomainException.class)
+                .hasMessageContaining("Document is required");
+    }
+
+    @Test
+    void whenCreate_thenThrowWebsitePrivateIp() {
+        Company input = CompanyFake.fake();
+        input.setWebsite("https://192.168.1.10/path");
+        doNothing().when(rateLimiter).checkAllowed(any(), any());
+
+        assertThatThrownBy(() -> service.create(input))
+                .isInstanceOf(BaseException.class)
+                .hasMessageContaining("private");
+
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void whenCreate_thenThrowWebsiteLoopback() {
+        Company input = CompanyFake.fake();
+        input.setWebsite("https://127.0.0.1");
+        doNothing().when(rateLimiter).checkAllowed(any(), any());
+
+        assertThatThrownBy(() -> service.create(input))
+                .isInstanceOf(BaseException.class);
+    }
+
+    @Test
+    void whenCreate_thenThrowWebsiteWithoutHttps() {
+        Company input = CompanyFake.fake();
+        input.setWebsite("http://example.com");
+        doNothing().when(rateLimiter).checkAllowed(any(), any());
+
+        assertThatThrownBy(() -> service.create(input))
+                .isInstanceOf(DomainException.class)
+                .hasMessageContaining("https://");
+    }
+
+    @Test
+    void whenCreate_thenThrowWhenRepositoryFails() {
+        Company input = CompanyFake.fakeWithoutSlug();
+        input.setSlug(null);
+        doNothing().when(rateLimiter).checkAllowed(any(), any());
+        doReturn(false).when(repository).existsByDocument(any());
+        doReturn(false).when(repository).existsBySlug(any());
+        doThrow(new RuntimeException("DB error")).when(repository).save(any());
+
+        assertThatThrownBy(() -> service.create(input))
+                .isInstanceOf(BaseException.class)
+                .hasMessageContaining("Error creating company");
+    }
+
+    @Test
+    void whenFindById_thenReturnSuccess() {
+        UUID id = UUID.randomUUID();
+        CompanyEntity entity = CompanyFake.fakeEntity();
+        entity.setId(id);
+        doReturn(Optional.of(entity)).when(repository).findById(eq(id));
+
+        Company result = service.findById(id);
+
+        assertThat(result).isNotNull();
+        assertThat(result.getId()).isEqualTo(id);
+    }
+
+    @Test
+    void whenFindById_thenThrowNotFound() {
+        UUID id = UUID.randomUUID();
+        doReturn(Optional.empty()).when(repository).findById(eq(id));
+
+        assertThatThrownBy(() -> service.findById(id))
+                .isInstanceOf(ObjectNotFoundException.class);
+    }
+
+    @Test
+    void whenFindById_thenThrowAccessDenied_crossTenant() {
+        UUID current = UUID.randomUUID();
+        UUID other = UUID.randomUUID();
+        CompanyContext.setCurrentCompanyId(current);
+
+        assertThatThrownBy(() -> service.findById(other))
+                .isInstanceOf(CompanyAccessDeniedException.class);
+    }
+
+    @Test
+    void whenUpdate_thenThrowImmutableSlug() {
+        UUID id = UUID.randomUUID();
+        Company input = CompanyFake.fake();
+        input.setId(id);
+        input.setSlug("different-slug");
+        CompanyEntity existing = CompanyFake.fakeEntity();
+        existing.setId(id);
+        existing.setSlug("acme-corp");
+        existing.setDocument("52998224725");
+
+        doReturn(Optional.of(existing)).when(repository).findById(eq(id));
+
+        assertThatThrownBy(() -> service.update(input))
+                .isInstanceOf(CompanyImmutableFieldException.class)
+                .hasMessageContaining("Slug is immutable");
+    }
+
+    @Test
+    void whenUpdate_thenThrowImmutableDocument() {
+        UUID id = UUID.randomUUID();
+        Company input = CompanyFake.fake();
+        input.setId(id);
+        input.setSlug("acme-corp");
+        input.setDocument(br.com.fusionlf.ecm.commons.api.vo.Document.of("11144477735"));
+        CompanyEntity existing = CompanyFake.fakeEntity();
+        existing.setId(id);
+        existing.setSlug("acme-corp");
+        existing.setDocument("52998224725");
+
+        doReturn(Optional.of(existing)).when(repository).findById(eq(id));
+
+        assertThatThrownBy(() -> service.update(input))
+                .isInstanceOf(CompanyImmutableFieldException.class)
+                .hasMessageContaining("Document is immutable");
+    }
+
+    @Test
+    void whenUpdate_thenReturnSuccess() {
+        UUID id = UUID.randomUUID();
+        Company input = CompanyFake.fake();
+        input.setId(id);
+        input.setSlug("acme-corp");
+        CompanyEntity existing = CompanyFake.fakeEntity();
+        existing.setId(id);
+        existing.setSlug("acme-corp");
+        existing.setDocument("52998224725");
+        CompanyEntity updated = CompanyFake.fakeEntity();
+        updated.setId(id);
+        updated.setSlug("acme-corp");
+
+        doReturn(Optional.of(existing)).when(repository).findById(eq(id));
+        doReturn(updated).when(repository).update(any(CompanyEntity.class));
+
+        Company result = service.update(input);
+
+        assertThat(result).isNotNull();
+        assertThat(result.getId()).isEqualTo(id);
+        verify(repository).update(any(CompanyEntity.class));
+    }
+
+    @Test
+    void whenPatchStatus_thenReturnSuspended() {
+        UUID id = UUID.randomUUID();
+        CompanyEntity entity = CompanyFake.fakeEntity();
+        entity.setId(id);
+        entity.setStatus(CompanyStatus.ACTIVE);
+        CompanyEntity updated = CompanyFake.fakeEntity();
+        updated.setId(id);
+        updated.setStatus(CompanyStatus.SUSPENDED);
+
+        doReturn(Optional.of(entity)).when(repository).findById(eq(id));
+        doReturn(updated).when(repository).update(any(CompanyEntity.class));
+
+        Company result = service.patchStatus(id, CompanyStatus.SUSPENDED, "policy violation");
+
+        assertThat(result.getStatus()).isEqualTo(CompanyStatus.SUSPENDED);
+        ArgumentCaptor<CompanyEntity> captor = ArgumentCaptor.forClass(CompanyEntity.class);
+        verify(repository).update(captor.capture());
+        assertThat(captor.getValue().getStatus()).isEqualTo(CompanyStatus.SUSPENDED);
+    }
+
+    @Test
+    void whenPatchStatus_thenThrowNotFound() {
+        UUID id = UUID.randomUUID();
+        doReturn(Optional.empty()).when(repository).findById(eq(id));
+
+        assertThatThrownBy(() -> service.patchStatus(id, CompanyStatus.SUSPENDED, "reason"))
+                .isInstanceOf(ObjectNotFoundException.class);
+    }
+
+    @Test
+    void whenPatchStatus_thenThrowWhenStatusNull() {
+        UUID id = UUID.randomUUID();
+
+        assertThatThrownBy(() -> service.patchStatus(id, null, "reason"))
+                .isInstanceOf(DomainException.class)
+                .hasMessageContaining("Status is required");
+    }
+
+    @Test
+    void whenFindAll_thenReturnPaged() {
+        Pageable pageable = PageRequest.of(0, 20);
+        CompanyEntity entity = CompanyFake.fakeEntity();
+        Page<CompanyEntity> page = new PageImpl<>(List.of(entity), pageable, 1);
+        doReturn(page).when(repository).findAll(any(Pageable.class));
+
+        Page<Company> result = service.findAll(pageable);
+
+        assertThat(result).isNotNull();
+        assertThat(result.getTotalElements()).isEqualTo(1);
+        assertThat(result.getContent()).hasSize(1);
+        assertThat(result.getContent().get(0).getSlug()).isEqualTo("acme-corp");
+    }
+
+    @Test
+    void whenFindAllWithFilter_thenReturnPaged() {
+        Pageable pageable = PageRequest.of(0, 20);
+        CompanyFilter filter = new CompanyFilter();
+        filter.setName("Acme");
+        CompanyEntity entity = CompanyFake.fakeEntity();
+        Page<CompanyEntity> page = new PageImpl<>(List.of(entity), pageable, 1);
+        doReturn(page).when(repository).findAll(any(Specification.class), eq(pageable));
+
+        Page<Company> result = service.findAll(filter, pageable);
+
+        assertThat(result.getTotalElements()).isEqualTo(1);
+        verify(repository).findAll(any(Specification.class), eq(pageable));
+    }
+
+    @Test
+    void whenFindAll_thenReturnList() {
+        CompanyEntity entity = CompanyFake.fakeEntity();
+        doReturn(List.of(entity)).when(repository).findAll();
+
+        List<Company> result = service.findAll();
+
+        assertThat(result).hasSize(1);
+    }
+
+    @Test
+    void whenDelete_thenThrowIllegalArgument() {
+        Company input = CompanyFake.fake();
+
+        assertThatThrownBy(() -> service.delete(input))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("cannot be deleted");
+    }
+
+    @Test
+    void whenFindBySlug_thenReturnSuccess() {
+        CompanyEntity entity = CompanyFake.fakeEntity();
+        entity.setSlug("acme-corp");
+        doReturn(Optional.of(entity)).when(repository).findBySlug(eq("acme-corp"));
+
+        Company result = service.findBySlug("acme-corp");
+
+        assertThat(result.getSlug()).isEqualTo("acme-corp");
+    }
+
+    @Test
+    void whenFindByDocument_thenReturnSuccess() {
+        CompanyEntity entity = CompanyFake.fakeEntity();
+        doReturn(Optional.of(entity)).when(repository).findByDocument(eq("52998224725"));
+
+        Company result = service.findByDocument("529.982.247-25");
+
+        assertThat(result).isNotNull();
+        verify(repository).findByDocument(eq("52998224725"));
+    }
+
+    @Test
+    void whenCreate_thenThrowRateLimitExceeded() {
+        Company input = CompanyFake.fake();
+        doThrow(new BaseException("Rate limit exceeded", org.springframework.http.HttpStatus.TOO_MANY_REQUESTS))
+                .when(rateLimiter).checkAllowed(any(), any());
+
+        assertThatThrownBy(() -> service.create(input))
+                .isInstanceOf(BaseException.class)
+                .hasMessageContaining("Rate limit");
+    }
+}
