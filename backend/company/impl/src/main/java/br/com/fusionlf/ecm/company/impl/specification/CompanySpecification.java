@@ -1,7 +1,7 @@
 package br.com.fusionlf.ecm.company.impl.specification;
 
 import br.com.fusionlf.ecm.company.api.domain.CompanyFilter;
-import br.com.fusionlf.ecm.company.impl.context.CompanyContext;
+import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
 import br.com.fusionlf.ecm.company.impl.entity.CompanyEntity;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
@@ -20,11 +20,9 @@ public final class CompanySpecification {
 
     public static Specification<CompanyEntity> createFilter(CompanyFilter filter, CompanyContext ctx) {
         return (root, query, cb) -> {
-            if (query != null) {
-                query.distinct(true);
-                if (query.getOrderList().isEmpty()) {
-                    query.orderBy(cb.desc(root.get("createdAt")));
-                }
+            query.distinct(true);
+            if (query.getOrderList().isEmpty()) {
+                query.orderBy(cb.desc(root.get("createdAt")));
             }
 
             if (filter == null) {

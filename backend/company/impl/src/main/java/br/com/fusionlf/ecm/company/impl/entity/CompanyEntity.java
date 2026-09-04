@@ -5,26 +5,17 @@ import br.com.fusionlf.ecm.company.api.domain.CompanyPlan;
 import br.com.fusionlf.ecm.company.api.domain.CompanyStatus;
 import br.com.fusionlf.ecm.company.api.domain.CompanyType;
 import br.com.fusionlf.ecm.company.api.domain.TaxRegime;
-import jakarta.persistence.AttributeOverride;
-import jakarta.persistence.AttributeOverrides;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 
 import java.io.Serial;
-import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
 @Table(name = "company")
-@AttributeOverrides({
-        @AttributeOverride(name = "createAt", column = @Column(name = "create_at_legacy", insertable = false, updatable = false)),
-        @AttributeOverride(name = "updateAt", column = @Column(name = "update_at_legacy", insertable = false, updatable = false))
-})
 public class CompanyEntity extends BaseEntity {
 
     @Serial
@@ -105,22 +96,6 @@ public class CompanyEntity extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "plan", length = 32)
     private CompanyPlan plan;
-
-    @Column(name = "created_at", nullable = false, columnDefinition = "TIMESTAMPTZ")
-    private LocalDateTime createdAt;
-
-    @Column(name = "updated_at", nullable = false, columnDefinition = "TIMESTAMPTZ")
-    private LocalDateTime updatedAt;
-
-    @PrePersist
-    @PreUpdate
-    public void prePersistTimestamps() {
-        LocalDateTime now = LocalDateTime.now();
-        if (this.createdAt == null) {
-            this.createdAt = now;
-        }
-        this.updatedAt = now;
-    }
 
     @Column(name = "created_by")
     private UUID createdBy;
@@ -318,22 +293,6 @@ public class CompanyEntity extends BaseEntity {
 
     public void setPlan(CompanyPlan plan) {
         this.plan = plan;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
     }
 
     public UUID getCreatedBy() {

@@ -16,3 +16,17 @@
 
 Ver SPEC `.spec/archive/20260903-company-rich-registration/SPEC.md` sec 1 para decisões completas. Resumo: Tenant root sem tenant_id auto-ref, enums STRING, Address JSONB, slug imutável, AttributeOverrides DuplicateMapping, api puro sem hexagonal, Branch/tenant-routing adiados.
 
+## Bounded Context Identity — Rich User Multi-Tenant (delta identity-rich-user 20260904)
+
+- **Módulos**: `identity/api` (User + UserStatus, CompanyUser + CompanyUserStatus, Role + RoleType + CompanyUserRole, AuthenticationProvider interface, UserService/CompanyUserService/AuthService/RoleService, UserConverter/CompanyUserConverter, UserSpecification/CompanyUserSpecification, exceptions), `identity/impl` (UserEntity/CompanyUserEntity/RoleEntity/CompanyUserRoleEntity, UserRepository/CompanyUserRepository/RoleRepository, UserServiceImpl/CompanyUserServiceImpl/AuthServiceImpl, JwtProvider RS256, infra/auth LocalAuthenticationProvider BCrypt, infra/security LoginAttemptService + RateLimiter + CompanyUserInviteService, context/CompanyContext ThreadLocal + CompanyContextFilter), `identity/dbupdate` (Flyway V20260903002__create_identity.sql: app_user, company_user, role, company_user_role, FK company.id, lower(email) unique, invite_token SHA256 unique, TIMESTAMPTZ), `identity/web/internal` (UserController, CompanyUserController, AuthController sem versionamento, DTOs UserSave/UserUpdate/Response, Invite/InviteAccept, Block, Login/Response, CompanyUserResponse, UserWebMapper, paginação cap 100 default 20).
+- **Isolation**: Shared-schema row-level (ADR-001); app_user global, company_user company_id FK company.id; CompanyContext ThreadLocal + JWT company_id claim RS256; toda query CompanyUser filtra companyId; PLATFORM_ADMIN bypass.
+- **Auth**: AuthenticationProvider interface em api, Local BCrypt v1 em impl, OAuth2 futuro; JwtProvider RS256 company_id claim; BCrypt strength 10.
+
+## Flyway Identity
+
+- `spring.flyway.locations` inclui `classpath:db/migration/identity`; migration `V20260903002__create_identity.sql` (pgcrypto, app_user + `uq_app_user_lower_email ON LOWER(email)`, role seed 4 rows, company_user FK company.id RESTRICT + `UNIQUE(company_id,user_id)` + invite_token 64hex CHECK + partial unique, company_user_role PK).
+
+## ADRs 001-006 (identity-rich-user)
+
+Ver SPEC `.spec/archive/20260904-identity-rich-user/SPEC.md` sec 1. Resumo: shared-schema row-level, app_user global + company_user membership, invite token opaco SHA256 TTL 72h, block duplo per-tenant vs global, AuthenticationProvider abstração, BaseEntity ghost via @AttributeOverrides.
+

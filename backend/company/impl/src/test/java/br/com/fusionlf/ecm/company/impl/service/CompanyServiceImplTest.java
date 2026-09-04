@@ -10,7 +10,7 @@ import br.com.fusionlf.ecm.company.api.exception.CompanyAccessDeniedException;
 import br.com.fusionlf.ecm.company.api.exception.CompanyAlreadyExistsException;
 import br.com.fusionlf.ecm.company.api.exception.CompanyImmutableFieldException;
 import br.com.fusionlf.ecm.company.fake.CompanyFake;
-import br.com.fusionlf.ecm.company.impl.context.CompanyContext;
+import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
 import br.com.fusionlf.ecm.company.impl.entity.CompanyEntity;
 import br.com.fusionlf.ecm.company.impl.ratelimit.CompanyCreateRateLimiter;
 import br.com.fusionlf.ecm.company.impl.repository.CompanyRepository;

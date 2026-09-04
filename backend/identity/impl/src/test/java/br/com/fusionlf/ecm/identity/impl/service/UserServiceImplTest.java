@@ -1,0 +1,153 @@
+package br.com.fusionlf.ecm.identity.impl.service;
+
+import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
+import br.com.fusionlf.ecm.commons.api.vo.Email;
+import br.com.fusionlf.ecm.identity.api.domain.User;
+import br.com.fusionlf.ecm.identity.api.domain.UserStatus;
+import br.com.fusionlf.ecm.identity.api.exception.UserAlreadyExistsException;
+import br.com.fusionlf.ecm.identity.api.exception.UserNotFoundException;
+import br.com.fusionlf.ecm.identity.api.service.AuthenticationProvider;
+import br.com.fusionlf.ecm.identity.impl.entity.UserEntity;
+import br.com.fusionlf.ecm.identity.impl.infra.security.RateLimiter;
+import br.com.fusionlf.ecm.identity.impl.repository.UserRepository;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.Optional;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.verify;
+
+@ExtendWith(MockitoExtension.class)
+class UserServiceImplTest {
+
+    @Mock
+    private UserRepository repository;
+
+    @Mock
+    private AuthenticationProvider authenticationProvider;
+
+    @Mock
+    private RateLimiter rateLimiter;
+
+    @InjectMocks
+    private UserServiceImpl service;
+
+    private User fakeUser() {
+        User user = new User();
+        user.setEmail(Email.of("new@example.com"));
+        user.setName("Foo Bar");
+        user.setUsername("foobar");
+        return user;
+    }
+
+    private UserEntity fakeEntity(UUID id) {
+        UserEntity entity = new UserEntity();
+        entity.setId(id);
+        entity.setEmail("new@example.com");
+        entity.setName("Foo Bar");
+        entity.setUsername("foobar");
+        entity.setPasswordHash("$2a$10$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZ012");
+        entity.setGlobalStatus(UserStatus.ACTIVE);
+        return entity;
+    }
+
+    @Test
+    void whenCreate_thenReturnSuccess() {
+        doReturn(false).when(repository).existsByEmailLower("new@example.com");
+        doReturn("$2a$10$hash").when(authenticationProvider).hash("Secret123");
+        doReturn(fakeEntity(UUID.randomUUID())).when(repository).save(any(UserEntity.class));
+
+        User result = service.create(fakeUser(), "Secret123");
+
+        assertThat(result).isNotNull();
+        assertThat(result.getGlobalStatus()).isEqualTo(UserStatus.ACTIVE);
+        verify(repository).save(any(UserEntity.class));
+    }
+
+    @Test
+    void whenCreate_thenThrowWhenDuplicate() {
+        doReturn(true).when(repository).existsByEmailLower("new@example.com");
+
+        assertThatThrownBy(() -> service.create(fakeUser(), "Secret123"))
+                .isInstanceOf(UserAlreadyExistsException.class);
+    }
+
+    @Test
+    void whenCreate_thenThrowWhenNameTooShort() {
+        User user = fakeUser();
+        user.setName("A");
+
+        assertThatThrownBy(() -> service.create(user, "Secret123"))
+                .isInstanceOf(DomainException.class);
+    }
+
+    @Test
+    void whenCreate_thenThrowWhenPasswordTooShort() {
+        assertThatThrownBy(() -> service.create(fakeUser(), "short"))
+                .isInstanceOf(DomainException.class);
+    }
+
+    @Test
+    void whenFindById_thenReturnSuccess() {
+        UUID id = UUID.randomUUID();
+        doReturn(Optional.of(fakeEntity(id))).when(repository).findById(id);
+
+        User result = service.findById(id);
+
+        assertThat(result.getId()).isEqualTo(id);
+    }
+
+    @Test
+    void whenFindById_thenThrowWhenNotFound() {
+        UUID id = UUID.randomUUID();
+        doReturn(Optional.empty()).when(repository).findById(id);
+
+        assertThatThrownBy(() -> service.findById(id))
+                .isInstanceOf(UserNotFoundException.class);
+    }
+
+    @Test
+    void whenUpdate_thenReturnSuccess() {
+        UUID id = UUID.randomUUID();
+        doReturn(Optional.of(fakeEntity(id))).when(repository).findById(id);
+        doReturn(fakeEntity(id)).when(repository).update(any(UserEntity.class));
+
+        User result = service.update(id, "New Name", "newuser");
+
+        assertThat(result).isNotNull();
+        verify(repository).update(any(UserEntity.class));
+    }
+
+    @Test
+    void whenBlockGlobal_thenUpdateStatus() {
+        UUID id = UUID.randomUUID();
+        UserEntity entity = fakeEntity(id);
+        doReturn(true).when(rateLimiter).tryAcquireByIp(any());
+        doReturn(Optional.of(entity)).when(repository).findById(id);
+
+        service.blockGlobal(id, "spam");
+
+        assertThat(entity.getGlobalStatus()).isEqualTo(UserStatus.BLOCKED_GLOBAL);
+        verify(repository).update(entity);
+    }
+
+    @Test
+    void whenUnblockGlobal_thenUpdateStatus() {
+        UUID id = UUID.randomUUID();
+        UserEntity entity = fakeEntity(id);
+        entity.setGlobalStatus(UserStatus.BLOCKED_GLOBAL);
+        doReturn(Optional.of(entity)).when(repository).findById(id);
+
+        service.unblockGlobal(id);
+
+        assertThat(entity.getGlobalStatus()).isEqualTo(UserStatus.ACTIVE);
+    }
+}

@@ -10,7 +10,7 @@ import jakarta.persistence.PreUpdate;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @MappedSuperclass
@@ -21,19 +21,23 @@ public abstract class BaseEntity implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     protected UUID id;
-    @Column(name = "create_at")
-    protected LocalDate createAt;
-    @Column(name = "update_at")
-    protected LocalDate updateAt;
+    @Column(name = "created_at", nullable = false, columnDefinition = "TIMESTAMPTZ")
+    protected LocalDateTime createdAt;
+    @Column(name = "updated_at", nullable = false, columnDefinition = "TIMESTAMPTZ")
+    protected LocalDateTime updatedAt;
 
     @PrePersist
-    @PreUpdate
     public void prePersist() {
-        if (this.createAt == null){
-            this.createAt = LocalDate.now();
+        LocalDateTime now = LocalDateTime.now();
+        if (this.createdAt == null) {
+            this.createdAt = now;
         }
+        this.updatedAt = now;
+    }
 
-        this.updateAt = LocalDate.now();
+    @PreUpdate
+    public void preUpdate() {
+        this.updatedAt = LocalDateTime.now();
     }
 
     public UUID getId() {
@@ -44,19 +48,19 @@ public abstract class BaseEntity implements Serializable {
         this.id = id;
     }
 
-    public LocalDate getCreateAt() {
-        return createAt;
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
     }
 
-    public void setCreateAt(LocalDate createAt) {
-        this.createAt = createAt;
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
     }
 
-    public LocalDate getUpdateAt() {
-        return updateAt;
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
     }
 
-    public void setUpdateAt(LocalDate updateAt) {
-        this.updateAt = updateAt;
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
     }
 }

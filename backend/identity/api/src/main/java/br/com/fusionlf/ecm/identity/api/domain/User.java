@@ -1,27 +1,24 @@
 package br.com.fusionlf.ecm.identity.api.domain;
 
+import br.com.fusionlf.ecm.commons.api.domain.BaseDomain;
 import br.com.fusionlf.ecm.commons.api.vo.Email;
 
 import java.io.Serial;
-import java.io.Serializable;
+import java.time.LocalDateTime;
 
-public class User implements Serializable {
+public class User extends BaseDomain {
 
     @Serial
     private static final long serialVersionUID = 1L;
-    private String id;
+
     private Email email;
-    private String password;
-    private String username;
     private String name;
-    private String companyId;
+    private String username;
+    private String passwordHash;
+    private UserStatus globalStatus;
+    private LocalDateTime updatedAt;
 
-    public String getId() {
-        return id;
-    }
-
-    public void setId(String id) {
-        this.id = id;
+    public User() {
     }
 
     public Email getEmail() {
@@ -32,12 +29,12 @@ public class User implements Serializable {
         this.email = email;
     }
 
-    public String getPassword() {
-        return password;
+    public String getName() {
+        return name;
     }
 
-    public void setPassword(String password) {
-        this.password = password;
+    public void setName(String name) {
+        this.name = name;
     }
 
     public String getUsername() {
@@ -48,19 +45,27 @@ public class User implements Serializable {
         this.username = username;
     }
 
-    public String getName() {
-        return name;
+    public String getPasswordHash() {
+        return passwordHash;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
     }
 
-    public String getCompanyId() {
-        return companyId;
+    public UserStatus getGlobalStatus() {
+        return globalStatus;
     }
 
-    public void setCompanyId(String companyId) {
-        this.companyId = companyId;
+    public void setGlobalStatus(UserStatus globalStatus) {
+        this.globalStatus = globalStatus;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
     }
 }

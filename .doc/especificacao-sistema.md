@@ -29,3 +29,31 @@
 
 **Endpoints** `internal/v1/companies`: `POST / →201`, `GET /{id} →200`, `GET /by-slug/{slug} →200`, `PUT /{id} →200`, `GET /filter →200 paginado`, `PATCH /{id}/status →200 SHOULD` todos com `@HasPermission` + `@Valid`.
 
+## Entidade User — global (delta identity-rich-user 20260904)
+
+| Campo | Tipo | Obrigatório | Notas |
+|-------|------|-------------|-------|
+| id | UUID | Sim | @GeneratedValue UUID |
+| email | String 2..255 | Sim MUST | lower trim, RFC, `UNIQUE LOWER(email)` |
+| name | String 2..120 | Sim MUST | NotBlank |
+| passwordHash | String BCrypt 60 | Sim MUST | strength 10, nunca retorna em DTO |
+| globalStatus | UserStatus | Sim MUST | ACTIVE/INVITED/BLOCKED_GLOBAL, STRING |
+| createdAt/updatedAt | LocalDateTime | Sim MUST | TIMESTAMPTZ server-side |
+| createdBy | UUID | Sim MUST | JWT sub |
+
+## Entidade CompanyUser — membership per-tenant (delta identity-rich-user 20260904)
+
+| Campo | Tipo | Obrigatório | Notas |
+|-------|------|-------------|-------|
+| id | UUID | Sim | @GeneratedValue UUID |
+| companyId | UUID FK company.id | Sim MUST | updatable=false, RESTRICT |
+| userId | UUID FK app_user.id | Sim MUST | CASCADE, `UNIQUE(company_id,user_id)` |
+| status | CompanyUserStatus | Sim MUST | PENDING_INVITE/ACTIVE/BLOCKED/REMOVED, STRING |
+| inviteTokenHash | String 64hex SHA256 | Não | UNIQUE partial, NULL após accept |
+| inviteExpiresAt | TIMESTAMPTZ | Não | TTL 72h |
+| createdAt/updatedAt | LocalDateTime | Sim MUST | server-side |
+
+**Role**: code UNIQUE (PLATFORM_ADMIN/PLATFORM_SUPPORT/COMPANY_ADMIN/COMPANY_MEMBER), type PLATFORM/COMPANY, seed 4. **CompanyUserRole**: PK (companyUserId, roleId).
+
+**Endpoints** `internal` (sem versão): `POST /internal/users →201`, `GET /internal/users/{id} →200`, `GET /internal/users/filter →200 paginado`, `PUT /internal/users/{id} →200` (UserUpdateDTO, email imutável), `POST /internal/users/{id}/block-global →204`, `POST /internal/users/{id}/unblock-global →204`, `POST /internal/company-users/invite →201`, `POST /internal/company-users/accept →200` (public), `GET /internal/company-users/{id} →200` (IDOR 403), `GET /internal/company-users/filter →200` (isolation), `POST /internal/company-users/{id}/block|unblock →200`, `DELETE /internal/company-users/{id} →204`, `POST /internal/auth/login →200` (public, JWT RS256 company_id claim). `@HasPermission` exceto accept/login; `@Valid`; 400/404/409/401/403/410/423/429.
+

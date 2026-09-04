@@ -141,6 +141,24 @@
                 <version>${project.version}</version>
                 <scope>provided</scope>
             </dependency>
+            <dependency>
+                <groupId>br.com.fusionlf.atlas.ecm</groupId>
+                <artifactId>atlas-ecm-identity-dbupdate</artifactId>
+                <version>${project.version}</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <groupId>br.com.fusionlf.atlas.ecm</groupId>
+                <artifactId>atlas-ecm-identity-impl</artifactId>
+                <version>${project.version}</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <groupId>br.com.fusionlf.atlas.ecm</groupId>
+                <artifactId>atlas-ecm-identity-web-internal</artifactId>
+                <version>${project.version}</version>
+                <scope>provided</scope>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 

@@ -11,7 +11,7 @@ import br.com.fusionlf.ecm.company.api.exception.CompanyAlreadyExistsException;
 import br.com.fusionlf.ecm.company.api.exception.CompanyImmutableFieldException;
 import br.com.fusionlf.ecm.company.api.service.CompanyService;
 import br.com.fusionlf.ecm.company.api.util.SlugUtils;
-import br.com.fusionlf.ecm.company.impl.context.CompanyContext;
+import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
 import br.com.fusionlf.ecm.company.impl.entity.CompanyEntity;
 import br.com.fusionlf.ecm.company.impl.mapper.CompanyDomainMapper;
 import br.com.fusionlf.ecm.company.impl.ratelimit.CompanyCreateRateLimiter;
@@ -133,7 +133,6 @@ public class CompanyServiceImpl implements CompanyService {
             }
 
             CompanyEntity entity = CompanyDomainMapper.getInstance().toEntity(company);
-            entity.setCreateAt(existing.getCreateAt());
             entity.setCreatedAt(existing.getCreatedAt());
             entity.setCreatedBy(existing.getCreatedBy());
 
