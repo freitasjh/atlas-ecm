@@ -159,6 +159,48 @@
                 <version>${project.version}</version>
                 <scope>provided</scope>
             </dependency>
+            <dependency>
+                <groupId>br.com.fusionlf.atlas.ecm</groupId>
+                <artifactId>atlas-ecm-company-impl</artifactId>
+                <version>${project.version}</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <groupId>br.com.fusionlf.atlas.ecm</groupId>
+                <artifactId>atlas-ecm-company-web-internal</artifactId>
+                <version>${project.version}</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <groupId>br.com.fusionlf.atlas.ecm</groupId>
+                <artifactId>atlas-ecm-security-api</artifactId>
+                <version>${project.version}</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <groupId>br.com.fusionlf.atlas.ecm</groupId>
+                <artifactId>atlas-ecm-security-impl</artifactId>
+                <version>${project.version}</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <groupId>br.com.fusionlf.atlas.ecm</groupId>
+                <artifactId>atlas-ecm-registration-api</artifactId>
+                <version>${project.version}</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <groupId>br.com.fusionlf.atlas.ecm</groupId>
+                <artifactId>atlas-ecm-registration-impl</artifactId>
+                <version>${project.version}</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <groupId>br.com.fusionlf.atlas.ecm</groupId>
+                <artifactId>atlas-ecm-registration-web</artifactId>
+                <version>${project.version}</version>
+                <scope>provided</scope>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 

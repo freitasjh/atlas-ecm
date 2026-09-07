@@ -28,6 +28,13 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Order;
+import jakarta.persistence.criteria.Path;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -412,5 +419,165 @@ class CompanyServiceImplTest {
         assertThatThrownBy(() -> service.create(input))
                 .isInstanceOf(BaseException.class)
                 .hasMessageContaining("Rate limit");
+    }
+
+    @Test
+    void whenFindById_asPlatformAdmin_thenReturnSuccess_crossTenant() {
+        UUID ownCompany = UUID.randomUUID();
+        UUID target = UUID.randomUUID();
+        CompanyContext.set(ownCompany, UUID.randomUUID(), List.of("PLATFORM_ADMIN"));
+        CompanyEntity entity = CompanyFake.fakeEntity();
+        entity.setId(target);
+        doReturn(Optional.of(entity)).when(repository).findById(eq(target));
+
+        Company result = service.findById(target);
+
+        assertThat(result).isNotNull();
+        assertThat(result.getId()).isEqualTo(target);
+    }
+
+    @Test
+    void whenFindById_asTenant_thenThrowAccessDenied_crossTenant() {
+        UUID ownCompany = UUID.randomUUID();
+        UUID target = UUID.randomUUID();
+        CompanyContext.set(ownCompany, UUID.randomUUID(), List.of("COMPANY_ADMIN"));
+
+        assertThatThrownBy(() -> service.findById(target))
+                .isInstanceOf(CompanyAccessDeniedException.class);
+        verify(repository, never()).findById(any());
+    }
+
+    @Test
+    void whenUpdate_asPlatformAdmin_thenReturnSuccess_crossTenant() {
+        UUID ownCompany = UUID.randomUUID();
+        UUID target = UUID.randomUUID();
+        CompanyContext.set(ownCompany, UUID.randomUUID(), List.of("PLATFORM_ADMIN"));
+        Company input = CompanyFake.fake();
+        input.setId(target);
+        input.setSlug("acme-corp");
+        CompanyEntity existing = CompanyFake.fakeEntity();
+        existing.setId(target);
+        existing.setSlug("acme-corp");
+        existing.setDocument("52998224725");
+        CompanyEntity updated = CompanyFake.fakeEntity();
+        updated.setId(target);
+        updated.setSlug("acme-corp");
+        doReturn(Optional.of(existing)).when(repository).findById(eq(target));
+        doReturn(updated).when(repository).update(any(CompanyEntity.class));
+
+        Company result = service.update(input);
+
+        assertThat(result).isNotNull();
+        assertThat(result.getId()).isEqualTo(target);
+    }
+
+    @Test
+    void whenUpdate_asTenant_thenThrowAccessDenied_crossTenant() {
+        UUID ownCompany = UUID.randomUUID();
+        UUID target = UUID.randomUUID();
+        CompanyContext.set(ownCompany, UUID.randomUUID(), List.of("COMPANY_ADMIN"));
+        Company input = CompanyFake.fake();
+        input.setId(target);
+
+        assertThatThrownBy(() -> service.update(input))
+                .isInstanceOf(CompanyAccessDeniedException.class);
+        verify(repository, never()).findById(any());
+    }
+
+    @Test
+    void whenPatchStatus_asPlatformAdmin_thenReturnSuccess_crossTenant() {
+        UUID ownCompany = UUID.randomUUID();
+        UUID target = UUID.randomUUID();
+        CompanyContext.set(ownCompany, UUID.randomUUID(), List.of("PLATFORM_ADMIN"));
+        CompanyEntity entity = CompanyFake.fakeEntity();
+        entity.setId(target);
+        entity.setStatus(CompanyStatus.ACTIVE);
+        CompanyEntity updated = CompanyFake.fakeEntity();
+        updated.setId(target);
+        updated.setStatus(CompanyStatus.SUSPENDED);
+        doReturn(Optional.of(entity)).when(repository).findById(eq(target));
+        doReturn(updated).when(repository).update(any(CompanyEntity.class));
+
+        Company result = service.patchStatus(target, CompanyStatus.SUSPENDED, "policy violation");
+
+        assertThat(result.getStatus()).isEqualTo(CompanyStatus.SUSPENDED);
+    }
+
+    @Test
+    void whenPatchStatus_asTenant_thenThrowAccessDenied_crossTenant() {
+        UUID ownCompany = UUID.randomUUID();
+        UUID target = UUID.randomUUID();
+        CompanyContext.set(ownCompany, UUID.randomUUID(), List.of("COMPANY_ADMIN"));
+
+        assertThatThrownBy(() -> service.patchStatus(target, CompanyStatus.SUSPENDED, "reason"))
+                .isInstanceOf(CompanyAccessDeniedException.class);
+        verify(repository, never()).findById(any());
+    }
+
+    @Test
+    void whenFindBySlug_asPlatformAdmin_thenReturnSuccess_crossTenant() {
+        UUID ownCompany = UUID.randomUUID();
+        CompanyContext.set(ownCompany, UUID.randomUUID(), List.of("PLATFORM_ADMIN"));
+        CompanyEntity entity = CompanyFake.fakeEntity();
+        entity.setId(UUID.randomUUID());
+        entity.setSlug("other-corp");
+        doReturn(Optional.of(entity)).when(repository).findBySlug(eq("other-corp"));
+
+        Company result = service.findBySlug("other-corp");
+
+        assertThat(result.getSlug()).isEqualTo("other-corp");
+    }
+
+    @Test
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    void whenFindAllWithFilter_asTenant_thenScopedToOwnCompany() {
+        UUID ownCompany = UUID.randomUUID();
+        CompanyContext.set(ownCompany, UUID.randomUUID(), List.of("COMPANY_ADMIN"));
+        Pageable pageable = PageRequest.of(0, 20);
+        Page<CompanyEntity> page = new PageImpl<>(List.of(), pageable, 0);
+        ArgumentCaptor<Specification<CompanyEntity>> specCaptor = ArgumentCaptor.forClass(Specification.class);
+        doReturn(page).when(repository).findAll(specCaptor.capture(), eq(pageable));
+
+        service.findAll(new CompanyFilter(), pageable);
+
+        Specification<CompanyEntity> spec = specCaptor.getValue();
+        assertThat(spec).isNotNull();
+        Root<CompanyEntity> root = org.mockito.Mockito.mock(Root.class);
+        CriteriaQuery<?> query = org.mockito.Mockito.mock(CriteriaQuery.class);
+        CriteriaBuilder cb = org.mockito.Mockito.mock(CriteriaBuilder.class);
+        Path<Object> idPath = org.mockito.Mockito.mock(Path.class);
+        doReturn(idPath).when(root).get("id");
+        doReturn(List.of(org.mockito.Mockito.mock(Order.class))).when(query).getOrderList();
+        Predicate tenantPredicate = org.mockito.Mockito.mock(Predicate.class);
+        doReturn(tenantPredicate).when(cb).equal(idPath, ownCompany);
+        doReturn(org.mockito.Mockito.mock(Predicate.class)).when(cb).conjunction();
+
+        spec.toPredicate(root, query, cb);
+
+        verify(cb).equal(idPath, ownCompany);
+    }
+
+    @Test
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    void whenFindAllWithFilter_asPlatformAdmin_thenUnscoped() {
+        CompanyContext.set(UUID.randomUUID(), UUID.randomUUID(), List.of("PLATFORM_ADMIN"));
+        Pageable pageable = PageRequest.of(0, 20);
+        Page<CompanyEntity> page = new PageImpl<>(List.of(), pageable, 0);
+        ArgumentCaptor<Specification<CompanyEntity>> specCaptor = ArgumentCaptor.forClass(Specification.class);
+        doReturn(page).when(repository).findAll(specCaptor.capture(), eq(pageable));
+
+        service.findAll(new CompanyFilter(), pageable);
+
+        Specification<CompanyEntity> spec = specCaptor.getValue();
+        assertThat(spec).isNotNull();
+        Root<CompanyEntity> root = org.mockito.Mockito.mock(Root.class);
+        CriteriaQuery<?> query = org.mockito.Mockito.mock(CriteriaQuery.class);
+        CriteriaBuilder cb = org.mockito.Mockito.mock(CriteriaBuilder.class);
+        doReturn(List.of(org.mockito.Mockito.mock(Order.class))).when(query).getOrderList();
+        doReturn(org.mockito.Mockito.mock(Predicate.class)).when(cb).conjunction();
+
+        spec.toPredicate(root, query, cb);
+
+        verify(cb, never()).equal(any(), any());
     }
 }

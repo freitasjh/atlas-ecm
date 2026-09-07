@@ -1,0 +1,35 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --pulse: #f97316;
+  --pulse-foreground: #ffffff;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+body {
+  font-family: Inter, sans-serif;
+  background-color: #fafafa;
+}
+
+.dark body {
+  background-color: #09090b;
+}
+
+.font-display {
+  font-family: 'DM Sans', sans-serif;
+}
+
+.pulse-accent-bar {
+  height: 2px;
+  background-color: var(--pulse);
+}
+
+:focus-visible {
+  outline: 2px solid var(--pulse);
+  outline-offset: 2px;
+}

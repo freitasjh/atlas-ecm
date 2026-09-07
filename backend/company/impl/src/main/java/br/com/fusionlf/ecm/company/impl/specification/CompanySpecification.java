@@ -20,8 +20,7 @@ public final class CompanySpecification {
 
     public static Specification<CompanyEntity> createFilter(CompanyFilter filter, CompanyContext ctx) {
         return (root, query, cb) -> {
-            query.distinct(true);
-            if (query.getOrderList().isEmpty()) {
+            if (query.getOrderList().isEmpty() && !Long.class.equals(query.getResultType())) {
                 query.orderBy(cb.desc(root.get("createdAt")));
             }
 

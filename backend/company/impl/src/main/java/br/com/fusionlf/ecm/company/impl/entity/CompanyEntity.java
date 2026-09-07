@@ -10,6 +10,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.io.Serial;
 import java.util.UUID;
@@ -50,7 +52,8 @@ public class CompanyEntity extends BaseEntity {
     @Column(name = "cell_phone", length = 32)
     private String cellPhone;
 
-    @Column(name = "address_json", columnDefinition = "jsonb", nullable = false)
+    @Column(name = "address_json", nullable = false)
+    @JdbcTypeCode(SqlTypes.JSON)
     private String addressJson;
 
     @Column(name = "website", length = 512)
@@ -80,7 +83,8 @@ public class CompanyEntity extends BaseEntity {
     @Column(name = "logo_storage_id")
     private UUID logoStorageId;
 
-    @Column(name = "settings", columnDefinition = "jsonb")
+    @Column(name = "settings")
+    @JdbcTypeCode(SqlTypes.JSON)
     private String settings;
 
     @Column(name = "state_registration", length = 32)

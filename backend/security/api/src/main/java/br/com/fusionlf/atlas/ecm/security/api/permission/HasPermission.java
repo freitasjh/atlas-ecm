@@ -1,4 +1,4 @@
-package br.com.fusionlf.ecm.commons.api.security;
+package br.com.fusionlf.atlas.ecm.security.api.permission;
 
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;

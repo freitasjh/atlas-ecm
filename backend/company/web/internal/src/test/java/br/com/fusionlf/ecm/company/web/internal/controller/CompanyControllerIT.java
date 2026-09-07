@@ -462,6 +462,23 @@ class CompanyControllerIT {
     }
 
     @Test
+    void whenFilter_thenReturn200_sizeOver100Capped() throws Exception {
+        UUID id = UUID.randomUUID();
+        Company domain = fakeDomain(id);
+        Page<Company> page = new PageImpl<>(List.of(domain));
+        org.mockito.ArgumentCaptor<Pageable> pageableCaptor = org.mockito.ArgumentCaptor.forClass(Pageable.class);
+        doReturn(page).when(companyService).findAll(any(br.com.fusionlf.ecm.company.api.domain.CompanyFilter.class), pageableCaptor.capture());
+
+        mockMvc.perform(get("/internal/companies/filter")
+                        .param("page", "0")
+                        .param("size", "500"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isArray());
+
+        org.junit.jupiter.api.Assertions.assertTrue(pageableCaptor.getValue().getPageSize() <= 100);
+    }
+
+    @Test
     void whenPatchStatus_thenReturn404_notFound() throws Exception {
         UUID id = UUID.randomUUID();
         doThrow(new ObjectNotFoundException("Company not found: " + id))

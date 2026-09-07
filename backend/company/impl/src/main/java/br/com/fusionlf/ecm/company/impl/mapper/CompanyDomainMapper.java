@@ -26,6 +26,10 @@ public class CompanyDomainMapper {
             .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
     private static final TypeReference<Map<String, Object>> MAP_TYPE = new TypeReference<>() {};
 
+    private static final String DEFAULT_TIMEZONE = "America/Sao_Paulo";
+    private static final String DEFAULT_LOCALE = "pt_BR";
+    private static final String EMPTY_JSON_OBJECT = "{}";
+
     private CompanyDomainMapper() {
     }
 
@@ -76,14 +80,16 @@ public class CompanyDomainMapper {
         if (company.getAddress() != null) {
             entity.setAddressJson(AddressConverter.toJson(company.getAddress()));
         } else {
-            entity.setAddressJson(null);
+            entity.setAddressJson(EMPTY_JSON_OBJECT);
         }
 
         entity.setWebsite(company.getWebsite());
         entity.setDescription(company.getDescription());
         entity.setIndustry(company.getIndustry());
-        entity.setTimezone(company.getTimezone());
-        entity.setLocale(company.getLocale());
+        entity.setTimezone(company.getTimezone() == null || company.getTimezone().isBlank()
+                ? DEFAULT_TIMEZONE : company.getTimezone().trim());
+        entity.setLocale(company.getLocale() == null || company.getLocale().isBlank()
+                ? DEFAULT_LOCALE : company.getLocale().trim());
         entity.setMaxUsers(company.getMaxUsers());
         entity.setMaxDocuments(company.getMaxDocuments());
 
@@ -104,7 +110,7 @@ public class CompanyDomainMapper {
                 throw new IllegalStateException("Failed to serialize settings to JSON", e);
             }
         } else {
-            entity.setSettings(null);
+            entity.setSettings(EMPTY_JSON_OBJECT);
         }
 
         entity.setStateRegistration(company.getStateRegistration());

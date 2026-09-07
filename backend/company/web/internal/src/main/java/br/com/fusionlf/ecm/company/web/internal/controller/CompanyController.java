@@ -1,6 +1,6 @@
 package br.com.fusionlf.ecm.company.web.internal.controller;
 
-import br.com.fusionlf.ecm.commons.api.security.HasPermission;
+import br.com.fusionlf.atlas.ecm.security.api.permission.HasPermission;
 import br.com.fusionlf.ecm.commons.api.web.AbstractController;
 import br.com.fusionlf.ecm.company.api.domain.Company;
 import br.com.fusionlf.ecm.company.api.domain.CompanyFilter;
@@ -16,9 +16,9 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Pattern;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
@@ -136,9 +136,11 @@ public class CompanyController extends AbstractController {
     })
     public ResponseEntity<Page<CompanyResponseDTO>> filter(
             @Valid CompanyFilterDTO filter,
-            @PageableDefault(size = 20) @Max(value = 100, message = "size max 100") Pageable pageable) {
+            @PageableDefault(size = 20) Pageable pageable) {
+        int size = Math.min(Math.max(pageable.getPageSize(), 1), 100);
+        Pageable capped = PageRequest.of(Math.max(pageable.getPageNumber(), 0), size, pageable.getSort());
         CompanyFilter domainFilter = mapper.toFilter(filter);
-        Page<Company> page = companyService.findAll(domainFilter, pageable);
+        Page<Company> page = companyService.findAll(domainFilter, capped);
         Page<CompanyResponseDTO> dtoPage = page.map(mapper::toResponseDTO);
         return buildSuccessResponse(dtoPage);
     }

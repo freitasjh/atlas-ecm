@@ -255,8 +255,15 @@ public class CompanyServiceImpl implements CompanyService {
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     public Page<Company> findAll(CompanyFilter filter, Pageable pageable) throws BaseException {
         try {
-            Page<CompanyEntity> page = repository.findAll(
-                    br.com.fusionlf.ecm.company.impl.specification.CompanySpecification.createFilter(filter), pageable);
+            org.springframework.data.jpa.domain.Specification<CompanyEntity> spec =
+                    br.com.fusionlf.ecm.company.impl.specification.CompanySpecification.createFilter(filter);
+            if (!CompanyContext.isPlatformAdmin()) {
+                UUID current = CompanyContext.getCurrentCompanyId();
+                if (current != null) {
+                    spec = spec.and((root, query, cb) -> cb.equal(root.get("id"), current));
+                }
+            }
+            Page<CompanyEntity> page = repository.findAll(spec, pageable);
             return page.map(entity -> CompanyDomainMapper.getInstance().toDomain(entity));
         } catch (BaseException e) {
             throw e;
@@ -267,9 +274,11 @@ public class CompanyServiceImpl implements CompanyService {
     }
 
     private void checkIdor(UUID targetId) {
+        if (CompanyContext.isPlatformAdmin()) {
+            return;
+        }
         UUID current = CompanyContext.getCurrentCompanyId();
         if (current != null && !current.equals(targetId)) {
-            // No platform admin flag yet - treat mismatch as forbidden
             throw new CompanyAccessDeniedException("Access denied to company: " + targetId);
         }
     }

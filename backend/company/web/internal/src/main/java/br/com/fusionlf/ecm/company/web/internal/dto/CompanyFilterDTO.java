@@ -2,7 +2,6 @@ package br.com.fusionlf.ecm.company.web.internal.dto;
 
 import br.com.fusionlf.ecm.company.api.domain.CompanyStatus;
 import br.com.fusionlf.ecm.company.api.domain.CompanyType;
-import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 
@@ -37,7 +36,6 @@ public class CompanyFilterDTO implements Serializable {
     private Integer page = 0;
 
     @Min(value = 1, message = "size min 1")
-    @Max(value = 100, message = "size max 100")
     private Integer size = 20;
 
     private String sort = "createdAt,desc";

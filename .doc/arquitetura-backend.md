@@ -30,3 +30,16 @@ Ver SPEC `.spec/archive/20260903-company-rich-registration/SPEC.md` sec 1 para d
 
 Ver SPEC `.spec/archive/20260904-identity-rich-user/SPEC.md` sec 1. Resumo: shared-schema row-level, app_user global + company_user membership, invite token opaco SHA256 TTL 72h, block duplo per-tenant vs global, AuthenticationProvider abstração, BaseEntity ghost via @AttributeOverrides.
 
+
+## Bounded Context Registration — extração fase 1 (delta 20260907)
+
+- **Módulos**: `registration/api` (RegistrationService interface, RegistrationResult, RegistrationDefaults timezone/locale fonte única + porta `TokenIssuer` em identity-api), `registration/impl` (RegistrationServiceImpl injeta TokenIssuer, RegistrationRateLimiter 5-min/IP), `registration/web` jar único (4 DTOs + RegistrationAddressDTO cópia local, controller `/internal/registrations` path inalterado, mapper sem `company.web.internal`).
+- **Contrato inalterado**: 201 + Location + JWT RS256 (iss/aud/exp, company_id) / 400 / 409 / 429 + Retry-After: 60.
+- **ADR TokenIssuer A**: alternativa B (depender de identity-impl) rejeitada — acoplaria BCs via impl, quebra `api→api`. `JwtProvider` adapta porta; `JwtAuthenticationFilter` (security-impl) consome `validate(): TokenClaims` neutro.
+- **Colateral**: `HasPermission` → `security.api.permission`; `AuthenticatedPrincipal` em security-api.
+
+## Bounded Context Security — extração fase 2 (delta 20260907)
+
+- **Módulos**: `security/api` (contratos zero-deps: `@HasPermission`, `AuthenticatedPrincipal`; pacote `...atlas.ecm.security.api.*` divergente mantido — D5), `security/impl` (SecurityConfig/WebMvcConfig/JwtAuthenticationFilter/PermissionInterceptor intactos + `web/advice/GlobalExceptionHandler` movido do bootstrap; testes `GlobalExceptionHandlerTest` + `PermissionInterceptorTest` rodando no módulo dono).
+- **Bootstrap thin (alvo)**: main = `AtlasEcmApplication` (scan `br.com.fusionlf.ecm` + `br.com.fusionlf.atlas.ecm`) + `application.properties`; test = `schema/SchemaAlignmentTest`. `JwtPrincipal` deletado (órfão; stub local em teste commons permanece). Security sem persistência (sem Flyway).
+- **ADRs D1-D6**: advice em security-impl (não commons — aciclicidade com identity); sem security-web (KISS); rename teste → classe; `service/` vazio sem ação. Backlog 🟡: pacote divergente + Jackson 2.x em teste.

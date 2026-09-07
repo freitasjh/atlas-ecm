@@ -238,4 +238,136 @@ class CompanyUserServiceImplTest {
 
         assertThat(result.getContent()).hasSize(1);
     }
+
+    private br.com.fusionlf.ecm.identity.impl.entity.RoleEntity adminRole() {
+        br.com.fusionlf.ecm.identity.impl.entity.RoleEntity role =
+                new br.com.fusionlf.ecm.identity.impl.entity.RoleEntity();
+        role.setId(UUID.randomUUID());
+        role.setCode("COMPANY_ADMIN");
+        role.setType(br.com.fusionlf.ecm.identity.api.domain.RoleType.COMPANY);
+        return role;
+    }
+
+    @Test
+    void whenCreateDirect_thenReturnActiveWithRoleLink() {
+        UUID companyId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        UUID membershipId = UUID.randomUUID();
+        doReturn(Optional.of(adminRole())).when(roleRepository).findByCode("COMPANY_ADMIN");
+        doReturn(false).when(companyUserRepository).existsByCompanyIdAndUserId(companyId, userId);
+        UserEntity userEntity = new UserEntity();
+        userEntity.setId(userId);
+        doReturn(Optional.of(userEntity)).when(userRepository).findById(userId);
+        CompanyUserEntity saved = new CompanyUserEntity();
+        saved.setId(membershipId);
+        saved.setCompanyId(companyId);
+        saved.setUserId(userId);
+        saved.setStatus(CompanyUserStatus.ACTIVE);
+        doReturn(saved).when(companyUserRepository).save(any(CompanyUserEntity.class));
+
+        var result = service.createDirect(companyId, userId, List.of("COMPANY_ADMIN"), null);
+
+        assertThat(result.getStatus()).isEqualTo(CompanyUserStatus.ACTIVE);
+        assertThat(result.getCompanyId()).isEqualTo(companyId);
+        assertThat(result.getUserId()).isEqualTo(userId);
+        org.mockito.Mockito.verify(companyUserRoleRepository)
+                .save(any(br.com.fusionlf.ecm.identity.impl.entity.CompanyUserRoleEntity.class));
+    }
+
+    @Test
+    void whenCreateDirect_thenThrowWhenDuplicateMembership() {
+        UUID companyId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        doReturn(Optional.of(adminRole())).when(roleRepository).findByCode("COMPANY_ADMIN");
+        doReturn(true).when(companyUserRepository).existsByCompanyIdAndUserId(companyId, userId);
+
+        assertThatThrownBy(() -> service.createDirect(companyId, userId, List.of("COMPANY_ADMIN"), null))
+                .isInstanceOf(UserAlreadyExistsException.class);
+    }
+
+    @Test
+    void whenCreateDirect_thenThrowWhenRoleMissing() {
+        UUID companyId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        doReturn(Optional.empty()).when(roleRepository).findByCode("COMPANY_ADMIN");
+
+        assertThatThrownBy(() -> service.createDirect(companyId, userId, List.of("COMPANY_ADMIN"), null))
+                .isInstanceOf(DomainException.class);
+    }
+
+    @Test
+    void whenCreateDirect_thenThrowWhenPlatformRole() {
+        UUID companyId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        br.com.fusionlf.ecm.identity.impl.entity.RoleEntity platform =
+                new br.com.fusionlf.ecm.identity.impl.entity.RoleEntity();
+        platform.setId(UUID.randomUUID());
+        platform.setCode("PLATFORM_ADMIN");
+        platform.setType(br.com.fusionlf.ecm.identity.api.domain.RoleType.PLATFORM);
+        doReturn(Optional.of(platform)).when(roleRepository).findByCode("PLATFORM_ADMIN");
+
+        assertThatThrownBy(() -> service.createDirect(companyId, userId, List.of("PLATFORM_ADMIN"), null))
+                .isInstanceOf(DomainException.class);
+    }
+
+    @Test
+    void whenGrantPlatformRole_thenSaveLinkWhenNotGranted() {
+        UUID membershipId = UUID.randomUUID();
+        UUID roleId = UUID.randomUUID();
+        CompanyUserEntity membership = new CompanyUserEntity();
+        membership.setId(membershipId);
+        doReturn(Optional.of(membership)).when(companyUserRepository).findById(membershipId);
+        br.com.fusionlf.ecm.identity.impl.entity.RoleEntity platform =
+                new br.com.fusionlf.ecm.identity.impl.entity.RoleEntity();
+        platform.setId(roleId);
+        platform.setCode("PLATFORM_ADMIN");
+        platform.setType(br.com.fusionlf.ecm.identity.api.domain.RoleType.PLATFORM);
+        doReturn(Optional.of(platform)).when(roleRepository).findByCode("PLATFORM_ADMIN");
+        doReturn(false).when(companyUserRoleRepository).existsById(any());
+
+        service.grantPlatformRole(membershipId, "PLATFORM_ADMIN", null);
+
+        org.mockito.Mockito.verify(companyUserRoleRepository)
+                .save(any(br.com.fusionlf.ecm.identity.impl.entity.CompanyUserRoleEntity.class));
+    }
+
+    @Test
+    void whenGrantPlatformRole_thenSkipWhenAlreadyGranted() {
+        UUID membershipId = UUID.randomUUID();
+        UUID roleId = UUID.randomUUID();
+        CompanyUserEntity membership = new CompanyUserEntity();
+        membership.setId(membershipId);
+        doReturn(Optional.of(membership)).when(companyUserRepository).findById(membershipId);
+        br.com.fusionlf.ecm.identity.impl.entity.RoleEntity platform =
+                new br.com.fusionlf.ecm.identity.impl.entity.RoleEntity();
+        platform.setId(roleId);
+        platform.setCode("PLATFORM_ADMIN");
+        platform.setType(br.com.fusionlf.ecm.identity.api.domain.RoleType.PLATFORM);
+        doReturn(Optional.of(platform)).when(roleRepository).findByCode("PLATFORM_ADMIN");
+        doReturn(true).when(companyUserRoleRepository).existsById(any());
+
+        service.grantPlatformRole(membershipId, "PLATFORM_ADMIN", null);
+
+        org.mockito.Mockito.verify(companyUserRoleRepository, org.mockito.Mockito.never())
+                .save(any(br.com.fusionlf.ecm.identity.impl.entity.CompanyUserRoleEntity.class));
+    }
+
+    @Test
+    void whenGrantPlatformRole_thenThrowWhenCompanyRole() {
+        UUID membershipId = UUID.randomUUID();
+        doReturn(Optional.of(new CompanyUserEntity())).when(companyUserRepository).findById(membershipId);
+        doReturn(Optional.of(adminRole())).when(roleRepository).findByCode("COMPANY_ADMIN");
+
+        assertThatThrownBy(() -> service.grantPlatformRole(membershipId, "COMPANY_ADMIN", null))
+                .isInstanceOf(DomainException.class);
+    }
+
+    @Test
+    void whenGrantPlatformRole_thenThrowWhenMembershipMissing() {
+        UUID membershipId = UUID.randomUUID();
+        doReturn(Optional.empty()).when(companyUserRepository).findById(membershipId);
+
+        assertThatThrownBy(() -> service.grantPlatformRole(membershipId, "PLATFORM_ADMIN", null))
+                .isInstanceOf(CompanyUserNotFoundException.class);
+    }
 }

@@ -19,6 +19,8 @@
         <module>commons</module>
         <module>identity</module>
         <module>company</module>
+        <module>security</module>
+        <module>registration</module>
     </modules>
 
     <build>

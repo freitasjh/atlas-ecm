@@ -3,6 +3,8 @@ package br.com.fusionlf.ecm.identity.impl.infra.jwt;
 import br.com.fusionlf.ecm.identity.api.domain.CompanyUser;
 import br.com.fusionlf.ecm.identity.api.domain.Role;
 import br.com.fusionlf.ecm.identity.api.domain.User;
+import br.com.fusionlf.ecm.identity.api.service.TokenClaims;
+import br.com.fusionlf.ecm.identity.api.service.TokenIssuer;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.JWTVerificationException;
@@ -10,6 +12,7 @@ import com.auth0.jwt.interfaces.DecodedJWT;
 import com.auth0.jwt.interfaces.JWTVerifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -28,7 +31,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Component
-public class JwtProvider {
+public class JwtProvider implements TokenIssuer {
 
     private static final Logger log = LoggerFactory.getLogger(JwtProvider.class);
 
@@ -45,6 +48,7 @@ public class JwtProvider {
     // jti blacklist: jti -> expiry epoch millis (TTL 15m after revocation)
     private final ConcurrentHashMap<String, Long> revokedTokens = new ConcurrentHashMap<>();
 
+    @Autowired
     public JwtProvider(
             @Value("${atlas.jwt.private-key:${JWT_PRIVATE_KEY:}}") String privateKeyPem,
             @Value("${atlas.jwt.public-key:${JWT_PUBLIC_KEY:}}") String publicKeyPem
@@ -70,6 +74,7 @@ public class JwtProvider {
                 .build();
     }
 
+    @Override
     public String generateToken(User user, CompanyUser companyUser, List<Role> roles) {
         if (user == null || user.getId() == null) {
             throw new IllegalArgumentException("user and userId required");
@@ -93,8 +98,7 @@ public class JwtProvider {
                 .sign(algorithm);
     }
 
-    public DecodedJWT validateToken(String token) {
-        if (token == null || token.isBlank()) {
+    public DecodedJWT validateToken(String token) {        if (token == null || token.isBlank()) {
             throw new IllegalArgumentException("token blank");
         }
         // cleanup expired revoked entries lazily
@@ -117,6 +121,17 @@ public class JwtProvider {
             throw new JWTVerificationException("Token revoked: " + jti);
         }
         return decoded;
+    }
+
+    @Override
+    public TokenClaims validate(String token) {
+        DecodedJWT decoded = validateToken(token);
+        List<String> roles = decoded.getClaim("roles").asList(String.class);
+        return new TokenClaims(
+                decoded.getSubject(),
+                decoded.getClaim("company_id").asString(),
+                decoded.getClaim("company_user_id").asString(),
+                roles == null ? List.of() : roles);
     }
 
     public void revoke(String jti) {

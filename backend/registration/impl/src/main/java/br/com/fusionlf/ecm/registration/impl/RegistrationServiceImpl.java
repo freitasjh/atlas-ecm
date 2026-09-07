@@ -1,0 +1,153 @@
+package br.com.fusionlf.ecm.registration.impl;
+
+import br.com.fusionlf.ecm.commons.api.exceptions.BaseException;
+import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
+import br.com.fusionlf.ecm.company.api.domain.Company;
+import br.com.fusionlf.ecm.company.api.domain.CompanyStatus;
+import br.com.fusionlf.ecm.company.api.domain.CompanyType;
+import br.com.fusionlf.ecm.company.api.exception.CompanyAlreadyExistsException;
+import br.com.fusionlf.ecm.company.api.service.CompanyService;
+import br.com.fusionlf.ecm.identity.api.domain.CompanyUser;
+import br.com.fusionlf.ecm.identity.api.domain.LoginToken;
+import br.com.fusionlf.ecm.identity.api.domain.Role;
+import br.com.fusionlf.ecm.identity.api.domain.RoleType;
+import br.com.fusionlf.ecm.identity.api.domain.User;
+import br.com.fusionlf.ecm.identity.api.exception.UserAlreadyExistsException;
+import br.com.fusionlf.ecm.identity.api.service.CompanyUserService;
+import br.com.fusionlf.ecm.identity.api.service.TokenIssuer;
+import br.com.fusionlf.ecm.identity.api.service.UserService;
+import br.com.fusionlf.ecm.registration.api.service.RegistrationDefaults;
+import br.com.fusionlf.ecm.registration.api.service.RegistrationResult;
+import br.com.fusionlf.ecm.registration.api.service.RegistrationService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+
+@Service
+public class RegistrationServiceImpl implements RegistrationService {
+
+    private static final Logger log = LoggerFactory.getLogger(RegistrationServiceImpl.class);
+
+    static final String ADMIN_ROLE = "COMPANY_ADMIN";
+    private static final long TOKEN_EXPIRES_IN = 900L;
+
+    private final CompanyService companyService;
+    private final UserService userService;
+    private final CompanyUserService companyUserService;
+    private final TokenIssuer tokenIssuer;
+    private final RegistrationRateLimiter rateLimiter;
+
+    public RegistrationServiceImpl(CompanyService companyService,
+                                   UserService userService,
+                                   CompanyUserService companyUserService,
+                                   TokenIssuer tokenIssuer,
+                                   RegistrationRateLimiter rateLimiter) {
+        this.companyService = Objects.requireNonNull(companyService, "companyService must not be null");
+        this.userService = Objects.requireNonNull(userService, "userService must not be null");
+        this.companyUserService = Objects.requireNonNull(companyUserService, "companyUserService must not be null");
+        this.tokenIssuer = Objects.requireNonNull(tokenIssuer, "tokenIssuer must not be null");
+        this.rateLimiter = Objects.requireNonNull(rateLimiter, "rateLimiter must not be null");
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.REQUIRED)
+    public RegistrationResult register(Company company, User admin, String rawPassword, String clientIp) throws BaseException {
+        try {
+            rateLimiter.checkAllowed(clientIp);
+            if (company == null) {
+                throw new DomainException("company is required");
+            }
+            if (admin == null) {
+                throw new DomainException("admin is required");
+            }
+            validatePassword(rawPassword);
+            applyRegistrationDefaults(company, admin);
+            company.setStatus(CompanyStatus.ACTIVE);
+
+            Company savedCompany;
+            try {
+                savedCompany = companyService.create(company);
+            } catch (DataIntegrityViolationException e) {
+                throw new CompanyAlreadyExistsException("Company already exists");
+            } catch (BaseException e) {
+                throw mapConcurrencyConflict(e, "Company already exists");
+            }
+
+            User savedUser;
+            try {
+                savedUser = userService.create(admin, rawPassword);
+            } catch (DataIntegrityViolationException e) {
+                throw new UserAlreadyExistsException("User already exists", savedCompany.getId().toString());
+            } catch (BaseException e) {
+                throw mapConcurrencyConflict(e, "User already exists: companyId=" + savedCompany.getId());
+            }
+
+            CompanyUser membership = companyUserService.createDirect(
+                    savedCompany.getId(), savedUser.getId(), List.of(ADMIN_ROLE), null);
+
+            Role adminRole = new Role();
+            adminRole.setCode(ADMIN_ROLE);
+            adminRole.setType(RoleType.COMPANY);
+            String jwt = tokenIssuer.generateToken(savedUser, membership, List.of(adminRole));
+            LoginToken token = new LoginToken(jwt, "Bearer", TOKEN_EXPIRES_IN,
+                    savedUser.getId(), savedCompany.getId(), List.of(ADMIN_ROLE));
+
+            log.info("Registration success companyId={} userId={}", savedCompany.getId(), savedUser.getId());
+            return new RegistrationResult(savedCompany, savedUser.getId(), membership.getId(), token);
+        } catch (BaseException e) {
+            log.warn("Registration failed type={}", e.getClass().getSimpleName());
+            throw e;
+        } catch (Exception e) {
+            log.warn("Registration failed type={}", e.getClass().getSimpleName());
+            throw new DomainException("Registration failed", e);
+        }
+    }
+
+    private void validatePassword(String rawPassword) {
+        if (rawPassword == null || rawPassword.length() < 8 || rawPassword.length() > 128) {
+            throw new DomainException("Password size must be 8..128");
+        }
+    }
+
+    private void applyRegistrationDefaults(Company company, User admin) {
+        if (company.getType() == null) {
+            company.setType(CompanyType.LEGAL_ENTITY);
+        }
+        if (company.getMainEmail() == null && admin != null && admin.getEmail() != null) {
+            company.setMainEmail(admin.getEmail());
+        }
+        company.setTimezone(RegistrationDefaults.normalizeTimezone(company.getTimezone()));
+        company.setLocale(RegistrationDefaults.normalizeLocale(company.getLocale()));
+        if (company.getSettings() == null) {
+            company.setSettings(new java.util.HashMap<>());
+        }
+    }
+
+    private BaseException mapConcurrencyConflict(BaseException e, String conflictMessage) {
+        if (containsDataIntegrityViolation(e)) {
+            if (conflictMessage.startsWith("Company")) {
+                return new CompanyAlreadyExistsException(conflictMessage);
+            }
+            return new UserAlreadyExistsException(conflictMessage);
+        }
+        return e;
+    }
+
+    private boolean containsDataIntegrityViolation(Throwable e) {
+        Throwable current = e;
+        while (current != null) {
+            if (current instanceof DataIntegrityViolationException) {
+                return true;
+            }
+            current = current.getCause();
+        }
+        return false;
+    }
+}

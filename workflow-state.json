@@ -1,1 +1,82 @@
-{"artifacts":{"plan":".spec/archive/20260904-identity-rich-user/PLAN.md","spec":".spec/archive/20260904-identity-rich-user/SPEC.md","tasks":".spec/archive/20260904-identity-rich-user/TASKS.md","verify":".spec/archive/20260904-identity-rich-user/VERIFY.md"},"code_review":{"attention_issues":0,"critical_issues":0,"last_invoked_at":"2026-09-04T12:00:00Z","last_status":"passed","reviewer_notes":"5 🔴 fixes aprovados (IdentityCompanyContextFilter, batch roles, UserUpdateDTO, accept 404, surefire *IT). Harness achado: *IT identity invisíveis no surefire — fix pom + teste stale whenUpdate. Suite 146 verde."},"current_feature":"identity-rich-user","current_phase":"Completed","harness":{"failures":0,"mvn_test":"146 pass (38 identity unit + 25 identity IT + 62 company unit + 21 company IT)","mvn_verify":"BUILD SUCCESS","processes":"8080 free, 5173 free, frontend N/A"},"last_update":"2026-09-04T12:20:00Z","next_phase":null,"previous_phase":"Verification","type":"feature"}
+{
+  "artifacts": {
+    "plan": ".spec/frontend/auth-onboarding/PLAN.md",
+    "spec": ".spec/frontend/auth-onboarding/SPEC.md",
+    "tasks": ".spec/frontend/auth-onboarding/TASKS.md",
+    "verify": ".spec/archive/20260904-identity-rich-user/VERIFY.md",
+    "proposal": ".spec/frontend/auth-onboarding/PROPOSAL.md",
+    "contract": ".spec/frontend/auth-onboarding/CONTRACT.md",
+    "bug_tasks": ".spec/bugs/company-create-lock/TASKS.md",
+    "refactor_plan": ".spec/backend/registration-extraction/PLAN.md",
+    "refactor_tasks": ".spec/backend/registration-extraction/TASKS.md",
+    "security_plan": ".spec/backend/security-extraction/PLAN.md",
+    "security_tasks": ".spec/backend/security-extraction/TASKS.md",
+    "reg_verify": ".spec/archive/20260907-registration-extraction/VERIFY.md",
+    "sec_verify": ".spec/archive/20260907-security-extraction/VERIFY.md",
+    "reg_archive": ".spec/archive/20260907-registration-extraction/",
+    "sec_archive": ".spec/archive/20260907-security-extraction/",
+    "verify_registration": ".spec/archive/20260907-registration-extraction/VERIFY.md",
+    "verify_security": ".spec/archive/20260907-security-extraction/VERIFY.md"
+  },
+  "code_review": {
+    "last_invoked_at": "2026-09-07T00:00:00Z",
+    "last_status": "passed",
+    "critical_issues": 0,
+    "attention_issues": 0,
+    "reviewer_notes": "Verify 3/3 ambas; fase2 review zero 🔴/2 🟡 backlog."
+  },
+  "current_feature": "registration+security extraction (refactors)",
+  "current_phase": "Verify+Archive Fase 5 (ambas ✅, pronto p/ commit)",
+  "harness": {
+    "frontend_build": "0 erros",
+    "frontend_test": "73/73 pass (18 files)",
+    "console": "0 messages 4 rotas",
+    "network": "zero /api/api, zero 4xx/5xx browser",
+    "screenshots": ".spec/frontend/auth-onboarding/harness/t4-*.png",
+    "i18n": "pt-BR live",
+    "backend": "UP :8080 (PG docker), 201+JWT real, login 200",
+    "processes": "8080/5173 free",
+    "bug_backend": "POST /internal/registrations sem address/timezone → 500 NOT NULL (mapper sem defaults)",
+    "bugfix": "POST mínimo → 201 com defaults (bootstrap 52 + company-impl 64 pass, compile exit 0)"
+  },
+  "last_update": "2026-09-07T00:00:00Z",
+  "next_phase": "Commit (pendente aprovação)",
+  "previous_phase": "Completed (Verify+Archive Fase 5 — ambas aprovadas)",
+  "type": "refactor",
+  "ux_parecer": "ux-designer 2026-09-04: Pulse proposto, fluxos /login /register wizard 4 steps /select-company, guards, i18n auth.*/company.*",
+  "spec_score": "9.2/10, zero 🔴 (spec-review); security-review Fase 1: pass",
+  "plan_tasks": "PLAN 190l + TASKS 269l, 5 fases, 28 microtasks",
+  "spike": "AO-FE-00 done: Q1 300 sem lista / Q2 DTO sem admin + sem auto-login / Q3 sem refresh / Q4 sem Retry-After header",
+  "b1": "R1 COMPANY_WRITE 403 + R2 sem admin + R3 300 sem token + R4 bootstrap sem company/impl/web (404) + R5 sem SecurityConfig + R6 sem handler Retry-After; solução (ii) POST /internal/registrations público atômico",
+  "b4_report": {
+    "h1_suite": "199 passed, 0 failed — BUILD SUCCESS",
+    "h3_e2e": "BLOCKED — app não sobe (JWT+datasource props ausentes em application.properties)",
+    "gaps_b3": {
+      "a_bootstrap_identity_coupling": "PASS — 2 imports diretos (JwtAuthenticationFilter.java, RegistrationService.java)",
+      "b_rate_limiter_inmemory": "PASS — ConcurrentHashMap, sem shared state, sem persistência",
+      "c_invite_2n_queries": "PASS — roleRepository.findByCode em loop N roles",
+      "d_in_memory_filtering": "PASS — CompanyUserServiceImpl:291 stream().filter() após paginação",
+      "e_inviteExpiresAt_exposed": "PASS — CompanyUserResponseDTO linhas 19,58",
+      "f_logout_noop": "PASS — 204 sem revoke, comment client-side until refresh",
+      "g_jwt_ephemeral_dev": "PASS — resolveKeyPair gera ephemeral RSA; restart invalida tokens",
+      "h_500_handler_no_test": "PASS — GlobalExceptionHandler catch-all Exception sem teste 500"
+    },
+    "frontend": "N/A"
+  },
+  "tech_debt_cleanup": {
+    "active": true,
+    "spec": ".spec/tech-debts/onboarding-harness/TASKS.md",
+    "p1_open": 0,
+    "p2_open": 4,
+    "p3_open": 3,
+    "rule": "H2.3 — resolver TD-01 (P1) antes da próxima feature do domínio",
+    "td01": "done — SchemaAlignmentTest 4 pass + docs, review APPROVED zero 🔴"
+  },
+  "ux_rework": "ux-designer 2026-09-06: login fora do padrão (card simples vs split 50/50) + bug link Criar companhia + cadastro wizard vs form padrão + sem lista company; DEC-01..06 vinculantes (remover link/rota /register pública, split-layout, /companies list/form PLATFORM_ADMIN, sidebar por role)",
+  "harness_visual": "10 telas snapshot+screenshot (login/select/companies/new/sidebar admin-user, 1280+375), console 0 exceto 1 ERROR 400 esperado, network sem /api/api; fluxo login real; D1 GET filter sempre 400 (@Max em Pageable), D2 UUID cru, D3 bloco duplicado, D4 força duplicada",
+  "harness_lote": "D1 403→clamp 200 (size=500 capado), redirect preservado, console 0, sem /api/api/, processos pré-existentes mantidos",
+  "seed_admin": "admin@atlas.local / Atlas@123 (dev-only, @Profile dev, idempotente); login 200 JWT company_id",
+  "credencial_padrao": "admin@atlas.local / Atlas@123 (DEV apenas, documentada em CONTRACT §8)",
+  "b1_lock": "checkIdor sem bypass plataforma (CompanyServiceImpl:269-275); flag JWT/CompanyContext disponível mas não consumido; filter sem escopo tenant",
+  "seed_migration": "V20260906001__seed_platform_admin.sql (admin@atlas.local + atlas-platform + PLATFORM_ADMIN, dev e prod)"
+}

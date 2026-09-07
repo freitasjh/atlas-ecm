@@ -1,6 +1,6 @@
 package br.com.fusionlf.ecm.identity.web.internal.controller;
 
-import br.com.fusionlf.ecm.commons.api.security.HasPermission;
+import br.com.fusionlf.atlas.ecm.security.api.permission.HasPermission;
 import br.com.fusionlf.ecm.commons.api.web.AbstractController;
 import br.com.fusionlf.ecm.identity.api.domain.CompanyUser;
 import br.com.fusionlf.ecm.identity.api.service.CompanyUserService;

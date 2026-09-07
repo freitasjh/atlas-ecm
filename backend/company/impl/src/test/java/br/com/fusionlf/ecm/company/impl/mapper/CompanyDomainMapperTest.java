@@ -198,8 +198,38 @@ class CompanyDomainMapperTest {
         assertThat(entity.getMainEmail()).isNull();
         assertThat(entity.getPhone()).isNull();
         assertThat(entity.getCellPhone()).isNull();
-        assertThat(entity.getAddressJson()).isNull();
-        assertThat(entity.getSettings()).isNull();
+        assertThat(entity.getAddressJson()).isEqualTo("{}");
+        assertThat(entity.getSettings()).isEqualTo("{}");
+        assertThat(entity.getTimezone()).isEqualTo("America/Sao_Paulo");
+        assertThat(entity.getLocale()).isEqualTo("pt_BR");
+    }
+
+    @Test
+    void whenToEntity_withoutAddressTimezoneLocaleSettings_thenPersistNotNullSafeDefaults() {
+        Company domain = new Company();
+        domain.setLegalName("Acme");
+        domain.setTradeName("Acme");
+        domain.setTimezone("   ");
+        domain.setLocale(null);
+
+        CompanyEntity entity = mapper.toEntity(domain);
+
+        assertThat(entity.getAddressJson()).isEqualTo("{}");
+        assertThat(entity.getSettings()).isEqualTo("{}");
+        assertThat(entity.getTimezone()).isEqualTo("America/Sao_Paulo");
+        assertThat(entity.getLocale()).isEqualTo("pt_BR");
+    }
+
+    @Test
+    void whenToEntity_withExplicitTimezoneLocale_thenPreserve() {
+        Company domain = CompanyFake.fake();
+        domain.setTimezone("Europe/Lisbon");
+        domain.setLocale("en_US");
+
+        CompanyEntity entity = mapper.toEntity(domain);
+
+        assertThat(entity.getTimezone()).isEqualTo("Europe/Lisbon");
+        assertThat(entity.getLocale()).isEqualTo("en_US");
     }
 
     @Test

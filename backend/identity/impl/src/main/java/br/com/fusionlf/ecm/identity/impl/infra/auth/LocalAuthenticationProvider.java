@@ -8,6 +8,7 @@ import br.com.fusionlf.ecm.identity.impl.mapper.UserDomainMapper;
 import br.com.fusionlf.ecm.identity.impl.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -22,6 +23,7 @@ public class LocalAuthenticationProvider implements AuthenticationProvider {
     private final UserRepository userRepository;
     private final BCryptPasswordEncoder passwordEncoder;
 
+    @Autowired
     public LocalAuthenticationProvider(UserRepository userRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = new BCryptPasswordEncoder(BCRYPT_STRENGTH);

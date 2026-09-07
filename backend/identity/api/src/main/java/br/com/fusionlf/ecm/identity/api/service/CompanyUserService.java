@@ -15,6 +15,10 @@ public interface CompanyUserService {
 
     CompanyUser accept(String rawToken, String rawPassword) throws BaseException;
 
+    CompanyUser createDirect(UUID companyId, UUID userId, List<String> roleCodes, UUID invitedBy) throws BaseException;
+
+    void grantPlatformRole(UUID companyUserId, String roleCode, UUID grantedBy) throws BaseException;
+
     CompanyUser findById(UUID id) throws BaseException;
 
     Page<CompanyUser> findByCompanyId(UUID companyId, String search, CompanyUserStatus status, Pageable pageable) throws BaseException;

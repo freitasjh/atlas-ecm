@@ -87,6 +87,32 @@ spring.flyway.baseline-on-migrate=true
 spring.flyway.baseline-version=0
 ```
 
+## Gate entidade×migration (TD-01 — obrigatório antes de qualquer IT/Boot)
+
+Toda entidade nova (ou coluna nova em entidade existente) exige conferência
+coluna×migration **antes** de rodar IT ou subir o Boot. O gate automático é
+`SchemaAlignmentTest` (`backend/bootstrap/src/test/.../bootstrap/schema/`),
+executado pelo Surefire em todo `mvn test` / `mvn verify`:
+
+- Toda `@Column(name=...)` de cada `*Entity` (company + identity, incluindo
+  `BaseEntity`: `id`, `created_at`, `updated_at`) deve existir na migration
+  correspondente (base `V20260903001`/`V20260903002` + amends).
+- Pinos de regressão (quebraram o H3 uma vez): `company.plan`,
+  `company.created_by`, `app_user.created_by`,
+  `company_user_role.granted_by` + `assigned_at`.
+- JSONB (`address_json`, `settings`) exige `@JdbcTypeCode(SqlTypes.JSON)`.
+- Starters exigidos no `bootstrap/pom.xml`: `spring-boot-starter-data-jpa`
+  + flyway (`flyway-core`/`spring-boot-flyway`); `ddl-auto=none` + `flyway.locations`
+  cobrindo company e identity.
+
+Checklist ao criar/alterar entidade:
+
+1. Migration nova (amend `ALTER TABLE ... ADD COLUMN IF NOT EXISTS ...` —
+   nunca editar migration aplicada) criada junto com a entidade.
+2. `mvn test -pl bootstrap -Dtest=SchemaAlignmentTest` verde.
+3. Prova por mutação em caso de dúvida: remover a coluna da migration em
+   cópia local → gate deve falhar → restaurar.
+
 ## Comandos Úteis
 
 ```bash
