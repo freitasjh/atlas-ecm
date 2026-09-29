@@ -3,7 +3,7 @@ import BlankLayout from '@/layouts/BlankLayout.vue'
 import DefaultLayout from '@/layouts/DefaultLayout.vue'
 import { createAuthGuard } from '@/router/guards'
 import { useAuthStore } from '@/modules/auth/store/useAuthStore'
-import { isTokenExpired } from '@/modules/auth/service/authService'
+import { decodeCompanyId, isTokenExpired } from '@/modules/auth/service/authService'
 
 const routes: RouteRecordRaw[] = [
   {
@@ -66,6 +66,93 @@ const routes: RouteRecordRaw[] = [
     ],
   },
   {
+    path: '/users',
+    component: DefaultLayout,
+    meta: { requiresTenant: true },
+    children: [
+      {
+        path: '',
+        name: 'users',
+        meta: { requiresTenant: true },
+        component: () => import('@/modules/users/pages/UserListView.vue'),
+      },
+    ],
+  },
+  {
+    path: '/groups',
+    component: DefaultLayout,
+    meta: { requiresTenant: true },
+    children: [
+      {
+        path: '',
+        name: 'groups',
+        meta: { requiresTenant: true },
+        component: () => import('@/modules/groups/pages/GroupListView.vue'),
+      },
+    ],
+  },
+  {
+    path: '/folders',
+    redirect: '/drive',
+  },
+  {
+    path: '/folders/:id',
+    redirect: (to) => `/drive/${String(to.params.id)}`,
+  },
+  {
+    path: '/drive',
+    component: DefaultLayout,
+    meta: { requiresTenant: true },
+    children: [
+      {
+        path: '',
+        name: 'drive',
+        meta: { requiresTenant: true },
+        component: () => import('@/modules/drive/pages/BrowseView.vue'),
+      },
+      {
+        path: ':id',
+        name: 'drive-detail',
+        meta: { requiresTenant: true },
+        props: true,
+        component: () => import('@/modules/drive/pages/BrowseView.vue'),
+      },
+    ],
+  },
+  {
+    path: '/documents',
+    component: DefaultLayout,
+    meta: { requiresTenant: true },
+    children: [
+      {
+        path: '',
+        name: 'documents',
+        meta: { requiresTenant: true },
+        redirect: '/drive',
+      },
+      {
+        path: ':id',
+        name: 'document-detail',
+        meta: { requiresTenant: true },
+        props: true,
+        component: () => import('@/modules/documents/pages/DocumentDetailView.vue'),
+      },
+    ],
+  },
+  {
+    path: '/types',
+    component: DefaultLayout,
+    meta: { requiresTenant: true },
+    children: [
+      {
+        path: '',
+        name: 'types',
+        meta: { requiresTenant: true },
+        component: () => import('@/modules/types/pages/TypesListView.vue'),
+      },
+    ],
+  },
+  {
     path: '/dashboard',
     component: DefaultLayout,
     meta: { requiresTenant: true },
@@ -101,6 +188,7 @@ router.beforeEach(
         needsCompany: auth.needsCompanySelection,
         hasToken: token !== null,
         isPlatformAdmin: auth.isPlatformAdmin,
+        hasCompanyContext: token !== null ? decodeCompanyId(token) !== null : false,
       }
     },
     () => {

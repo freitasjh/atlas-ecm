@@ -5,6 +5,7 @@ import router from '@/router'
 import { i18n } from '@/i18n'
 import { registerAuthHandlers, AUTH_LOCK_RETRY_SECONDS, AUTH_RATE_RETRY_SECONDS } from '@/lib/axios'
 import { useAuthStore } from '@/modules/auth/store/useAuthStore'
+import { usePasswordChangeStore } from '@/modules/users/store/usePasswordChangeStore'
 import { useToast } from '@/composables/useToast'
 import '@/assets/styles/main.css'
 
@@ -36,6 +37,9 @@ registerAuthHandlers({
       i18n.global.t('auth.errors.rateLimitedCountdown', { seconds: seconds || AUTH_RATE_RETRY_SECONDS }),
       'error',
     )
+  },
+  onPasswordChangeRequired: () => {
+    usePasswordChangeStore().require()
   },
 })
 

@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
-import { Building2, ChevronsLeft, ChevronsRight, LayoutDashboard, LogOut, Menu, Moon, Sun, X } from 'lucide-vue-next'
+import { Building2, ChevronsLeft, ChevronsRight, HardDrive, LayoutDashboard, LogOut, Menu, Moon, Sun, Tags, Users, UsersRound, X } from 'lucide-vue-next'
 import { useAuthStore } from '@/modules/auth/store/useAuthStore'
 import { useSessionStore } from '@/modules/auth/store/useSessionStore'
 import { useTheme } from '@/composables/useTheme'
@@ -35,12 +35,23 @@ const navItems = computed(() => {
   if (auth.isPlatformAdmin) {
     items.push({ to: '/companies', label: t('nav.companies'), icon: Building2, name: 'companies' })
   }
+  if (session.hasContext || !auth.isPlatformAdmin) {
+    items.push({ to: '/users', label: t('nav.users'), icon: Users, name: 'users' })
+    items.push({ to: '/groups', label: t('nav.groups'), icon: UsersRound, name: 'groups' })
+    items.push({ to: '/drive', label: t('nav.drive'), icon: HardDrive, name: 'drive' })
+    items.push({ to: '/types', label: t('nav.types'), icon: Tags, name: 'types' })
+  }
   return items
 })
 
 function isActive(name: string): boolean {
   const current = String(route.name ?? '')
   if (name === 'companies') return current === 'companies' || current === 'company-new' || current === 'company-edit'
+  if (name === 'users') return current === 'users'
+  if (name === 'groups') return current === 'groups'
+  if (name === 'documents') return false
+  if (name === 'drive') return current === 'drive' || current === 'drive-detail' || current === 'document-detail' || current === 'folders' || current === 'folder-detail'
+  if (name === 'types') return current === 'types'
   return current === name
 }
 
@@ -153,7 +164,7 @@ async function logout(): Promise<void> {
           <Sun v-else class="h-4 w-4" aria-hidden="true" />
         </button>
       </header>
-      <main class="flex-1 p-4 md:p-6">
+      <main id="main-content" tabindex="-1" class="flex-1 p-4 md:p-6">
         <RouterView />
       </main>
     </div>

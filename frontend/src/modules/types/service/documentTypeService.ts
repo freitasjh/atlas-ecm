@@ -1,0 +1,80 @@
+import { http } from '@/lib/axios'
+import { normalizeTypePage, type DocumentType, type TypeFilter, type TypePage, type TypeSaveInput, type TypeUpdateInput } from '@/modules/types/model/documentType'
+
+export class TypeApiError extends Error {
+  readonly status: number
+  readonly code?: string
+
+  constructor(status: number, message: string, code?: string) {
+    super(message)
+    this.name = 'TypeApiError'
+    this.status = status
+    this.code = code
+  }
+}
+
+interface ErrorResponse {
+  status?: number
+  data?: { message?: string; code?: string }
+}
+
+function toError(error: unknown): TypeApiError {
+  const response = (error as { response?: ErrorResponse }).response
+  return new TypeApiError(response?.status ?? 0, response?.data?.message ?? 'request-failed', response?.data?.code)
+}
+
+function cleanParams<T extends object>(params: T): Record<string, string | number> {
+  const out: Record<string, string | number> = {}
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && value !== '') out[key] = value as string | number
+  }
+  return out
+}
+
+export class TypeService {
+  private readonly endpoint = '/internal/types'
+
+  async filter(params: TypeFilter): Promise<TypePage> {
+    try {
+      const { data } = await http.get<TypePage>(`${this.endpoint}/filter`, { params: cleanParams(params) })
+      return normalizeTypePage(data)
+    } catch (error: unknown) {
+      throw toError(error)
+    }
+  }
+
+  async findById(id: string): Promise<DocumentType> {
+    try {
+      const { data } = await http.get<DocumentType>(`${this.endpoint}/${id}`)
+      return data
+    } catch (error: unknown) {
+      throw toError(error)
+    }
+  }
+
+  async create(input: TypeSaveInput): Promise<DocumentType> {
+    try {
+      const { data } = await http.post<DocumentType>(this.endpoint, input)
+      return data
+    } catch (error: unknown) {
+      throw toError(error)
+    }
+  }
+
+  async update(id: string, input: TypeUpdateInput): Promise<DocumentType> {
+    try {
+      const { data } = await http.put<DocumentType>(`${this.endpoint}/${id}`, input)
+      return data
+    } catch (error: unknown) {
+      throw toError(error)
+    }
+  }
+
+  async remove(id: string, force = false): Promise<void> {
+    try {
+      await http.delete(`${this.endpoint}/${id}`, { params: { force } })
+    } catch (error: unknown) {
+      throw toError(error)
+    }
+  }
+}

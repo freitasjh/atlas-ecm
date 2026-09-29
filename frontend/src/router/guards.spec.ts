@@ -57,6 +57,48 @@ describe('decideNavigation', () => {
   })
 })
 
+describe('decideNavigation global admin (first-access superadmin)', () => {
+  it('global admin without company context on tenant route goes companies', () => {
+    const out = decideNavigation(
+      { path: '/dashboard', meta: { requiresTenant: true }, query: {} },
+      { isAuthenticated: true, needsCompany: false, hasToken: true, isPlatformAdmin: true, hasCompanyContext: false },
+    )
+    expect(out).toEqual({ path: '/companies' })
+  })
+
+  it('admin with company context on tenant route is allowed', () => {
+    const out = decideNavigation(
+      { path: '/dashboard', meta: { requiresTenant: true }, query: {} },
+      { isAuthenticated: true, needsCompany: false, hasToken: true, isPlatformAdmin: true, hasCompanyContext: true },
+    )
+    expect(out).toBeNull()
+  })
+
+  it('legacy session without context flag keeps previous behavior', () => {
+    const out = decideNavigation(
+      { path: '/dashboard', meta: { requiresTenant: true }, query: {} },
+      { isAuthenticated: true, needsCompany: false, hasToken: true, isPlatformAdmin: true },
+    )
+    expect(out).toBeNull()
+  })
+
+  it('global admin reaches companies role-guarded route', () => {
+    const out = decideNavigation(
+      { path: '/companies', meta: { requiresRole: 'PLATFORM_ADMIN' }, query: {} },
+      { isAuthenticated: true, needsCompany: false, hasToken: true, isPlatformAdmin: true, hasCompanyContext: false },
+    )
+    expect(out).toBeNull()
+  })
+
+  it('tenant partial on tenant route still goes select-company', () => {
+    const out = decideNavigation(
+      { path: '/dashboard', meta: { requiresTenant: true }, query: {} },
+      { isAuthenticated: false, needsCompany: true, hasToken: false, isPlatformAdmin: false, hasCompanyContext: false },
+    )
+    expect(out).toEqual({ name: 'login', query: { redirect: '/dashboard' } })
+  })
+})
+
 describe('decideNavigation roles (DEC-03)', () => {
   it('anon to role-guarded route redirects login with redirect query', () => {
     const out = decideNavigation(
@@ -96,5 +138,57 @@ describe('decideNavigation roles (DEC-03)', () => {
       { isAuthenticated: true, needsCompany: false, hasToken: true, isPlatformAdmin: false },
     )
     expect(out).toEqual({ path: '/dashboard' })
+  })
+})
+
+describe('decideNavigation documents/types (FE-03)', () => {
+  it('anon to /documents redirects login with redirect query', () => {
+    const out = decideNavigation(
+      { path: '/documents', meta: { requiresTenant: true }, query: {} },
+      { isAuthenticated: false, needsCompany: false },
+    )
+    expect(out).toEqual({ name: 'login', query: { redirect: '/documents' } })
+  })
+
+  it('anon to /types redirects login with redirect query', () => {
+    const out = decideNavigation(
+      { path: '/types', meta: { requiresTenant: true }, query: {} },
+      { isAuthenticated: false, needsCompany: false },
+    )
+    expect(out).toEqual({ name: 'login', query: { redirect: '/types' } })
+  })
+
+  it('tenant session without company goes select-company for /documents', () => {
+    const out = decideNavigation(
+      { path: '/documents', meta: { requiresTenant: true }, query: {} },
+      { isAuthenticated: true, needsCompany: true },
+    )
+    expect(out).toEqual({ name: 'select-company', query: { redirect: '/documents' } })
+  })
+
+  it('tenant session without company goes select-company for /documents/:id', () => {
+    const out = decideNavigation(
+      { path: '/documents/d1', meta: { requiresTenant: true }, query: {} },
+      { isAuthenticated: true, needsCompany: true },
+    )
+    expect(out).toEqual({ name: 'select-company', query: { redirect: '/documents/d1' } })
+  })
+
+  it('authed tenant with company reaches /documents and /types', () => {
+    for (const path of ['/documents', '/documents/d1', '/types']) {
+      const out = decideNavigation(
+        { path, meta: { requiresTenant: true }, query: {} },
+        { isAuthenticated: true, needsCompany: false, hasToken: true, isPlatformAdmin: false, hasCompanyContext: true },
+      )
+      expect(out).toBeNull()
+    }
+  })
+
+  it('global admin without company context goes companies for /documents', () => {
+    const out = decideNavigation(
+      { path: '/documents', meta: { requiresTenant: true }, query: {} },
+      { isAuthenticated: true, needsCompany: false, hasToken: true, isPlatformAdmin: true, hasCompanyContext: false },
+    )
+    expect(out).toEqual({ path: '/companies' })
   })
 })

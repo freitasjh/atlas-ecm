@@ -1,0 +1,31 @@
+# Atlas ECM - PostgreSQL para desenvolvimento local (subir o app manualmente / H3).
+#
+# Os testes de integração (mvn verify -Pintegration) NÃO usam este compose:
+# eles sobem PostgreSQL 16-alpine via Testcontainers, de forma isolada.
+# Este arquivo serve para rodar `mvn spring-boot:run -pl bootstrap` (defaults de
+# application.properties: jdbc:postgresql://localhost:5432/atlas_ecm, postgres/postgres)
+# e para o harness E2E greenfield (wipe com `down -v`).
+#
+# Uso:
+#   docker compose -f docker/docker-compose-postgresql.yml up -d
+#   docker compose -f docker/docker-compose-postgresql.yml down -v   # wipe do banco
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: atlas-ecm-postgres
+    environment:
+      POSTGRES_DB: atlas_ecm
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - atlas-ecm-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d atlas_ecm"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  atlas-ecm-pgdata:

@@ -5,19 +5,38 @@
 :root {
   --pulse: #f97316;
   --pulse-foreground: #ffffff;
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --border: #e4e4e7;
+  --fg: #09090b;
+  --muted: #71717a;
+  --success: #16a34a;
+  --warning: #d97706;
+  --danger: #dc2626;
 }
 
 .dark {
   color-scheme: dark;
+  --pulse: #fb923c;
+  --pulse-foreground: #431407;
+  --bg: #09090b;
+  --surface: #18181b;
+  --border: #27272a;
+  --fg: #fafafa;
+  --muted: #a1a1aa;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --danger: #f87171;
 }
 
 body {
   font-family: Inter, sans-serif;
-  background-color: #fafafa;
+  background-color: var(--bg);
+  color: var(--fg);
 }
 
 .dark body {
-  background-color: #09090b;
+  background-color: var(--bg);
 }
 
 .font-display {
@@ -32,4 +51,35 @@ body {
 :focus-visible {
   outline: 2px solid var(--pulse);
   outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background-color: var(--pulse);
+  color: var(--pulse-foreground);
+  font-weight: 600;
+  text-decoration: none;
+  transition: top 0.15s ease-out;
+}
+
+.skip-link:focus-visible {
+  top: 1rem;
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

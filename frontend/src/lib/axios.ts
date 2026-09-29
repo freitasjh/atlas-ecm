@@ -24,12 +24,16 @@ export interface AuthInterceptorHandlers {
   onUnauthorized: () => void
   onLocked: (retryAfterSeconds: number) => void
   onRateLimited: (retryAfterSeconds: number) => void
+  onPasswordChangeRequired: () => void
 }
+
+export const PASSWORD_CHANGE_REQUIRED_CODE = 'PASSWORD_CHANGE_REQUIRED'
 
 const authHandlers: AuthInterceptorHandlers = {
   onUnauthorized: () => undefined,
   onLocked: () => undefined,
   onRateLimited: () => undefined,
+  onPasswordChangeRequired: () => undefined,
 }
 
 export function registerAuthHandlers(handlers: Partial<AuthInterceptorHandlers>): void {
@@ -45,11 +49,12 @@ export function parseRetryAfterSeconds(headers: Record<string, unknown>, fallbac
 http.interceptors.response.use(
   (response) => response,
   (error: unknown) => {
-    const response = (error as { response?: { status?: number; headers?: Record<string, unknown> } }).response
+    const response = (error as { response?: { status?: number; headers?: Record<string, unknown>; data?: { code?: string } } }).response
     const status = response?.status
     if (status === 401) authHandlers.onUnauthorized()
     if (status === 423) authHandlers.onLocked(parseRetryAfterSeconds(response?.headers ?? {}, AUTH_LOCK_RETRY_SECONDS))
     if (status === 429) authHandlers.onRateLimited(parseRetryAfterSeconds(response?.headers ?? {}, AUTH_RATE_RETRY_SECONDS))
+    if (status === 403 && response?.data?.code === PASSWORD_CHANGE_REQUIRED_CODE) authHandlers.onPasswordChangeRequired()
     return Promise.reject(error)
   },
 )

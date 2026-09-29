@@ -1,7 +1,7 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { CompanyService } from '@/modules/company/service/companyService'
-import { emptyPage, type Company, type CompanyFilterParams, type CompanyPage } from '@/modules/company/model/company'
+import { emptyPage, type Company, type CompanyFilterParams, type CompanyPage, type CompanyStatus } from '@/modules/company/model/company'
 
 export const useCompanyStore = defineStore('company', () => {
   const page = ref<CompanyPage>(emptyPage())
@@ -42,5 +42,20 @@ export const useCompanyStore = defineStore('company', () => {
     error.value = null
   }
 
-  return { page, current, isLoading, error, lastFilter, fetchPage, loadById, clearCurrent }
+  async function patchCompanyStatus(id: string, status: CompanyStatus): Promise<Company | null> {
+    isLoading.value = true
+    error.value = null
+    try {
+      const updated = await service.patchStatus(id, status)
+      await fetchPage(lastFilter.value)
+      return updated
+    } catch (err: unknown) {
+      error.value = err instanceof Error ? err.message : 'request-failed'
+      return null
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  return { page, current, isLoading, error, lastFilter, fetchPage, loadById, clearCurrent, patchCompanyStatus }
 })

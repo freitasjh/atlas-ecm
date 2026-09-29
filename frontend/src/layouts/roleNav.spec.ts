@@ -104,6 +104,22 @@ describe('roles (DEC-03/DEC-06)', () => {
     expect(router.currentRoute.value.name).toBe('login')
   })
 
+  it('sidebar hides documents list link and keeps technical detail reachable', async () => {
+    const i18n = createI18n({ legacy: false, locale: 'pt-BR', fallbackLocale: 'pt-BR', messages: { 'pt-BR': ptBR } })
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const auth = useAuthStore()
+    auth.accessToken = jwt(['COMPANY_ADMIN'])
+    auth.roles = ['COMPANY_ADMIN']
+    auth.status = 'authenticated'
+    const router = buildRouter()
+    await router.push('/dashboard')
+    await router.isReady()
+    const wrapper = mount(DefaultLayout, { global: { plugins: [i18n, pinia, router] } })
+    expect(wrapper.find('a[href="/documents"]').exists()).toBe(false)
+    expect(wrapper.find('a[href="/drive"]').exists()).toBe(true)
+  })
+
   it('mobile drawer toggles via hamburger with touch target and overlay', async () => {
     const i18n = createI18n({ legacy: false, locale: 'pt-BR', fallbackLocale: 'pt-BR', messages: { 'pt-BR': ptBR } })
     const pinia = createPinia()

@@ -13,11 +13,38 @@ export class AuthApiError extends Error {
   }
 }
 
+export interface CompanyOption {
+  id: string
+  tradeName?: string | null
+  slug?: string | null
+  status?: string | null
+}
+
 export class TenantRequiredError extends AuthApiError {
-  constructor(message = 'Multiple tenants available, companyId required') {
+  readonly companies: CompanyOption[]
+
+  constructor(message = 'Multiple tenants available, companyId required', companies: CompanyOption[] = []) {
     super(300, message)
     this.name = 'TenantRequiredError'
+    this.companies = companies
   }
+}
+
+function parseCompanies(data: unknown): CompanyOption[] {
+  const raw = (data as { companies?: unknown } | null | undefined)?.companies
+  if (!Array.isArray(raw)) return []
+  const options: CompanyOption[] = []
+  for (const item of raw) {
+    if (typeof item !== 'object' || item === null) continue
+    const record = item as Record<string, unknown>
+    if (typeof record.id !== 'string' || record.id.trim().length === 0) continue
+    const option: CompanyOption = { id: record.id }
+    if (typeof record.tradeName === 'string') option.tradeName = record.tradeName
+    if (typeof record.slug === 'string') option.slug = record.slug
+    if (typeof record.status === 'string') option.status = record.status
+    options.push(option)
+  }
+  return options
 }
 
 interface JwtPayload {
@@ -80,9 +107,9 @@ export class AuthService {
       })
       return data
     } catch (error: unknown) {
-      const response = (error as { response?: { status?: number; data?: { message?: string }; headers?: Record<string, unknown> } }).response
+      const response = (error as { response?: { status?: number; data?: { message?: string; companies?: unknown }; headers?: Record<string, unknown> } }).response
       const status = response?.status ?? 0
-      if (status === 300) throw new TenantRequiredError(response?.data?.message)
+      if (status === 300) throw new TenantRequiredError(response?.data?.message, parseCompanies(response?.data))
       if (status === 423) throw new AuthApiError(423, response?.data?.message ?? 'locked', retryAfterFrom(response?.headers, AUTH_LOCK_RETRY_SECONDS))
       if (status === 429) throw new AuthApiError(429, response?.data?.message ?? 'rate-limited', retryAfterFrom(response?.headers, AUTH_RATE_RETRY_SECONDS))
       throw new AuthApiError(status, response?.data?.message ?? 'request-failed')

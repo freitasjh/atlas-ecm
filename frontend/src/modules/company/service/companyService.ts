@@ -1,5 +1,5 @@
 import { http } from '@/lib/axios'
-import type { Company, CompanyFilterParams, CompanyPage } from '@/modules/company/model/company'
+import type { Company, CompanyFilterParams, CompanyPage, CompanyStatus } from '@/modules/company/model/company'
 import type { CompanySaveDTO } from '@/modules/auth/model/dtos'
 
 export class CompanyApiError extends Error {
@@ -56,6 +56,16 @@ export class CompanyService {
   async update(id: string, payload: CompanySaveDTO): Promise<Company> {
     try {
       const { data } = await http.put<Company>(`${this.endpoint}/${id}`, payload)
+      return data
+    } catch (error: unknown) {
+      const response = (error as { response?: { status?: number; data?: { message?: string } } }).response
+      throw new CompanyApiError(response?.status ?? 0, response?.data?.message ?? 'request-failed')
+    }
+  }
+
+  async patchStatus(id: string, status: CompanyStatus): Promise<Company> {
+    try {
+      const { data } = await http.patch<Company>(`${this.endpoint}/${id}/status`, { status })
       return data
     } catch (error: unknown) {
       const response = (error as { response?: { status?: number; data?: { message?: string } } }).response

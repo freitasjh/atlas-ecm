@@ -83,4 +83,21 @@ describe('LoginView', () => {
     await toggle.trigger('click')
     expect(document.documentElement.classList.contains('dark')).toBe(false)
   })
+
+  it('global admin authenticated lands directly on companies', async () => {
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const i18n = createI18n({ legacy: false, locale: 'pt-BR', fallbackLocale: 'pt-BR', messages: { 'pt-BR': ptBR } })
+    const auth = useAuthStore()
+    auth.roles = ['PLATFORM_ADMIN']
+    vi.spyOn(auth, 'login').mockResolvedValueOnce({ type: 'authenticated' } as never)
+    const router = buildRouter()
+    const wrapper = mount(LoginView, { global: { plugins: [i18n, pinia, router] } })
+    await wrapper.find('input[type="email"]').setValue('admin@atlas.local')
+    await wrapper.find('input[type="password"]').setValue('secret12345')
+    await wrapper.find('form').trigger('submit.prevent')
+    await router.isReady()
+    await wrapper.vm.$nextTick()
+    expect(router.currentRoute.value.path).toBe('/companies')
+  })
 })

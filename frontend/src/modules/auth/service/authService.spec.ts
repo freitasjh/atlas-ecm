@@ -57,7 +57,42 @@ describe('AuthService.login', () => {
   it('throws TenantRequiredError on 300', async () => {
     vi.spyOn(http, 'post').mockRejectedValueOnce({ response: { status: 300, data: { message: 'Multiple tenants', status: 300 } } })
     const svc = new AuthService()
-    await expect(svc.login({ email: 'a@b.com', password: 'secret12345' })).rejects.toBeInstanceOf(TenantRequiredError)
+    const err = (await svc.login({ email: 'a@b.com', password: 'secret12345' }).catch((e: unknown) => e)) as TenantRequiredError
+    expect(err).toBeInstanceOf(TenantRequiredError)
+    expect(err.companies).toEqual([])
+  })
+
+  it('parses companies[] from 300 payload', async () => {
+    vi.spyOn(http, 'post').mockRejectedValueOnce({
+      response: {
+        status: 300,
+        data: {
+          message: 'Multiple tenants',
+          status: 300,
+          companies: [
+            { id: 'c1', tradeName: 'Atlas', slug: 'atlas', status: 'ACTIVE' },
+            { id: 'c2', tradeName: 'Beta', slug: 'beta', status: 'ACTIVE' },
+          ],
+        },
+      },
+    })
+    const svc = new AuthService()
+    const err = (await svc.login({ email: 'a@b.com', password: 'secret12345' }).catch((e: unknown) => e)) as TenantRequiredError
+    expect(err).toBeInstanceOf(TenantRequiredError)
+    expect(err.companies).toHaveLength(2)
+    expect(err.companies[0]).toMatchObject({ id: 'c1', tradeName: 'Atlas', slug: 'atlas', status: 'ACTIVE' })
+  })
+
+  it('drops malformed company entries from 300 payload', async () => {
+    vi.spyOn(http, 'post').mockRejectedValueOnce({
+      response: {
+        status: 300,
+        data: { message: 'Multiple tenants', status: 300, companies: [{ id: '' }, null, { tradeName: 'NoId' }, { id: 'c9' }] },
+      },
+    })
+    const svc = new AuthService()
+    const err = (await svc.login({ email: 'a@b.com', password: 'secret12345' }).catch((e: unknown) => e)) as TenantRequiredError
+    expect(err.companies).toEqual([{ id: 'c9' }])
   })
 
   it('maps 401 to generic invalid-credentials error', async () => {

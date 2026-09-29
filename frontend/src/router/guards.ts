@@ -12,6 +12,8 @@ export interface GuardSession {
   expired?: boolean
   hasToken?: boolean
   isPlatformAdmin?: boolean
+  /** False when the JWT carries no company_id (global PLATFORM_ADMIN login). Undefined = unknown (legacy callers). */
+  hasCompanyContext?: boolean
 }
 
 export type GuardDecision =
@@ -48,6 +50,9 @@ export function decideNavigation(to: GuardRoute, session: GuardSession): GuardDe
   if (to.path === '/select-company') return null
   if (!session.isAuthenticated) {
     return { name: 'login', query: { redirect } }
+  }
+  if (to.meta.requiresTenant && session.isPlatformAdmin && session.hasCompanyContext === false) {
+    return { path: '/companies' }
   }
   if (to.meta.requiresTenant && session.needsCompany) {
     return { name: 'select-company', query: { redirect } }
