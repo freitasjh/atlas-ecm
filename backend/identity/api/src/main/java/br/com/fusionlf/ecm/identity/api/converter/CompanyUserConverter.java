@@ -25,6 +25,7 @@ public final class CompanyUserConverter {
         target.setCompanyId(source.getCompanyId());
         target.setUserId(source.getUserId());
         target.setStatus(source.getStatus());
+        target.setMustChangePassword(source.isMustChangePassword());
         target.setInviteTokenHash(source.getInviteTokenHash());
         target.setInviteExpiresAt(source.getInviteExpiresAt());
         target.setBlockedAt(source.getBlockedAt());

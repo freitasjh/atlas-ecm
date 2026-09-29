@@ -27,6 +27,11 @@
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>
             <scope>compile</scope>
         </dependency>
@@ -99,6 +104,21 @@
         </dependency>
         <dependency>
             <groupId>br.com.fusionlf.atlas.ecm</groupId>
+            <artifactId>atlas-ecm-organization-api</artifactId>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>br.com.fusionlf.atlas.ecm</groupId>
+            <artifactId>atlas-ecm-organization-dbupdate</artifactId>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>br.com.fusionlf.atlas.ecm</groupId>
+            <artifactId>atlas-ecm-organization-impl</artifactId>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>br.com.fusionlf.atlas.ecm</groupId>
             <artifactId>atlas-ecm-company-impl</artifactId>
             <scope>compile</scope>
         </dependency>
@@ -115,6 +135,51 @@
         <dependency>
             <groupId>br.com.fusionlf.atlas.ecm</groupId>
             <artifactId>atlas-ecm-identity-web-internal</artifactId>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>br.com.fusionlf.atlas.ecm</groupId>
+            <artifactId>atlas-ecm-organization-web-internal</artifactId>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>br.com.fusionlf.atlas.ecm</groupId>
+            <artifactId>atlas-ecm-metadata-api</artifactId>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>br.com.fusionlf.atlas.ecm</groupId>
+            <artifactId>atlas-ecm-metadata-dbupdate</artifactId>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>br.com.fusionlf.atlas.ecm</groupId>
+            <artifactId>atlas-ecm-metadata-impl</artifactId>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>br.com.fusionlf.atlas.ecm</groupId>
+            <artifactId>atlas-ecm-metadata-web-internal</artifactId>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>br.com.fusionlf.atlas.ecm</groupId>
+            <artifactId>atlas-ecm-document-api</artifactId>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>br.com.fusionlf.atlas.ecm</groupId>
+            <artifactId>atlas-ecm-document-dbupdate</artifactId>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>br.com.fusionlf.atlas.ecm</groupId>
+            <artifactId>atlas-ecm-document-impl</artifactId>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>br.com.fusionlf.atlas.ecm</groupId>
+            <artifactId>atlas-ecm-document-web-internal</artifactId>
             <scope>compile</scope>
         </dependency>
         <dependency>
@@ -142,6 +207,26 @@
             <artifactId>atlas-ecm-registration-web</artifactId>
             <scope>compile</scope>
         </dependency>
+        <dependency>
+            <groupId>br.com.fusionlf.atlas.ecm</groupId>
+            <artifactId>atlas-ecm-access-control-api</artifactId>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>br.com.fusionlf.atlas.ecm</groupId>
+            <artifactId>atlas-ecm-access-control-impl</artifactId>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>br.com.fusionlf.atlas.ecm</groupId>
+            <artifactId>atlas-ecm-access-control-dbupdate</artifactId>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>br.com.fusionlf.atlas.ecm</groupId>
+            <artifactId>atlas-ecm-access-control-web-internal</artifactId>
+            <scope>compile</scope>
+        </dependency>
 
         <!-- Dependencias de Teste -->
         <dependency>
@@ -159,18 +244,71 @@
             <artifactId>spring-security-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>postgresql</artifactId>
+            <version>${testcontainers.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${testcontainers.version}</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
+        <!--
+          B8.1-fix (Y-2): the sequential-execution precondition is DECLARED here instead of being an
+          invisible accident of the plugin defaults.
+
+          DeniedResponseProjectionIT#whenAuditInfrastructureFails_then503ProjectsNothingSensitive and
+          ...#whenDeniedOperationsFail_thenLogsCarryNoPiiSecretSqlOrStackTrace inject a REAL audit
+          infrastructure failure with DDL against the shared integration database:
+
+              ALTER TABLE acl_audit_event RENAME TO acl_audit_event_denied_projection;
+
+          That is the only way to exercise the genuine fail-closed branch of the audit write, so it
+          is kept - but it is globally visible DDL. With forkCount > 1, with reuseForks = false, or
+          with junit.jupiter.execution.parallel.* enabled, the table disappears for every
+          concurrently running audit write and the suite fails for reasons that have nothing to do
+          with the code under test. Concretely:
+
+            * forkCount 1 + reuseForks true  -> ONE JVM, one Spring context, one database; ITs run
+              one after another, so the rename is scoped to the test that performs it.
+            * forkCount > 1                  -> several JVMs share nothing but the Testcontainers
+              PostgreSQL, so the rename of one JVM is visible to all of them.
+            * reuseForks false               -> a fresh context per class, still sequential, but
+              every DDL round-trip is paid again; kept true to reuse the container and the context.
+
+          If parallel execution is ever wanted, the fault injection must move to a dedicated
+          container (or be replaced by a mocked audit port) BEFORE flipping forkCount/parallel - not
+          after. See the RISK note in DeniedResponseProjectionIT.
+        -->
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
-                    <includes>
-                        <include>**/*Test*.java</include>
-                        <include>**/*IT.java</include>
-                    </includes>
+                    <forkCount>1</forkCount>
+                    <reuseForks>true</reuseForks>
+                    <systemPropertyVariables>
+                        <junit.jupiter.execution.parallel.enabled>false</junit.jupiter.execution.parallel.enabled>
+                        <junit.jupiter.execution.parallel.mode.default>same_thread</junit.jupiter.execution.parallel.mode.default>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <configuration>
+                    <forkCount>1</forkCount>
+                    <reuseForks>true</reuseForks>
+                    <systemPropertyVariables>
+                        <junit.jupiter.execution.parallel.enabled>false</junit.jupiter.execution.parallel.enabled>
+                        <junit.jupiter.execution.parallel.mode.default>same_thread</junit.jupiter.execution.parallel.mode.default>
+                    </systemPropertyVariables>
                 </configuration>
             </plugin>
         </plugins>

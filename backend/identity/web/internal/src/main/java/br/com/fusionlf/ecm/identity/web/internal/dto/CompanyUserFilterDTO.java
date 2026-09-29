@@ -1,7 +1,9 @@
 package br.com.fusionlf.ecm.identity.web.internal.dto;
 
 import br.com.fusionlf.ecm.identity.api.domain.CompanyUserStatus;
-import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -14,13 +16,15 @@ public class CompanyUserFilterDTO implements Serializable {
 
     private UUID companyId;
 
+    @Size(max = 255, message = "search max 255")
     private String search;
 
     private CompanyUserStatus status;
 
-    @Max(value = 100, message = "size max 100")
+    @Positive(message = "size min 1")
     private Integer size;
 
+    @PositiveOrZero(message = "page min 0")
     private Integer page;
 
     public CompanyUserFilterDTO() {

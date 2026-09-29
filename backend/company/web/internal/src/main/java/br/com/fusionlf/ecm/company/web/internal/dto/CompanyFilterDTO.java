@@ -32,6 +32,8 @@ public class CompanyFilterDTO implements Serializable {
     @Size(max = 64, message = "state max 64")
     private String state;
 
+    private boolean includeInternal = false;
+
     @Min(value = 0, message = "page min 0")
     private Integer page = 0;
 
@@ -97,6 +99,18 @@ public class CompanyFilterDTO implements Serializable {
 
     public void setState(String state) {
         this.state = state;
+    }
+
+    /**
+     * Opt-in to include the internal platform company (slug atlas-platform).
+     * Default false. Also accepted as ?includeInternal query param.
+     */
+    public boolean isIncludeInternal() {
+        return includeInternal;
+    }
+
+    public void setIncludeInternal(boolean includeInternal) {
+        this.includeInternal = includeInternal;
     }
 
     public Integer getPage() {

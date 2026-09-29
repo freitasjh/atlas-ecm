@@ -15,13 +15,21 @@
 
 	<modules>
 		<module>dependencies</module>
-        <module>bootstrap</module>
         <module>commons</module>
         <module>identity</module>
         <module>company</module>
+        <module>organization</module>
+        <module>metadata</module>
+        <module>document</module>
+        <module>access-control</module>
         <module>security</module>
         <module>registration</module>
+        <module>bootstrap</module>
     </modules>
+
+    <properties>
+        <integration.test.skip>true</integration.test.skip>
+    </properties>
 
     <build>
         <plugins>
@@ -50,6 +58,7 @@
                     </execution>
                 </executions>
             </plugin>
+            <!-- Unit tests only: Surefire runs *Test*.java and never needs Docker. -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
@@ -57,29 +66,36 @@
                     <includes>
                         <include>**/*Test*.java</include>
                     </includes>
+                    <excludes>
+                        <exclude>**/*IT.java</exclude>
+                    </excludes>
                 </configuration>
             </plugin>
         </plugins>
     </build>
     <profiles>
+        <!--
+          Integration profile (real gate): Failsafe runs **/*IT.java against
+          Testcontainers PostgreSQL. Enable with -Pintegration.
+            - unit (no Docker):  mvn test
+            - IT   (Docker):     mvn verify -pl bootstrap -Pintegration
+            - full suite:        mvn clean install -Dintegration.test.skip=false -Pintegration
+        -->
         <profile>
             <id>integration</id>
+            <properties>
+                <integration.test.skip>false</integration.test.skip>
+            </properties>
             <build>
                 <plugins>
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-surefire-plugin</artifactId>
-                        <configuration>
-                            <skip>true</skip>
-                        </configuration>
-                    </plugin>
-                    <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-failsafe-plugin</artifactId>
                         <configuration>
-                            <excludes>
-                                <exclude>**/*IT.java</exclude>
-                            </excludes>
+                            <skipITs>${integration.test.skip}</skipITs>
+                            <includes>
+                                <include>**/*IT.java</include>
+                            </includes>
                         </configuration>
                         <executions>
                             <execution>
@@ -88,11 +104,6 @@
                                     <goal>integration-test</goal>
                                     <goal>verify</goal>
                                 </goals>
-                                <configuration>
-                                    <includes>
-                                        <include>**/IntegrationSuite.java</include>
-                                    </includes>
-                                </configuration>
                             </execution>
                         </executions>
                     </plugin>

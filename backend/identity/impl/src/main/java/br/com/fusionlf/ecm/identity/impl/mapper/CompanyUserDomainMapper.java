@@ -21,6 +21,7 @@ public final class CompanyUserDomainMapper {
         domain.setCompanyId(entity.getCompanyId());
         domain.setUserId(entity.getUserId());
         domain.setStatus(entity.getStatus());
+        domain.setMustChangePassword(entity.isMustChangePassword());
         domain.setInviteTokenHash(entity.getInviteTokenHash());
         domain.setInviteExpiresAt(entity.getInviteExpiresAt());
         domain.setBlockedAt(entity.getBlockedAt());
@@ -39,6 +40,7 @@ public final class CompanyUserDomainMapper {
         entity.setCompanyId(domain.getCompanyId());
         entity.setUserId(domain.getUserId());
         entity.setStatus(domain.getStatus());
+        entity.setMustChangePassword(domain.isMustChangePassword());
         entity.setInviteTokenHash(domain.getInviteTokenHash());
         entity.setInviteExpiresAt(domain.getInviteExpiresAt());
         entity.setBlockedAt(domain.getBlockedAt());
@@ -53,6 +55,7 @@ public final class CompanyUserDomainMapper {
             return;
         }
         entity.setStatus(domain.getStatus());
+        entity.setMustChangePassword(domain.isMustChangePassword());
         entity.setInviteTokenHash(domain.getInviteTokenHash());
         entity.setInviteExpiresAt(domain.getInviteExpiresAt());
         entity.setBlockedAt(domain.getBlockedAt());

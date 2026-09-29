@@ -29,6 +29,11 @@
     </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-actuator</artifactId>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-security</artifactId>
       <scope>compile</scope>
     </dependency>
@@ -99,6 +104,21 @@
     </dependency>
     <dependency>
       <groupId>br.com.fusionlf.atlas.ecm</groupId>
+      <artifactId>atlas-ecm-organization-api</artifactId>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
+      <groupId>br.com.fusionlf.atlas.ecm</groupId>
+      <artifactId>atlas-ecm-organization-dbupdate</artifactId>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
+      <groupId>br.com.fusionlf.atlas.ecm</groupId>
+      <artifactId>atlas-ecm-organization-impl</artifactId>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
+      <groupId>br.com.fusionlf.atlas.ecm</groupId>
       <artifactId>atlas-ecm-company-impl</artifactId>
       <scope>compile</scope>
     </dependency>
@@ -115,6 +135,51 @@
     <dependency>
       <groupId>br.com.fusionlf.atlas.ecm</groupId>
       <artifactId>atlas-ecm-identity-web-internal</artifactId>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
+      <groupId>br.com.fusionlf.atlas.ecm</groupId>
+      <artifactId>atlas-ecm-organization-web-internal</artifactId>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
+      <groupId>br.com.fusionlf.atlas.ecm</groupId>
+      <artifactId>atlas-ecm-metadata-api</artifactId>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
+      <groupId>br.com.fusionlf.atlas.ecm</groupId>
+      <artifactId>atlas-ecm-metadata-dbupdate</artifactId>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
+      <groupId>br.com.fusionlf.atlas.ecm</groupId>
+      <artifactId>atlas-ecm-metadata-impl</artifactId>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
+      <groupId>br.com.fusionlf.atlas.ecm</groupId>
+      <artifactId>atlas-ecm-metadata-web-internal</artifactId>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
+      <groupId>br.com.fusionlf.atlas.ecm</groupId>
+      <artifactId>atlas-ecm-document-api</artifactId>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
+      <groupId>br.com.fusionlf.atlas.ecm</groupId>
+      <artifactId>atlas-ecm-document-dbupdate</artifactId>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
+      <groupId>br.com.fusionlf.atlas.ecm</groupId>
+      <artifactId>atlas-ecm-document-impl</artifactId>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
+      <groupId>br.com.fusionlf.atlas.ecm</groupId>
+      <artifactId>atlas-ecm-document-web-internal</artifactId>
       <scope>compile</scope>
     </dependency>
     <dependency>
@@ -143,6 +208,26 @@
       <scope>compile</scope>
     </dependency>
     <dependency>
+      <groupId>br.com.fusionlf.atlas.ecm</groupId>
+      <artifactId>atlas-ecm-access-control-api</artifactId>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
+      <groupId>br.com.fusionlf.atlas.ecm</groupId>
+      <artifactId>atlas-ecm-access-control-impl</artifactId>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
+      <groupId>br.com.fusionlf.atlas.ecm</groupId>
+      <artifactId>atlas-ecm-access-control-dbupdate</artifactId>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
+      <groupId>br.com.fusionlf.atlas.ecm</groupId>
+      <artifactId>atlas-ecm-access-control-web-internal</artifactId>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-test</artifactId>
       <scope>test</scope>
@@ -157,16 +242,41 @@
       <artifactId>spring-security-test</artifactId>
       <scope>test</scope>
     </dependency>
+    <dependency>
+      <groupId>org.testcontainers</groupId>
+      <artifactId>postgresql</artifactId>
+      <version>${testcontainers.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.testcontainers</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${testcontainers.version}</version>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
   <build>
     <plugins>
       <plugin>
         <artifactId>maven-surefire-plugin</artifactId>
         <configuration>
-          <includes>
-            <include>**/*Test*.java</include>
-            <include>**/*IT.java</include>
-          </includes>
+          <forkCount>1</forkCount>
+          <reuseForks>true</reuseForks>
+          <systemPropertyVariables>
+            <junit.jupiter.execution.parallel.enabled>false</junit.jupiter.execution.parallel.enabled>
+            <junit.jupiter.execution.parallel.mode.default>same_thread</junit.jupiter.execution.parallel.mode.default>
+          </systemPropertyVariables>
+        </configuration>
+      </plugin>
+      <plugin>
+        <artifactId>maven-failsafe-plugin</artifactId>
+        <configuration>
+          <forkCount>1</forkCount>
+          <reuseForks>true</reuseForks>
+          <systemPropertyVariables>
+            <junit.jupiter.execution.parallel.enabled>false</junit.jupiter.execution.parallel.enabled>
+            <junit.jupiter.execution.parallel.mode.default>same_thread</junit.jupiter.execution.parallel.mode.default>
+          </systemPropertyVariables>
         </configuration>
       </plugin>
     </plugins>

@@ -45,6 +45,71 @@ class CompanyContextFilterTest {
     }
 
     @Test
+    void whenJwtPrincipalWithCompanyUserId_thenContextPopulatedFromToken() throws Exception {
+        UUID companyId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        UUID companyUserId = UUID.randomUUID();
+        StubJwtPrincipal principal = new StubJwtPrincipal(
+                userId.toString(), companyId.toString(), companyUserId.toString(), List.of("COMPANY_ADMIN"));
+        TestingAuthenticationToken auth = new TestingAuthenticationToken(principal, null, "COMPANY_ADMIN");
+        auth.setAuthenticated(true);
+        SecurityContextHolder.getContext().setAuthentication(auth);
+
+        CapturingChain chain = new CapturingChain();
+
+        filter.doFilter(new MockHttpServletRequest(), new MockHttpServletResponse(), chain);
+
+        assertThat(chain.seenCompanyId).isEqualTo(companyId);
+        assertThat(chain.seenUserId).isEqualTo(userId);
+        assertThat(chain.seenCompanyUserId).isEqualTo(companyUserId);
+        assertThat(chain.seenRoles).contains("COMPANY_ADMIN");
+        assertThat(CompanyContext.getCurrentCompanyUserId()).isNull();
+    }
+
+    @Test
+    void whenRequestWithoutCompanyUserId_thenGetterNullWithoutNpe() throws Exception {
+        StubJwtPrincipal principal = new StubJwtPrincipal(
+                UUID.randomUUID().toString(), UUID.randomUUID().toString(), List.of());
+        TestingAuthenticationToken auth = new TestingAuthenticationToken(principal, null);
+        auth.setAuthenticated(true);
+        SecurityContextHolder.getContext().setAuthentication(auth);
+
+        CapturingChain chain = new CapturingChain();
+
+        filter.doFilter(new MockHttpServletRequest(), new MockHttpServletResponse(), chain);
+
+        assertThat(chain.seenCompanyUserId).isNull();
+    }
+
+    @Test
+    void whenTwoRequestsDifferentTenantsSameThread_thenNoResidue() throws Exception {
+        UUID firstCompanyUserId = UUID.randomUUID();
+        StubJwtPrincipal first = new StubJwtPrincipal(UUID.randomUUID().toString(),
+                UUID.randomUUID().toString(), firstCompanyUserId.toString(), List.of("COMPANY_ADMIN"));
+        TestingAuthenticationToken firstAuth = new TestingAuthenticationToken(first, null, "COMPANY_ADMIN");
+        firstAuth.setAuthenticated(true);
+        SecurityContextHolder.getContext().setAuthentication(firstAuth);
+
+        CapturingChain firstChain = new CapturingChain();
+        filter.doFilter(new MockHttpServletRequest(), new MockHttpServletResponse(), firstChain);
+        assertThat(firstChain.seenCompanyUserId).isEqualTo(firstCompanyUserId);
+        assertThat(CompanyContext.getCurrentCompanyUserId()).isNull();
+
+        StubJwtPrincipal second = new StubJwtPrincipal(UUID.randomUUID().toString(),
+                UUID.randomUUID().toString(), List.of());
+        TestingAuthenticationToken secondAuth = new TestingAuthenticationToken(second, null);
+        secondAuth.setAuthenticated(true);
+        SecurityContextHolder.getContext().setAuthentication(secondAuth);
+
+        CapturingChain secondChain = new CapturingChain();
+        filter.doFilter(new MockHttpServletRequest(), new MockHttpServletResponse(), secondChain);
+
+        assertThat(secondChain.seenCompanyUserId).isNull();
+        assertThat(CompanyContext.getCurrentCompanyUserId()).isNull();
+        assertThat(CompanyContext.getCurrentCompanyId()).isNull();
+    }
+
+    @Test
     void whenHeaderPresent_thenHeaderIgnoredAndTokenWins() throws Exception {
         UUID tokenCompany = UUID.randomUUID();
         UUID headerCompany = UUID.randomUUID();
@@ -94,12 +159,14 @@ class CompanyContextFilterTest {
     static class CapturingChain implements FilterChain {
         UUID seenCompanyId;
         UUID seenUserId;
+        UUID seenCompanyUserId;
         List<String> seenRoles;
 
         @Override
         public void doFilter(jakarta.servlet.ServletRequest request, jakarta.servlet.ServletResponse response) {
             seenCompanyId = CompanyContext.getCurrentCompanyId();
             seenUserId = CompanyContext.getCurrentUserId();
+            seenCompanyUserId = CompanyContext.getCurrentCompanyUserId();
             seenRoles = CompanyContext.getCurrentRoles();
         }
     }
@@ -127,11 +194,17 @@ class CompanyContextFilterTest {
     static class StubJwtPrincipal {
         private final String subject;
         private final String companyId;
+        private final String companyUserId;
         private final List<String> roles;
 
         StubJwtPrincipal(String subject, String companyId, List<String> roles) {
+            this(subject, companyId, null, roles);
+        }
+
+        StubJwtPrincipal(String subject, String companyId, String companyUserId, List<String> roles) {
             this.subject = subject;
             this.companyId = companyId;
+            this.companyUserId = companyUserId;
             this.roles = roles;
         }
 
@@ -139,6 +212,7 @@ class CompanyContextFilterTest {
         public StubClaim getClaim(String name) {
             return switch (name) {
                 case "company_id", "companyId" -> new StubClaim(companyId);
+                case "company_user_id", "companyUserId" -> new StubClaim(companyUserId);
                 case "roles" -> new StubClaim(roles);
                 default -> new StubClaim(null);
             };

@@ -10,6 +10,7 @@ import br.com.fusionlf.ecm.company.api.exception.CompanyAccessDeniedException;
 import br.com.fusionlf.ecm.company.api.exception.CompanyAlreadyExistsException;
 import br.com.fusionlf.ecm.company.api.exception.CompanyImmutableFieldException;
 import br.com.fusionlf.ecm.company.api.service.CompanyService;
+import br.com.fusionlf.ecm.company.api.service.TenantRootProvisioner;
 import br.com.fusionlf.ecm.company.api.util.SlugUtils;
 import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
 import br.com.fusionlf.ecm.company.impl.entity.CompanyEntity;
@@ -43,10 +44,14 @@ public class CompanyServiceImpl implements CompanyService {
 
     private final CompanyRepository repository;
     private final CompanyCreateRateLimiter rateLimiter;
+    private final TenantRootProvisioner rootProvisioner;
 
-    public CompanyServiceImpl(CompanyRepository repository, CompanyCreateRateLimiter rateLimiter) {
+    public CompanyServiceImpl(CompanyRepository repository,
+                              CompanyCreateRateLimiter rateLimiter,
+                              TenantRootProvisioner rootProvisioner) {
         this.repository = Objects.requireNonNull(repository, "repository must not be null");
         this.rateLimiter = Objects.requireNonNull(rateLimiter, "rateLimiter must not be null");
+        this.rootProvisioner = Objects.requireNonNull(rootProvisioner, "rootProvisioner must not be null");
     }
 
     @Override
@@ -96,6 +101,16 @@ public class CompanyServiceImpl implements CompanyService {
 
             CompanyEntity entity = CompanyDomainMapper.getInstance().toEntity(company);
             CompanyEntity saved = repository.save(entity);
+
+            // BE-04 (bug acl-seed-tenant-no-root): the tenant root is provisioned in the
+            // SAME transaction as the company row, so a tenant can never be persisted
+            // without a root (which used to make the Drive answer 503 ROOT_REPAIR_REQUIRED
+            // forever). Fail-closed: a provisioning failure propagates and rolls the
+            // company back. No ACL grant here -- RootGrantSeeder owns grants, and a brand
+            // new tenant has no subject to grant to yet.
+            rootProvisioner.provisionRoot(saved.getId());
+
+            logger.info("Company created companyId={} rootProvisioned=true", saved.getId());
             return CompanyDomainMapper.getInstance().toDomain(saved);
         } catch (BaseException e) {
             throw e;
@@ -130,6 +145,12 @@ public class CompanyServiceImpl implements CompanyService {
             company.setSlug(existing.getSlug());
             if (existing.getDocument() != null && company.getDocument() == null) {
                 company.setDocument(br.com.fusionlf.ecm.commons.api.vo.Document.of(existing.getDocument()));
+            }
+            if (company.getStatus() == null) {
+                company.setStatus(existing.getStatus());
+            }
+            if (company.getType() == null) {
+                company.setType(existing.getType());
             }
 
             CompanyEntity entity = CompanyDomainMapper.getInstance().toEntity(company);

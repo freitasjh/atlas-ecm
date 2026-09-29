@@ -6,11 +6,23 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 @Repository
 public class UserRepository extends AbstractRepository<UserEntity, UUID> {
+
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public List<UserEntity> findByIds(List<UUID> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return entityManager.createQuery(
+                        "SELECT u FROM UserEntity u WHERE u.id IN :ids", UserEntity.class)
+                .setParameter("ids", ids)
+                .getResultList();
+    }
 
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     public boolean existsByEmailLower(String email) {

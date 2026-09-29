@@ -1,10 +1,12 @@
 package br.com.fusionlf.ecm.identity.web.internal.mapper;
 
 import br.com.fusionlf.ecm.commons.api.vo.Email;
+import br.com.fusionlf.ecm.identity.api.domain.CurrentUser;
 import br.com.fusionlf.ecm.identity.api.domain.LoginToken;
 import br.com.fusionlf.ecm.identity.api.domain.User;
 import br.com.fusionlf.ecm.identity.api.service.AuthService;
 import br.com.fusionlf.ecm.identity.web.internal.dto.LoginResponseDTO;
+import br.com.fusionlf.ecm.identity.web.internal.dto.MeResponseDTO;
 import br.com.fusionlf.ecm.identity.web.internal.dto.UserResponseDTO;
 import br.com.fusionlf.ecm.identity.web.internal.dto.UserSaveDTO;
 
@@ -55,6 +57,20 @@ public final class UserWebMapper {
         dto.setUserId(token.userId());
         dto.setCompanyId(token.companyId());
         dto.setRoles(token.roles());
+        return dto;
+    }
+
+    public MeResponseDTO toMeResponseDTO(CurrentUser current) {
+        if (current == null) {
+            return null;
+        }
+        MeResponseDTO dto = new MeResponseDTO();
+        dto.setId(current.id());
+        dto.setEmail(current.email());
+        dto.setName(current.name());
+        dto.setCompanyId(current.companyId());
+        dto.setMustChangePassword(current.mustChangePassword());
+        dto.setRoles(current.roles());
         return dto;
     }
 }

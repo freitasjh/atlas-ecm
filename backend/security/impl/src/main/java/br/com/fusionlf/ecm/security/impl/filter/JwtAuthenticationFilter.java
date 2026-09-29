@@ -7,6 +7,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -32,8 +33,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
-                                    HttpServletResponse response,
-                                    FilterChain filterChain) throws ServletException, IOException {
+                                    @NonNull HttpServletResponse response,
+                                    @NonNull FilterChain filterChain) throws ServletException, IOException {
         String header = request.getHeader("Authorization");
         if (header != null && header.startsWith("Bearer ")) {
             String token = header.substring("Bearer ".length()).trim();
@@ -42,13 +43,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     TokenClaims claims = tokenIssuer.validate(token);
                     List<String> roles = claims.roles() == null ? List.of() : claims.roles();
                     AuthenticatedPrincipal principal = new AuthenticatedPrincipal(
-                            claims.subject(), claims.companyId(), claims.companyUserId(), roles);
+                            claims.subject(), claims.companyId(), claims.companyUserId(), roles, claims.mcp());
                     List<SimpleGrantedAuthority> authorities = new ArrayList<>(roles.size());
+
                     for (String role : roles) {
                         if (role != null && !role.isBlank()) {
                             authorities.add(new SimpleGrantedAuthority("ROLE_" + role));
                         }
                     }
+
                     UsernamePasswordAuthenticationToken authentication =
                             new UsernamePasswordAuthenticationToken(principal, null, authorities);
                     SecurityContextHolder.getContext().setAuthentication(authentication);

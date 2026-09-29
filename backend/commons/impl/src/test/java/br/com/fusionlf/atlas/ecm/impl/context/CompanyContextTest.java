@@ -28,16 +28,40 @@ class CompanyContextTest {
     }
 
     @Test
+    void whenSet4Args_thenGettersReturnValues() {
+        UUID companyId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        UUID companyUserId = UUID.randomUUID();
+
+        CompanyContext.set(companyId, userId, companyUserId, List.of("COMPANY_ADMIN"));
+
+        assertThat(CompanyContext.getCurrentCompanyId()).isEqualTo(companyId);
+        assertThat(CompanyContext.getCurrentUserId()).isEqualTo(userId);
+        assertThat(CompanyContext.getCurrentCompanyUserId()).isEqualTo(companyUserId);
+        assertThat(CompanyContext.getCurrentRoles()).containsExactly("COMPANY_ADMIN");
+    }
+
+    @Test
+    void whenSet3Args_thenCompanyUserIdNull() {
+        CompanyContext.set(UUID.randomUUID(), UUID.randomUUID(), List.of("COMPANY_ADMIN"));
+
+        assertThat(CompanyContext.getCurrentCompanyUserId()).isNull();
+    }
+
+    @Test
     void whenSetIndividualFields_thenGettersReturnValues() {
         UUID companyId = UUID.randomUUID();
         UUID userId = UUID.randomUUID();
+        UUID companyUserId = UUID.randomUUID();
 
         CompanyContext.setCurrentCompanyId(companyId);
         CompanyContext.setCurrentUserId(userId);
+        CompanyContext.setCurrentCompanyUserId(companyUserId);
         CompanyContext.setCurrentRoles(List.of("PLATFORM_ADMIN"));
 
         assertThat(CompanyContext.getCurrentCompanyId()).isEqualTo(companyId);
         assertThat(CompanyContext.getCurrentUserId()).isEqualTo(userId);
+        assertThat(CompanyContext.getCurrentCompanyUserId()).isEqualTo(companyUserId);
         assertThat(CompanyContext.isPlatformAdmin()).isTrue();
     }
 
@@ -48,13 +72,28 @@ class CompanyContextTest {
     }
 
     @Test
-    void whenClear_thenAllFieldsNull() {
+    void whenPlatformAdminRole_thenIsPlatformAdminTrueForCompanyRegistration() {
         CompanyContext.set(UUID.randomUUID(), UUID.randomUUID(), List.of("PLATFORM_ADMIN"));
+
+        assertThat(CompanyContext.isPlatformAdmin()).isTrue();
+    }
+
+    @Test
+    void whenCompanyAdminOnly_thenIsPlatformAdminFalse() {
+        CompanyContext.set(UUID.randomUUID(), UUID.randomUUID(), List.of("COMPANY_ADMIN"));
+
+        assertThat(CompanyContext.isPlatformAdmin()).isFalse();
+    }
+
+    @Test
+    void whenClear_thenAllFieldsNull() {
+        CompanyContext.set(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), List.of("PLATFORM_ADMIN"));
 
         CompanyContext.clear();
 
         assertThat(CompanyContext.getCurrentCompanyId()).isNull();
         assertThat(CompanyContext.getCurrentUserId()).isNull();
+        assertThat(CompanyContext.getCurrentCompanyUserId()).isNull();
         assertThat(CompanyContext.getCurrentRoles()).isEmpty();
         assertThat(CompanyContext.isPlatformAdmin()).isFalse();
     }

@@ -1,7 +1,8 @@
 package br.com.fusionlf.ecm.identity.web.internal.dto;
 
 import br.com.fusionlf.ecm.identity.api.domain.UserStatus;
-import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -15,9 +16,10 @@ public class UserFilterDTO implements Serializable {
 
     private UserStatus status;
 
-    @Max(value = 100, message = "size max 100")
+    @Positive(message = "size min 1")
     private Integer size;
 
+    @PositiveOrZero(message = "page min 0")
     private Integer page;
 
     public UserFilterDTO() {

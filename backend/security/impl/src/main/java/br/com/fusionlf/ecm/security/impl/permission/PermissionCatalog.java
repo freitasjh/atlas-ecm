@@ -1,0 +1,123 @@
+package br.com.fusionlf.ecm.security.impl.permission;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
+@Component
+public class PermissionCatalog {
+
+    private static final String PLATFORM_ADMIN = "PLATFORM_ADMIN";
+    private static final String PLATFORM_SUPPORT = "PLATFORM_SUPPORT";
+    private static final String COMPANY_ADMIN = "COMPANY_ADMIN";
+    private static final String COMPANY_MEMBER = "COMPANY_MEMBER";
+
+    private static final Set<String> READ_CODES = Set.of(
+            "COMPANY_READ", "USER_READ", "GROUP_READ", "FOLDER_READ", "DOCUMENT_READ", "TYPE_READ");
+
+    private static final Set<String> STAGE_B_MEMBER_WRITE = Set.of(
+            "FOLDER_WRITE", "FOLDER_MOVE", "DOCUMENT_WRITE");
+
+    private final Map<String, Set<String>> grantsByCode;
+    private final String stage;
+
+    public PermissionCatalog(@Value("${atlas.acl.l1.stage:A}") String stage) {
+        this.stage = stage == null ? "A" : stage.trim().toUpperCase();
+        this.grantsByCode = buildCatalog("B".equals(this.stage));
+    }
+
+    public String stage() {
+        return stage;
+    }
+
+    public Set<String> allCodes() {
+        return Collections.unmodifiableSet(grantsByCode.keySet());
+    }
+
+    public Set<String> codesFor(String role) {
+        if (role == null) {
+            return Set.of();
+        }
+        Set<String> codes = new HashSet<>();
+        for (Map.Entry<String, Set<String>> entry : grantsByCode.entrySet()) {
+            if (entry.getValue().contains(role)) {
+                codes.add(entry.getKey());
+            }
+        }
+        return Collections.unmodifiableSet(codes);
+    }
+
+    public boolean isKnownCode(String code) {
+        return code != null && grantsByCode.containsKey(code);
+    }
+
+    public boolean grantsRole(String code, String role) {
+        if (code == null || role == null) {
+            return false;
+        }
+        Set<String> roles = grantsByCode.get(code);
+        return roles != null && roles.contains(role);
+    }
+
+    public boolean grantsAny(String code, Collection<String> roles) {
+        if (code == null || roles == null || roles.isEmpty()) {
+            return false;
+        }
+        Set<String> allowed = grantsByCode.get(code);
+        if (allowed == null || allowed.isEmpty()) {
+            return false;
+        }
+        for (String role : roles) {
+            if (role != null && allowed.contains(role)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static Map<String, Set<String>> buildCatalog(boolean stageB) {
+        Map<String, Set<String>> catalog = new HashMap<>();
+        Set<String> all = Set.of(PLATFORM_ADMIN, COMPANY_ADMIN);
+        Set<String> read = Set.of(PLATFORM_ADMIN, PLATFORM_SUPPORT, COMPANY_ADMIN, COMPANY_MEMBER);
+        Set<String> adminOnly = Set.of(PLATFORM_ADMIN);
+
+        catalog.put("COMPANY_READ", read);
+        catalog.put("COMPANY_WRITE", all);
+        catalog.put("COMPANY_SUSPEND", adminOnly);
+        catalog.put("USER_READ", read);
+        catalog.put("USER_WRITE", all);
+        catalog.put("USER_BLOCK", all);
+        catalog.put("USER_INVITE", all);
+        catalog.put("GROUP_READ", read);
+        catalog.put("GROUP_WRITE", all);
+        catalog.put("GROUP_DELETE", all);
+        catalog.put("GROUP_BLOCK", all);
+        catalog.put("GROUP_MANAGE_MEMBERS", all);
+        catalog.put("FOLDER_READ", read);
+        catalog.put("FOLDER_WRITE", stageB ? withMember(all) : all);
+        catalog.put("FOLDER_MOVE", stageB ? withMember(all) : all);
+        catalog.put("FOLDER_DELETE", all);
+        catalog.put("DOCUMENT_READ", read);
+        catalog.put("DOCUMENT_WRITE", stageB ? withMember(all) : all);
+        catalog.put("DOCUMENT_DELETE", all);
+        catalog.put("DOCUMENT_PUBLISH", all);
+        catalog.put("DOCUMENT_VERSION_RESTORE", all);
+        catalog.put("TYPE_READ", read);
+        catalog.put("TYPE_WRITE", all);
+        catalog.put("TYPE_BLOCK", all);
+        catalog.put("TYPE_DELETE", all);
+        return catalog;
+    }
+
+    private static Set<String> withMember(Set<String> roles) {
+        Set<String> extended = new HashSet<>(roles);
+        extended.add(COMPANY_MEMBER);
+        return Collections.unmodifiableSet(extended);
+    }
+}

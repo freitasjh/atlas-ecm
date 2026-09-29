@@ -15,6 +15,7 @@ public class CompanyFilter implements Serializable {
     private String city;
     private String state;
     private String document;
+    private boolean includeInternal = false;
 
     public CompanyFilter() {
     }
@@ -73,5 +74,17 @@ public class CompanyFilter implements Serializable {
 
     public void setDocument(String document) {
         this.document = document;
+    }
+
+    /**
+     * When false (default), the internal platform company (slug atlas-platform)
+     * is excluded from results. Opt-in via ?includeInternal=true.
+     */
+    public boolean isIncludeInternal() {
+        return includeInternal;
+    }
+
+    public void setIncludeInternal(boolean includeInternal) {
+        this.includeInternal = includeInternal;
     }
 }

@@ -11,6 +11,12 @@ import java.util.List;
 
 public final class CompanySpecification {
 
+    /**
+     * Slug of the internal platform company (seeded, settings.platform_owned=true).
+     * Never a tenant; excluded from listings unless explicitly opted in.
+     */
+    public static final String INTERNAL_PLATFORM_SLUG = "atlas-platform";
+
     private CompanySpecification() {
     }
 
@@ -25,10 +31,14 @@ public final class CompanySpecification {
             }
 
             if (filter == null) {
-                return cb.conjunction();
+                return cb.notEqual(root.get("slug"), INTERNAL_PLATFORM_SLUG);
             }
 
             List<Predicate> predicates = new ArrayList<>();
+
+            if (!filter.isIncludeInternal()) {
+                predicates.add(cb.notEqual(root.get("slug"), INTERNAL_PLATFORM_SLUG));
+            }
 
             if (filter.getName() != null && !filter.getName().isBlank()) {
                 String escaped = escapeLike(filter.getName().trim().toLowerCase());

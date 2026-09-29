@@ -30,6 +30,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
@@ -136,10 +137,12 @@ public class CompanyController extends AbstractController {
     })
     public ResponseEntity<Page<CompanyResponseDTO>> filter(
             @Valid CompanyFilterDTO filter,
+            @RequestParam(name = "includeInternal", required = false, defaultValue = "false") boolean includeInternal,
             @PageableDefault(size = 20) Pageable pageable) {
         int size = Math.min(Math.max(pageable.getPageSize(), 1), 100);
         Pageable capped = PageRequest.of(Math.max(pageable.getPageNumber(), 0), size, pageable.getSort());
         CompanyFilter domainFilter = mapper.toFilter(filter);
+        domainFilter.setIncludeInternal(filter.isIncludeInternal() || includeInternal);
         Page<Company> page = companyService.findAll(domainFilter, capped);
         Page<CompanyResponseDTO> dtoPage = page.map(mapper::toResponseDTO);
         return buildSuccessResponse(dtoPage);

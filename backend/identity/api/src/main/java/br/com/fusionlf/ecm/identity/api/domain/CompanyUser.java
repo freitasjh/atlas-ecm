@@ -14,6 +14,7 @@ public class CompanyUser extends BaseDomain {
     private UUID companyId;
     private UUID userId;
     private CompanyUserStatus status;
+    private boolean mustChangePassword;
     private String inviteTokenHash;
     private LocalDateTime inviteExpiresAt;
     private LocalDateTime blockedAt;
@@ -45,6 +46,14 @@ public class CompanyUser extends BaseDomain {
 
     public void setStatus(CompanyUserStatus status) {
         this.status = status;
+    }
+
+    public boolean isMustChangePassword() {
+        return mustChangePassword;
+    }
+
+    public void setMustChangePassword(boolean mustChangePassword) {
+        this.mustChangePassword = mustChangePassword;
     }
 
     public String getInviteTokenHash() {

@@ -13,6 +13,10 @@ public final class CompanyUserWebMapper {
     }
 
     public CompanyUserResponseDTO toResponseDTO(CompanyUser domain) {
+        return toResponseDTO(domain, null, null);
+    }
+
+    public CompanyUserResponseDTO toResponseDTO(CompanyUser domain, String name, String email) {
         if (domain == null) {
             return null;
         }
@@ -21,6 +25,9 @@ public final class CompanyUserWebMapper {
         dto.setCompanyId(domain.getCompanyId());
         dto.setUserId(domain.getUserId());
         dto.setStatus(domain.getStatus());
+        dto.setMustChangePassword(domain.isMustChangePassword());
+        dto.setName(name);
+        dto.setEmail(email);
         dto.setInviteExpiresAt(domain.getInviteExpiresAt());
         dto.setCreatedAt(domain.getCreatedAt());
         return dto;

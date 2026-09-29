@@ -1,0 +1,71 @@
+package br.com.fusionlf.ecm.accesscontrol.impl.service;
+
+import br.com.fusionlf.ecm.accesscontrol.api.service.AclGate;
+import org.junit.jupiter.api.Test;
+
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.util.Arrays;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class AclGateSurfaceTest {
+
+    private static final Set<String> CONTRACT_METHODS = Set.of(
+            "load", "require", "resolvePage", "filter");
+
+    @Test
+    void whenAclGateSurfaceEnumerated_thenOnlyFourPublicOperationsExist() {
+        Set<String> actual = Arrays.stream(AclGate.class.getMethods())
+                .filter(method -> Modifier.isPublic(method.getModifiers()))
+                .map(Method::getName)
+                .collect(Collectors.toSet());
+
+        assertThat(actual).isEqualTo(CONTRACT_METHODS);
+    }
+
+    @Test
+    void whenLegacySynonymAdded_thenSurfaceContractFails() {
+        Set<String> synonyms = Set.of("resolve", "effective", "has", "resolveBatch", "effectiveLevels");
+        Set<String> publicMethods = Arrays.stream(AclGate.class.getMethods())
+                .map(Method::getName)
+                .collect(Collectors.toSet());
+
+        assertThat(publicMethods).isEqualTo(CONTRACT_METHODS);
+        assertThat(publicMethods).doesNotContainAnyElementsOf(synonyms);
+    }
+
+    @Test
+    void whenLegacyNodePermissionServiceIsLoaded_thenNoPublicOperationsExist() throws Exception {
+        Class<?> legacy = Class.forName(
+                "br.com.fusionlf.ecm.accesscontrol.api.service.NodePermissionService");
+
+        Set<String> publicMethods = Arrays.stream(legacy.getMethods())
+                .filter(method -> Modifier.isPublic(method.getModifiers()))
+                .map(Method::getName)
+                .collect(Collectors.toSet());
+
+        assertThat(publicMethods).isEmpty();
+    }
+    @Test
+    void whenImplementationSurfaceEnumerated_thenOnlyFourPublicOperationsExist() {
+        Set<String> actual = Arrays.stream(AclGateImpl.class.getDeclaredMethods())
+                .filter(method -> Modifier.isPublic(method.getModifiers()))
+                .map(Method::getName)
+                .collect(Collectors.toSet());
+
+        assertThat(actual).isEqualTo(CONTRACT_METHODS);
+    }
+
+    @Test
+    void whenLegacyImplementationIsLoaded_thenNoPublicOperationsExist() {
+        Set<String> actual = Arrays.stream(NodePermissionServiceImpl.class.getDeclaredMethods())
+                .filter(method -> Modifier.isPublic(method.getModifiers()))
+                .map(Method::getName)
+                .collect(Collectors.toSet());
+
+        assertThat(actual).isEmpty();
+    }
+}

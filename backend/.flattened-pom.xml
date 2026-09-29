@@ -20,13 +20,20 @@
   </licenses>
   <modules>
     <module>dependencies</module>
-    <module>bootstrap</module>
     <module>commons</module>
     <module>identity</module>
     <module>company</module>
+    <module>organization</module>
+    <module>metadata</module>
+    <module>document</module>
+    <module>access-control</module>
     <module>security</module>
     <module>registration</module>
+    <module>bootstrap</module>
   </modules>
+  <properties>
+    <integration.test.skip>true</integration.test.skip>
+  </properties>
   <build>
     <plugins>
       <plugin>
@@ -60,6 +67,9 @@
           <includes>
             <include>**/*Test*.java</include>
           </includes>
+          <excludes>
+            <exclude>**/*IT.java</exclude>
+          </excludes>
         </configuration>
       </plugin>
     </plugins>
@@ -70,12 +80,6 @@
       <build>
         <plugins>
           <plugin>
-            <artifactId>maven-surefire-plugin</artifactId>
-            <configuration>
-              <skip>true</skip>
-            </configuration>
-          </plugin>
-          <plugin>
             <artifactId>maven-failsafe-plugin</artifactId>
             <executions>
               <execution>
@@ -84,21 +88,20 @@
                   <goal>integration-test</goal>
                   <goal>verify</goal>
                 </goals>
-                <configuration>
-                  <includes>
-                    <include>**/IntegrationSuite.java</include>
-                  </includes>
-                </configuration>
               </execution>
             </executions>
             <configuration>
-              <excludes>
-                <exclude>**/*IT.java</exclude>
-              </excludes>
+              <skipITs>${integration.test.skip}</skipITs>
+              <includes>
+                <include>**/*IT.java</include>
+              </includes>
             </configuration>
           </plugin>
         </plugins>
       </build>
+      <properties>
+        <integration.test.skip>false</integration.test.skip>
+      </properties>
     </profile>
   </profiles>
 </project>

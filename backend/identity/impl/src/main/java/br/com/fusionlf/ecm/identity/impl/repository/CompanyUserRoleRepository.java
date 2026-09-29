@@ -99,4 +99,22 @@ public class CompanyUserRoleRepository {
         return entityManager.createQuery("SELECT r FROM CompanyUserRoleEntity r", CompanyUserRoleEntity.class)
                 .getResultList();
     }
+
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public long countActiveByCompanyAndRoleCode(UUID companyId, String roleCode,
+                                                br.com.fusionlf.ecm.identity.api.domain.CompanyUserStatus status) {
+        if (companyId == null || roleCode == null || roleCode.isBlank() || status == null) {
+            return 0L;
+        }
+        Long count = entityManager.createQuery(
+                        "SELECT COUNT(l) FROM CompanyUserRoleEntity l, CompanyUserEntity cu, RoleEntity r "
+                                + "WHERE l.companyUserId = cu.id AND l.roleId = r.id "
+                                + "AND cu.companyId = :companyId AND r.code = :roleCode AND cu.status = :status",
+                        Long.class)
+                .setParameter("companyId", companyId)
+                .setParameter("roleCode", roleCode)
+                .setParameter("status", status)
+                .getSingleResult();
+        return count == null ? 0L : count;
+    }
 }

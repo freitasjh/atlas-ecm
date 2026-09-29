@@ -1,0 +1,164 @@
+package br.com.fusionlf.ecm.document.impl.repository;
+
+import br.com.fusionlf.atlas.ecm.impl.repository.AbstractRepository;
+import br.com.fusionlf.ecm.document.api.domain.DocumentStatus;
+import br.com.fusionlf.ecm.document.impl.entity.DocumentEntity;
+import jakarta.persistence.TypedQuery;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+@Repository
+public class DocumentRepository extends AbstractRepository<DocumentEntity, UUID> {
+
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public Optional<DocumentEntity> findActiveByIdAndCompany(UUID id, UUID companyId) {
+        TypedQuery<DocumentEntity> query = entityManager.createQuery(
+                "SELECT d FROM DocumentEntity d WHERE d.id = :id AND d.companyId = :companyId AND d.deletedAt IS NULL",
+                DocumentEntity.class);
+        query.setParameter("id", id);
+        query.setParameter("companyId", companyId);
+        query.setMaxResults(1);
+        return query.getResultList().stream().findFirst();
+    }
+
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public long countByType(UUID documentTypeId, UUID companyId) {
+        TypedQuery<Long> query = entityManager.createQuery(
+                "SELECT COUNT(d) FROM DocumentEntity d WHERE d.documentTypeId = :typeId AND d.companyId = :companyId AND d.deletedAt IS NULL",
+                Long.class);
+        query.setParameter("typeId", documentTypeId);
+        query.setParameter("companyId", companyId);
+        Long total = query.getSingleResult();
+        return total == null ? 0 : total;
+    }
+
+    /**
+     * B7.1 candidate window of the tenant document listing. Candidates are selected by company,
+     * live state and business filter only - never by permission - and carry the total order
+     * {@code createdAt DESC, id ASC} so consecutive windows of the same snapshot can neither
+     * duplicate nor omit a row. The {@code id} tie-breaker keeps the order stable when several
+     * documents share the same {@code createdAt}.
+     */
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public List<DocumentEntity> findActiveByCompanyWindow(UUID companyId, String q, DocumentStatus status,
+                                                          UUID documentTypeId, int offset, int limit) {
+        StringBuilder jpql = new StringBuilder(
+                "SELECT d FROM DocumentEntity d WHERE d.companyId = :companyId AND d.deletedAt IS NULL");
+        if (q != null && !q.isBlank()) {
+            jpql.append(" AND LOWER(d.title) LIKE :q");
+        }
+        if (status != null) {
+            jpql.append(" AND d.status = :status");
+        }
+        if (documentTypeId != null) {
+            jpql.append(" AND d.documentTypeId = :typeId");
+        }
+        jpql.append(" ORDER BY d.createdAt DESC, d.id ASC");
+
+        TypedQuery<DocumentEntity> query = entityManager.createQuery(jpql.toString(), DocumentEntity.class);
+        query.setParameter("companyId", companyId);
+        bind(query, q, status, documentTypeId);
+        return query.setFirstResult(offset).setMaxResults(limit).getResultList();
+    }
+
+    /**
+     * Existence probe for the candidate budget: is there at least one more candidate after
+     * {@code offset}? Lets the caller tell exactly-at-budget from over-budget without scanning a
+     * further window.
+     */
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public boolean hasActiveByCompanyCandidateBeyond(UUID companyId, String q, DocumentStatus status,
+                                                      UUID documentTypeId, int offset) {
+        return !findActiveByCompanyWindow(companyId, q, status, documentTypeId, offset, 1).isEmpty();
+    }
+
+    /** B7.1 candidate window of the documents-in-folder listing, same total order. */
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public List<DocumentEntity> findLiveByFolderWindow(UUID companyId, UUID folderId, int offset, int limit) {
+        TypedQuery<DocumentEntity> query = entityManager.createQuery(
+                "SELECT d FROM DocumentEntity d WHERE d.companyId = :companyId"
+                        + " AND d.parentFolderId = :folderId AND d.deletedAt IS NULL"
+                        + " ORDER BY d.createdAt DESC, d.id ASC",
+                DocumentEntity.class);
+        query.setParameter("companyId", companyId);
+        query.setParameter("folderId", folderId);
+        return query.setFirstResult(offset).setMaxResults(limit).getResultList();
+    }
+
+    /** B7.1 existence probe for the documents-in-folder candidate budget. */
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public boolean hasLiveByFolderCandidateBeyond(UUID companyId, UUID folderId, int offset) {
+        return !findLiveByFolderWindow(companyId, folderId, offset, 1).isEmpty();
+    }
+
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public long countLiveInSubtree(UUID companyId, List<UUID> folderIds) {
+        if (folderIds == null || folderIds.isEmpty()) {
+            return 0;
+        }
+        TypedQuery<Long> query = entityManager.createQuery(
+                "SELECT COUNT(d) FROM DocumentEntity d WHERE d.companyId = :companyId AND d.parentFolderId IN :folders AND d.deletedAt IS NULL",
+                Long.class);
+        query.setParameter("companyId", companyId);
+        query.setParameter("folders", folderIds);
+        Long total = query.getSingleResult();
+        return total == null ? 0 : total;
+    }
+
+    private void bind(jakarta.persistence.Query query, String q, DocumentStatus status, UUID typeId) {
+        if (q != null && !q.isBlank()) {
+            query.setParameter("q", "%" + q.trim().toLowerCase() + "%");
+        }
+        if (status != null) {
+            query.setParameter("status", status);
+        }
+        if (typeId != null) {
+            query.setParameter("typeId", typeId);
+        }
+    }
+
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public List<DocumentEntity> findByIds(UUID companyId, java.util.Collection<UUID> ids) {
+        if (companyId == null || ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        TypedQuery<DocumentEntity> query = entityManager.createQuery(
+                "SELECT d FROM DocumentEntity d WHERE d.companyId = :companyId AND d.id IN :ids",
+                DocumentEntity.class);
+        query.setParameter("companyId", companyId);
+        query.setParameter("ids", List.copyOf(ids));
+        return query.getResultList();
+    }
+
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public List<UUID> findIdsByFolderIds(UUID companyId, List<UUID> folderIds) {
+        if (companyId == null || folderIds == null || folderIds.isEmpty()) {
+            return List.of();
+        }
+        TypedQuery<UUID> query = entityManager.createQuery(
+                "SELECT d.id FROM DocumentEntity d WHERE d.companyId = :companyId "
+                        + "AND d.parentFolderId IN :folders AND d.deletedAt IS NULL",
+                UUID.class);
+        query.setParameter("companyId", companyId);
+        query.setParameter("folders", folderIds);
+        return query.getResultList();
+    }
+
+    @Transactional(propagation = Propagation.REQUIRED)
+    public int resetInheritInDocuments(UUID companyId, java.util.Collection<UUID> ids) {
+        if (companyId == null || ids == null || ids.isEmpty()) {
+            return 0;
+        }
+        return entityManager.createQuery(
+                "UPDATE DocumentEntity d SET d.inheritPermissions = true "
+                        + "WHERE d.companyId = :companyId AND d.id IN :ids")
+                .setParameter("companyId", companyId)
+                .setParameter("ids", List.copyOf(ids))
+                .executeUpdate();
+    }
+}

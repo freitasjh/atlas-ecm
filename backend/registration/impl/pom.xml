@@ -58,6 +58,10 @@
             <groupId>br.com.fusionlf.atlas.ecm</groupId>
             <artifactId>atlas-ecm-identity-api</artifactId>
         </dependency>
+        <dependency>
+            <groupId>br.com.fusionlf.atlas.ecm</groupId>
+            <artifactId>atlas-ecm-access-control-api</artifactId>
+        </dependency>
         <!-- Real TokenIssuer for signature test only (test scope, no main coupling) -->
         <dependency>
             <groupId>br.com.fusionlf.atlas.ecm</groupId>

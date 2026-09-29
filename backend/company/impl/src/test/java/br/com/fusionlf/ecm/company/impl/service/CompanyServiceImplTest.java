@@ -9,16 +9,19 @@ import br.com.fusionlf.ecm.company.api.domain.CompanyStatus;
 import br.com.fusionlf.ecm.company.api.exception.CompanyAccessDeniedException;
 import br.com.fusionlf.ecm.company.api.exception.CompanyAlreadyExistsException;
 import br.com.fusionlf.ecm.company.api.exception.CompanyImmutableFieldException;
+import br.com.fusionlf.ecm.company.api.service.TenantRootProvisioner;
 import br.com.fusionlf.ecm.company.fake.CompanyFake;
 import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
 import br.com.fusionlf.ecm.company.impl.entity.CompanyEntity;
 import br.com.fusionlf.ecm.company.impl.ratelimit.CompanyCreateRateLimiter;
 import br.com.fusionlf.ecm.company.impl.repository.CompanyRepository;
+import br.com.fusionlf.ecm.company.impl.specification.CompanySpecification;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -44,6 +47,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
@@ -57,6 +61,9 @@ class CompanyServiceImplTest {
 
     @Mock
     private CompanyCreateRateLimiter rateLimiter;
+
+    @Mock
+    private TenantRootProvisioner rootProvisioner;
 
     @InjectMocks
     private CompanyServiceImpl service;
@@ -298,6 +305,67 @@ class CompanyServiceImplTest {
         assertThat(result).isNotNull();
         assertThat(result.getId()).isEqualTo(id);
         verify(repository).update(any(CompanyEntity.class));
+    }
+
+    /**
+     * NOT part of bug {@code acl-seed-tenant-no-root} — split out of the case that used to assert
+     * status and type together. The behaviour itself is kept (it is required by
+     * {@code company.status NOT NULL}: a PATCH from {@code CompanyFormView} that omits status would
+     * otherwise write null), but it belongs to its own finding, documented as such in the bug doc.
+     */
+    @Test
+    void whenUpdate_withoutStatus_thenPreserveExistingStatus() {
+        UUID id = UUID.randomUUID();
+        Company input = CompanyFake.fake();
+        input.setId(id);
+        input.setSlug("acme-corp");
+        input.setStatus(null);
+        CompanyEntity existing = CompanyFake.fakeEntity();
+        existing.setId(id);
+        existing.setSlug("acme-corp");
+        existing.setDocument("52998224725");
+        existing.setStatus(CompanyStatus.ACTIVE);
+        existing.setType(br.com.fusionlf.ecm.company.api.domain.CompanyType.LEGAL_ENTITY);
+        CompanyEntity updated = CompanyFake.fakeEntity();
+        updated.setId(id);
+        updated.setSlug("acme-corp");
+
+        doReturn(Optional.of(existing)).when(repository).findById(eq(id));
+        doReturn(updated).when(repository).update(any(CompanyEntity.class));
+
+        service.update(input);
+
+        ArgumentCaptor<CompanyEntity> captor = ArgumentCaptor.forClass(CompanyEntity.class);
+        verify(repository).update(captor.capture());
+        assertThat(captor.getValue().getStatus()).isEqualTo(CompanyStatus.ACTIVE);
+    }
+
+    @Test
+    void whenUpdate_withoutType_thenPreserveExistingType() {
+        UUID id = UUID.randomUUID();
+        Company input = CompanyFake.fake();
+        input.setId(id);
+        input.setSlug("acme-corp");
+        input.setType(null);
+        CompanyEntity existing = CompanyFake.fakeEntity();
+        existing.setId(id);
+        existing.setSlug("acme-corp");
+        existing.setDocument("52998224725");
+        existing.setStatus(CompanyStatus.ACTIVE);
+        existing.setType(br.com.fusionlf.ecm.company.api.domain.CompanyType.LEGAL_ENTITY);
+        CompanyEntity updated = CompanyFake.fakeEntity();
+        updated.setId(id);
+        updated.setSlug("acme-corp");
+
+        doReturn(Optional.of(existing)).when(repository).findById(eq(id));
+        doReturn(updated).when(repository).update(any(CompanyEntity.class));
+
+        service.update(input);
+
+        ArgumentCaptor<CompanyEntity> captor = ArgumentCaptor.forClass(CompanyEntity.class);
+        verify(repository).update(captor.capture());
+        assertThat(captor.getValue().getType())
+                .isEqualTo(br.com.fusionlf.ecm.company.api.domain.CompanyType.LEGAL_ENTITY);
     }
 
     @Test
@@ -545,15 +613,19 @@ class CompanyServiceImplTest {
         Root<CompanyEntity> root = org.mockito.Mockito.mock(Root.class);
         CriteriaQuery<?> query = org.mockito.Mockito.mock(CriteriaQuery.class);
         CriteriaBuilder cb = org.mockito.Mockito.mock(CriteriaBuilder.class);
+        Path<Object> slugPath = org.mockito.Mockito.mock(Path.class);
+        doReturn(slugPath).when(root).get("slug");
+        Predicate internalPredicate = org.mockito.Mockito.mock(Predicate.class);
+        doReturn(internalPredicate).when(cb).notEqual(slugPath, CompanySpecification.INTERNAL_PLATFORM_SLUG);
         Path<Object> idPath = org.mockito.Mockito.mock(Path.class);
         doReturn(idPath).when(root).get("id");
         doReturn(List.of(org.mockito.Mockito.mock(Order.class))).when(query).getOrderList();
         Predicate tenantPredicate = org.mockito.Mockito.mock(Predicate.class);
         doReturn(tenantPredicate).when(cb).equal(idPath, ownCompany);
-        doReturn(org.mockito.Mockito.mock(Predicate.class)).when(cb).conjunction();
 
         spec.toPredicate(root, query, cb);
 
+        verify(cb).notEqual(slugPath, CompanySpecification.INTERNAL_PLATFORM_SLUG);
         verify(cb).equal(idPath, ownCompany);
     }
 
@@ -574,10 +646,95 @@ class CompanyServiceImplTest {
         CriteriaQuery<?> query = org.mockito.Mockito.mock(CriteriaQuery.class);
         CriteriaBuilder cb = org.mockito.Mockito.mock(CriteriaBuilder.class);
         doReturn(List.of(org.mockito.Mockito.mock(Order.class))).when(query).getOrderList();
-        doReturn(org.mockito.Mockito.mock(Predicate.class)).when(cb).conjunction();
+        Path<Object> slugPath = org.mockito.Mockito.mock(Path.class);
+        doReturn(slugPath).when(root).get("slug");
+        Predicate internalPredicate = org.mockito.Mockito.mock(Predicate.class);
+        doReturn(internalPredicate).when(cb).notEqual(slugPath, CompanySpecification.INTERNAL_PLATFORM_SLUG);
 
         spec.toPredicate(root, query, cb);
 
         verify(cb, never()).equal(any(), any());
+        verify(cb).notEqual(slugPath, CompanySpecification.INTERNAL_PLATFORM_SLUG);
+    }
+
+    @Test
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    void whenFindAllWithFilter_includeInternal_thenNoExclusion() {
+        CompanyContext.set(UUID.randomUUID(), UUID.randomUUID(), List.of("PLATFORM_ADMIN"));
+        Pageable pageable = PageRequest.of(0, 20);
+        Page<CompanyEntity> page = new PageImpl<>(List.of(), pageable, 0);
+        ArgumentCaptor<Specification<CompanyEntity>> specCaptor = ArgumentCaptor.forClass(Specification.class);
+        doReturn(page).when(repository).findAll(specCaptor.capture(), eq(pageable));
+
+        CompanyFilter filter = new CompanyFilter();
+        filter.setIncludeInternal(true);
+        service.findAll(filter, pageable);
+
+        Specification<CompanyEntity> spec = specCaptor.getValue();
+        assertThat(spec).isNotNull();
+        Root<CompanyEntity> root = org.mockito.Mockito.mock(Root.class);
+        CriteriaQuery<?> query = org.mockito.Mockito.mock(CriteriaQuery.class);
+        CriteriaBuilder cb = org.mockito.Mockito.mock(CriteriaBuilder.class);
+        doReturn(List.of(org.mockito.Mockito.mock(Order.class))).when(query).getOrderList();
+
+        spec.toPredicate(root, query, cb);
+
+        verify(cb, never()).notEqual(any(), any());
+    }
+    // ── BE-04 (bug acl-seed-tenant-no-root): tenant creation must provision the root ──
+
+    @Test
+    void whenCreate_thenProvisionTenantRootForPersistedCompany() {
+        Company input = CompanyFake.fake();
+        CompanyEntity savedEntity = CompanyFake.fakeEntity();
+        savedEntity.setId(UUID.fromString("aaaaaaaa-0000-4000-8000-000000000001"));
+
+        doNothing().when(rateLimiter).checkAllowed(any(), any());
+        doReturn(false).when(repository).existsByDocument(any());
+        doReturn(false).when(repository).existsBySlug(any());
+        doReturn(savedEntity).when(repository).save(any(CompanyEntity.class));
+
+        service.create(input);
+
+        verify(rootProvisioner).provisionRoot(UUID.fromString("aaaaaaaa-0000-4000-8000-000000000001"));
+    }
+
+    @Test
+    void whenCreate_thenProvisionRootBeforeReturningAndAfterSaving() {
+        Company input = CompanyFake.fake();
+        CompanyEntity savedEntity = CompanyFake.fakeEntity();
+        doReturn(savedEntity).when(repository).save(any(CompanyEntity.class));
+
+        service.create(input);
+
+        InOrder inOrder = inOrder(repository, rootProvisioner);
+        inOrder.verify(repository).save(any(CompanyEntity.class));
+        inOrder.verify(rootProvisioner).provisionRoot(savedEntity.getId());
+    }
+
+    @Test
+    void whenCreate_thenPropagateRootProvisioningFailure() {
+        Company input = CompanyFake.fake();
+        CompanyEntity savedEntity = CompanyFake.fakeEntity();
+        doReturn(savedEntity).when(repository).save(any(CompanyEntity.class));
+        doThrow(new DomainException("Tenant root provisioning failed"))
+                .when(rootProvisioner).provisionRoot(any());
+
+        assertThatThrownBy(() -> service.create(input))
+                .isInstanceOf(DomainException.class)
+                .hasMessageContaining("provisioning failed");
+
+        verify(repository).save(any(CompanyEntity.class));
+    }
+
+    @Test
+    void whenCreateRejected_thenNeverProvisionRoot() {
+        Company input = CompanyFake.fake();
+        doReturn(true).when(repository).existsByDocument(eq("52998224725"));
+
+        assertThatThrownBy(() -> service.create(input))
+                .isInstanceOf(CompanyAlreadyExistsException.class);
+
+        verify(rootProvisioner, never()).provisionRoot(any());
     }
 }

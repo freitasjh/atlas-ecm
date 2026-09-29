@@ -29,6 +29,9 @@ public class CompanyUserEntity extends BaseEntity {
     @Column(name = "status", nullable = false, length = 32)
     private CompanyUserStatus status;
 
+    @Column(name = "must_change_password", nullable = false)
+    private boolean mustChangePassword;
+
     @Column(name = "invite_token_hash", length = 64)
     private String inviteTokenHash;
 
@@ -66,6 +69,14 @@ public class CompanyUserEntity extends BaseEntity {
 
     public void setStatus(CompanyUserStatus status) {
         this.status = status;
+    }
+
+    public boolean isMustChangePassword() {
+        return mustChangePassword;
+    }
+
+    public void setMustChangePassword(boolean mustChangePassword) {
+        this.mustChangePassword = mustChangePassword;
     }
 
     public String getInviteTokenHash() {

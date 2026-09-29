@@ -2,6 +2,7 @@ package br.com.fusionlf.ecm.registration.impl;
 
 import br.com.fusionlf.ecm.commons.api.exceptions.BaseException;
 import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
+import br.com.fusionlf.ecm.accesscontrol.api.service.RootGrantSeeder;
 import br.com.fusionlf.ecm.company.api.domain.Company;
 import br.com.fusionlf.ecm.company.api.domain.CompanyStatus;
 import br.com.fusionlf.ecm.company.api.domain.CompanyType;
@@ -19,6 +20,7 @@ import br.com.fusionlf.ecm.identity.api.service.UserService;
 import br.com.fusionlf.ecm.registration.api.service.RegistrationDefaults;
 import br.com.fusionlf.ecm.registration.api.service.RegistrationResult;
 import br.com.fusionlf.ecm.registration.api.service.RegistrationService;
+import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -41,17 +43,20 @@ public class RegistrationServiceImpl implements RegistrationService {
     private final CompanyService companyService;
     private final UserService userService;
     private final CompanyUserService companyUserService;
+    private final RootGrantSeeder rootGrantSeeder;
     private final TokenIssuer tokenIssuer;
     private final RegistrationRateLimiter rateLimiter;
 
     public RegistrationServiceImpl(CompanyService companyService,
                                    UserService userService,
                                    CompanyUserService companyUserService,
+                                   RootGrantSeeder rootGrantSeeder,
                                    TokenIssuer tokenIssuer,
                                    RegistrationRateLimiter rateLimiter) {
         this.companyService = Objects.requireNonNull(companyService, "companyService must not be null");
         this.userService = Objects.requireNonNull(userService, "userService must not be null");
         this.companyUserService = Objects.requireNonNull(companyUserService, "companyUserService must not be null");
+        this.rootGrantSeeder = Objects.requireNonNull(rootGrantSeeder, "rootGrantSeeder must not be null");
         this.tokenIssuer = Objects.requireNonNull(tokenIssuer, "tokenIssuer must not be null");
         this.rateLimiter = Objects.requireNonNull(rateLimiter, "rateLimiter must not be null");
     }
@@ -89,8 +94,16 @@ public class RegistrationServiceImpl implements RegistrationService {
                 throw mapConcurrencyConflict(e, "User already exists: companyId=" + savedCompany.getId());
             }
 
-            CompanyUser membership = companyUserService.createDirect(
-                    savedCompany.getId(), savedUser.getId(), List.of(ADMIN_ROLE), null);
+            CompanyUser membership;
+            CompanyContext.set(savedCompany.getId(), savedUser.getId(), List.of(ADMIN_ROLE));
+            try {
+                membership = companyUserService.createDirect(
+                        savedCompany.getId(), savedUser.getId(), List.of(ADMIN_ROLE), null);
+            } finally {
+                CompanyContext.clear();
+            }
+
+            rootGrantSeeder.seedRoot(savedCompany.getId(), membership.getId());
 
             Role adminRole = new Role();
             adminRole.setCode(ADMIN_ROLE);

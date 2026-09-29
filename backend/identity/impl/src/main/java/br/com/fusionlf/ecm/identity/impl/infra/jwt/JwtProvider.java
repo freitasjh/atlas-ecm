@@ -94,6 +94,7 @@ public class JwtProvider implements TokenIssuer {
                 .withExpiresAt(Date.from(exp))
                 .withClaim("company_id", companyUser != null && companyUser.getCompanyId() != null ? companyUser.getCompanyId().toString() : null)
                 .withClaim("company_user_id", companyUser != null && companyUser.getId() != null ? companyUser.getId().toString() : null)
+                .withClaim("mcp", companyUser != null && companyUser.isMustChangePassword())
                 .withArrayClaim("roles", roleCodes.toArray(new String[0]))
                 .sign(algorithm);
     }
@@ -127,11 +128,13 @@ public class JwtProvider implements TokenIssuer {
     public TokenClaims validate(String token) {
         DecodedJWT decoded = validateToken(token);
         List<String> roles = decoded.getClaim("roles").asList(String.class);
+        Boolean mcp = decoded.getClaim("mcp").asBoolean();
         return new TokenClaims(
                 decoded.getSubject(),
                 decoded.getClaim("company_id").asString(),
                 decoded.getClaim("company_user_id").asString(),
-                roles == null ? List.of() : roles);
+                roles == null ? List.of() : roles,
+                Boolean.TRUE.equals(mcp));
     }
 
     public void revoke(String jti) {

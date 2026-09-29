@@ -14,6 +14,10 @@ public class LoginResponseDTO implements Serializable {
     private String tokenType;
     private long expiresIn;
     private UUID userId;
+    /**
+     * Tenant context. Null for global PLATFORM_ADMIN login (no companyId):
+     * token carries company_id=null and roles include PLATFORM_ADMIN.
+     */
     private UUID companyId;
     private List<String> roles;
 

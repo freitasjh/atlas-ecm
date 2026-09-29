@@ -208,6 +208,7 @@ public final class CompanyWebMapper {
         filter.setCity(filterDTO.getCity());
         filter.setState(filterDTO.getState());
         filter.setDocument(filterDTO.getDocument());
+        filter.setIncludeInternal(filterDTO.isIncludeInternal());
         return filter;
     }
 

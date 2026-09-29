@@ -36,9 +36,10 @@ public class CompanyContextFilter extends OncePerRequestFilter {
             if (auth != null && auth.isAuthenticated() && !(auth instanceof AnonymousAuthenticationToken)) {
                 UUID companyId = resolveCompanyId(auth);
                 UUID userId = resolveUserId(auth);
+                UUID companyUserId = resolveCompanyUserId(auth);
                 List<String> roles = resolveRoles(auth);
-                if (companyId != null || userId != null || !roles.isEmpty()) {
-                    CompanyContext.set(companyId, userId, roles);
+                if (companyId != null || userId != null || companyUserId != null || !roles.isEmpty()) {
+                    CompanyContext.set(companyId, userId, companyUserId, roles);
                 }
             }
             filterChain.doFilter(request, response);
@@ -87,6 +88,14 @@ public class CompanyContextFilter extends OncePerRequestFilter {
             log.warn("Invalid sub / user_id claim value: {}", uid);
         }
         return parsed;
+    }
+
+    private UUID resolveCompanyUserId(Authentication auth) {
+        String cu = extractClaimAsString(auth, "company_user_id");
+        if (cu == null || cu.isBlank()) {
+            cu = extractClaimAsString(auth, "companyUserId");
+        }
+        return tryParseUuid(cu);
     }
 
     private List<String> resolveRoles(Authentication auth) {

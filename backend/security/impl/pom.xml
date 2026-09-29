@@ -36,11 +36,28 @@
         </dependency>
         <dependency>
             <groupId>br.com.fusionlf.atlas.ecm</groupId>
+            <artifactId>atlas-ecm-commons-impl</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>br.com.fusionlf.atlas.ecm</groupId>
             <artifactId>atlas-ecm-security-api</artifactId>
         </dependency>
         <dependency>
             <groupId>br.com.fusionlf.atlas.ecm</groupId>
             <artifactId>atlas-ecm-identity-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>br.com.fusionlf.atlas.ecm</groupId>
+            <artifactId>atlas-ecm-organization-api</artifactId>
+        </dependency>
+        <!--
+          ADR-018: the global advice maps the ACL contract exceptions of the access-control
+          bounded context (400/404/409/422). Only the pure api module is used, so no
+          implementation type crosses the boundary.
+        -->
+        <dependency>
+            <groupId>br.com.fusionlf.atlas.ecm</groupId>
+            <artifactId>atlas-ecm-access-control-api</artifactId>
         </dependency>
 
         <!-- Dependencias de Teste -->

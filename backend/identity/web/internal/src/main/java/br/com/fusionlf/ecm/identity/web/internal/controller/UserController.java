@@ -2,6 +2,7 @@ package br.com.fusionlf.ecm.identity.web.internal.controller;
 
 import br.com.fusionlf.atlas.ecm.security.api.permission.HasPermission;
 import br.com.fusionlf.ecm.commons.api.web.AbstractController;
+import br.com.fusionlf.ecm.commons.api.tenant.TenantScoped;
 import br.com.fusionlf.ecm.identity.api.domain.User;
 import br.com.fusionlf.ecm.identity.api.service.UserService;
 import br.com.fusionlf.ecm.identity.web.internal.dto.BlockDTO;
@@ -16,8 +17,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Max;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
@@ -34,6 +35,7 @@ import java.net.URI;
 import java.util.UUID;
 
 @RestController
+@TenantScoped
 @RequestMapping("/internal/users")
 @Tag(name = "User")
 @SecurityRequirement(name = "Authorization")
@@ -123,9 +125,11 @@ public class UserController extends AbstractController {
     })
     public ResponseEntity<Page<UserResponseDTO>> filter(
             @Valid UserFilterDTO filter,
-            @PageableDefault(size = 20) @Max(value = 100, message = "size max 100") Pageable pageable) {
+            @PageableDefault(size = 20) Pageable pageable) {
+        int size = Math.min(Math.max(pageable.getPageSize(), 1), 100);
+        Pageable capped = PageRequest.of(Math.max(pageable.getPageNumber(), 0), size, pageable.getSort());
         String search = filter == null ? null : filter.getSearch();
-        Page<User> page = userService.findAll(search, filter == null ? null : filter.getStatus(), pageable);
+        Page<User> page = userService.findAll(search, filter == null ? null : filter.getStatus(), capped);
         return buildSuccessResponse(page.map(mapper::toResponseDTO));
     }
 }

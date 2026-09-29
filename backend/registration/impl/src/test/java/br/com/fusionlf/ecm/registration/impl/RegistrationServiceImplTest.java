@@ -16,6 +16,7 @@ import br.com.fusionlf.ecm.identity.api.exception.UserAlreadyExistsException;
 import br.com.fusionlf.ecm.identity.api.service.CompanyUserService;
 import br.com.fusionlf.ecm.identity.api.service.TokenIssuer;
 import br.com.fusionlf.ecm.identity.api.service.UserService;
+import br.com.fusionlf.ecm.accesscontrol.api.service.RootGrantSeeder;
 import br.com.fusionlf.ecm.registration.api.service.RegistrationResult;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -57,6 +58,9 @@ class RegistrationServiceImplTest {
     @Mock
     private RegistrationRateLimiter rateLimiter;
 
+    @Mock
+    private RootGrantSeeder rootGrantSeeder;
+
     @InjectMocks
     private RegistrationServiceImpl service;
 
@@ -91,7 +95,6 @@ class RegistrationServiceImplTest {
         doReturn(savedCompany).when(companyService).create(any(Company.class));
         doReturn(savedUser).when(userService).create(any(User.class), anyString());
         doReturn(membership).when(companyUserService).createDirect(eq(companyId), eq(userId), anyList(), any());
-        doReturn("signed-jwt").when(tokenIssuer).generateToken(any(User.class), any(CompanyUser.class), anyList());
     }
 
     @Test
@@ -100,6 +103,7 @@ class RegistrationServiceImplTest {
         UUID userId = UUID.randomUUID();
         UUID membershipId = UUID.randomUUID();
         stubHappy(companyId, userId, membershipId);
+        doReturn("signed-jwt").when(tokenIssuer).generateToken(any(User.class), any(CompanyUser.class), anyList());
 
         RegistrationResult result = service.register(fakeCompany(), fakeAdmin(), "Secret123", "10.0.0.1");
 
@@ -112,6 +116,22 @@ class RegistrationServiceImplTest {
         assertThat(result.token().expiresIn()).isEqualTo(900L);
         assertThat(result.token().companyId()).isEqualTo(companyId);
         assertThat(result.token().roles()).containsExactly("COMPANY_ADMIN");
+    }
+
+    @Test
+    void whenRegister_thenSeedRootAfterMembershipAndBeforeToken() {
+        UUID companyId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        UUID membershipId = UUID.randomUUID();
+        stubHappy(companyId, userId, membershipId);
+
+        service.register(fakeCompany(), fakeAdmin(), "Secret123", "10.0.0.1");
+
+        org.mockito.InOrder order = org.mockito.Mockito.inOrder(
+                companyUserService, rootGrantSeeder, tokenIssuer);
+        order.verify(companyUserService).createDirect(eq(companyId), eq(userId), anyList(), any());
+        order.verify(rootGrantSeeder).seedRoot(companyId, membershipId);
+        order.verify(tokenIssuer).generateToken(any(User.class), any(CompanyUser.class), anyList());
     }
 
     @Test
@@ -249,6 +269,22 @@ class RegistrationServiceImplTest {
     }
 
     @Test
+    void whenRegister_thenRootSeedFailureStopsTokenGeneration() {
+        UUID companyId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        UUID membershipId = UUID.randomUUID();
+        stubHappy(companyId, userId, membershipId);
+        doThrow(new DomainException("Root seed failed"))
+                .when(rootGrantSeeder).seedRoot(companyId, membershipId);
+
+        assertThatThrownBy(() -> service.register(fakeCompany(), fakeAdmin(), "Secret123", "10.0.0.1"))
+                .isInstanceOf(DomainException.class)
+                .hasMessageContaining("Root seed failed");
+
+        verify(tokenIssuer, never()).generateToken(any(), any(), any());
+    }
+
+    @Test
     void whenRegister_thenExplicitDuplicateSlugResolvesToSuffixed() {
         UUID companyId = UUID.randomUUID();
         UUID userId = UUID.randomUUID();
@@ -278,7 +314,7 @@ class RegistrationServiceImplTest {
     @Test
     void whenRegister_thenJwtSignatureValidWithCompanyIdAndRoles() {
         RegistrationServiceImpl realService = new RegistrationServiceImpl(
-                companyService, userService, companyUserService,
+                companyService, userService, companyUserService, rootGrantSeeder,
                 new br.com.fusionlf.ecm.identity.impl.infra.jwt.JwtProvider(null, null),
                 new RegistrationRateLimiter());
         UUID companyId = UUID.randomUUID();

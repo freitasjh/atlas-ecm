@@ -7,14 +7,20 @@ public final class CompanyContext {
 
     private static final ThreadLocal<UUID> CURRENT_COMPANY_ID = new ThreadLocal<>();
     private static final ThreadLocal<UUID> CURRENT_USER_ID = new ThreadLocal<>();
+    private static final ThreadLocal<UUID> CURRENT_COMPANY_USER_ID = new ThreadLocal<>();
     private static final ThreadLocal<List<String>> CURRENT_ROLES = new ThreadLocal<>();
 
     private CompanyContext() {
     }
 
     public static void set(UUID companyId, UUID userId, List<String> roles) {
+        set(companyId, userId, null, roles);
+    }
+
+    public static void set(UUID companyId, UUID userId, UUID companyUserId, List<String> roles) {
         CURRENT_COMPANY_ID.set(companyId);
         CURRENT_USER_ID.set(userId);
+        CURRENT_COMPANY_USER_ID.set(companyUserId);
         CURRENT_ROLES.set(roles);
     }
 
@@ -34,6 +40,14 @@ public final class CompanyContext {
         return CURRENT_USER_ID.get();
     }
 
+    public static void setCurrentCompanyUserId(UUID companyUserId) {
+        CURRENT_COMPANY_USER_ID.set(companyUserId);
+    }
+
+    public static UUID getCurrentCompanyUserId() {
+        return CURRENT_COMPANY_USER_ID.get();
+    }
+
     public static void setCurrentRoles(List<String> roles) {
         CURRENT_ROLES.set(roles);
     }
@@ -50,6 +64,7 @@ public final class CompanyContext {
     public static void clear() {
         CURRENT_COMPANY_ID.remove();
         CURRENT_USER_ID.remove();
+        CURRENT_COMPANY_USER_ID.remove();
         CURRENT_ROLES.remove();
     }
 }

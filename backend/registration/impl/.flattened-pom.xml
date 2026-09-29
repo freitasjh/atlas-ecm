@@ -60,6 +60,10 @@
     </dependency>
     <dependency>
       <groupId>br.com.fusionlf.atlas.ecm</groupId>
+      <artifactId>atlas-ecm-access-control-api</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>br.com.fusionlf.atlas.ecm</groupId>
       <artifactId>atlas-ecm-identity-impl</artifactId>
       <scope>test</scope>
     </dependency>
