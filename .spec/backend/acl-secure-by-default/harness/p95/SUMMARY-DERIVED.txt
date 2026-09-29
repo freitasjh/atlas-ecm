@@ -1,0 +1,29 @@
+# P95 CONTAINMENT - DERIVED FROM THE TESTS' OWN P95PROBE OUTPUT (no hand-written numbers)
+# rows=20  runs=4  entries=5
+run         entry                        p50    p95    max    n   budget  p95/budget
+1x          documents.filter              72     86     86   30      500       0.17x
+2x          documents.filter              70     88    101   30      500       0.18x
+3x          documents.filter              73     86     93   30      500       0.17x
+baseline-1x documents.filter              50     68     77   30      500       0.14x
+1x          folders.children             103    147    155   30      500       0.29x
+2x          folders.children             104    132    147   30      500       0.26x
+3x          folders.children              99    134    149   30      500       0.27x
+baseline-1x folders.children              57     83     86   30      500       0.17x
+1x          folders.documentsInFolder     70    106    116   30      500       0.21x
+2x          folders.documentsInFolder     69     90    109   30      500       0.18x
+3x          folders.documentsInFolder     72    105    106   30      500       0.21x
+baseline-1x folders.documentsInFolder     47     58     61   30      500       0.12x
+1x          folders.filter                74    105    132   30      500       0.21x
+2x          folders.filter                73    113    116   30      500       0.23x
+3x          folders.filter                70     98    105   30      500       0.20x
+baseline-1x folders.filter                59     81     90   30      500       0.16x
+1x          folders.tree                  70    106    109   30      500       0.21x
+2x          folders.tree                  73     93     94   30      500       0.19x
+3x          folders.tree                  72     96     97   30      500       0.19x
+baseline-1x folders.tree                  54     60     68   30      500       0.12x
+
+documents.filter: baseline_p95=68ms  contention_p95_worst=88ms  degradacao=1.29x  budget=500ms  margem_sob_contencao=5.68x  OK
+folders.children: baseline_p95=83ms  contention_p95_worst=147ms  degradacao=1.77x  budget=500ms  margem_sob_contencao=3.40x  OK
+folders.documentsInFolder: baseline_p95=58ms  contention_p95_worst=106ms  degradacao=1.83x  budget=500ms  margem_sob_contencao=4.72x  OK
+folders.filter: baseline_p95=81ms  contention_p95_worst=113ms  degradacao=1.40x  budget=500ms  margem_sob_contencao=4.42x  OK
+folders.tree: baseline_p95=60ms  contention_p95_worst=106ms  degradacao=1.77x  budget=500ms  margem_sob_contencao=4.72x  OK

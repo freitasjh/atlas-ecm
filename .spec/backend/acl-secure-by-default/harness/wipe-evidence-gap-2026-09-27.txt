@@ -1,0 +1,41 @@
+# C4.5 — ausência de prova do wipe: o que foi procurado e o que existe
+Coleta: 2026-09-27 (retificação documental do B8.3)
+
+## O que o REPORT.md §3.1 afirmava
+  'docker compose down -v' -> 'up -d' (# Did not find any relations.)
+  'O wipe foi repetido 3 vezes ao longo do batch'
+  'Pós-migrate: 24 migrations, atlas-platform + atlas-demo'
+
+## Busca por artefato de prova
+  $ find harness -iname "*flyway*" -o -iname "*.sql"   -> 0 resultados
+  $ grep -rl "flyway_schema_history" harness/           -> 1 unico: reports/backend-h1.log
+
+## O que existe de fato
+reports/backend-h1.log:2472  Successfully validated 24 migrations
+reports/backend-h1.log:2506  Successfully applied 24 migrations to schema "public", now at version v20260926001
+
+## Por que isso NAO prova o wipe do H3
+  - backend-h1.log e a saida do Maven/Surefire/Failsafe, cujo datasource e um
+    **PostgreSQL efemero de Testcontainer**, recriado a cada build. Nao e o banco
+    de desenvolvimento em que o H3 rodou.
+  - Logo: o numero **24 migrations** esta provado, mas para o **banco efemero do H1**.
+  - Nao existe no harness NENHUMA captura de: contagem de linhas em flyway_schema_history
+    do banco de dev, saida de `flyway info`, presenca do seed atlas-demo, ou ausencia
+    da pasta raiz no atlas-demo.
+
+## Limitacao declarada (nao afirmada)
+  A CONTAGEM de migracoes do banco de dev **nao tem artefato** neste relatorio.
+  As afirmacoes '24 migrations', '3 wipes' e 'atlas-demo presente / raiz ausente' do
+  §3.1 sao **observacoes do operador, nao derivadas de artefato** — em desacordo com a regra
+  de honestidade declarada no preambulo do REPORT.md. Devem ser lidas assim.
+
+## Evidencia INDIRETA que existe (sustenta o P1, nao o wipe)
+  - 503 em GET /internal/folders/tree?depth=1 no tenant semeado: 2 screenshots
+    (screenshots/p1-atlas-demo-drive-503-1280x800.png e -375x800.png)
+  - network-log: sem 5xx porque o tenant semeado nao foi navegado nesta corrida
+  - reproducao visual identica declarada em 3 quedas do P1 (harness-p1-evidence.mjs)
+
+## Estado do banco de dev na coleta
+  container 'postgres' (pgvector/pgvector:pg16) estava UP, mas com uptime de 13 minutos —
+  ou seja, RECRIADO DEPOIS do B8.3. Nao e possivel reconstituir retroativamente o estado
+  pos-wipe do B8.3. Por isso a limitacao acima permanece e nao e sanada.

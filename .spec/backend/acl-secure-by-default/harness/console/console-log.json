@@ -1,0 +1,12 @@
+[
+  {
+    "ts": "2026-09-27T17:34:23.497Z",
+    "type": "error",
+    "text": "Failed to load resource: the server responded with a status of 409 (Conflict)"
+  },
+  {
+    "ts": "2026-09-27T17:34:36.030Z",
+    "type": "error",
+    "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  }
+]

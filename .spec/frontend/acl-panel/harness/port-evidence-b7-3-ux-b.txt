@@ -1,0 +1,18 @@
+# B7.3-UX-B — limpeza de portas por PID, conferindo o dono (harness-continuous.md H5.1; NUNCA pkill -f)
+
+O runner `run-b7-3-ux-b.mjs` foi SIGKILLado pelo reaper da sessão (exit 137) porque a stdout dele
+foi piped (`| tail`), padrão já reproduzido 2x no batch A (brain-pending-b7ux.md, lição 9). Os 17
+checks COMPLETARAM e o RESULTS.json foi escrito; o que morreu foi o bloco de cleanup. Os órfãos
+foram identificados por PORTA, com o dono conferido em /proc/<pid>/cwd antes de matar.
+
+## BEFORE (owner conferido)
+:8081 pid=121803 cwd=/home/joao/fusionlf/wsProjeto/atlas-ecm/backend/bootstrap  cmd=java ... AtlasEcmApplication
+:5176 pid=121597 cwd=/home/joao/fusionlf/wsProjeto/atlas-ecm                  cmd=node .../harness-server.mjs
+:8080 (hive) — livre durante a corrida; nada foi tocado
+:5173 (hive) — livre durante a corrida; nada foi tocado
+
+## AFTER
+:8081 free
+:5176 free
+:8080 free
+:5173 free

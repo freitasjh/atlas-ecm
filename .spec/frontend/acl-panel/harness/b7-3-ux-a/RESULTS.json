@@ -1,0 +1,258 @@
+{
+  "ranAt": "2026-09-27T21:37:59.809Z",
+  "base": "http://localhost:5176",
+  "api": "http://localhost:8081",
+  "company": "Harness UX A 055024",
+  "folderId": "f1bed78f-771d-4f2d-b6f1-601ae905c46b",
+  "cpf": "90550243330",
+  "counts": {
+    "total": 18,
+    "passed": 17
+  },
+  "results": [
+    {
+      "n": 1,
+      "claim": "Sessão: admin do tenant (registro via API real) autenticado e no Drive pela UI",
+      "status": "PASS",
+      "detail": "url=http://localhost:5176/drive"
+    },
+    {
+      "n": 2,
+      "claim": "Pasta criada pela UI",
+      "status": "PASS",
+      "detail": "folderId=f1bed78f-771d-4f2d-b6f1-601ae905c46b url=http://localhost:5176/drive"
+    },
+    {
+      "n": 3,
+      "claim": "P2-05 — X rotulado no cabeçalho do painel, no topo",
+      "status": "PASS",
+      "detail": "X top=20 (título top=28); 44px? 44x44; aria-label=\"Fechar diálogo\""
+    },
+    {
+      "n": 4,
+      "claim": "P2-06 — foco inicial no título do painel",
+      "status": "PASS",
+      "detail": "document.activeElement.id=\"acl-panel-title\""
+    },
+    {
+      "n": 5,
+      "claim": "P1-06 — alvos de ação da linha >= 44x44 medidos no DOM (1280x800)",
+      "status": "PASS",
+      "detail": "[{\"id\":\"acl-edit-153e3125-28fb-4e38-a0a3-f9b63124775c\",\"h\":44,\"w\":44},{\"id\":\"acl-remove-153e3125-28fb-4e38-a0a3-f9b63124775c\",\"h\":44,\"w\":44}]"
+    },
+    {
+      "n": 6,
+      "claim": "P1-09 — um único aria-modal=\"true\" com o formulário aberto (1280x800)",
+      "status": "PASS",
+      "detail": "count=1; acl-body role=dialog aria-modal=false"
+    },
+    {
+      "n": 7,
+      "claim": "P1-07 — destino único de anúncio no diálogo (seletor e escopo do parecer)",
+      "status": "PASS",
+      "detail": "[aria-live]:not(off)+[role=alert] dentro de grant-modal=1 [\"grant-modal-live\"]; page inteira=2 -> fora do diálogo: [\"p@fora-do-painel\"] (pré-existente, fora do escopo desta afirmação — ver pendências); [role=alert] no cartão EVERYONE=null; (o critério fraco da 1a rodada contaria [aria-live]=3, dos quais 1 são aria-live=\"off\", e aceitaria 4, 5, 40)"
+    },
+    {
+      "n": 8,
+      "claim": "P1-08 — disclosure do UUID fechado por padrão; a busca continua visível",
+      "status": "PASS",
+      "detail": "{\"expanded\":\"false\",\"controls\":\"grant-advanced-region\",\"regionPresent\":false,\"fieldPresent\":false,\"searchVisible\":true}"
+    },
+    {
+      "n": 9,
+      "claim": "P1-06 — alvo do checkbox EVERYONE >= 44px (o glifo pode ser 16px)",
+      "status": "PASS",
+      "detail": "{\"labelH\":44,\"labelW\":376,\"boxH\":16}"
+    },
+    {
+      "n": 10,
+      "claim": "P1-07 — o aviso EVERYONE não é reanunciado a cada montagem (nenhum nó de anúncio inserido)",
+      "status": "PASS",
+      "detail": "nós com semântica de anúncio inseridos ao trocar de tipo de sujeito 6x = 0; o sink é o mesmo elemento o tempo todo; textos do sink=[\"\",\"Confirme o aviso de exposição pública para salvar.\",\"\",\"Confirme o aviso de exposição pública para salvar.\",\"\",\"Confirme o aviso de exposição pública para salvar.\"]"
+    },
+    {
+      "n": 11,
+      "claim": "P1-09 — Esc fecha SÓ o modal; o painel fica de pé e não recarrega",
+      "status": "PASS",
+      "detail": "modal=false painel=true linhas=1 GET /permissions antes=1 depois=1"
+    },
+    {
+      "n": 12,
+      "claim": "P1-09 — um segundo Esc fecha o painel",
+      "status": "PASS",
+      "detail": "foco antes do 2o Esc=acl-add; painel presente=false"
+    },
+    {
+      "n": 13,
+      "claim": "P1-05 — recusa dentro do modal, role=\"note\", legível (não atrás do scrim), uma única cópia",
+      "status": "PASS",
+      "detail": "noModal=true role=note visivel=true dentroDaViewport=true noTopo=true copiasNoPainel=0 copiasNoDom=1 modalAberto=true; texto=\"O sistema recusou o envio. Recarregue o painel e tente de novo.\""
+    },
+    {
+      "n": 14,
+      "claim": "P1-06 — alvos de ação >= 44x44 E alcançáveis em 375x800 (UX-B83-P1-01)",
+      "status": "FAIL",
+      "detail": "tam=ok alcance=FALHA; viewport=375; fora da viewport ou inatingíveis=[\"acl-edit-153e3125-28fb-4e38-a0a3-f9b63124775c\",\"acl-remove-153e3125-28fb-4e38-a0a3-f9b63124775c\"] (2/2); medido=[{\"id\":\"acl-edit-153e3125-28fb-4e38-a0a3-f9b63124775c\",\"h\":44,\"w\":44,\"left\":505,\"right\":549,\"dentroDaViewport\":false,\"alcancavel\":false,\"atingidoPor\":null},{\"id\":\"acl-remove-153e3125-28fb-4e38-a0a3-f9b63124775c\",\"h\":44,\"w\":44,\"left\":557,\"right\":601,\"dentroDaViewport\":false,\"alcancavel\":false,\"atingidoPor\":null}]. => UX-B83-P1-01 (Ações fora da tela em 375) permanece ABERTO, medido. Alvo grande e inalcançável é o pior dos dois; o critério NÃO foi afrouxado."
+    },
+    {
+      "n": 15,
+      "claim": "P2-05 — X do cabeçalho presente e dentro da tela em 375x800",
+      "status": "PASS",
+      "detail": "{\"top\":20,\"h\":44,\"w\":44,\"inViewport\":true}"
+    },
+    {
+      "n": 16,
+      "claim": "P1-09 — um único aria-modal em 375x800; o modal não estoura a viewport",
+      "status": "PASS",
+      "detail": "aria-modal=1; modal w=343 viewport=375 overflow=false"
+    },
+    {
+      "n": 17,
+      "claim": "P2-12 (gate do parecer) — aviso EVERYONE em 375x800: capturado, sem overflow e com alvo >= 44px",
+      "status": "PASS",
+      "detail": "card=true rect={\"top\":341,\"bottom\":567,\"h\":226} dentroDaViewport=true; cardRight=334 viewport=375 modalOverflowsRight=false cardOverflowsRight=false paginaRolaNaHorizontal=false elementosEstourando=0; alvoDaConfirmacao={\"h\":44,\"w\":271,\"dentroDaViewport\":true}"
+    },
+    {
+      "n": 18,
+      "claim": "Console e rede limpos fora das falhas injetadas de propósito",
+      "status": "PASS",
+      "detail": "respostas >=400 fora da janela injetada=0; injetadas=1 (recusa de escrita solicitada pelo teste (P1-05)) -> [\"400 /api/internal/folders/<id>/permissions\"]; console erros=1 (um por resposta injetada), warns=0"
+    }
+  ],
+  "consoleLog": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    }
+  ],
+  "netLog": [
+    {
+      "url": "/api/internal/auth/login",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/users/me",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/companies/b88233e5-c950-40cd-8fe2-bf23b8cb5ee4",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/types/filter?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/tree?depth=1",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders",
+      "status": 201
+    },
+    {
+      "url": "/api/internal/folders/tree?depth=2",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/tree?depth=1",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/users/me",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/types/filter?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/tree?depth=1",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/f1bed78f-771d-4f2d-b6f1-601ae905c46b/permissions",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/company-users/filter?search=&status=ACTIVE&page=0&size=20",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/company-users/filter?search=&status=ACTIVE&page=0&size=20",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/company-users/filter?search=&status=ACTIVE&page=0&size=20",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/company-users/filter?search=&status=ACTIVE&page=0&size=20",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/company-users/filter?search=&status=ACTIVE&page=0&size=20",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/company-users/filter?search=&status=ACTIVE&page=0&size=20",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/company-users/filter?search=&status=ACTIVE&page=0&size=20",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/company-users/filter?search=&status=ACTIVE&page=0&size=20",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/company-users/filter?search=&status=ACTIVE&page=0&size=20",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/users/me",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/types/filter?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/tree?depth=1",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/f1bed78f-771d-4f2d-b6f1-601ae905c46b/permissions",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/company-users/filter?search=&status=ACTIVE&page=0&size=20",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/f1bed78f-771d-4f2d-b6f1-601ae905c46b/permissions",
+      "status": 400
+    },
+    {
+      "url": "/api/internal/users/me",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/types/filter?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/tree?depth=1",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/f1bed78f-771d-4f2d-b6f1-601ae905c46b/permissions",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/company-users/filter?search=&status=ACTIVE&page=0&size=20",
+      "status": 200
+    }
+  ]
+}

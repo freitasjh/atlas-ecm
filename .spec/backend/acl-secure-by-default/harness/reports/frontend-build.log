@@ -1,0 +1,40 @@
+
+> atlas-ecm-frontend@0.1.0 build
+> vue-tsc --noEmit && vite build
+
+vite v6.4.3 building for production...
+transforming...
+✓ 1765 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                                  0.84 kB │ gzip:   0.45 kB
+dist/assets/index-Bx_VlA-V.css                                                  32.13 kB │ gzip:   6.45 kB
+dist/assets/NotFoundView-CvFpmd7z.js                                             0.30 kB │ gzip:   0.23 kB
+dist/assets/arrow-left-p-9bXbPa.js                                               0.34 kB │ gzip:   0.27 kB
+dist/assets/ban-DGXeyzKm.js                                                      0.35 kB │ gzip:   0.27 kB
+dist/assets/rotate-ccw-1BIzRo-l.js                                               0.38 kB │ gzip:   0.29 kB
+dist/assets/Card.vue_vue_type_script_setup_true_lang--qQOBSYM.js                 0.57 kB │ gzip:   0.38 kB
+dist/assets/DashboardShell-D50LYAoU.js                                           0.63 kB │ gzip:   0.39 kB
+dist/assets/useCompanyStore-DR7cppYu.js                                          1.02 kB │ gzip:   0.49 kB
+dist/assets/useFocusTrap-kbzn7yx6.js                                             1.47 kB │ gzip:   0.83 kB
+dist/assets/companyService-PoayfSZZ.js                                           1.69 kB │ gzip:   0.59 kB
+dist/assets/Modal.vue_vue_type_script_setup_true_lang-Co8S8Y5W.js                2.89 kB │ gzip:   1.50 kB
+dist/assets/useDocumentTypeStore-BDZ6Pgzv.js                                     3.47 kB │ gzip:   1.33 kB
+dist/assets/ConfirmDialog.vue_vue_type_script_setup_true_lang-Dtv22Ghx.js        3.49 kB │ gzip:   1.53 kB
+dist/assets/groupService-BKkD01Kv.js                                             3.60 kB │ gzip:   1.25 kB
+dist/assets/SelectCompanyView-Ct_jhaJO.js                                        5.26 kB │ gzip:   2.14 kB
+dist/assets/BaseDataTable.vue_vue_type_script_setup_true_lang-DTeUgbTI.js        5.90 kB │ gzip:   2.10 kB
+dist/assets/RegisterView-CXXnWlnq.js                                             6.48 kB │ gzip:   2.39 kB
+dist/assets/CompanyFormView-CaSI--RR.js                                          8.44 kB │ gzip:   2.76 kB
+dist/assets/LoginView-B2HerAh_.js                                                9.78 kB │ gzip:   3.24 kB
+dist/assets/CompanyListView-DofXcr-B.js                                         11.68 kB │ gzip:   3.69 kB
+dist/assets/DocumentDetailView-RU4ftSFt.js                                      13.86 kB │ gzip:   4.37 kB
+dist/assets/UserListView-BppNHgcv.js                                            16.81 kB │ gzip:   4.97 kB
+dist/assets/TypesListView-DBkp-mya.js                                           20.68 kB │ gzip:   5.89 kB
+dist/assets/useRegisterWizard-C9Tr71iH.js                                       28.37 kB │ gzip:   7.01 kB
+dist/assets/DocumentFormModal.vue_vue_type_script_setup_true_lang-De8bfmSh.js   28.81 kB │ gzip:   8.70 kB
+dist/assets/GroupListView-wNcVtMjB.js                                           35.04 kB │ gzip:   9.76 kB
+dist/assets/types-bz1L_Efe.js                                                   53.39 kB │ gzip:  12.19 kB
+dist/assets/BrowseView-C6WMjhev.js                                              75.30 kB │ gzip:  20.38 kB
+dist/assets/index-t1I237WN.js                                                  316.99 kB │ gzip: 108.98 kB
+✓ built in 5.26s

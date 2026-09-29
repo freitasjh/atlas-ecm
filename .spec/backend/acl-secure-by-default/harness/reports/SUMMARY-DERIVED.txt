@@ -1,0 +1,6 @@
+# H1 SUMMARY - DERIVED FROM ARTIFACTS (no hand-written numbers)
+# generated_at=2026-09-27T13:30:10
+SUREFIRE: suites=90 tests=850 failures=0 errors=0 skipped=0 executed=850
+FAILSAFE: suites=62 tests=565 failures=0 errors=0 skipped=0 executed=565
+BACKEND_TOTAL: tests=1415 failures=0 errors=0 skipped=0
+FRONTEND: files=91 suites=221 tests=710 passed=710 failed=0 pending=0

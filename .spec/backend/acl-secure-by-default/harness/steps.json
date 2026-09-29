@@ -1,0 +1,161 @@
+[
+  {
+    "n": 1,
+    "step": "Login PLATFORM_ADMIN (admin@atlas.local) → tenant global",
+    "expected": "200 + redirect /companies",
+    "status": "PASS",
+    "detail": "url=http://localhost:5176/companies",
+    "screenshot": "screenshots/step-01b-login-ok-1280x800.png",
+    "evidenceLevel": "UI renderizada"
+  },
+  {
+    "n": 2,
+    "step": "Wizard de registro: companhia + admin root (UI)",
+    "expected": "201 + redirect (guard override aceitável)",
+    "status": "PASS",
+    "detail": "POST /internal/registrations → 201; redirect final=http://localhost:5176/companies (wizard pede /login; guard redireciona o admin global ainda autenticado)",
+    "screenshot": "screenshots/step-02c-register-done-1280x800.png",
+    "evidenceLevel": "UI renderizada"
+  },
+  {
+    "n": 3,
+    "step": "Login admin do tenant novo → /drive",
+    "expected": "200 + drive carregado",
+    "status": "PASS",
+    "detail": "POST /internal/auth/login → 200; url=http://localhost:5176/drive",
+    "screenshot": "screenshots/step-03-drive-1280x800.png",
+    "evidenceLevel": "UI renderizada"
+  },
+  {
+    "n": 4,
+    "step": "Criar pasta \"Contratos QA\" (UI)",
+    "expected": "201 + pasta na tree",
+    "status": "PASS",
+    "detail": "POST /internal/folders → 201",
+    "screenshot": "screenshots/step-04b-folder-created-1280x800.png",
+    "evidenceLevel": "UI renderizada"
+  },
+  {
+    "n": 5,
+    "step": "Criar documento dentro da pasta (UI)",
+    "expected": "201 + documento listado na tabela",
+    "status": "PASS",
+    "detail": "url entrou na pasta=true (487c9dae-da8e-42a0-886c-e1ef75a6222d); POST /internal/documents → 201; linhas com o titulo=1",
+    "screenshot": "screenshots/step-05b-doc-created-1280x800.png",
+    "evidenceLevel": "UI renderizada"
+  },
+  {
+    "n": 6,
+    "step": "Abrir painel ACL da pasta e ler o estado",
+    "expected": "200 + painel renderizado com badge de heranca",
+    "status": "PASS",
+    "detail": "GET /internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/permissions → 200; painel visivel=true; badge=\"Herdado\"",
+    "screenshot": "screenshots/step-06-acl-panel-1280x800.png",
+    "aclText": "Permissões\n\nRaiz\n\nHerança de permissões\n\nEste item usa as permissões do pai.\n\nHerdado\n\nHerdando do pai\n\nAdicionar permissão\nSujeito\tNível\tAções\n\nQA Harness Admin\nUsuário\n\tGestão\t\nFechar",
+    "evidenceLevel": "UI renderizada"
+  },
+  {
+    "n": 7,
+    "step": "EVERYONE opt-in: aviso + confirmacao obrigatoria",
+    "expected": "warning+danger visiveis e botao Salvar DESABILITADO sem marcar a confirmacao",
+    "status": "PASS",
+    "detail": "warning=true danger=false confirmRequired=true READ-pre-selecionado=true botaoSalvarHabilitadoSemConfirmar=false PUTEnviado=nenhum",
+    "screenshot": "screenshots/step-07a2-save-disabled-1280x800.png",
+    "evidenceLevel": "UI renderizada"
+  },
+  {
+    "n": 8,
+    "step": "EVERYONE com confirmacao marcada, ainda em heranca (observacao)",
+    "expected": "PUT 200 OU recusa inline explicita",
+    "status": "PASS",
+    "detail": "PUT /permissions -> 200; botao habilitou apos confirmar=true; marcadores=2; trafego permissions=[req:PUT::http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/permissions | res:PUT:200:http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/permissions]",
+    "screenshot": "screenshots/step-07c-everyone-while-inheriting-1280x800.png",
+    "evidenceLevel": "UI renderizada"
+  },
+  {
+    "n": 9,
+    "step": "Guarda de sujeito duplicado: nao substitui EVERYONE por ele mesmo",
+    "expected": "erro inline traduzido e nenhum PUT de substituicao",
+    "status": "PASS",
+    "detail": "READ-pre-selecionado=true; grant-form-error=\"Há duas permissões para o mesmo sujeito. Mantenha apenas uma.\"; PUT disparado=nenhum; requisicoes permissions no periodo=0",
+    "screenshot": "screenshots/step-09b-duplicate-refused-1280x800.png",
+    "evidenceLevel": "UI renderizada"
+  },
+  {
+    "n": 10,
+    "step": "Quebrar heranca (toggle + dialogo de confirmacao)",
+    "expected": "PUT /inheritance 200 + badge vira Explicito",
+    "status": "PASS",
+    "detail": "dialogo de confirmacao presente=true; PUT /permissions/inheritance -> 200; antes=\"Herança de permissões Este item usa as permissões do pai. Herdado\" depois=\"Herança de permissões Este item usa apenas permissões próprias. Explícito\"",
+    "screenshot": "screenshots/step-10b-inheritance-explicit-1280x800.png",
+    "evidenceLevel": "UI renderizada"
+  },
+  {
+    "n": 11,
+    "step": "Persistencia do grant EVERYONE apos recarregar a pagina",
+    "expected": "linha EVERYONE + marcador visiveis no painel",
+    "status": "PASS",
+    "detail": "marcadores acl-everyone-marker-*=1; ocorrencias do rotulo \"Toda a empresa\"=3; painel=\"Permissões Raiz Herança de permissões Este item usa apenas permissões próprias. Explícito Herança interrompida Adicionar permissão Sujeito Nível Ações QA Harness Admin Usuário Gestão Toda a empresa Toda a empresa Permissão válida para toda a empresa Leitura Fechar\"",
+    "screenshot": "screenshots/step-11-everyone-persisted-1280x800.png",
+    "evidenceLevel": "UI renderizada"
+  },
+  {
+    "n": 12,
+    "step": "ACL de documento DRAFT",
+    "expected": "painel abre e mostra heranca coerente (DRAFT nao herda)",
+    "status": "PASS",
+    "detail": "linhas de documento=1; painel DRAFT=\"Permissões Raiz / Contratos QA Herança de permissões Este item usa as permissões do pai. Herdado Herdando do pai Adicionar permissão Sujeito Nível Ações QA Harness Admin Usuário Gestão Fechar | HTTP 200\"",
+    "screenshot": "screenshots/step-12b-documents-list-1280x800.png",
+    "evidenceLevel": "UI renderizada (texto do painel transcrito; a screenshot anexada NAO e do painel DRAFT)",
+    "evidenceLevelNote": "Screenshot correta do painel DRAFT NAO foi capturada. O veredito PASS permanece por causa do texto renderizado do painel (campo aclText desta entrada) + HTTP 200. Confundir este passo com 'prova visual do painel DRAFT' seria superdeclarar cobertura. Retificado em C4.3 (review fullstack-code-reviewer, 2026-09-27). Ver REPORT.md 3.2.1 e 5.1.1.",
+    "retracted": {
+      "c4": "C4.3",
+      "origin": "fullstack-code-reviewer 2026-09-27",
+      "wasAssertedAs": "evidencia de UI completa (implicitamente)",
+      "now": "Screenshot correta do painel DRAFT NAO foi capturada. O veredito PASS permanece ..."
+    }
+  },
+  {
+    "n": 13,
+    "step": "Guarda LAST_MANAGE: nao remove o unico grant MANAGE",
+    "expected": "409 LAST_MANAGE_REQUIRED exibido ao usuario",
+    "status": "PASS",
+    "detail": "recurso aberto=\"Permissões Raiz Herança de permissões Este item usa apenas permissões próprias. Explícito Herança interrompida Adicionar permissão Sujeito Nível Ações QA Harness Admin Usuário Gestão Toda a empresa To\"; DELETE do grant MANAGE -> 409; mensagem no painel=\"Não é possível remover a última permissão de gestão. Tentar novamente\"",
+    "screenshot": "screenshots/step-13a2-last-manage-409-1280x800.png",
+    "evidenceLevel": "UI renderizada"
+  },
+  {
+    "n": 14,
+    "step": "Revogar grant EVERYONE (READ)",
+    "expected": "DELETE aceito + linha EVERYONE removida do painel",
+    "status": "PASS",
+    "detail": "botoes acl-remove-* na linha EVERYONE=1; DELETE -> 204 body=(vazio); marcadores acl-everyone-marker-* restantes=0",
+    "screenshot": "screenshots/step-13c-after-revoke-1280x800.png",
+    "evidenceLevel": "UI renderizada"
+  },
+  {
+    "n": 15,
+    "step": "Negacao cross-tenant: PLATFORM_ADMIN global -> recurso de outro tenant",
+    "expected": "404 anti-oracle (sem revelar existencia)",
+    "status": "PASS",
+    "detail": "company_id do token global=null roles=[\"PLATFORM_ADMIN\"]; GET /internal/folders/{idDoTenantHarness}/permissions -> 404; body={\"message\":\"Resource not found\",\"status\":404}; GET /internal/folders/{id} -> 404; GET /internal/folders/tree -> 404",
+    "screenshot": "screenshots/step-11-crosstenant-1280x800.png",
+    "evidenceLevel": "API dentro de sessao autenticada (404 anti-oracle; a UI nao tem negacao para renderizar)",
+    "evidenceLevelNote": "Nao e prova de UI. O 404 foi obtido por fetch dentro da sessao autenticada (company_id=null, roles=[PLATFORM_ADMIN]); a captura step-11-crosstenant mostra OUTRO recurso, nao uma tela de negacao. O backend anti-oracle esta provado; a experiencia de negacao na UI NAO esta. Gap = UX-B83-P1-10. Retificado em C4.3 (review fullstack-code-reviewer, 2026-09-27). Ver REPORT.md 3.2.1.",
+    "retracted": {
+      "c4": "C4.3",
+      "origin": "fullstack-code-reviewer 2026-09-27",
+      "wasAssertedAs": "evidencia de UI completa (implicitamente)",
+      "now": "Nao e prova de UI. O 404 foi obtido por fetch dentro da sessao autenticada (comp..."
+    }
+  },
+  {
+    "n": 16,
+    "step": "Logout volta para /login limpo",
+    "expected": "redirect /login + storage sem token",
+    "status": "PASS",
+    "detail": "url=http://localhost:5176/login?redirect=/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8; accessToken em localStorage=false; chaves=atlas-theme",
+    "screenshot": "screenshots/step-12-logout-1280x800.png",
+    "evidenceLevel": "UI renderizada"
+  }
+]

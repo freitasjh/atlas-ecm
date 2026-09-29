@@ -1,0 +1,10 @@
+# B7.3-UX-B port evidence — cleanup by PID after confirming the owner (harness-continuous.md H5.1)
+
+## BEFORE
+:8081 pid=305107 owner=/home/joao/.hermes/node/bin/node /home/joao/fusionlf/wsProjeto/atlas-ecm/.spec/frontend/acl-panel/harness/harness-server.mjs
+:8081 pid=305349 owner=/home/joao/.sdkman/candidates/java/25.0.2-open/bin/java -XX:TieredStopAtLevel=1 -cp /home/joao/fusionlf/wsProjeto/atlas-ecm/backend/bootstrap/target/classes:/ho
+:5176 was already free
+
+## AFTER
+:8081 free
+:5176 free

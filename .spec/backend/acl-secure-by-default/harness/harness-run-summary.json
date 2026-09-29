@@ -1,0 +1,125 @@
+{
+  "base": "http://localhost:5176",
+  "api": "http://localhost:8081",
+  "viewportBase": "1280x800",
+  "steps": [
+    {
+      "n": 1,
+      "step": "Login PLATFORM_ADMIN (admin@atlas.local) → tenant global",
+      "status": "PASS",
+      "detail": "url=http://localhost:5176/companies"
+    },
+    {
+      "n": 2,
+      "step": "Wizard de registro: companhia + admin root (UI)",
+      "status": "PASS",
+      "detail": "POST /internal/registrations → 201; redirect final=http://localhost:5176/companies (wizard pede /login; guard redireciona o admin global ainda autenticado)"
+    },
+    {
+      "n": 3,
+      "step": "Login admin do tenant novo → /drive",
+      "status": "PASS",
+      "detail": "POST /internal/auth/login → 200; url=http://localhost:5176/drive"
+    },
+    {
+      "n": 4,
+      "step": "Criar pasta \"Contratos QA\" (UI)",
+      "status": "PASS",
+      "detail": "POST /internal/folders → 201"
+    },
+    {
+      "n": 5,
+      "step": "Criar documento dentro da pasta (UI)",
+      "status": "PASS",
+      "detail": "url entrou na pasta=true (487c9dae-da8e-42a0-886c-e1ef75a6222d); POST /internal/documents → 201; linhas com o titulo=1"
+    },
+    {
+      "n": 6,
+      "step": "Abrir painel ACL da pasta e ler o estado",
+      "status": "PASS",
+      "detail": "GET /internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/permissions → 200; painel visivel=true; badge=\"Herdado\""
+    },
+    {
+      "n": 7,
+      "step": "EVERYONE opt-in: aviso + confirmacao obrigatoria",
+      "status": "PASS",
+      "detail": "warning=true danger=false confirmRequired=true READ-pre-selecionado=true botaoSalvarHabilitadoSemConfirmar=false PUTEnviado=nenhum"
+    },
+    {
+      "n": 8,
+      "step": "EVERYONE com confirmacao marcada, ainda em heranca (observacao)",
+      "status": "PASS",
+      "detail": "PUT /permissions -> 200; botao habilitou apos confirmar=true; marcadores=2; trafego permissions=[req:PUT::http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/permissions | res:PUT:200:http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/permissions]"
+    },
+    {
+      "n": 9,
+      "step": "Guarda de sujeito duplicado: nao substitui EVERYONE por ele mesmo",
+      "status": "PASS",
+      "detail": "READ-pre-selecionado=true; grant-form-error=\"Há duas permissões para o mesmo sujeito. Mantenha apenas uma.\"; PUT disparado=nenhum; requisicoes permissions no periodo=0"
+    },
+    {
+      "n": 10,
+      "step": "Quebrar heranca (toggle + dialogo de confirmacao)",
+      "status": "PASS",
+      "detail": "dialogo de confirmacao presente=true; PUT /permissions/inheritance -> 200; antes=\"Herança de permissões Este item usa as permissões do pai. Herdado\" depois=\"Herança de permissões Este item usa apenas permissões próprias. Explícito\""
+    },
+    {
+      "n": 11,
+      "step": "Persistencia do grant EVERYONE apos recarregar a pagina",
+      "status": "PASS",
+      "detail": "marcadores acl-everyone-marker-*=1; ocorrencias do rotulo \"Toda a empresa\"=3; painel=\"Permissões Raiz Herança de permissões Este item usa apenas permissões próprias. Explícito Herança interrompida Adicionar permissão Sujeito Nível Ações QA Harness Admin Usuário Gestão Toda a empresa Toda a empresa Permissão válida para toda a empresa Leitura Fechar\""
+    },
+    {
+      "n": 12,
+      "step": "ACL de documento DRAFT",
+      "status": "PASS",
+      "detail": "linhas de documento=1; painel DRAFT=\"Permissões Raiz / Contratos QA Herança de permissões Este item usa as permissões do pai. Herdado Herdando do pai Adicionar permissão Sujeito Nível Ações QA Harness Admin Usuário Gestão Fechar | HTTP 200\""
+    },
+    {
+      "n": 13,
+      "step": "Guarda LAST_MANAGE: nao remove o unico grant MANAGE",
+      "status": "PASS",
+      "detail": "recurso aberto=\"Permissões Raiz Herança de permissões Este item usa apenas permissões próprias. Explícito Herança interrompida Adicionar permissão Sujeito Nível Ações QA Harness Admin Usuário Gestão Toda a empresa To\"; DELETE do grant MANAGE -> 409; mensagem no painel=\"Não é possível remover a última permissão de gestão. Tentar novamente\""
+    },
+    {
+      "n": 14,
+      "step": "Revogar grant EVERYONE (READ)",
+      "status": "PASS",
+      "detail": "botoes acl-remove-* na linha EVERYONE=1; DELETE -> 204 body=(vazio); marcadores acl-everyone-marker-* restantes=0"
+    },
+    {
+      "n": 15,
+      "step": "Negacao cross-tenant: PLATFORM_ADMIN global -> recurso de outro tenant",
+      "status": "PASS",
+      "detail": "company_id do token global=null roles=[\"PLATFORM_ADMIN\"]; GET /internal/folders/{idDoTenantHarness}/permissions -> 404; body={\"message\":\"Resource not found\",\"status\":404}; GET /internal/folders/{id} -> 404; GET /internal/folders/tree -> 404"
+    },
+    {
+      "n": 16,
+      "step": "Logout volta para /login limpo",
+      "status": "PASS",
+      "detail": "url=http://localhost:5176/login?redirect=/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8; accessToken em localStorage=false; chaves=atlas-theme"
+    }
+  ],
+  "passed": 16,
+  "failed": 0,
+  "network": {
+    "total": 261,
+    "requests": 131,
+    "responses": 130,
+    "apiApiDup": 0,
+    "status4xx": [
+      "409 http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/permissions/c1353e45-a7f2-4712-b6fe-08f01352ebc1",
+      "401 http://localhost:5176/api/internal/auth/logout"
+    ],
+    "status5xx": []
+  },
+  "console": {
+    "total": 2,
+    "errors": 2,
+    "warnings": 0,
+    "pageerrors": 0,
+    "injected": []
+  },
+  "inboxConsoleNoise": [],
+  "folderId": "487c9dae-da8e-42a0-886c-e1ef75a6222d"
+}

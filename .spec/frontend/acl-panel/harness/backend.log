@@ -1,0 +1,148 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------< br.com.fusionlf.atlas.ecm:atlas-ecm-bootstrap >------------
+[INFO] Building Atlas ECM Bootstrap 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] >>> spring-boot:4.1.1:run (default-cli) > test-compile @ atlas-ecm-bootstrap >>>
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ atlas-ecm-bootstrap ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- flatten:1.6.0:flatten (flatten) @ atlas-ecm-bootstrap ---
+[INFO] Generating flattened POM of project br.com.fusionlf.atlas.ecm:atlas-ecm-bootstrap:jar:1.0.0-SNAPSHOT...
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ atlas-ecm-bootstrap ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ atlas-ecm-bootstrap ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ atlas-ecm-bootstrap ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] <<< spring-boot:4.1.1:run (default-cli) < test-compile @ atlas-ecm-bootstrap <<<
+[INFO] 
+[INFO] 
+[INFO] --- spring-boot:4.1.1:run (default-cli) @ atlas-ecm-bootstrap ---
+[INFO] Attaching agents: []
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-09-27T22:07:18.008-03:00  INFO 305349 --- [atlas-ecm] [           main] b.com.fusionlf.ecm.AtlasEcmApplication   : Starting AtlasEcmApplication using Java 25.0.2 with PID 305349 (/home/joao/fusionlf/wsProjeto/atlas-ecm/backend/bootstrap/target/classes started by joao in /home/joao/fusionlf/wsProjeto/atlas-ecm/backend/bootstrap)
+2026-09-27T22:07:18.012-03:00  INFO 305349 --- [atlas-ecm] [           main] b.com.fusionlf.ecm.AtlasEcmApplication   : No active profile set, falling back to 1 default profile: "default"
+2026-09-27T22:07:18.871-03:00  INFO 305349 --- [atlas-ecm] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-09-27T22:07:18.917-03:00  INFO 305349 --- [atlas-ecm] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 20 ms. Found 0 JPA repository interfaces.
+2026-09-27T22:07:19.491-03:00  INFO 305349 --- [atlas-ecm] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8081 (http)
+2026-09-27T22:07:19.505-03:00  INFO 305349 --- [atlas-ecm] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-09-27T22:07:19.506-03:00  INFO 305349 --- [atlas-ecm] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-09-27T22:07:19.542-03:00  INFO 305349 --- [atlas-ecm] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1492 ms
+2026-09-27T22:07:20.835-03:00  INFO 305349 --- [atlas-ecm] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-09-27T22:07:20.969-03:00  INFO 305349 --- [atlas-ecm] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@3722f39d
+2026-09-27T22:07:20.970-03:00  INFO 305349 --- [atlas-ecm] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-09-27T22:07:20.991-03:00  INFO 305349 --- [atlas-ecm] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:5434/atlas_ecm (PostgreSQL 16.9)
+2026-09-27T22:07:21.067-03:00  INFO 305349 --- [atlas-ecm] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 25 migrations (execution time 00:00.026s)
+2026-09-27T22:07:21.094-03:00  INFO 305349 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 20260927001
+2026-09-27T22:07:21.097-03:00  INFO 305349 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-27T22:07:21.184-03:00  INFO 305349 --- [atlas-ecm] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-09-27T22:07:21.224-03:00  INFO 305349 --- [atlas-ecm] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.5.Final
+2026-09-27T22:07:21.538-03:00  INFO 305349 --- [atlas-ecm] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-09-27T22:07:21.603-03:00  INFO 305349 --- [atlas-ecm] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:5434/atlas_ecm]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 16.9
+	Default catalog/schema: atlas_ecm/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-09-27T22:07:22.481-03:00  INFO 305349 --- [atlas-ecm] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-09-27T22:07:22.486-03:00  INFO 305349 --- [atlas-ecm] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-09-27T22:07:23.086-03:00  WARN 305349 --- [atlas-ecm] [           main] .s.a.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: e875c557-f793-4ee3-8006-165cdf4f9ff4
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-09-27T22:07:23.093-03:00  INFO 305349 --- [atlas-ecm] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-09-27T22:07:23.677-03:00  INFO 305349 --- [atlas-ecm] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-09-27T22:07:23.736-03:00  INFO 305349 --- [atlas-ecm] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8081 (http) with context path '/'
+2026-09-27T22:07:23.749-03:00  INFO 305349 --- [atlas-ecm] [           main] b.com.fusionlf.ecm.AtlasEcmApplication   : Started AtlasEcmApplication in 6.056 seconds (process running for 6.346)
+2026-09-27T22:07:25.452-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-09-27T22:07:25.452-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-09-27T22:07:25.454-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
+2026-09-27T22:07:26.718-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-2] b.c.f.e.i.impl.service.AuthServiceImpl   : Login success userId=f328e0a5-e7b6-4330-a75f-3091dba05ed8 companyId=null
+2026-09-27T22:07:26.927-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-3] b.c.f.e.a.i.s.TenantRootProvisionerImpl  : Tenant root provisioned companyId=46e16a82-928c-4828-9891-18b5430dcc94 rootId=06d381e2-80c4-4ef3-afdc-056dbdba6b91
+2026-09-27T22:07:26.928-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-3] b.c.f.e.c.i.service.CompanyServiceImpl   : Company created companyId=46e16a82-928c-4828-9891-18b5430dcc94 rootProvisioned=true
+2026-09-27T22:07:27.006-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-3] b.c.f.e.i.impl.service.UserServiceImpl   : User created id=802d56a2-c81d-449e-b406-9c76e166addd
+2026-09-27T22:07:27.033-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-3] b.c.f.e.i.i.s.CompanyUserServiceImpl     : CompanyUser created directly companyId=46e16a82-928c-4828-9891-18b5430dcc94 userId=802d56a2-c81d-449e-b406-9c76e166addd
+2026-09-27T22:07:27.061-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-3] b.c.f.e.a.impl.seed.RootGrantSeederImpl  : Root seed completed companyId=46e16a82-928c-4828-9891-18b5430dcc94 rootId=06d381e2-80c4-4ef3-afdc-056dbdba6b91 activeAdminCount=1
+2026-09-27T22:07:27.062-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-3] c.f.e.a.i.l.TenantAdminRootGrantListener : acl_action=TENANT_ADMIN_ASSIGNED companyId=46e16a82-928c-4828-9891-18b5430dcc94 companyUserId=01d6db62-0950-4f76-b939-0dae6b2944f1 action=root-seeded
+2026-09-27T22:07:27.072-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-3] b.c.f.e.a.impl.seed.RootGrantSeederImpl  : Root seed completed companyId=46e16a82-928c-4828-9891-18b5430dcc94 rootId=06d381e2-80c4-4ef3-afdc-056dbdba6b91 activeAdminCount=1
+2026-09-27T22:07:27.081-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-3] b.c.f.e.r.impl.RegistrationServiceImpl   : Registration success companyId=46e16a82-928c-4828-9891-18b5430dcc94 userId=802d56a2-c81d-449e-b406-9c76e166addd
+2026-09-27T22:07:28.192-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-4] b.c.f.e.i.impl.service.AuthServiceImpl   : Login success userId=802d56a2-c81d-449e-b406-9c76e166addd companyId=46e16a82-928c-4828-9891-18b5430dcc94
+2026-09-27T22:07:28.419-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-7] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=46e16a82-928c-4828-9891-18b5430dcc94 windows=1 candidates=1 visible=1 elapsed_ms=30
+2026-09-27T22:07:30.499-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-9] b.c.f.e.a.i.s.NodeGrantServiceImpl       : acl_action=CREATOR_GRANT actorCompanyId=46e16a82-928c-4828-9891-18b5430dcc94 actorCompanyUserId=01d6db62-0950-4f76-b939-0dae6b2944f1 resourceType=FOLDER resourceId=ad297b3e-7a8a-4a3c-8b3f-609b1f17cf78 action=manage:auto-grant
+2026-09-27T22:07:30.499-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-9] b.c.f.e.d.i.service.FolderServiceImpl    : folder_action=CREATE folder=ad297b3e-7a8a-4a3c-8b3f-609b1f17cf78 parent=06d381e2-80c4-4ef3-afdc-056dbdba6b91 company=46e16a82-928c-4828-9891-18b5430dcc94 by=802d56a2-c81d-449e-b406-9c76e166addd
+2026-09-27T22:07:30.551-03:00  INFO 305349 --- [atlas-ecm] [io-8081-exec-10] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=46e16a82-928c-4828-9891-18b5430dcc94 windows=1 candidates=2 visible=2 elapsed_ms=10
+2026-09-27T22:07:30.586-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-1] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=46e16a82-928c-4828-9891-18b5430dcc94 windows=1 candidates=2 visible=2 elapsed_ms=4
+2026-09-27T22:07:33.468-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-2] b.c.f.e.i.impl.service.AuthServiceImpl   : Login success userId=802d56a2-c81d-449e-b406-9c76e166addd companyId=46e16a82-928c-4828-9891-18b5430dcc94
+2026-09-27T22:07:33.502-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-3] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=46e16a82-928c-4828-9891-18b5430dcc94 windows=1 candidates=2 visible=2 elapsed_ms=8
+2026-09-27T22:07:34.869-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-9] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=46e16a82-928c-4828-9891-18b5430dcc94 windows=0 candidates=0 visible=0 elapsed_ms=10
+2026-09-27T22:07:34.879-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-7] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=46e16a82-928c-4828-9891-18b5430dcc94 windows=1 candidates=1 visible=1 elapsed_ms=21
+2026-09-27T22:07:37.025-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-2] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=46e16a82-928c-4828-9891-18b5430dcc94 windows=1 candidates=2 visible=2 elapsed_ms=9
+2026-09-27T22:07:39.999-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-5] b.c.f.e.o.i.s.GroupSeedServiceImpl       : group_action=system_seed group_id=485df265-73bd-4a19-a011-2c237a160be6 company_id=46e16a82-928c-4828-9891-18b5430dcc94 by=802d56a2-c81d-449e-b406-9c76e166addd
+2026-09-27T22:07:41.798-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-6] b.c.f.e.o.impl.service.GroupServiceImpl  : group_action=create group_id=ebd0f985-3555-4f70-b48a-9a285ff8644b company_id=46e16a82-928c-4828-9891-18b5430dcc94 by=802d56a2-c81d-449e-b406-9c76e166addd
+2026-09-27T22:07:43.427-03:00  INFO 305349 --- [atlas-ecm] [io-8081-exec-10] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=46e16a82-928c-4828-9891-18b5430dcc94 windows=1 candidates=2 visible=2 elapsed_ms=11
+2026-09-27T22:07:49.852-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-7] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=46e16a82-928c-4828-9891-18b5430dcc94 windows=1 candidates=2 visible=2 elapsed_ms=14
+2026-09-27T22:07:51.501-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-2] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=46e16a82-928c-4828-9891-18b5430dcc94 windows=1 candidates=2 visible=2 elapsed_ms=49
+2026-09-27T22:07:55.055-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-6] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=46e16a82-928c-4828-9891-18b5430dcc94 windows=1 candidates=2 visible=2 elapsed_ms=11
+2026-09-27T22:08:00.721-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-5] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=46e16a82-928c-4828-9891-18b5430dcc94 windows=1 candidates=2 visible=2 elapsed_ms=8
+2026-09-27T22:08:02.244-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-9] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=46e16a82-928c-4828-9891-18b5430dcc94 windows=1 candidates=2 visible=2 elapsed_ms=17
+2026-09-27T22:08:03.974-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-1] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=46e16a82-928c-4828-9891-18b5430dcc94 windows=1 candidates=2 visible=2 elapsed_ms=11
+2026-09-27T22:08:12.385-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-1] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=46e16a82-928c-4828-9891-18b5430dcc94 windows=0 candidates=0 visible=0 elapsed_ms=1
+2026-09-27T22:08:12.393-03:00  INFO 305349 --- [atlas-ecm] [io-8081-exec-10] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=46e16a82-928c-4828-9891-18b5430dcc94 windows=1 candidates=1 visible=1 elapsed_ms=10
+2026-09-27T22:08:13.966-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-4] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=46e16a82-928c-4828-9891-18b5430dcc94 windows=0 candidates=0 visible=0 elapsed_ms=0
+2026-09-27T22:08:13.966-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-5] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=46e16a82-928c-4828-9891-18b5430dcc94 windows=0 candidates=0 visible=0 elapsed_ms=0
+2026-09-27T22:08:15.929-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-6] b.c.f.e.a.i.s.NodeGrantServiceImpl       : acl_action=CREATOR_GRANT actorCompanyId=46e16a82-928c-4828-9891-18b5430dcc94 actorCompanyUserId=01d6db62-0950-4f76-b939-0dae6b2944f1 resourceType=FOLDER resourceId=cab51a7f-1e64-458b-86f3-2c1fc53337c1 action=manage:auto-grant
+2026-09-27T22:08:15.930-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-6] b.c.f.e.d.i.service.FolderServiceImpl    : folder_action=CREATE folder=cab51a7f-1e64-458b-86f3-2c1fc53337c1 parent=ad297b3e-7a8a-4a3c-8b3f-609b1f17cf78 company=46e16a82-928c-4828-9891-18b5430dcc94 by=802d56a2-c81d-449e-b406-9c76e166addd
+2026-09-27T22:08:15.967-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-8] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=46e16a82-928c-4828-9891-18b5430dcc94 windows=1 candidates=3 visible=3 elapsed_ms=7
+2026-09-27T22:08:15.996-03:00  INFO 305349 --- [atlas-ecm] [io-8081-exec-10] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=46e16a82-928c-4828-9891-18b5430dcc94 windows=0 candidates=0 visible=0 elapsed_ms=1
+2026-09-27T22:08:16.001-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-1] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=46e16a82-928c-4828-9891-18b5430dcc94 windows=1 candidates=1 visible=1 elapsed_ms=6
+2026-09-27T22:08:18.149-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-4] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=46e16a82-928c-4828-9891-18b5430dcc94 windows=0 candidates=0 visible=0 elapsed_ms=0
+2026-09-27T22:08:18.150-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-2] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=46e16a82-928c-4828-9891-18b5430dcc94 windows=0 candidates=0 visible=0 elapsed_ms=1
+2026-09-27T22:08:21.598-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-2] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=46e16a82-928c-4828-9891-18b5430dcc94 windows=0 candidates=0 visible=0 elapsed_ms=2
+2026-09-27T22:08:21.599-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-1] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=46e16a82-928c-4828-9891-18b5430dcc94 windows=0 candidates=0 visible=0 elapsed_ms=3
+2026-09-27T22:08:23.455-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-3] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=46e16a82-928c-4828-9891-18b5430dcc94 windows=0 candidates=0 visible=0 elapsed_ms=5
+2026-09-27T22:08:25.113-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-1] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=46e16a82-928c-4828-9891-18b5430dcc94 windows=0 candidates=0 visible=0 elapsed_ms=1
+2026-09-27T22:08:25.117-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-2] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=46e16a82-928c-4828-9891-18b5430dcc94 windows=0 candidates=0 visible=0 elapsed_ms=3
+2026-09-27T22:08:28.845-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-5] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=46e16a82-928c-4828-9891-18b5430dcc94 windows=1 candidates=2 visible=2 elapsed_ms=9
+2026-09-27T22:08:32.410-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-2] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=46e16a82-928c-4828-9891-18b5430dcc94 windows=1 candidates=2 visible=2 elapsed_ms=3
+2026-09-27T22:08:35.939-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-4] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=46e16a82-928c-4828-9891-18b5430dcc94 windows=1 candidates=2 visible=2 elapsed_ms=3
+2026-09-27T22:08:39.510-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-6] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=46e16a82-928c-4828-9891-18b5430dcc94 windows=1 candidates=2 visible=2 elapsed_ms=6
+2026-09-27T22:08:43.132-03:00  INFO 305349 --- [atlas-ecm] [nio-8081-exec-7] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=46e16a82-928c-4828-9891-18b5430dcc94 windows=1 candidates=2 visible=2 elapsed_ms=9
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:34 min
+[INFO] Finished at: 2026-09-27T22:08:48-03:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.springframework.boot:spring-boot-maven-plugin:4.1.1:run (default-cli) on project atlas-ecm-bootstrap: Process terminated with exit code: 137 -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException

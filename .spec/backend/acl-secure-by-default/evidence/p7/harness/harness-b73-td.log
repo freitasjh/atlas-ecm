@@ -1,0 +1,89 @@
+== 0. seed + login
+  seed -> HTTP 200 (everyone=false)
+  PASS - panel opens with a loaded table :: rows=1
+
+== TD-B73-04: a refused removal closes the dialog and exposes the banner + Retry
+  PASS - [403] the confirm dialog is gone after the refusal
+  PASS - [403] the banner is visible :: Você não tem gestão sobre este item. Tentar novamente
+  PASS - [403] the banner keeps its Retry
+  PASS - [403] the banner stays neutral (role=note) :: role=note
+  PASS - [403] no grant modal was left behind
+  PASS - [403] exactly one announcement :: 1 :: Você não tem gestão sobre este item.
+  screenshot -> /tmp/opencode/harness/shots-td/01-refused-403-banner-and-table.png
+  PASS - [403] management is revoked on the panel :: edit=0
+  PASS - [403] the loaded rows are still readable :: 1 -> 1
+  PASS - [409] the confirm dialog is gone after the refusal
+  PASS - [409] the banner is visible :: A permissão foi alterada por outra pessoa. Dados atualizados, revise e tente de novo. Tentar novamente
+  PASS - [409] the banner keeps its Retry
+  PASS - [409] the banner stays neutral (role=note) :: role=note
+  PASS - [409] no grant modal was left behind
+  PASS - [409] exactly one announcement :: 1 :: A permissão foi alterada por outra pessoa. Dados atualizados, revise e tente de novo.
+  PASS - [409] the table is actionable again :: rows=1 remove=1
+  PASS - [409] the row count is untouched :: 1 -> 1
+  PASS - [422] the confirm dialog is gone after the refusal
+  PASS - [422] the banner is visible :: O formato da permissão não é aceito. Recarregue o painel e tente de novo. Tentar novamente
+  PASS - [422] the banner keeps its Retry
+  PASS - [422] the banner stays neutral (role=note) :: role=note
+  PASS - [422] no grant modal was left behind
+  PASS - [422] exactly one announcement :: 1 :: O formato da permissão não é aceito. Recarregue o painel e tente de novo.
+  PASS - [422] the table is actionable again :: rows=1 remove=1
+  PASS - [422] the row count is untouched :: 1 -> 1
+  PASS - [503] the confirm dialog is gone after the refusal
+  PASS - [503] the banner is visible :: As permissões mudaram enquanto você editava. Dados atualizados, revise e tente de novo. Tentar novamente
+  PASS - [503] the banner keeps its Retry
+  PASS - [503] the banner stays neutral (role=note) :: role=note
+  PASS - [503] no grant modal was left behind
+  PASS - [503] exactly one announcement :: 1 :: As permissões mudaram enquanto você editava. Dados atualizados, revise e tente de novo.
+  screenshot -> /tmp/opencode/harness/shots-td/02-refused-503-banner-and-table.png
+  PASS - [503] the table is actionable again :: rows=1 remove=1
+  PASS - [503] the row count is untouched :: 1 -> 1
+
+== TD-B73-04: the retry is a plain second click, no extra gesture
+  PASS - the retry reaches the real API and removes the row :: 1 -> 0
+  PASS - no banner survives the successful retry :: null
+  PASS - no dead dialog after the successful retry
+  PASS - the success is announced once :: 1 :: Permissão removida com sucesso.
+  screenshot -> /tmp/opencode/harness/shots-td/03-retry-success-no-banner.png
+
+== TD-B73-03: the EVERYONE warning is rederived by the backend after a removal
+  PASS - the EVERYONE banner is visible after the grant
+  PASS - the EVERYONE row is in the table
+  PASS - the save is announced once :: 1 :: Permissões salvas com sucesso.
+  screenshot -> /tmp/opencode/harness/shots-td/04-everyone-banner-visible.png
+  acl calls during the removal: ["DELETE /api/internal/folders/89d6bee2-99f0-4f37-97ae-58b72cf25c95/permissions/d51bd729-db3a-44ab-8266-531e48c0afc0","GET /api/internal/folders/89d6bee2-99f0-4f37-97ae-58b72cf25c95/permissions"]
+  PASS - the DELETE was followed by a fresh GET (the warning is rederived, not recomputed) :: ["DELETE /api/internal/folders/89d6bee2-99f0-4f37-97ae-58b72cf25c95/permissions/d51bd729-db3a-44ab-8266-531e48c0afc0","GET /api/internal/folders/89d6bee2-99f0-4f37-97ae-58b72cf25c95/permissions"]
+  PASS - the EVERYONE banner is gone after the removal
+  PASS - the EVERYONE row is gone
+  PASS - the table did not blink into a skeleton
+  PASS - no banner survives the accepted removal :: null
+  PASS - the removal is announced once :: 1 :: Permissão removida com sucesso.
+  screenshot -> /tmp/opencode/harness/shots-td/05-everyone-banner-cleared-after-remove.png
+
+== the panel reloads the same verdict on reopen (no stale banner)
+  PASS - reopen shows no exposure banner
+  PASS - reopen replays no announcement :: null
+  PASS - reopen reloads the state :: rows=0 empty=true/false
+  screenshot -> /tmp/opencode/harness/shots-td/06-reopened-clean.png
+
+== mobile 375x800
+  PASS - no horizontal overflow at 375 (browse)
+  PASS - mobile panel shows the loaded state :: rows=0 empty=true/false
+  PASS - no horizontal overflow with the panel open
+
+== console / network
+  PASS - the only >=400 api answers are the four mocked refusals :: []
+  PASS - the only console errors are the four mocked refusals :: []
+  console errors: 4
+   - Failed to load resource: the server responded with a status of 403 (Forbidden)
+   - Failed to load resource: the server responded with a status of 409 (Conflict)
+   - Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)
+   - Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+  console warnings: 0
+  api 2xx/3xx: 23 | api >=400: 4
+   - 403 http://localhost:5173/api/internal/folders/89d6bee2-99f0-4f37-97ae-58b72cf25c95/permissions/fa1ff314-da39-4212-b761-a1e2351ce3f1
+   - 409 http://localhost:5173/api/internal/folders/89d6bee2-99f0-4f37-97ae-58b72cf25c95/permissions/fa1ff314-da39-4212-b761-a1e2351ce3f1
+   - 422 http://localhost:5173/api/internal/folders/89d6bee2-99f0-4f37-97ae-58b72cf25c95/permissions/fa1ff314-da39-4212-b761-a1e2351ce3f1
+   - 503 http://localhost:5173/api/internal/folders/89d6bee2-99f0-4f37-97ae-58b72cf25c95/permissions/fa1ff314-da39-4212-b761-a1e2351ce3f1
+  PASS - zero console warnings :: []
+
+== summary: 55/55 checks passed

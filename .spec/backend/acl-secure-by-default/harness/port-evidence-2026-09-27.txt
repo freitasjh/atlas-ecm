@@ -1,0 +1,64 @@
+# Evidência de ocupação de portas — retificação documental C4.6 (2026-09-27)
+# Coleta por `lsof -i :PORT -sTCP:LISTEN` + `ps -o pid,command`. Regra: harness-continuous.md H5.1
+# (pkill -f PROIBIDO; cleanup só por lsof -ti :PORT -> PID -> kill, com dono conferido antes).
+
+## ANTES (início desta retificação documental)
+2026-09-27T15:17:41-03:00
+### :8080
+COMMAND     PID USER   FD   TYPE   DEVICE SIZE/OFF NODE NAME
+java    3746398 joao  151u  IPv6 42845858      0t0  TCP *:http-alt (LISTEN)
+### :8081
+(livre — sem listener)
+### :5173
+COMMAND       PID USER   FD   TYPE   DEVICE SIZE/OFF NODE NAME
+node-Main 3747363 joao   20u  IPv4 42840050      0t0  TCP localhost:5173 (LISTEN)
+### :5174
+COMMAND      PID USER   FD   TYPE   DEVICE SIZE/OFF NODE NAME
+node-Main 202033 joao   20u  IPv4 31998463      0t0  TCP localhost:5174 (LISTEN)
+### :5175
+(livre — sem listener)
+### :5176
+(livre — sem listener)
+
+## Dono de cada PID (path do projeto no command line)
+3746398 /home/joao/.sdkman/candidates/java/25.0.2-open/bin/java -XX:TieredStopAtLevel=1 -cp /home/joao/fusionlf/wsProjeto/hive/backend/bootstrap/target/classes:
+3747363 node /home/joao/fusionlf/wsProjeto/hive/frontend/node_modules/.bin/vite
+ 202033 node /home/joao/fusionlf/wsProjeto/hive/frontend/node_modules/.bin/vite
+
+## DEPOIS (encerramento desta retificação)
+2026-09-27T15:17:43-03:00
+### :8080
+COMMAND     PID USER   FD   TYPE   DEVICE SIZE/OFF NODE NAME
+java    3746398 joao  151u  IPv6 42845858      0t0  TCP *:http-alt (LISTEN)
+### :8081
+(livre — sem listener)
+### :5173
+COMMAND       PID USER   FD   TYPE   DEVICE SIZE/OFF NODE NAME
+node-Main 3747363 joao   20u  IPv4 42840050      0t0  TCP localhost:5173 (LISTEN)
+### :5174
+COMMAND      PID USER   FD   TYPE   DEVICE SIZE/OFF NODE NAME
+node-Main 202033 joao   20u  IPv4 31998463      0t0  TCP localhost:5174 (LISTEN)
+### :5175
+(livre — sem listener)
+### :5176
+(livre — sem listener)
+
+## Veredito
+Nenhum processo foi MATADO nesta retificação. Nenhum processo de Atlas ECM estava no ar.
+:8080 e :5173 sao de ~/wsProjeto/hive (confirmado pelo classpath e pelo path do vite) —
+propriedade de outro projeto: NAO tocar (H5.1 item 2). Sao os MESMOS PIDs dontos no
+comeco do batch B8.3? NAO — PIDs novos (3746398/3747363), logo o stack do hive foi
+reiniciado por alguem entre o B8.3 e esta coleta. A causa do encerramento durante o B8.3
+permanece DESCONHECIDA e nao e atribuivel a este repositorio.
+
+## Observação adicional sobre a atribuição de causa (não conclusiva)
+
+O listener de `:5174` (PID **202033**) é o **mesmo PID** que já estava escutando no início do batch B8.3
+(registrado em `brain-pending-b83.md` N4). Portanto:
+- o vite de `:5174` **sobreviveu ao batch inteiro** e nunca foi alvo de kill;
+- o `command line` dele (`node /home/joao/fusionlf/wsProjeto/hive/frontend/node_modules/.bin/vite`)
+  **contém as strings** que um `pkill -f` descuidado casaria — logo o **risco** do padrão é real e
+  cross-projeto, exatamente como registra `TD-ACL-HARNESS-PKILL`;
+- mas isto **não prova** que o `pkill -f` do cleanup do B8.3 derrubou `:8080`/`:5173`: a causa do
+  encerramento continua **desconhecida** e este repositorio **não a reivindica nem a descarta**.
+  O dono do stack do `hive` é quem pode fechar essa questão.

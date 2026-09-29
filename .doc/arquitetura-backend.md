@@ -43,3 +43,117 @@ Ver SPEC `.spec/archive/20260904-identity-rich-user/SPEC.md` sec 1. Resumo: shar
 - **Módulos**: `security/api` (contratos zero-deps: `@HasPermission`, `AuthenticatedPrincipal`; pacote `...atlas.ecm.security.api.*` divergente mantido — D5), `security/impl` (SecurityConfig/WebMvcConfig/JwtAuthenticationFilter/PermissionInterceptor intactos + `web/advice/GlobalExceptionHandler` movido do bootstrap; testes `GlobalExceptionHandlerTest` + `PermissionInterceptorTest` rodando no módulo dono).
 - **Bootstrap thin (alvo)**: main = `AtlasEcmApplication` (scan `br.com.fusionlf.ecm` + `br.com.fusionlf.atlas.ecm`) + `application.properties`; test = `schema/SchemaAlignmentTest`. `JwtPrincipal` deletado (órfão; stub local em teste commons permanece). Security sem persistência (sem Flyway).
 - **ADRs D1-D6**: advice em security-impl (não commons — aciclicidade com identity); sem security-web (KISS); rename teste → classe; `service/` vazio sem ação. Backlog 🟡: pacote divergente + Jackson 2.x em teste.
+
+---
+
+## Delta ECM MVP/Beta (2026-09-16)
+
+> Fonte: Fase 0 do épico ECM MVP/Beta (architect + product-manager + security-engineer + ux-designer). Requisitos: `.doc/especificacao-requisitos-ecm.md`. Roadmap e migrations: `.doc/roadmap-mvp-beta.md`. Campos/tabelas/endpoints: `.doc/especificacao-sistema.md`.
+
+### 1. Novo BC `access-control`
+
+- **Módulos**: `access-control/api`, `access-control/impl`, `access-control/dbupdate`, `access-control/web/internal`.
+- **Tabela**: `node_grant` — `company_id UUID NOT NULL`, `resource_type VARCHAR` (`FOLDER|DOCUMENT`), `resource_id UUID`, exatamente 1 sujeito entre `subject_user_id` (→ `company_user`), `subject_group_id` (→ `organization_group`), `subject_everyone BOOLEAN`, `level SMALLINT` (1-4), `granted_by UUID`, `created_at/updated_at`; índices únicos parciais por (recurso, sujeito) e índice de lookup por recurso/tenant. Nível: `1=READ`, `2=WRITE`, `3=DELETE`, `4=MANAGE` (cumulativos).
+- **Contratos (`api`)**: `NodePermissionService` com `require(subject, resourceType, resourceId, minimumLevel, ancestorPath)` (lança 404/403 uniforme) e `resolve(subject, resourceType, resourceId, ancestorPath)` → nível efetivo.
+- **Endpoints (`web/internal`)**: `GET /internal/v1/{folders|documents}/{id}/permissions` (listar grants), `PUT /internal/v1/{folders|documents}/{id}/permissions` (substituir/gravar grants — exige MANAGE).
+- **Resolução**: **1 query** com `max(level)` sobre o nó + ancestrais extraídos do materialized path (`folders.path`); grupos do sujeito resolvidos 1× por request; **sem cache no MVP**.
+- **Políticas**: allow-only (sem negação concedida); herança booleana (`inherit_permissions`); no move assume ACL do destino; auto-grant `MANAGE` ao criador; backfill na root (`EVERYONE→READ` + `COMPANY_ADMIN→MANAGE`).
+- **Avaliação em 2 camadas**: L1 `@HasPermission` (role coarse-grained) **AND** L2 node gate (ACL). `PLATFORM_ADMIN` ignora L2; `PLATFORM_SUPPORT` ignora L2 apenas para READ.
+
+### 2. Grafo de dependências (mermaid)
+
+```mermaid
+graph TD
+    accApi[access-control/api] --> commonsApi[commons/api]
+    accImpl[access-control/impl] --> accApi
+    accImpl --> identityApi[identity/api]
+    accImpl --> orgApi[organization/api]
+    accImpl --> companyApi[company/api]
+    accImpl --> commonsImpl[commons/impl]
+    docImpl[document/impl] --> docApi[document/api]
+    docImpl --> metadataApi[metadata/api]
+    docImpl --> accApi
+    docImpl --> commonsImpl
+    secImpl[security/impl] --> identityApi
+    secImpl --> commonsImpl
+```
+
+**Regra de aciclicidade:**
+- `access-control/impl` **NÃO** depende de `document/*` nem `metadata/*` (avaliador puro; recebe a cadeia de ancestrais como argumento).
+- Revogação em massa por **evento** (`GroupDeleted`, `MemberRemoved`) em vez de chamada direta entre BCs.
+- `security/impl` **não** depende de `access-control`.
+
+### 3. Lock (ADR-009)
+
+| Aspecto | Decisão |
+|---------|---------|
+| Mecânica de aquisição | `INSERT INTO document_lock (document_id, ...)` com PK `document_id` → unique violation = já bloqueado → **409** |
+| Colunas | `document_id` (PK, FK documents), `lock_token`, `locked_by` (company_user), `base_version_id`, `expires_at` (default 8h), `comment`, `created_at` |
+| Concorrência | Sem `SELECT FOR UPDATE` em `documents`; atomicidade via PK |
+| Stale takeover | Permitido quando `expires_at < now()` |
+| Force unlock | Exige MANAGE no nó + registro de auditoria |
+| Máquina de estados | `FREE → LOCKED → CHECKED_IN \| DISCARDED`; TTL default 8h (configurável) |
+| `version_kind` | Nova coluna em `document_versions` (`MAJOR`/`MINOR`, default `MINOR`) define bump no check-in |
+
+**Endpoints:** `POST /internal/v1/documents/{id}/lock` (check-out), `DELETE /internal/v1/documents/{id}/lock` (cancelar check-out), `POST /internal/v1/documents/{id}/checkin` (comentário obrigatório ≥10 chars + Major/Minor), `POST /internal/v1/documents/{id}/lock/force` (MANAGE).
+
+### 4. Renditions / OnlyOffice (ADR-010)
+
+- **Ports novos** (em `document/api/port`): `RenditionStorage` (chaves explícitas, sem dedup) e `DocumentConverter` (impl `OnlyOfficeDocumentConverter` em `document/impl`).
+- **Layout de chave:** `{base}/{companyId}/renditions/{documentId}/{versionId}.pdf`.
+- **Callback OnlyOffice:** `/internal/v1/documents/{id}/versions/{v}/onlyoffice/callback` — `permitAll` na cadeia, porém valida **assinatura JWT/segredo compartilhado + `key` de correlação + status enumerado + idempotência** (RF-SEC-09).
+- **Tabela:** `document_rendition` com status `PENDING|READY|FAILED`; chave de cache = `versionId` (imutável).
+- **PDF.js:** consome endpoint autenticado por Bearer no MVP; URL assinada de TTL curto fica para o Beta (RF-SEC-10).
+
+### 5. Lixeira (ADR-011)
+
+- **Colunas novas em `documents`**: `deleted_by UUID`, `deleted_reason VARCHAR` (junto de `deleted_at` já existente).
+- **Restore**: exige MANAGE; **não** cria versão nova.
+- **Purge**: exige `deleted_at != null` + MANAGE + lock livre; hard delete + `ref_count--`.
+- **Endpoints**: `POST /internal/v1/documents/{id}/restore`, `DELETE /internal/v1/documents/{id}?purge=true`.
+- **Lixeira de pastas**: adiada para Beta.
+- **Guards** `FOLDER_NOT_EMPTY`/`FOLDER_HAS_DOCUMENTS`/`TYPE_IN_USE` passam a contar só itens com `deleted_at IS NULL`.
+
+### 6. ⚠️ Gap crítico de segurança
+
+`security/impl/.../interceptor/PermissionInterceptor.java:40-42,52-55` valida apenas `isAuthenticated()`; **a string de `@HasPermission` não é confrontada com as roles do principal** (usada apenas em log). Logo a autorização coarse-grained (L1) é **decorativa** hoje — qualquer usuário autenticado acessa qualquer endpoint. **Bloqueador** do épico E1: resolver antes ou junto da ACL de nó. Referência: `.doc/especificacao-requisitos-ecm.md` gap **G-19**.
+
+---
+
+## Delta ADR-015 — Isolamento estrito da plataforma (2026-09-17)
+
+> **Status**: Aceito (ratificado pelo usuário 2026-09-17). **Revoga a cláusula de bypass de conteúdo do ADR-012/ADR-013** — em particular a afirmação do delta acima (§ *Bounded Context Company* / *Avaliação em 2 camadas*): "`PLATFORM_ADMIN` ignora L2; `PLATFORM_SUPPORT` ignora L2 apenas para READ" e a **RN-07** vigente do épico E1.
+
+### Decisão
+
+- **`PLATFORM_ADMIN` não acessa conteúdo de empresa cliente.** Só gerencia o **cadastro de empresa** (criar/editar/listar/buscar/suspender/reativar) e opera na empresa da plataforma (`atlas-platform`) pelo caminho normal (vínculo `company_user` + L1 + ACL do nó).
+- **`PLATFORM_SUPPORT` idem** — não existe mais "READ cross-tenant"; perde qualquer acesso a conteúdo de cliente.
+- Acesso a item/empresa de cliente → **404 uniforme** (nunca 403). **404 também quando falta contexto de empresa** (`companyId` nulo).
+- Na empresa da plataforma: **sem atalho**; ACL normal (com grant → 200; sem grant → 403).
+- Bypasses que **permanecem** (fora de conteúdo): `CompanyServiceImpl` (cadastro, linhas 266/283) e `AuthServiceImpl` (login global, linha 272). Removidos no E1: **9 bypasses de conteúdo** (5 em `document`, 4 em `organization`) + 3 pontos correlatos (`metadata`/`identity`).
+- **Membership de cliente**: `PLATFORM_ADMIN` só atribui o **primeiro `COMPANY_ADMIN`** de empresa sem admin ativo (onboarding); depois não lista/navega/gerencia usuários de cliente.
+- **Papel de plataforma permanece por vínculo** no E1 (papel global = débito P2).
+- **Login global** (sem `company_id`) carrega apenas papéis `PLATFORM_*`, nunca `COMPANY_*`.
+- **Seed de demo**: migration idempotente `V20260912008` revoga o vínculo `COMPANY_ADMIN` do `admin@atlas.local` no tenant `atlas-demo` e cria admin próprio do tenant.
+
+### Guard central de tenancy
+
+- `@TenantScoped` (`commons/api`) + `TenantResolver`/`CompanyContextTenantResolver` (`commons`) + `TenantContextInterceptor` (`security/impl`, registrado **após** `PermissionInterceptor`): rota marcada sem contexto de empresa → **404 uniforme** (`return false`).
+- `TenantScopedRouteSweepIT`: toda rota `/internal/**` deve ser `@TenantScoped` **ou** estar em allowlist explícita (cadastro de empresa, auth/login/registrations/accept, actuator/health) — rota nova sem classificação **falha o build**.
+
+### Status codes (contrato)
+
+| Situação | HTTP |
+|----------|------|
+| `PLATFORM_*` tentando conteúdo de cliente | **404** (uniforme) |
+| Ausência de contexto de empresa em rota `@TenantScoped` | **404** |
+| `PLATFORM_ADMIN` na própria empresa da plataforma **sem grant** | **403** |
+| `PLATFORM_ADMIN` na própria empresa da plataforma **com grant** | **200** |
+| Rota `/internal/**` sem `@TenantScoped`/allowlist | **falha o build** |
+
+### Trade-off e evolução
+
+- **Suporte perde a leitura de conteúdo de cliente** (trade-off explícito ratificado). Investigar incidente passa a exigir vínculo/grant do tenant ou **impersonation auditada**.
+- **Futuro (E9+)**: impersonation com **consentimento + TTL** e trilha de auditoria (substitui o antigo "bypass sem auditoria").
+- **Furo real corrigido por este ADR/épico**: token de `atlas-platform` com `PLATFORM_ADMIN` + `findById` sem filtro de empresa permitia leitura/escrita **cross-tenant** (`document`/`organization`/`metadata`/`identity`).
+- Tasks: **BE-42..BE-45** (batch **ISO**, antes de F1∥F2 no critical path do E1). Migration nova: **`V20260912008`** (`identity/dbupdate`).

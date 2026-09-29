@@ -1,0 +1,1044 @@
+{
+  "ranAt": "2026-09-28T01:08:48.011Z",
+  "base": "http://localhost:5176",
+  "api": "http://localhost:8081",
+  "company": "Harness UX B 645958",
+  "folderId": "06d381e2-80c4-4ef3-afdc-056dbdba6b91",
+  "cpf": "86459581126",
+  "counts": {
+    "total": 26,
+    "passed": 26
+  },
+  "screenReport": [
+    {
+      "path": "/drive",
+      "label": "Drive",
+      "cardMode": true,
+      "hasTable": false,
+      "noListing": false,
+      "listingContext": "Drive / Filtros / Enviar arquivo",
+      "cards": 2,
+      "emptyCard": 0,
+      "documentScrollsSideways": false,
+      "spilling": [],
+      "searchPresent": true,
+      "paginationPresent": false,
+      "actionOk": true,
+      "nonVacuous": true,
+      "measured": [
+        {
+          "id": "Abrir: Pasta UX B 645958",
+          "h": 44,
+          "w": 131,
+          "left": 182,
+          "right": 313,
+          "inViewport": true,
+          "alcancavel": true,
+          "visible": true,
+          "viewport": 375
+        },
+        {
+          "id": "drive-menu-ad297b3e-7a8a-4a3c-8b3f-609b1f17cf78",
+          "h": 44,
+          "w": 44,
+          "left": 158,
+          "right": 202,
+          "inViewport": true,
+          "alcancavel": true,
+          "visible": true,
+          "viewport": 375
+        },
+        {
+          "id": "Abrir: Raiz",
+          "h": 44,
+          "w": 44,
+          "left": 182,
+          "right": 226,
+          "inViewport": true,
+          "alcancavel": true,
+          "visible": true,
+          "viewport": 375
+        },
+        {
+          "id": "drive-menu-06d381e2-80c4-4ef3-afdc-056dbdba6b91",
+          "h": 44,
+          "w": 44,
+          "left": 158,
+          "right": 202,
+          "inViewport": true,
+          "alcancavel": true,
+          "visible": true,
+          "viewport": 375
+        }
+      ]
+    },
+    {
+      "path": "/users",
+      "label": "Usuários",
+      "cardMode": true,
+      "hasTable": false,
+      "noListing": false,
+      "listingContext": "Usuários / Filtros / Novo usuário",
+      "cards": 1,
+      "emptyCard": 0,
+      "documentScrollsSideways": false,
+      "spilling": [],
+      "searchPresent": true,
+      "paginationPresent": true,
+      "actionOk": true,
+      "nonVacuous": true,
+      "measured": [
+        {
+          "id": "Editar: UXB Harness Admin",
+          "h": 44,
+          "w": 65,
+          "left": 158,
+          "right": 223,
+          "inViewport": true,
+          "alcancavel": true,
+          "visible": true,
+          "viewport": 375
+        },
+        {
+          "id": "Bloquear: UXB Harness Admin",
+          "h": 44,
+          "w": 86,
+          "left": 227,
+          "right": 313,
+          "inViewport": true,
+          "alcancavel": true,
+          "visible": true,
+          "viewport": 375
+        },
+        {
+          "id": "Remover: UXB Harness Admin",
+          "h": 44,
+          "w": 85,
+          "left": 158,
+          "right": 243,
+          "inViewport": true,
+          "alcancavel": true,
+          "visible": true,
+          "viewport": 375
+        }
+      ]
+    },
+    {
+      "path": "/groups",
+      "label": "Grupos",
+      "cardMode": true,
+      "hasTable": false,
+      "noListing": false,
+      "listingContext": "Grupos / Filtros / Novo grupo",
+      "cards": 2,
+      "emptyCard": 0,
+      "documentScrollsSideways": false,
+      "spilling": [],
+      "searchPresent": true,
+      "paginationPresent": true,
+      "actionOk": true,
+      "nonVacuous": true,
+      "measured": [
+        {
+          "id": "members-485df265-73bd-4a19-a011-2c237a160be6",
+          "h": 44,
+          "w": 44,
+          "left": 158,
+          "right": 202,
+          "inViewport": true,
+          "alcancavel": true,
+          "visible": true,
+          "viewport": 375
+        },
+        {
+          "id": "members-ebd0f985-3555-4f70-b48a-9a285ff8644b",
+          "h": 44,
+          "w": 44,
+          "left": 158,
+          "right": 202,
+          "inViewport": true,
+          "alcancavel": true,
+          "visible": true,
+          "viewport": 375
+        },
+        {
+          "id": "Editar: Grupo UX B 645958",
+          "h": 44,
+          "w": 65,
+          "left": 158,
+          "right": 223,
+          "inViewport": true,
+          "alcancavel": true,
+          "visible": true,
+          "viewport": 375
+        },
+        {
+          "id": "Bloquear: Grupo UX B 645958",
+          "h": 44,
+          "w": 86,
+          "left": 227,
+          "right": 313,
+          "inViewport": true,
+          "alcancavel": true,
+          "visible": true,
+          "viewport": 375
+        },
+        {
+          "id": "Excluir: Grupo UX B 645958",
+          "h": 44,
+          "w": 71,
+          "left": 158,
+          "right": 229,
+          "inViewport": true,
+          "alcancavel": true,
+          "visible": true,
+          "viewport": 375
+        }
+      ]
+    },
+    {
+      "path": "/types",
+      "label": "Tipos",
+      "cardMode": true,
+      "hasTable": false,
+      "noListing": false,
+      "listingContext": "Tipos documentais / Filtros / Novo tipo",
+      "cards": 0,
+      "emptyCard": 1,
+      "documentScrollsSideways": false,
+      "spilling": [],
+      "searchPresent": true,
+      "paginationPresent": true,
+      "actionOk": true,
+      "nonVacuous": true,
+      "measured": []
+    },
+    {
+      "path": "/documents",
+      "label": "Documentos",
+      "cardMode": true,
+      "hasTable": false,
+      "noListing": false,
+      "listingContext": "Drive / Filtros / Enviar arquivo",
+      "cards": 2,
+      "emptyCard": 0,
+      "documentScrollsSideways": false,
+      "spilling": [],
+      "searchPresent": true,
+      "paginationPresent": false,
+      "actionOk": true,
+      "nonVacuous": true,
+      "measured": [
+        {
+          "id": "Abrir: Pasta UX B 645958",
+          "h": 44,
+          "w": 131,
+          "left": 182,
+          "right": 313,
+          "inViewport": true,
+          "alcancavel": true,
+          "visible": true,
+          "viewport": 375
+        },
+        {
+          "id": "drive-menu-ad297b3e-7a8a-4a3c-8b3f-609b1f17cf78",
+          "h": 44,
+          "w": 44,
+          "left": 158,
+          "right": 202,
+          "inViewport": true,
+          "alcancavel": true,
+          "visible": true,
+          "viewport": 375
+        },
+        {
+          "id": "Abrir: Raiz",
+          "h": 44,
+          "w": 44,
+          "left": 182,
+          "right": 226,
+          "inViewport": true,
+          "alcancavel": true,
+          "visible": true,
+          "viewport": 375
+        },
+        {
+          "id": "drive-menu-06d381e2-80c4-4ef3-afdc-056dbdba6b91",
+          "h": 44,
+          "w": 44,
+          "left": 158,
+          "right": 202,
+          "inViewport": true,
+          "alcancavel": true,
+          "visible": true,
+          "viewport": 375
+        }
+      ]
+    },
+    {
+      "path": "/folders",
+      "label": "Pastas",
+      "cardMode": true,
+      "hasTable": false,
+      "noListing": false,
+      "listingContext": "Drive / Filtros / Enviar arquivo",
+      "cards": 2,
+      "emptyCard": 0,
+      "documentScrollsSideways": false,
+      "spilling": [],
+      "searchPresent": true,
+      "paginationPresent": false,
+      "actionOk": true,
+      "nonVacuous": true,
+      "measured": [
+        {
+          "id": "Abrir: Pasta UX B 645958",
+          "h": 44,
+          "w": 131,
+          "left": 182,
+          "right": 313,
+          "inViewport": true,
+          "alcancavel": true,
+          "visible": true,
+          "viewport": 375
+        },
+        {
+          "id": "drive-menu-ad297b3e-7a8a-4a3c-8b3f-609b1f17cf78",
+          "h": 44,
+          "w": 44,
+          "left": 158,
+          "right": 202,
+          "inViewport": true,
+          "alcancavel": true,
+          "visible": true,
+          "viewport": 375
+        },
+        {
+          "id": "Abrir: Raiz",
+          "h": 44,
+          "w": 44,
+          "left": 182,
+          "right": 226,
+          "inViewport": true,
+          "alcancavel": true,
+          "visible": true,
+          "viewport": 375
+        },
+        {
+          "id": "drive-menu-06d381e2-80c4-4ef3-afdc-056dbdba6b91",
+          "h": 44,
+          "w": 44,
+          "left": 158,
+          "right": 202,
+          "inViewport": true,
+          "alcancavel": true,
+          "visible": true,
+          "viewport": 375
+        }
+      ]
+    },
+    {
+      "path": "/companies",
+      "label": "Empresas",
+      "cardMode": false,
+      "hasTable": false,
+      "noListing": true,
+      "listingContext": "Nada por aqui ainda / O conteúdo do painel aparecerá em breve.",
+      "cards": 0,
+      "emptyCard": 0,
+      "documentScrollsSideways": false,
+      "spilling": [],
+      "searchPresent": false,
+      "paginationPresent": false,
+      "actionOk": true,
+      "nonVacuous": true,
+      "measured": []
+    }
+  ],
+  "results": [
+    {
+      "n": 1,
+      "claim": "Sessão: admin do tenant (registro via API real) autenticado e no Drive pela UI",
+      "status": "PASS",
+      "detail": "url=http://localhost:5176/drive"
+    },
+    {
+      "n": 2,
+      "claim": "🟡-2 — a API do Drive devolve o filho criado dentro de `children` (a atribuição do achado era de FRONTEND)",
+      "status": "PASS",
+      "detail": "GET /internal/folders/tree?depth=1 -> status=200 raiz=06d381e2-80c4-4ef3-afdc-056dbdba6b91 children=[Pasta UX B 645958@1]; o filho criado está em children=true. O relatório da rodada 3 atribuiu isto a FolderServiceImpl.tree por ler `children: []`; a cadeia de 5 elos (RootFolderWriter -> create -> maxDepth=root.depth+1 -> findSubtreeWindow path LIKE depth<=1 -> filterByLevels mantém level=4) mostra que o backend devolve o filho e o mapeamento do home é que o descartava."
+    },
+    {
+      "n": 3,
+      "claim": "Pasta raiz do tenant disponível como alvo do painel de permissões",
+      "status": "PASS",
+      "detail": "folderId=06d381e2-80c4-4ef3-afdc-056dbdba6b91 linhaNaTela=true linhasNoHome=[\"Abrir: Pasta UX B 645958\",\"Abrir: Raiz\"] url=http://localhost:5176/drive. O claim anterior (\"Pasta criada pela UI\") era VÁCUO: `.first()` pegava a linha da raiz, que existe sempre, então a asserção passava mesmo se a criação tivesse falhado. O id agora vem da API, pelo `parentId === null` da raiz, e não da posição da linha."
+    },
+    {
+      "n": 4,
+      "claim": "🟡-2 — a pasta criada na tela inicial APARECE na listagem da tela inicial, em 375, sem navegar",
+      "status": "PASS",
+      "detail": "\"Abrir: Pasta UX B 645958\" presente=true inViewport=true caixa=131x44@left=182,right=313; linhasNoHome=[\"Abrir: Pasta UX B 645958\",\"Abrir: Raiz\"]. Antes, o home listava só o nível de topo e a pasta criada sumia da tela que a criou — o usuário tinha que clicar em \"Raiz\" para achar o que acabou de criar."
+    },
+    {
+      "n": 5,
+      "claim": "🟡-2 (premissa) — a pasta criada pela UI aparece na listagem da pasta raiz",
+      "status": "PASS",
+      "detail": "linha \"Abrir: Pasta UX B 645958\" na listagem de /drive/06d381e2-80c4-4ef3-afdc-056dbdba6b91=true. Antes, ninguém media isto: a pasta era criada, o POST respondia 201, e a tela continuava mostrando só \"Raiz\" — sem nenhum check que percebesse."
+    },
+    {
+      "n": 6,
+      "claim": "P1-01 (o check 14 do A) — alvos de ação da linha do ACL >= 44x44 E alcançáveis em 375x800",
+      "status": "PASS",
+      "detail": "tam=ok alcance=ok scrollHorizontal=true; viewport=375; medido=[{\"id\":\"acl-edit-5278fb34-700c-45a3-9f8d-e6c6901048f0\",\"h\":44,\"w\":44,\"left\":158,\"right\":202,\"inViewport\":true,\"alcancavel\":true,\"viewport\":375},{\"id\":\"acl-remove-5278fb34-700c-45a3-9f8d-e6c6901048f0\",\"h\":44,\"w\":44,\"left\":210,\"right\":254,\"inViewport\":true,\"alcancavel\":true,\"viewport\":375}] (antes: left=505..601, elementFromPoint=null)"
+    },
+    {
+      "n": 7,
+      "claim": "P1-01 — abaixo de 768 o ACL é card-linha: sem tabela, sem min-width, toda ação dentro de um card",
+      "status": "PASS",
+      "detail": "{\"hasTable\":false,\"tableMinWidth\":false,\"scrollerOverflowX\":false,\"cards\":3,\"editNodes\":1,\"removeNodes\":1,\"rowNodes\":0,\"labelledCells\":15}; ações=[{\"id\":\"acl-edit-5278fb34-700c-45a3-9f8d-e6c6901048f0\",\"inCard\":true},{\"id\":\"acl-remove-5278fb34-700c-45a3-9f8d-e6c6901048f0\",\"inCard\":true}]"
+    },
+    {
+      "n": 8,
+      "claim": "P1-01 — card-linha nas telas que usam BaseDataTable em 375x800, com as ações de cada linha alcançáveis e visíveis",
+      "status": "PASS",
+      "detail": "Drive: card=true tabela=false cards=2 empty=0 alvosOk=true naoVazio=true [\"Abrir: Pasta UX B 645958@182+313 131x44 vis=true\",\"drive-menu-ad297b3e-7a8a-4a3c-8b3f-609b1f17cf78@158+202 44x44 vis=true\",\"Abrir: Raiz@182+226 44x44 vis=true\",\"drive-menu-06d381e2-80c4-4ef3-afdc-056dbdba6b91@158+202 44x44 vis=true\"] filtro=true paginacao=false | Usuários: card=true tabela=false cards=1 empty=0 alvosOk=true naoVazio=true [\"Editar: UXB Harness Admin@158+223 65x44 vis=true\",\"Bloquear: UXB Harness Admin@227+313 86x44 vis=true\",\"Remover: UXB Harness Admin@158+243 85x44 vis=true\"] filtro=true paginacao=true | Grupos: card=true tabela=false cards=2 empty=0 alvosOk=true naoVazio=true [\"members-485df265-73bd-4a19-a011-2c237a160be6@158+202 44x44 vis=true\",\"members-ebd0f985-3555-4f70-b48a-9a285ff8644b@158+202 44x44 vis=true\",\"Editar: Grupo UX B 645958@158+223 65x44 vis=true\",\"Bloquear: Grupo UX B 645958@227+313 86x44 vis=true\",\"Excluir: Grupo UX B 645958@158+229 71x44 vis=true\"] filtro=true paginacao=true | Tipos: card=true tabela=false cards=0 empty=1 alvosOk=true naoVazio=true [] filtro=true paginacao=true | Documentos: card=true tabela=false cards=2 empty=0 alvosOk=true naoVazio=true [\"Abrir: Pasta UX B 645958@182+313 131x44 vis=true\",\"drive-menu-ad297b3e-7a8a-4a3c-8b3f-609b1f17cf78@158+202 44x44 vis=true\",\"Abrir: Raiz@182+226 44x44 vis=true\",\"drive-menu-06d381e2-80c4-4ef3-afdc-056dbdba6b91@158+202 44x44 vis=true\"] filtro=true paginacao=false | Pastas: card=true tabela=false cards=2 empty=0 alvosOk=true naoVazio=true [\"Abrir: Pasta UX B 645958@182+313 131x44 vis=true\",\"drive-menu-ad297b3e-7a8a-4a3c-8b3f-609b1f17cf78@158+202 44x44 vis=true\",\"Abrir: Raiz@182+226 44x44 vis=true\",\"drive-menu-06d381e2-80c4-4ef3-afdc-056dbdba6b91@158+202 44x44 vis=true\"] filtro=true paginacao=false | Empresas: SEM LISTAGEM (Nada por aqui ainda / O conteúdo do painel aparecerá em breve.); telas com listagem=6/7; grupo semeado=true"
+    },
+    {
+      "n": 9,
+      "claim": "P1-01 — nenhuma ação de linha fica FORA da viewport de 375 (a que o card-linha devolveu do off-screen)",
+      "status": "PASS",
+      "detail": "toda ação medida está dentro da viewport de 375."
+    },
+    {
+      "n": 10,
+      "claim": "P1-01 — nenhuma ação de linha fica invisível ao toque (wrapper \"opacity-0\" dentro do card)",
+      "status": "PASS",
+      "detail": "toda ação dentro de um card está com opacidade visível."
+    },
+    {
+      "n": 11,
+      "claim": "P1-06 — todo alvo de ação de listagem em >= 44x44 (as listagens que a enumeração do parecer deixou de fora)",
+      "status": "PASS",
+      "detail": "nenhum alvo abaixo de 44x44 em 375 nas 6 telas com listagem (Drive: 4, Usuários: 3, Grupos: 5, Tipos: 0, Documentos: 4, Pastas: 4, Empresas: 0). Antes: 11 alvos de 25x20 a 86x32. O piso vem de ROW_ACTION_TARGET_SIZE (`min-h-11 min-w-11 md:min-h-8 md:min-w-8`), o mesmo padrão que o parecer prescreve, e um teste trava 44x44 em todo alvo de ação de listagem — então a próxima linha nova não reintroduz 25x20. O critério NÃO foi afrouxado."
+    },
+    {
+      "n": 12,
+      "claim": "P1-06 — a densidade desktop não regrediu: a linha compacta é exatamente a altura do seu alvo mais alto + 17px",
+      "status": "PASS",
+      "detail": "telas MEDIDAS=5/6 (Drive, Usuários, Grupos, Documentos, Pastas); fora do veredito, listagem VAZIA em 1280 (Tipos (listagem vazia em 1280)) — declaradas, não descartadas; medido -> Drive=61px (alvo mais alto 44px, teto 61px, 2 alvos) | Usuários=49px (alvo mais alto 32px, teto 49px, 3 alvos) | Grupos=49px (alvo mais alto 32px, teto 49px, 1 alvos) | Documentos=61px (alvo mais alto 44px, teto 61px, 2 alvos) | Pastas=61px (alvo mais alto 44px, teto 61px, 2 alvos). Nenhuma linha inflada. A escolha foi o padrão que o parecer prescreve (`min-h-11 md:min-h-8`): 44px é o piso de toque em 375, e 32px é a densidade que a tabela compacta já tinha em 1280 (min-h-[32px] → min-h-8, 32px nos dois). Um alvo PLANO de 44px passaria o check de 44x44 e reprovaria aqui, com 61px de linha em toda listagem."
+    },
+    {
+      "n": 13,
+      "claim": "C2/P2-07 — nenhum elemento de `main` transborda a viewport de 375 (o CTA do Drive era clipado, não rolável)",
+      "status": "PASS",
+      "detail": "nenhum elemento medido transborda a viewport de 375; `spilling` vazio. telas MEDIDAS (com listagem)=6/7 [Drive, Usuários, Grupos, Tipos, Documentos, Pastas]; telas SEM LISTAGEM para este papel, fora do critério (1): Empresas (Nada por aqui ainda / O conteúdo do painel aparecerá em breve.)"
+    },
+    {
+      "n": 14,
+      "claim": "P1-01 — o gatilho do menu de linha e a entrada \"Permissões\" são alcançáveis em 375x800",
+      "status": "PASS",
+      "detail": "gatilho={\"inCard\":true,\"h\":44,\"w\":44,\"left\":158}; permissões=[{\"id\":\"drive-permissions-ad297b3e-7a8a-4a3c-8b3f-609b1f17cf78\",\"h\":44,\"w\":206,\"left\":17,\"inViewport\":true,\"alcancavel\":true,\"viewport\":375}]"
+    },
+    {
+      "n": 15,
+      "claim": "P1-02 — com a carga em 503, o estado de vazio NÃO renderiza (estados mutuamente exclusivos)",
+      "status": "PASS",
+      "detail": "{\"errorBanner\":true,\"errorText\":\"A pasta raiz desta empresa não foi criada, então o Drive não pode ser aberto. Isto não depende de você e não se resolve repetindo a ação.\\n\\nVerificar com o administrador da empresa\",\"emptyTextPresent\":false,\"emptyHintPresent\":false,\"emptyIcon\":false}"
+    },
+    {
+      "n": 16,
+      "claim": "P1-03 — o CTA de criação está desabilitado durante a falha, com aria-describedby, e não emite POST",
+      "status": "PASS",
+      "detail": "disabled=true aria-disabled=true describedby=drive-new-folder-reason role=note motivo=\"A criação fica disponível quando o Drive carregar. Resolva o erro acima para continuar.\" POSTs=0 dialogoAberto=false"
+    },
+    {
+      "n": 17,
+      "claim": "C3 — com a carga em 503, \"Enviar arquivo\" e o drop zone estão fechados, com o mesmo motivo (UX-R05)",
+      "status": "PASS",
+      "detail": "uploadDisabled=true uploadDescribedby=drive-upload-reason uploadMotivo=\"A criação fica disponível quando o Drive carregar. Resolva o erro acima para continuar.\"; dropDespachado=true POSTs=0 dialogoAberto=false. O motivo declarado antes (\"a criação fica disponível quando o Drive carregar\") era falso aqui: o upload também dependia do recurso que falhou, e o POST repetiria o mesmo 503."
+    },
+    {
+      "n": 18,
+      "claim": "P1-04 — falha de provimento: escalate presente, retry AUSENTE, e o escalonar não repete o GET",
+      "status": "PASS",
+      "detail": "retry=false escalate=true rótulo=\"Verificar com o administrador da empresa\"; orientacao=\"Avise o administrador da empresa que a pasta raiz não existe. Ele precisa criar a pasta raiz; até lá, o Drive continua indisponível.\" (role=note); GETs em /folders/tree dentro da janela=1 (1 = a navegação inicial; o clique de escalonar não repetiu)"
+    },
+    {
+      "n": 19,
+      "claim": "P1-04 — 503 transiente: retry presente, escalate AUSENTE, e o retry repete o GET; o vazio continua fora",
+      "status": "PASS",
+      "detail": "retry=true escalate=false GETs 13->14; mensagem=\"Não foi possível carregar o Drive.\n\nTentar novamente\"; vazioPresente=false"
+    },
+    {
+      "n": 20,
+      "claim": "🟡-2 — o cenário de C1 roda numa listagem VAZIA, senão o empty não renderiza e o defeito nº 2 fica sem prova",
+      "status": "PASS",
+      "detail": "url=http://localhost:5176/drive/cab51a7f-1e64-458b-86f3-2c1fc53337c1 emptyStaged=true emptyPresente=true hintPresente=true linhas=0. Nas duas rodadas anteriores o cenário rodava na RAIZ do Drive, onde a pasta provisionada \"Raiz\" impede o empty de renderizar: emptyPresent=false ANTES e DEPOIS, e o relatório mesmo assim listava o empty entre os quatro defeitos medidos. Agora a premissa é afirmada antes de ser usada — um check cujo cenário não monta reprova, em vez de passar por vacuidade."
+    },
+    {
+      "n": 21,
+      "claim": "C1 — uma busca global que falha NÃO desarma o Drive: erro próprio, VAZIO continued convidando, \"Nova pasta\" viva",
+      "status": "PASS",
+      "detail": "listagemVaziaAntes=true (premissa: sem empty antes, o check é vácuo); antes={\"listError\":false,\"searchError\":false,\"searchErrorText\":\"\",\"searchRetry\":false,\"ctaDisabled\":false,\"ctaDescribedBy\":null,\"reasonPresent\":false,\"emptyPresent\":true,\"emptyHintPresent\":true}; depoisDaBuscaQueFalhou={\"listError\":false,\"searchError\":true,\"searchErrorText\":\"Não foi possível concluir a busca no Drive. O conteúdo desta pasta continua carregado.\\n\\nTentar novamente\",\"searchRetry\":true,\"ctaDisabled\":false,\"ctaDescribedBy\":null,\"reasonPresent\":false,\"emptyPresent\":true,\"emptyHintPresent\":true}. O critério é o inverso do que a tela afirmava: o erro é reportado, mas em `drive-search-error`, e o motivo \"a criação fica disponível quando o Drive carregar\" some porque o Drive carregou — e o empty continua lá, porque uma BUSCA que falhou não esvaziou a PASTA."
+    },
+    {
+      "n": 22,
+      "claim": "C1 — uma busca global que depois funciona limpa o estado de erro (o erro não gruda até navegar)",
+      "status": "PASS",
+      "detail": "depoisDaBuscaQueFuncionou={\"listError\":false,\"searchError\":false,\"searchErrorText\":\"\",\"searchRetry\":false,\"ctaDisabled\":false,\"ctaDescribedBy\":null,\"reasonPresent\":false,\"emptyPresent\":true,\"emptyHintPresent\":true}. Antes da correção o error compartilhado continava preenchido e a tela ficava em erro até trocar de rota."
+    },
+    {
+      "n": 23,
+      "claim": "🟡-1 — busca recusada com 403: o erro é reportado com a chave determinística e SEM retry",
+      "status": "PASS",
+      "detail": "searchError=true drive-search-retry=false listError=false; texto=\"Item indisponível. Ele pode não existir ou você não ter acesso a ele. Volte ao Drive ou peça acesso a um administrador.\"; emptyPresente=true GETs de /documents/filter na janela=3. Antes da correção a tela rotulava a recusa como `drive.searchError` (retry) e oferecia \"Tentar novamente\" para uma requisição que a recusa de novo — o P1-04 reintroduzido um nível abaixo. O comentário no template afirmava o contrário do que o código fazia: quem mentia era o código."
+    },
+    {
+      "n": 24,
+      "claim": "P1-10 — 403 e 404 renderizam a MESMA string no MESMO nó, em 1280 e em 375, com ação e sem vazar status",
+      "status": "PASS",
+      "detail": "idêntico(1280)=true idêntico(375)=true; testid 403=acl-error 404=acl-error role=note; sem status/não encontrado=true; orient→sem retry=true com saída=true; controles=[\"Voltar ao Drive\"]; texto=\"Item indisponível. Ele pode não existir ou você não ter acesso a ele. Volte ao Drive ou peça acesso a um administrador. Voltar ao Drive\""
+    },
+    {
+      "n": 25,
+      "claim": "P2-12 (gate do parecer) — aviso EVERYONE em 375x800: capturado, sem overflow, alvo >= 44px, sink único",
+      "status": "PASS",
+      "detail": "card=true dentroDaViewport=true overflowModal=false overflowCard=false paginaRolaNaHorizontal=false estourando=0; alvoDaConfirmacao={\"h\":44,\"w\":271,\"inViewport\":true} sinksNoDialogo=1"
+    },
+    {
+      "n": 26,
+      "claim": "Console e rede limpos fora das falhas injetadas de propósito",
+      "status": "PASS",
+      "detail": "respostas >=400 fora da janela injetada=0; injetadas=9 (503 ROOT_REPAIR_REQUIRED injetado no GET /folders/tree (P1-02/03/04); 503 sem código de provimento injetado (P1-04: transiente); 503 injetado no GET /documents/filter (C1: falha só da busca global); busca global com o backend de busca SAUDÁVEL (C1: o erro anterior tem que sumir); 403 injetado no GET /documents/filter (🟡-1: recusa determinística na busca); 403 injetado no GET /permissions (P1-10, anti-oracle); 404 injetado no GET /permissions (P1-10, anti-oracle)) -> [\"503 /api/internal/folders/tree?depth=1\",\"503 /api/internal/folders/tree?depth=1\",\"503 /api/internal/folders/tree?depth=1\",\"503 /api/internal/documents/filter?q=contrato&page=0&size=20\",\"403 /api/internal/documents/filter?q=contrato&page=0&size=20\",\"403 /api/internal/folders/<id>/permissions\",\"403 /api/internal/folders/<id>/permissions\",\"404 /api/internal/folders/<id>/permissions\",\"404 /api/internal/folders/<id>/permissions\"]; console erros=9, warns=0"
+    }
+  ],
+  "consoleLog": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    }
+  ],
+  "netLog": [
+    {
+      "url": "/api/internal/auth/login",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/users/me",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/companies/46e16a82-928c-4828-9891-18b5430dcc94",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/types/filter?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/tree?depth=1",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders",
+      "status": 201
+    },
+    {
+      "url": "/api/internal/folders/tree?depth=2",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/tree?depth=1",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/users/me",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/types/filter?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/06d381e2-80c4-4ef3-afdc-056dbdba6b91/breadcrumb",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/06d381e2-80c4-4ef3-afdc-056dbdba6b91",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/06d381e2-80c4-4ef3-afdc-056dbdba6b91/documents?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/06d381e2-80c4-4ef3-afdc-056dbdba6b91/children?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/users/me",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/types/filter?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/tree?depth=1",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/06d381e2-80c4-4ef3-afdc-056dbdba6b91/permissions",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/users/me",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/groups/filter?page=0&size=20",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/groups",
+      "status": 201
+    },
+    {
+      "url": "/api/internal/groups/filter?page=0&size=20",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/users/me",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/types/filter?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/tree?depth=1",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/users/me",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/company-users/filter?page=0&size=20&companyId=46e16a82-928c-4828-9891-18b5430dcc94",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/users/me",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/groups/filter?page=0&size=20",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/users/me",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/types/filter?page=0&size=20",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/users/me",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/types/filter?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/tree?depth=1",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/users/me",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/types/filter?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/tree?depth=1",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/users/me",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/users/me",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/types/filter?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/tree?depth=1",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/users/me",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/company-users/filter?page=0&size=20&companyId=46e16a82-928c-4828-9891-18b5430dcc94",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/users/me",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/groups/filter?page=0&size=20",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/users/me",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/types/filter?page=0&size=20",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/users/me",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/types/filter?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/tree?depth=1",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/users/me",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/types/filter?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/tree?depth=1",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/users/me",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/types/filter?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/tree?depth=1",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/users/me",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/tree?depth=1",
+      "status": 503
+    },
+    {
+      "url": "/api/internal/types/filter?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/users/me",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/tree?depth=1",
+      "status": 503
+    },
+    {
+      "url": "/api/internal/types/filter?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/tree?depth=1",
+      "status": 503
+    },
+    {
+      "url": "/api/internal/users/me",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/types/filter?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/06d381e2-80c4-4ef3-afdc-056dbdba6b91/breadcrumb",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/06d381e2-80c4-4ef3-afdc-056dbdba6b91/documents?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/06d381e2-80c4-4ef3-afdc-056dbdba6b91",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/06d381e2-80c4-4ef3-afdc-056dbdba6b91/children?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/ad297b3e-7a8a-4a3c-8b3f-609b1f17cf78/breadcrumb",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/ad297b3e-7a8a-4a3c-8b3f-609b1f17cf78/children?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/ad297b3e-7a8a-4a3c-8b3f-609b1f17cf78/documents?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/ad297b3e-7a8a-4a3c-8b3f-609b1f17cf78",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders",
+      "status": 201
+    },
+    {
+      "url": "/api/internal/folders/tree?depth=2",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/ad297b3e-7a8a-4a3c-8b3f-609b1f17cf78/breadcrumb",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/ad297b3e-7a8a-4a3c-8b3f-609b1f17cf78/documents?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/ad297b3e-7a8a-4a3c-8b3f-609b1f17cf78",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/ad297b3e-7a8a-4a3c-8b3f-609b1f17cf78/children?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/cab51a7f-1e64-458b-86f3-2c1fc53337c1/documents?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/cab51a7f-1e64-458b-86f3-2c1fc53337c1/breadcrumb",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/cab51a7f-1e64-458b-86f3-2c1fc53337c1/children?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/cab51a7f-1e64-458b-86f3-2c1fc53337c1",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/types/filter?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/documents/filter?q=contrato&page=0&size=20",
+      "status": 503
+    },
+    {
+      "url": "/api/internal/users/me",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/types/filter?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/cab51a7f-1e64-458b-86f3-2c1fc53337c1/children?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/cab51a7f-1e64-458b-86f3-2c1fc53337c1/breadcrumb",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/cab51a7f-1e64-458b-86f3-2c1fc53337c1/documents?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/cab51a7f-1e64-458b-86f3-2c1fc53337c1",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/types/filter?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/documents/filter?q=contrato&page=0&size=20",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/users/me",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/types/filter?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/cab51a7f-1e64-458b-86f3-2c1fc53337c1/documents?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/cab51a7f-1e64-458b-86f3-2c1fc53337c1/breadcrumb",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/cab51a7f-1e64-458b-86f3-2c1fc53337c1/children?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/cab51a7f-1e64-458b-86f3-2c1fc53337c1",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/types/filter?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/documents/filter?q=contrato&page=0&size=20",
+      "status": 403
+    },
+    {
+      "url": "/api/internal/users/me",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/types/filter?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/tree?depth=1",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/06d381e2-80c4-4ef3-afdc-056dbdba6b91/permissions",
+      "status": 403
+    },
+    {
+      "url": "/api/internal/users/me",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/types/filter?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/tree?depth=1",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/06d381e2-80c4-4ef3-afdc-056dbdba6b91/permissions",
+      "status": 403
+    },
+    {
+      "url": "/api/internal/users/me",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/types/filter?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/tree?depth=1",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/06d381e2-80c4-4ef3-afdc-056dbdba6b91/permissions",
+      "status": 404
+    },
+    {
+      "url": "/api/internal/users/me",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/types/filter?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/tree?depth=1",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/06d381e2-80c4-4ef3-afdc-056dbdba6b91/permissions",
+      "status": 404
+    },
+    {
+      "url": "/api/internal/users/me",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/types/filter?page=0&size=100",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/tree?depth=1",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/folders/06d381e2-80c4-4ef3-afdc-056dbdba6b91/permissions",
+      "status": 200
+    },
+    {
+      "url": "/api/internal/company-users/filter?search=&status=ACTIVE&page=0&size=20",
+      "status": 200
+    }
+  ]
+}

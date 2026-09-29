@@ -1,0 +1,44 @@
+{
+  "generatedBy": "qa-engineer — retificação documental C4.4 do B8.3",
+  "date": "2026-09-27",
+  "origin": "fullstack-code-reviewer C4.4 (2026-09-27)",
+  "method": "recontagem por par (method,url) sobre network/network-log.json + leitura do timestamps das 12 primeiras entradas",
+  "totals": {
+    "requests": 131,
+    "responses": 130
+  },
+  "unmatched": [
+    {
+      "method": "GET",
+      "url": "http://localhost:5176/api/internal/companies/filter?page=0&size=20",
+      "requests": 2,
+      "responses": 1,
+      "whichOneIsTheOrphan": {
+        "ts": "2026-09-27T17:33:18.625Z",
+        "logIndex": 2,
+        "emitted": "12ms após o res 200 de POST /auth/login (passo 1, PLATFORM_ADMIN -> /companies)",
+        "followedBy": "nenhuma entrada res com o mesmo method+url até 17:33:22.325",
+        "theOtherOne": {
+          "ts": "2026-09-27T17:33:22.325Z",
+          "logIndex": 7,
+          "emitted": "14ms após o res 201 de POST /internal/registrations (fim do passo 2)",
+          "resultado": "res 200 em 17:33:22.355 (logIndex 8)"
+        }
+      },
+      "classification": "REQUEST SEM RESPOSTA REGISTRADA — causa NAO DETERMINADA",
+      "causaDeterminada": false,
+      "hipoteses": [
+        "abort pelo cliente no momento da navegação para /register (o log só registra respostas observadas; request abortado antes da resposta não gera entrada)",
+        "lacuna de captura: a resposta chegou fora do gancho de log"
+      ],
+      "oQueONaoE": [
+        "endpoint não exercido — o mesmo endpoint respondeu 200 na request seguinte",
+        "resposta perdida por erro funcional — o fluxo seguiu: passos 1 e 2 concluíram com PASS",
+        "relacionado ao passo 16 (logout) — o órfão é do passo 1, não do logout"
+      ],
+      "arithmetic": "131 requests - 1 request sem resposta registrada = 130 responses",
+      "retractedAssertion": "«131 req / 130 res» sem explicar a request órfã, o que sugeria resposta não capturada por erro do harness"
+    }
+  ],
+  "verdict": "Toda request é explicada. Nenhuma resposta se perdeu: o endpoint órfão respondeu 200 na request seguinte e os passos 1 e 2 do fluxo estão PASS. A CAUSA do aborto não foi determinada por este artefato e não é afirmada."
+}

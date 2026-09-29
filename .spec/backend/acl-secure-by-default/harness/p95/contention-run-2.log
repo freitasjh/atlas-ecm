@@ -1,0 +1,382 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------< br.com.fusionlf.atlas.ecm:atlas-ecm-bootstrap >------------
+[INFO] Building Atlas ECM Bootstrap 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ atlas-ecm-bootstrap ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- flatten:1.6.0:flatten (flatten) @ atlas-ecm-bootstrap ---
+[INFO] Generating flattened POM of project br.com.fusionlf.atlas.ecm:atlas-ecm-bootstrap:jar:1.0.0-SNAPSHOT...
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ atlas-ecm-bootstrap ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ atlas-ecm-bootstrap ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ atlas-ecm-bootstrap ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ atlas-ecm-bootstrap ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running br.com.fusionlf.ecm.bootstrap.it.TestAuthHelperTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.157 s -- in br.com.fusionlf.ecm.bootstrap.it.TestAuthHelperTest
+[INFO] Running br.com.fusionlf.ecm.bootstrap.schema.SchemaAlignmentTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.186 s -- in br.com.fusionlf.ecm.bootstrap.schema.SchemaAlignmentTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ atlas-ecm-bootstrap ---
+[INFO] 
+[INFO] --- failsafe:3.5.6:integration-test (default) @ atlas-ecm-bootstrap ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running br.com.fusionlf.ecm.bootstrap.it.accesscontrol.AclPerformanceIT
+14:37:14.202 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [br.com.fusionlf.ecm.bootstrap.it.accesscontrol.AclPerformanceIT]: AclPerformanceIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+14:37:14.460 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration br.com.fusionlf.ecm.AtlasEcmApplication for test class br.com.fusionlf.ecm.bootstrap.it.accesscontrol.AclPerformanceIT
+14:37:14.554 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [br.com.fusionlf.ecm.bootstrap.it.accesscontrol.AclPerformanceIT]: AclPerformanceIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+14:37:14.564 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration br.com.fusionlf.ecm.AtlasEcmApplication for test class br.com.fusionlf.ecm.bootstrap.it.accesscontrol.AclPerformanceIT
+14:37:14.566 [main] WARN org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- For test class [br.com.fusionlf.ecm.bootstrap.it.accesscontrol.AclPerformanceIT], the following 'default' context configuration classes were detected but are currently ignored: br.com.fusionlf.ecm.bootstrap.it.AbstractIT$AuthenticatedRequests. In Spring Framework 7.1, these classes will no longer be ignored. Please update your test configuration accordingly. For details, see: https://docs.spring.io/spring-framework/reference/testing/testcontext-framework/ctx-management/default-config.html
+[INFO] Running br.com.fusionlf.ecm.bootstrap.it.accesscontrol.AclPerformanceIT$P95LatencyBudget
+14:37:14.593 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [br.com.fusionlf.ecm.bootstrap.it.accesscontrol.AclPerformanceIT$P95LatencyBudget]: P95LatencyBudget does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+14:37:14.598 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration br.com.fusionlf.ecm.AtlasEcmApplication for test class br.com.fusionlf.ecm.bootstrap.it.accesscontrol.AclPerformanceIT$P95LatencyBudget
+14:37:14.599 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [br.com.fusionlf.ecm.bootstrap.it.accesscontrol.AclPerformanceIT$P95LatencyBudget]: P95LatencyBudget does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+14:37:14.600 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [br.com.fusionlf.ecm.bootstrap.it.accesscontrol.AclPerformanceIT]: AclPerformanceIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+14:37:14.604 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration br.com.fusionlf.ecm.AtlasEcmApplication for test class br.com.fusionlf.ecm.bootstrap.it.accesscontrol.AclPerformanceIT$P95LatencyBudget
+14:37:14.605 [main] WARN org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- For test class [br.com.fusionlf.ecm.bootstrap.it.accesscontrol.AclPerformanceIT$P95LatencyBudget], the following 'default' context configuration classes were detected but are currently ignored: br.com.fusionlf.ecm.bootstrap.it.AbstractIT$AuthenticatedRequests. In Spring Framework 7.1, these classes will no longer be ignored. Please update your test configuration accordingly. For details, see: https://docs.spring.io/spring-framework/reference/testing/testcontext-framework/ctx-management/default-config.html
+14:37:14.667 [main] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+14:37:14.687 [main] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+14:37:14.721 [main] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.20.6
+14:37:14.863 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+14:37:15.202 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+14:37:15.203 [main] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+14:37:15.220 [main] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.8.1
+  API Version: 1.56
+  Operating System: Linux Mint 21.3
+  Total Memory: 31869 MB
+14:37:15.271 [main] INFO tc.testcontainers/ryuk:0.11.0 -- Creating container for image: testcontainers/ryuk:0.11.0
+14:37:15.277 [main] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.11.0, configFile: /home/joao/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /home/joao/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+14:37:15.379 [main] INFO tc.testcontainers/ryuk:0.11.0 -- Container testcontainers/ryuk:0.11.0 is starting: 3d2464fda7840386bc54355b147a320817c8b550f8f1a96b814429bde999831b
+14:37:15.593 [main] INFO tc.testcontainers/ryuk:0.11.0 -- Container testcontainers/ryuk:0.11.0 started in PT0.32210702S
+14:37:15.598 [main] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+14:37:15.598 [main] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+14:37:15.599 [main] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+14:37:15.599 [main] INFO tc.postgres:16-alpine -- Creating container for image: postgres:16-alpine
+14:37:15.629 [main] INFO tc.postgres:16-alpine -- Container postgres:16-alpine is starting: 9609e6ced430b71f044d72ab17eeae41f505aa08de2eb38570ec329dd356d0ee
+14:37:17.291 [main] INFO tc.postgres:16-alpine -- Container postgres:16-alpine started in PT1.691552223S
+14:37:17.293 [main] INFO tc.postgres:16-alpine -- Container is started (JDBC URL: jdbc:postgresql://localhost:33592/test?loggerLevel=OFF)
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-09-27T14:37:17.652-03:00  INFO 3539302 --- [atlas-ecm] [           main] .b.i.a.AclPerformanceIT$P95LatencyBudget : Starting AclPerformanceIT.P95LatencyBudget using Java 25.0.2 with PID 3539302 (started by joao in /home/joao/fusionlf/wsProjeto/atlas-ecm/backend/bootstrap)
+2026-09-27T14:37:17.655-03:00  INFO 3539302 --- [atlas-ecm] [           main] .b.i.a.AclPerformanceIT$P95LatencyBudget : The following 1 profile is active: "it"
+2026-09-27T14:37:19.368-03:00  INFO 3539302 --- [atlas-ecm] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-09-27T14:37:19.412-03:00  INFO 3539302 --- [atlas-ecm] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 31 ms. Found 0 JPA repository interfaces.
+2026-09-27T14:37:20.310-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-09-27T14:37:20.328-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-09-27T14:37:20.329-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-09-27T14:37:20.368-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 2688 ms
+2026-09-27T14:37:21.221-03:00  INFO 3539302 --- [atlas-ecm] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-09-27T14:37:21.399-03:00  INFO 3539302 --- [atlas-ecm] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-09-27T14:37:21.451-03:00  INFO 3539302 --- [atlas-ecm] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:33592/test?loggerLevel=OFF (PostgreSQL 16.9)
+2026-09-27T14:37:21.541-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-09-27T14:37:21.546-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 24 migrations (execution time 00:00.037s)
+2026-09-27T14:37:21.561-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-09-27T14:37:21.634-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-09-27T14:37:21.649-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260903001 - create company"
+2026-09-27T14:37:21.706-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260903002 - create identity"
+2026-09-27T14:37:21.715-03:00  WARN 3539302 --- [atlas-ecm] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: extension "pgcrypto" already exists, skipping (SQL State: 42710 - Error Code: 0)
+2026-09-27T14:37:21.781-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260905001 - add plan column"
+2026-09-27T14:37:21.793-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260905002 - add missing columns"
+2026-09-27T14:37:21.809-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260906001 - seed platform admin"
+2026-09-27T14:37:21.833-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260907001 - add must change password"
+2026-09-27T14:37:21.848-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260909001 - create organization"
+2026-09-27T14:37:21.850-03:00  WARN 3539302 --- [atlas-ecm] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: extension "pgcrypto" already exists, skipping (SQL State: 42710 - Error Code: 0)
+2026-09-27T14:37:21.882-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260910001 - add group type"
+2026-09-27T14:37:21.886-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: constraint "chk_organization_group_status" of relation "organization_group" does not exist, skipping
+2026-09-27T14:37:21.902-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260910002 - create metadata"
+2026-09-27T14:37:21.903-03:00  WARN 3539302 --- [atlas-ecm] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: extension "pgcrypto" already exists, skipping (SQL State: 42710 - Error Code: 0)
+2026-09-27T14:37:21.944-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260910003 - create document"
+2026-09-27T14:37:21.945-03:00  WARN 3539302 --- [atlas-ecm] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: extension "pgcrypto" already exists, skipping (SQL State: 42710 - Error Code: 0)
+2026-09-27T14:37:21.997-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: constraint "fk_documents_current_version" of relation "documents" does not exist, skipping
+2026-09-27T14:37:22.004-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260910004 - fix contents default"
+2026-09-27T14:37:22.011-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260910005 - create folders"
+2026-09-27T14:37:22.013-03:00  WARN 3539302 --- [atlas-ecm] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: extension "pgcrypto" already exists, skipping (SQL State: 42710 - Error Code: 0)
+2026-09-27T14:37:22.031-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260910006 - document parent"
+2026-09-27T14:37:22.044-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260911001 - seed demo tenant"
+2026-09-27T14:37:22.053-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260912001 - create access control"
+2026-09-27T14:37:22.076-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260912002 - inherit permissions"
+2026-09-27T14:37:22.085-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260912006 - backfill root grants"
+2026-09-27T14:37:22.095-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260912007 - processed event"
+2026-09-27T14:37:22.107-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260912008 - strict platform isolation demo seed"
+2026-09-27T14:37:22.118-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260924001 - acl provenance manifest"
+2026-09-27T14:37:22.135-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260924002 - create acl audit"
+2026-09-27T14:37:22.173-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260924003 - normalize doc roots"
+2026-09-27T14:37:22.184-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260924004 - acl seed reversal"
+2026-09-27T14:37:22.192-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260926001 - acl resolution snapshot"
+2026-09-27T14:37:22.217-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 24 migrations to schema "public", now at version v20260926001 (execution time 00:00.384s)
+2026-09-27T14:37:22.352-03:00  INFO 3539302 --- [atlas-ecm] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-09-27T14:37:22.399-03:00  INFO 3539302 --- [atlas-ecm] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.5.Final
+2026-09-27T14:37:22.697-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-09-27T14:37:22.777-03:00  INFO 3539302 --- [atlas-ecm] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:33592/test?loggerLevel=OFF]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 16.9
+	Default catalog/schema: test/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-09-27T14:37:23.871-03:00  INFO 3539302 --- [atlas-ecm] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-09-27T14:37:23.878-03:00  INFO 3539302 --- [atlas-ecm] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-09-27T14:37:24.782-03:00  WARN 3539302 --- [atlas-ecm] [           main] .s.a.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 92b06688-b744-4d63-97c0-d73dad5369f2
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-09-27T14:37:24.789-03:00  INFO 3539302 --- [atlas-ecm] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-09-27T14:37:25.740-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring TestDispatcherServlet ''
+2026-09-27T14:37:25.740-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-09-27T14:37:25.763-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 23 ms
+2026-09-27T14:37:25.915-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 44919 (http) with context path '/'
+2026-09-27T14:37:26.050-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-09-27T14:37:26.052-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-09-27T14:37:26.052-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-09-27T14:37:26.072-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 152 ms
+2026-09-27T14:37:26.121-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-09-27T14:37:26.187-03:00  INFO 3539302 --- [atlas-ecm] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 46845 (http) with context path '/'
+2026-09-27T14:37:26.203-03:00  INFO 3539302 --- [atlas-ecm] [           main] .b.i.a.AclPerformanceIT$P95LatencyBudget : Started AclPerformanceIT.P95LatencyBudget in 8.877 seconds (process running for 13.325)
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (/home/joao/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.11/byte-buddy-agent-1.18.11.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+2026-09-27T14:37:27.667-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=998 visible=998 elapsed_ms=205
+2026-09-27T14:37:27.840-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=998 visible=998 elapsed_ms=158
+2026-09-27T14:37:28.005-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=998 visible=998 elapsed_ms=152
+2026-09-27T14:37:28.167-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=998 visible=998 elapsed_ms=147
+2026-09-27T14:37:28.323-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=998 visible=998 elapsed_ms=144
+2026-09-27T14:37:28.471-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=998 visible=998 elapsed_ms=137
+2026-09-27T14:37:28.636-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=998 visible=998 elapsed_ms=116
+2026-09-27T14:37:28.769-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=998 visible=998 elapsed_ms=122
+2026-09-27T14:37:28.880-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=998 visible=998 elapsed_ms=102
+2026-09-27T14:37:28.988-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=998 visible=998 elapsed_ms=100
+2026-09-27T14:37:29.117-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=998 visible=998 elapsed_ms=119
+2026-09-27T14:37:29.242-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=998 visible=998 elapsed_ms=120
+2026-09-27T14:37:29.358-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=998 visible=998 elapsed_ms=107
+2026-09-27T14:37:29.484-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=998 visible=998 elapsed_ms=117
+2026-09-27T14:37:29.603-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=998 visible=998 elapsed_ms=113
+2026-09-27T14:37:29.718-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=998 visible=998 elapsed_ms=108
+2026-09-27T14:37:29.820-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=998 visible=998 elapsed_ms=97
+2026-09-27T14:37:29.924-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=998 visible=998 elapsed_ms=96
+2026-09-27T14:37:30.031-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=998 visible=998 elapsed_ms=98
+2026-09-27T14:37:30.129-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=998 visible=998 elapsed_ms=93
+2026-09-27T14:37:30.221-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=998 visible=998 elapsed_ms=85
+2026-09-27T14:37:30.338-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=998 visible=998 elapsed_ms=112
+2026-09-27T14:37:30.428-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=998 visible=998 elapsed_ms=84
+2026-09-27T14:37:30.507-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=998 visible=998 elapsed_ms=73
+2026-09-27T14:37:30.583-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=998 visible=998 elapsed_ms=68
+2026-09-27T14:37:30.665-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=998 visible=998 elapsed_ms=77
+2026-09-27T14:37:30.753-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=998 visible=998 elapsed_ms=83
+2026-09-27T14:37:30.845-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=998 visible=998 elapsed_ms=88
+2026-09-27T14:37:30.949-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=998 visible=998 elapsed_ms=97
+2026-09-27T14:37:31.054-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=998 visible=998 elapsed_ms=87
+2026-09-27T14:37:31.141-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=998 visible=998 elapsed_ms=79
+2026-09-27T14:37:31.228-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=998 visible=998 elapsed_ms=78
+2026-09-27T14:37:31.334-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=998 visible=998 elapsed_ms=96
+2026-09-27T14:37:31.427-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=998 visible=998 elapsed_ms=88
+2026-09-27T14:37:31.526-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.children company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=998 visible=998 elapsed_ms=90
+P95PROBE entry=folders.children p50=104ms p95=132ms max=147ms samples=30 budget=500ms timeout=750ms
+2026-09-27T14:37:31.957-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=95
+2026-09-27T14:37:32.057-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=93
+2026-09-27T14:37:32.125-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=64
+2026-09-27T14:37:32.216-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=85
+2026-09-27T14:37:32.305-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=87
+2026-09-27T14:37:32.387-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=79
+2026-09-27T14:37:32.467-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=78
+2026-09-27T14:37:32.563-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=93
+2026-09-27T14:37:32.680-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=112
+2026-09-27T14:37:32.792-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=107
+2026-09-27T14:37:32.878-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=80
+2026-09-27T14:37:32.958-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=76
+2026-09-27T14:37:33.026-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=63
+2026-09-27T14:37:33.091-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=60
+2026-09-27T14:37:33.172-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=76
+2026-09-27T14:37:33.245-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=70
+2026-09-27T14:37:33.311-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=63
+2026-09-27T14:37:33.378-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=64
+2026-09-27T14:37:33.447-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=66
+2026-09-27T14:37:33.512-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=62
+2026-09-27T14:37:33.603-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=88
+2026-09-27T14:37:33.688-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=80
+2026-09-27T14:37:33.758-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=67
+2026-09-27T14:37:33.824-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=61
+2026-09-27T14:37:33.898-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=70
+2026-09-27T14:37:33.982-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=80
+2026-09-27T14:37:34.055-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=70
+2026-09-27T14:37:34.129-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=71
+2026-09-27T14:37:34.219-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=87
+2026-09-27T14:37:34.296-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=74
+2026-09-27T14:37:34.367-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=68
+2026-09-27T14:37:34.432-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=62
+2026-09-27T14:37:34.498-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=64
+2026-09-27T14:37:34.570-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=70
+2026-09-27T14:37:34.642-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=70
+P95PROBE entry=folders.filter p50=73ms p95=113ms max=116ms samples=30 budget=500ms timeout=750ms
+2026-09-27T14:37:35.042-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=60
+2026-09-27T14:37:35.112-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=65
+2026-09-27T14:37:35.182-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=67
+2026-09-27T14:37:35.252-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=67
+2026-09-27T14:37:35.337-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=83
+2026-09-27T14:37:35.419-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=79
+2026-09-27T14:37:35.506-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=85
+2026-09-27T14:37:35.594-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=85
+2026-09-27T14:37:35.697-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=98
+2026-09-27T14:37:35.764-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=64
+2026-09-27T14:37:35.846-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=79
+2026-09-27T14:37:35.925-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=76
+2026-09-27T14:37:35.992-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=61
+2026-09-27T14:37:36.061-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=64
+2026-09-27T14:37:36.140-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=76
+2026-09-27T14:37:36.223-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=79
+2026-09-27T14:37:36.307-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=80
+2026-09-27T14:37:36.392-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=82
+2026-09-27T14:37:36.465-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=68
+2026-09-27T14:37:36.523-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=55
+2026-09-27T14:37:36.590-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=64
+2026-09-27T14:37:36.661-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=69
+2026-09-27T14:37:36.721-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=57
+2026-09-27T14:37:36.780-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=56
+2026-09-27T14:37:36.835-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=53
+2026-09-27T14:37:36.889-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=52
+2026-09-27T14:37:36.948-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=57
+2026-09-27T14:37:37.007-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=56
+2026-09-27T14:37:37.066-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=58
+2026-09-27T14:37:37.132-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=64
+2026-09-27T14:37:37.208-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=72
+2026-09-27T14:37:37.280-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=66
+2026-09-27T14:37:37.347-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=63
+2026-09-27T14:37:37.431-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=81
+2026-09-27T14:37:37.515-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.DocumentServiceImpl  : acl_projection operation=documents.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=81
+P95PROBE entry=documents.filter p50=70ms p95=88ms max=101ms samples=30 budget=500ms timeout=750ms
+2026-09-27T14:37:37.935-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=63
+2026-09-27T14:37:38.007-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=69
+2026-09-27T14:37:38.377-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=69
+2026-09-27T14:37:38.440-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=57
+2026-09-27T14:37:38.505-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=61
+2026-09-27T14:37:38.573-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=65
+2026-09-27T14:37:38.636-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=60
+2026-09-27T14:37:38.704-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=65
+2026-09-27T14:37:38.764-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=56
+2026-09-27T14:37:38.842-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=74
+2026-09-27T14:37:38.933-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=84
+2026-09-27T14:37:39.023-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=86
+2026-09-27T14:37:39.099-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=71
+2026-09-27T14:37:39.165-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=62
+2026-09-27T14:37:39.239-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=69
+2026-09-27T14:37:39.321-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=78
+2026-09-27T14:37:39.386-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=61
+2026-09-27T14:37:39.452-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=62
+2026-09-27T14:37:39.522-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=65
+2026-09-27T14:37:39.602-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=77
+2026-09-27T14:37:39.670-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=63
+2026-09-27T14:37:39.744-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=70
+2026-09-27T14:37:39.818-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=66
+2026-09-27T14:37:39.887-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=65
+2026-09-27T14:37:39.957-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=66
+2026-09-27T14:37:40.034-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=74
+2026-09-27T14:37:40.093-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=55
+2026-09-27T14:37:40.159-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=60
+2026-09-27T14:37:40.236-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=71
+2026-09-27T14:37:40.295-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=55
+2026-09-27T14:37:40.353-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=54
+2026-09-27T14:37:40.421-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=64
+2026-09-27T14:37:40.526-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=101
+2026-09-27T14:37:40.605-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=67
+2026-09-27T14:37:40.673-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=65
+2026-09-27T14:37:40.742-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=65
+2026-09-27T14:37:40.814-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.documentsInFolder company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=67
+P95PROBE entry=folders.documentsInFolder p50=69ms p95=90ms max=109ms samples=30 budget=500ms timeout=750ms
+2026-09-27T14:37:41.267-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=113
+2026-09-27T14:37:41.368-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=95
+2026-09-27T14:37:41.476-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=103
+2026-09-27T14:37:41.553-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=71
+2026-09-27T14:37:41.627-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=69
+2026-09-27T14:37:41.706-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=72
+2026-09-27T14:37:41.794-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=84
+2026-09-27T14:37:41.871-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=72
+2026-09-27T14:37:41.961-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=86
+2026-09-27T14:37:42.047-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=80
+2026-09-27T14:37:42.124-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=72
+2026-09-27T14:37:42.204-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=75
+2026-09-27T14:37:42.284-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=76
+2026-09-27T14:37:42.354-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=66
+2026-09-27T14:37:42.418-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=60
+2026-09-27T14:37:42.487-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=66
+2026-09-27T14:37:42.555-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=65
+2026-09-27T14:37:42.620-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=61
+2026-09-27T14:37:42.702-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=79
+2026-09-27T14:37:42.794-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=86
+2026-09-27T14:37:42.885-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=84
+2026-09-27T14:37:42.956-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=67
+2026-09-27T14:37:43.025-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=66
+2026-09-27T14:37:43.102-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=71
+2026-09-27T14:37:43.192-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=85
+2026-09-27T14:37:43.270-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=73
+2026-09-27T14:37:43.339-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=65
+2026-09-27T14:37:43.412-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=69
+2026-09-27T14:37:43.482-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=65
+2026-09-27T14:37:43.551-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=67
+2026-09-27T14:37:43.643-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=88
+2026-09-27T14:37:43.710-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=59
+2026-09-27T14:37:43.774-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=59
+2026-09-27T14:37:43.841-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=63
+2026-09-27T14:37:43.910-03:00  INFO 3539302 --- [atlas-ecm] [           main] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=b0000000-0000-4000-8000-000000000001 windows=10 candidates=1000 visible=1000 elapsed_ms=65
+P95PROBE entry=folders.tree p50=73ms p95=93ms max=94ms samples=30 budget=500ms timeout=750ms
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 29.62 s -- in br.com.fusionlf.ecm.bootstrap.it.accesscontrol.AclPerformanceIT$P95LatencyBudget
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 30.23 s -- in br.com.fusionlf.ecm.bootstrap.it.accesscontrol.AclPerformanceIT
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- failsafe:3.5.6:integration-test (integration-tests) @ atlas-ecm-bootstrap ---
+[INFO] Skipping execution of surefire because it has already been run for this configuration
+[INFO] 
+[INFO] --- failsafe:3.5.6:verify (default) @ atlas-ecm-bootstrap ---
+[INFO] 
+[INFO] --- failsafe:3.5.6:verify (integration-tests) @ atlas-ecm-bootstrap ---
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  36.959 s
+[INFO] Finished at: 2026-09-27T14:37:44-03:00
+[INFO] ------------------------------------------------------------------------

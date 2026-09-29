@@ -1,0 +1,80 @@
+== 0. seed
+  seed -> HTTP 200
+== 1. login
+  logged in -> http://localhost:5173/dashboard
+  screenshot -> /tmp/opencode/harness/shots/01-after-login.png
+== 2. browse + open ACL panel (load path)
+  screenshot -> /tmp/opencode/harness/shots/02-browse-root.png
+  screenshot -> /tmp/opencode/harness/shots/02-browse-folder.png
+  load probe: {"panel":true,"errorText":null,"errorRole":null,"errorAriaLive":null,"retry":false,"tableRows":1,"hasTable":true,"editButtons":1,"removeButtons":1,"addDisabled":false,"announcement":null,"announcementCount":0,"liveRegion":"polite","liveRegionText":"","everyoneBanner":false,"everyoneBannerLive":null,"emptyBroken":false,"emptyInherited":false,"skeleton":false,"inheritedBadge":true}
+  PASS — panel opens with a loaded table :: rows=1
+  PASS — table rendered with grants :: rows=1
+  PASS — edit and remove present :: edit=1 remove=1
+  PASS — no error banner on a clean load :: null
+  PASS — no announcement on a clean load :: null
+  screenshot -> /tmp/opencode/harness/shots/03-panel-loaded.png
+== 3. load error (blocked GET)
+  error probe: {"panel":true,"errorText":"O serviço de permissões está indisponível. Tente novamente em instantes. Tentar novamente","errorRole":"note","errorAriaLive":null,"retry":true,"tableRows":0,"hasTable":false,"editButtons":0,"removeButtons":0,"addDisabled":true,"announcement":"O serviço de permissões está indisponível. Tente novamente em instantes.","announcementCount":1,"liveRegion":"polite","liveRegionText":"O serviço de permissões está indisponível. Tente novamente em instantes.","everyoneBanner":false,"everyoneBannerLive":null,"emptyBroken":false,"emptyInherited":false,"skeleton":false,"inheritedBadge":false}
+  PASS — load failure shows the banner :: O serviço de permissões está indisponível. Tente novamente em instantes. Tentar novamente
+  PASS — load failure hides the grants table :: rows=0
+  PASS — retry stays available
+  PASS — load failure is announced once :: 1 :: O serviço de permissões está indisponível. Tente novamente em instantes.
+  PASS — banner is neutral, not a second live region :: role=note live=null
+  screenshot -> /tmp/opencode/harness/shots/04-load-error.png
+== 4. save error keeps the table (Y-A)
+  PASS — retry restores the table :: rows=1
+  save-error probe: {"panel":true,"errorText":"O sistema recusou o envio. Recarregue o painel e tente de novo. Tentar novamente","errorRole":"note","errorAriaLive":null,"retry":true,"tableRows":1,"hasTable":true,"editButtons":1,"removeButtons":1,"addDisabled":false,"announcement":"O sistema recusou o envio. Recarregue o painel e tente de novo.","announcementCount":1,"liveRegion":"polite","liveRegionText":"O sistema recusou o envio. Recarregue o painel e tente de novo.","everyoneBanner":false,"everyoneBannerLive":null,"emptyBroken":false,"emptyInherited":false,"skeleton":false,"inheritedBadge":true}
+  PASS — table survives a write rejection :: rows=1
+  PASS — edit survives a write rejection :: edit=1
+  PASS — remove survives a write rejection :: remove=1
+  PASS — add stays enabled after a write rejection :: disabled=false
+  PASS — banner survives a write rejection :: O sistema recusou o envio. Recarregue o painel e tente de novo. Tentar novamente
+  PASS — banner stays neutral after a write rejection :: role=note
+  PASS — write rejection announced exactly once :: 1 :: O sistema recusou o envio. Recarregue o painel e tente de novo.
+  screenshot -> /tmp/opencode/harness/shots/05-save-error-table-alive.png
+== 5. the write path is live again after the mocked rejection
+  PASS — the confirm dialog can be dismissed after a rejected delete
+  real-api probe: {"panel":true,"errorText":null,"errorRole":null,"errorAriaLive":null,"retry":false,"tableRows":0,"hasTable":false,"editButtons":0,"removeButtons":0,"addDisabled":false,"announcement":"Permissão removida com sucesso.","announcementCount":1,"liveRegion":"polite","liveRegionText":"Permissão removida com sucesso.","everyoneBanner":false,"everyoneBannerLive":null,"emptyBroken":false,"emptyInherited":true,"skeleton":false,"inheritedBadge":true}
+  PASS — the second attempt reached the real API :: announcement="Permissão removida com sucesso."
+  PASS — the real write removed the row it targeted :: 1 -> 0
+  PASS — no banner survives a real success :: null
+  PASS — the success is announced once :: 1 :: Permissão removida com sucesso.
+  screenshot -> /tmp/opencode/harness/shots/06-after-server-refusal.png
+== 6. EVERYONE exposure (warning) + a successful remove
+  PASS — overlays dismissed before the next write
+  PASS — the panel is still open for the next write
+  everyone probe: {"panel":true,"errorText":null,"errorRole":null,"errorAriaLive":null,"retry":false,"tableRows":1,"hasTable":true,"editButtons":1,"removeButtons":1,"addDisabled":false,"announcement":"Permissões salvas com sucesso.","announcementCount":1,"liveRegion":"polite","liveRegionText":"Permissões salvas com sucesso.","everyoneBanner":true,"everyoneBannerLive":null,"emptyBroken":false,"emptyInherited":false,"skeleton":false,"inheritedBadge":true}
+  PASS — EVERYONE warning banner is visible
+  PASS — EVERYONE banner is static, not a second live region :: live=null
+  PASS — one announcement in the live region :: 1 :: Permissões salvas com sucesso.
+  PASS — banner and live region are not both speaking :: region="Permissões salvas com sucesso."
+  PASS — EVERYONE row is in the table :: 0 -> 1
+  screenshot -> /tmp/opencode/harness/shots/07-everyone-warning.png
+== 6b. remove the EVERYONE grant for real
+  PASS — a real remove works after the rejections :: 1 -> 0
+  PASS — the success is announced once :: 1 :: Permissão removida com sucesso.
+  FAIL — the EVERYONE banner is gone after the removal
+  screenshot -> /tmp/opencode/harness/shots/08-after-everyone-remove.png
+== 7. reopen resets the buffer (Y-D)
+  PASS — reopen reloads the table :: rows=0
+  PASS — reopen does not replay the old announcement :: null
+  screenshot -> /tmp/opencode/harness/shots/08-reopened.png
+== 9. mobile 375x800
+  already authenticated, skipping the form
+  PASS — no horizontal overflow at 375 :: overflow=0px
+  PASS — mobile panel shows the loaded state :: rows=0
+  PASS — no horizontal overflow with the panel open :: overflow=0px
+
+== console / network
+  console errors: 2
+   - Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+   - Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)
+  console warnings: 0
+  api responses 2xx/3xx: 19
+  api responses >=400: 2
+   - 503 http://localhost:5173/api/internal/folders/89d6bee2-99f0-4f37-97ae-58b72cf25c95/permissions
+   - 422 http://localhost:5173/api/internal/folders/89d6bee2-99f0-4f37-97ae-58b72cf25c95/permissions/d8f5ac61-71a9-456c-8920-d5530e45fa26
+
+== summary
+  37/38 checks passed
+  FAILED: the EVERYONE banner is gone after the removal :: undefined

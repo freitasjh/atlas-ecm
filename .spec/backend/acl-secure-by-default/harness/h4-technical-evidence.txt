@@ -1,0 +1,48 @@
+# H4 EVIDENCE - DERIVED FROM THE ARCHIVED NETWORK LOG (harness/browser run)
+# requests=131 responses=130
+
+## Requests per normalized endpoint (HTTP-layer N+1 observability)
+   22x  /api/internal/users/me   -> 200
+   14x  /api/internal/types/filter?page=0&size=100   -> 200
+   13x  /api/internal/folders/{id}   -> 200
+   13x  /api/internal/folders/{id}/breadcrumb   -> 200
+   13x  /api/internal/folders/{id}/children?page=0&size=100   -> 200
+   13x  /api/internal/folders/{id}/documents?page=0&size=100   -> 200
+    9x  /api/internal/folders/tree?depth=1   -> 200
+    8x  /api/internal/folders/{id}/permissions   -> 200
+    3x  /api/internal/auth/login   -> 200
+    3x  /api/internal/company-users/filter?search=&status=ACTIVE&page=0&size=20   -> 200
+    2x  /api/internal/companies/filter?page=0&size=20   -> 200
+    2x  /api/internal/companies/c902c42b-e74a-4532-ba16-22cb4b5f058c   -> 200
+    2x  /api/internal/company-users/filter?page=0&size=20&companyId=c902c42b-e74a-4532-ba16-22cb4b5f058c   -> 200
+    2x  /api/internal/groups/filter?page=0&size=20   -> 200
+    2x  /api/internal/types/filter?page=0&size=20   -> 200
+    1x  /api/internal/registrations   -> 201
+    1x  /api/internal/folders   -> 201
+    1x  /api/internal/folders/tree?depth=2   -> 200
+    1x  /api/internal/documents   -> 201
+    1x  /api/internal/documents/filter?page=0&size=20   -> 200
+    1x  /api/internal/folders/{id}/permissions/inheritance   -> 200
+    1x  /api/internal/documents/1b5d7573-35e0-4e2e-bb77-ed1d008c7ad7/permissions   -> 200
+    1x  /api/internal/folders/{id}/permissions/c1353e45-a7f2-4712-b6fe-08f01352ebc1   -> 409
+    1x  /api/internal/folders/{id}/permissions/b8a0fe38-f6f5-4183-a16c-23b636693c0d   -> 204
+    1x  /api/internal/auth/logout   -> 401
+
+## Contract checks
+  /api/api/ occurrences ......... 0
+  5xx responses ................. 0
+  4xx responses ................. 2
+      409  DELETE http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/permissions/c1353e45-a7f2-4712-b6fe-08f01352ebc1
+      401  POST http://localhost:5176/api/internal/auth/logout
+
+## ACL endpoints touched by the browser (UI coverage of the permissions API)
+  /api/internal/documents/1b5d7573-35e0-4e2e-bb77-ed1d008c7ad7/permissions  x1
+  /api/internal/folders/{id}/permissions  x8
+  /api/internal/folders/{id}/permissions/b8a0fe38-f6f5-4183-a16c-23b636693c0d  x1
+  /api/internal/folders/{id}/permissions/c1353e45-a7f2-4712-b6fe-08f01352ebc1  x1
+  /api/internal/folders/{id}/permissions/inheritance  x1
+
+## Console: total=2 errors=2 warnings=0 pageerrors=0
+  [error] Failed to load resource: the server responded with a status of 409 (Conflict)
+  [error] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+## Console (viewport sweep, 16 screens): entries=0

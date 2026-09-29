@@ -1,0 +1,2090 @@
+[
+  {
+    "ts": "2026-09-27T17:33:18.110Z",
+    "phase": "req",
+    "method": "POST",
+    "url": "http://localhost:5176/api/internal/auth/login",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"referer\":\"http://localhost:5176/login\",\"x-correlation-id\":\"1e98a3cd-5140-4fe0-bd44-ab3394e18946\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\",\"content-type\":\"application/json\"}",
+    "postData": "{\"email\":\"admin@atlas.local\",\"password\":\"<REDACTED>\"}"
+  },
+  {
+    "ts": "2026-09-27T17:33:18.613Z",
+    "phase": "res",
+    "status": 200,
+    "method": "POST",
+    "url": "http://localhost:5176/api/internal/auth/login",
+    "body": "{\"accessToken\":\"<REDACTED>\",\"companyId\":null,\"expiresIn\":900,\"roles\":[\"PLATFORM_ADMIN\"],\"tokenType\":\"Bearer\",\"userId\":\"4647ff25-2807-4fb1-afc9-1360df3001ca\"}"
+  },
+  {
+    "ts": "2026-09-27T17:33:18.625Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/companies/filter?page=0&size=20",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/companies\",\"x-correlation-id\":\"4bdbb6d8-d711-4385-b381-100ebbbf0996\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:33:18.715Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/register\",\"x-correlation-id\":\"33a8d23e-207a-4e82-98e2-53da7575b466\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:33:18.742Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "body": "{\"companyId\":null,\"email\":\"admin@atlas.local\",\"id\":\"4647ff25-2807-4fb1-afc9-1360df3001ca\",\"mustChangePassword\":<REDACTED>,\"name\":\"Administrador da Plataforma\",\"roles\":[\"PLATFORM_ADMIN\",\"COMPANY_ADMIN\"]}"
+  },
+  {
+    "ts": "2026-09-27T17:33:22.017Z",
+    "phase": "req",
+    "method": "POST",
+    "url": "http://localhost:5176/api/internal/registrations",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/register\",\"x-correlation-id\":\"1cde4d72-4a03-4bec-a7f4-3dcf2e577456\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\",\"content-type\":\"application/json\"}",
+    "postData": "{\"company\":{\"legalName\":\"Harness UI QA Ltda\",\"tradeName\":\"Harness UI QA\",\"document\":\"11222333000181\",\"type\":\"LEGAL_ENTITY\",\"slug\":\"harness-ui-qa\",\"mainEmail\":\"contato@atlas-harness.local\",\"address\":{\"street\":\"Avenida Paulista\",\"city\":\"Sao Paulo\",\"state\":\"SP\",\"zipCode\":\"01310100\",\"number\":\"1000\",\"neighborhood\":\"Bela Vista\"}},\"admin\":{\"name\":\"QA Harness Admin\",\"email\":\"qa.admin@atlas-harness.local\",\"password\":\"<REDACTED>\"}}"
+  },
+  {
+    "ts": "2026-09-27T17:33:22.311Z",
+    "phase": "res",
+    "status": 201,
+    "method": "POST",
+    "url": "http://localhost:5176/api/internal/registrations",
+    "body": "{\"accessToken\":\"<REDACTED>\",\"company\":{\"id\":\"c902c42b-e74a-4532-ba16-22cb4b5f058c\",\"slug\":\"harness-ui-qa\",\"status\":\"ACTIVE\"},\"companyId\":\"c902c42b-e74a-4532-ba16-22cb4b5f058c\",\"companyUserId\":\"f441c687-9793-44aa-a064-d19ec1fb1020\",\"expiresIn\":900,\"roles\":[\"COMPANY_ADMIN\"],\"tokenType\":\"Bearer\",\"userId\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\"}"
+  },
+  {
+    "ts": "2026-09-27T17:33:22.325Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/companies/filter?page=0&size=20",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/companies\",\"x-correlation-id\":\"2a8ea114-0869-4a9d-b929-81fbf5d629e3\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:33:22.355Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/companies/filter?page=0&size=20",
+    "body": "{\"content\":[{\"address\":{\"city\":\"Sao Paulo\",\"complement\":null,\"country\":null,\"neighborhood\":\"Bela Vista\",\"number\":\"1000\",\"state\":\"SP\",\"street\":\"Avenida Paulista\",\"zipCode\":\"01310100\"},\"cellPhone\":null,\"createdAt\":\"2026-09-27T14:33:22.082599\",\"createdBy\":null,\"description\":null,\"document\":\"11.222.333/0001-81\",\"id\":\"c902c42b-e74a-4532-ba16-22cb4b5f058c\",\"industry\":null,\"legalName\":\"Harness UI QA Ltda\",\"locale\":\"pt_BR\",\"logoStorageId\":null,\"mainEmail\":\"contato@atlas-harness.local\",\"maxDocuments\":null,\"maxUsers\":null,\"municipalRegistration\":null,\"phone\":null,\"plan\":null,\"settings\":{},\"slug\":\"harness-ui-qa\",\"stateRegistration\":null,\"status\":\"ACTIVE\",\"storageQuotaBytes\":null,\"taxRegime\":null,\"timezone\":\"America/Sao_Paulo\",\"tradeName\":\"Harness UI QA\",\"type\":\"LEGAL_ENTITY\",\"updatedAt\":\"2026-09-27T14:33:22.082599\",\"website\":null},{\"address\":{\"city\":\"Sao Paulo\",\"complement\":null,\"country\":null,\"neighborhood\":\"Bela Vista\",\"number\":\"1000\",\"state\":\"SP\",\"street\":\"Av. Paulista\",\"zipCode\":\"01310100\"},\"cellPhone\":null,\"createdAt\":\"2026-09-27T14:32:29.61975\",\"createdBy\":null,\"description\":null,\"document\":\"222.555.888-46\",\"id\":\"ee4a0b40-8ef8-4df3-a48f-fb1560e2c399\",\"industry\":null,\"legalName\":\"Atlas Demo Ltda\",\"locale\":\"pt_BR\",\"logoStorageId\":null,\"mainEmail\":\"demo@atlas.local\",\"maxDocuments\":null,\"maxUsers\":null,\"municipalRegistration\":null,\"phone\":null,\"plan\":null,\"settings\":{},\"slug\":\"atlas-demo\",\"stateRegistration\":null,\"status\":\"ACTIVE\",\"storageQuotaBytes\":null,\"taxRegime\":null,\"timezone\":\"America/Sao_Paulo\",\"tradeName\":\"Atlas Demo\",\"type\":\"LEGAL_ENTITY\",\"updatedAt\":\"2026-09-27T14:32:29.61975\",\"website\":null}],\"page\":{\"size\":20,\"number\":0,\"totalElements\":2,\"totalPages\":1}}"
+  },
+  {
+    "ts": "2026-09-27T17:33:24.883Z",
+    "phase": "req",
+    "method": "POST",
+    "url": "http://localhost:5176/api/internal/auth/login",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"referer\":\"http://localhost:5176/login\",\"x-correlation-id\":\"1a6ce711-084b-4f4c-8baa-dd97366ee3b2\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\",\"content-type\":\"application/json\"}",
+    "postData": "{\"email\":\"qa.admin@atlas-harness.local\",\"password\":\"<REDACTED>\"}"
+  },
+  {
+    "ts": "2026-09-27T17:33:24.994Z",
+    "phase": "res",
+    "status": 200,
+    "method": "POST",
+    "url": "http://localhost:5176/api/internal/auth/login",
+    "body": "{\"accessToken\":\"<REDACTED>\",\"companyId\":\"c902c42b-e74a-4532-ba16-22cb4b5f058c\",\"expiresIn\":900,\"roles\":[\"COMPANY_ADMIN\"],\"tokenType\":\"Bearer\",\"userId\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\"}"
+  },
+  {
+    "ts": "2026-09-27T17:33:25.043Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive\",\"x-correlation-id\":\"f890e29a-9324-48eb-b238-4c29617101bd\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:33:25.096Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/types/filter?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive\",\"x-correlation-id\":\"1ed4c50e-f47b-40c7-904a-3e2e3a72817c\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:33:25.096Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/tree?depth=1",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive\",\"x-correlation-id\":\"44e212da-4f54-44f2-9a5f-bd557d1fd55e\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:33:25.116Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/companies/c902c42b-e74a-4532-ba16-22cb4b5f058c",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive\",\"x-correlation-id\":\"99d6af43-6c88-45a2-99c3-877018a739cf\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:33:25.118Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "body": "{\"companyId\":\"c902c42b-e74a-4532-ba16-22cb4b5f058c\",\"email\":\"qa.admin@atlas-harness.local\",\"id\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"mustChangePassword\":<REDACTED>,\"name\":\"QA Harness Admin\",\"roles\":[\"COMPANY_ADMIN\"]}"
+  },
+  {
+    "ts": "2026-09-27T17:33:25.159Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/types/filter?page=0&size=100",
+    "body": "{\"content\":[],\"page\":{\"size\":100,\"number\":0,\"totalElements\":0,\"totalPages\":0}}"
+  },
+  {
+    "ts": "2026-09-27T17:33:25.172Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/companies/c902c42b-e74a-4532-ba16-22cb4b5f058c",
+    "body": "{\"address\":{\"city\":\"Sao Paulo\",\"complement\":null,\"country\":null,\"neighborhood\":\"Bela Vista\",\"number\":\"1000\",\"state\":\"SP\",\"street\":\"Avenida Paulista\",\"zipCode\":\"01310100\"},\"cellPhone\":null,\"createdAt\":\"2026-09-27T14:33:22.082599\",\"createdBy\":null,\"description\":null,\"document\":\"11.222.333/0001-81\",\"id\":\"c902c42b-e74a-4532-ba16-22cb4b5f058c\",\"industry\":null,\"legalName\":\"Harness UI QA Ltda\",\"locale\":\"pt_BR\",\"logoStorageId\":null,\"mainEmail\":\"contato@atlas-harness.local\",\"maxDocuments\":null,\"maxUsers\":null,\"municipalRegistration\":null,\"phone\":null,\"plan\":null,\"settings\":{},\"slug\":\"harness-ui-qa\",\"stateRegistration\":null,\"status\":\"ACTIVE\",\"storageQuotaBytes\":null,\"taxRegime\":null,\"timezone\":\"America/Sao_Paulo\",\"tradeName\":\"Harness UI QA\",\"type\":\"LEGAL_ENTITY\",\"updatedAt\":\"2026-09-27T14:33:22.082599\",\"website\":null}"
+  },
+  {
+    "ts": "2026-09-27T17:33:25.256Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/tree?depth=1",
+    "body": "[{\"children\":[],\"depth\":0,\"effectivePermission\":\"MANAGE\",\"id\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"name\":\"Raiz\",\"parentId\":null}]"
+  },
+  {
+    "ts": "2026-09-27T17:33:27.875Z",
+    "phase": "req",
+    "method": "POST",
+    "url": "http://localhost:5176/api/internal/folders",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive\",\"x-correlation-id\":\"ccc97d01-ffd1-4415-9159-0592993b228f\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\",\"content-type\":\"application/json\"}",
+    "postData": "{\"name\":\"Contratos QA\",\"parentId\":null}"
+  },
+  {
+    "ts": "2026-09-27T17:33:27.962Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/tree?depth=2",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive\",\"x-correlation-id\":\"0286dae0-4df2-46b0-a0c4-d030818c34a2\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:33:27.963Z",
+    "phase": "res",
+    "status": 201,
+    "method": "POST",
+    "url": "http://localhost:5176/api/internal/folders",
+    "body": "{\"code\":\"CUSTOM\",\"createdAt\":\"2026-09-27T14:33:27.914809085\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":1,\"id\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"name\":\"Contratos QA\",\"parentId\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/487c9dae-da8e-42a0-886c-e1ef75a6222d/\",\"updatedAt\":\"2026-09-27T14:33:27.918547763\"}"
+  },
+  {
+    "ts": "2026-09-27T17:33:28.000Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/tree?depth=1",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive\",\"x-correlation-id\":\"9d51ab83-b5e9-47d8-aeee-2c67080fb3b6\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:33:28.006Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/tree?depth=2",
+    "body": "[{\"children\":[{\"children\":[],\"depth\":1,\"effectivePermission\":\"MANAGE\",\"id\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"name\":\"Contratos QA\",\"parentId\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\"}],\"depth\":0,\"effectivePermission\":\"MANAGE\",\"id\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"name\":\"Raiz\",\"parentId\":null}]"
+  },
+  {
+    "ts": "2026-09-27T17:33:28.084Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/tree?depth=1",
+    "body": "[{\"children\":[{\"children\":[],\"depth\":1,\"effectivePermission\":\"MANAGE\",\"id\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"name\":\"Contratos QA\",\"parentId\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\"}],\"depth\":0,\"effectivePermission\":\"MANAGE\",\"id\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"name\":\"Raiz\",\"parentId\":null}]"
+  },
+  {
+    "ts": "2026-09-27T17:33:29.470Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"78602f00-c1b2-40bd-832d-cc60bd549976\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:33:29.471Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/breadcrumb",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"01eaafad-ce2c-4cd7-abbf-d511623eabfe\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:33:29.471Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/children?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"05aaf22c-8fc1-4522-897c-c62fdd226635\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:33:29.471Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/documents?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"fe3b9b0b-c644-4fc2-a3fc-6a706ed84a41\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:33:29.493Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/breadcrumb",
+    "body": "[{\"code\":\"ROOT\",\"createdAt\":\"2026-09-27T14:33:22.069566\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":0,\"id\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"name\":\"Raiz\",\"parentId\":null,\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/\",\"updatedAt\":\"2026-09-27T14:33:22.069566\"}]"
+  },
+  {
+    "ts": "2026-09-27T17:33:29.495Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8",
+    "body": "{\"code\":\"ROOT\",\"createdAt\":\"2026-09-27T14:33:22.069566\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":0,\"effectivePermission\":\"MANAGE\",\"id\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"name\":\"Raiz\",\"parentId\":null,\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/\",\"updatedAt\":\"2026-09-27T14:33:22.069566\"}"
+  },
+  {
+    "ts": "2026-09-27T17:33:29.495Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/documents?page=0&size=100",
+    "body": "{\"content\":[],\"page\":{\"size\":100,\"number\":0,\"totalElements\":0,\"totalPages\":0}}"
+  },
+  {
+    "ts": "2026-09-27T17:33:29.499Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/children?page=0&size=100",
+    "body": "{\"content\":[{\"code\":\"CUSTOM\",\"createdAt\":\"2026-09-27T14:33:27.914809\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":1,\"effectivePermission\":\"MANAGE\",\"id\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"name\":\"Contratos QA\",\"parentId\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/487c9dae-da8e-42a0-886c-e1ef75a6222d/\",\"updatedAt\":\"2026-09-27T14:33:27.918548\"}],\"page\":{\"size\":100,\"number\":0,\"totalElements\":1,\"totalPages\":1}}"
+  },
+  {
+    "ts": "2026-09-27T17:33:31.007Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"x-correlation-id\":\"934aaba8-366c-4714-8d5c-c13262c8c002\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:33:31.008Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/breadcrumb",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"x-correlation-id\":\"28abaff0-d74f-4daa-afbf-3bf397831372\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:33:31.008Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/children?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"x-correlation-id\":\"3bfe9db5-1b45-41aa-b07c-4b56323c7b6d\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:33:31.008Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/documents?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"x-correlation-id\":\"ca99a3b1-217b-4f27-8977-c8dee6fb1360\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:33:31.034Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/children?page=0&size=100",
+    "body": "{\"content\":[],\"page\":{\"size\":100,\"number\":0,\"totalElements\":0,\"totalPages\":0}}"
+  },
+  {
+    "ts": "2026-09-27T17:33:31.036Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/documents?page=0&size=100",
+    "body": "{\"content\":[],\"page\":{\"size\":100,\"number\":0,\"totalElements\":0,\"totalPages\":0}}"
+  },
+  {
+    "ts": "2026-09-27T17:33:31.036Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/breadcrumb",
+    "body": "[{\"code\":\"ROOT\",\"createdAt\":\"2026-09-27T14:33:22.069566\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":0,\"id\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"name\":\"Raiz\",\"parentId\":null,\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/\",\"updatedAt\":\"2026-09-27T14:33:22.069566\"},{\"code\":\"CUSTOM\",\"createdAt\":\"2026-09-27T14:33:27.914809\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":1,\"id\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"name\":\"Contratos QA\",\"parentId\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/487c9dae-da8e-42a0-886c-e1ef75a6222d/\",\"updatedAt\":\"2026-09-27T14:33:27.918548\"}]"
+  },
+  {
+    "ts": "2026-09-27T17:33:31.036Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d",
+    "body": "{\"code\":\"CUSTOM\",\"createdAt\":\"2026-09-27T14:33:27.914809\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":1,\"effectivePermission\":\"MANAGE\",\"id\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"name\":\"Contratos QA\",\"parentId\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/487c9dae-da8e-42a0-886c-e1ef75a6222d/\",\"updatedAt\":\"2026-09-27T14:33:27.918548\"}"
+  },
+  {
+    "ts": "2026-09-27T17:33:34.032Z",
+    "phase": "req",
+    "method": "POST",
+    "url": "http://localhost:5176/api/internal/documents",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"x-correlation-id\":\"60736d28-8a27-4f0a-bfbc-599a5dd62bff\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\",\"content-type\":\"multipart/form-data; boundary=----WebKitFormBoundaryx5VcxqwghwzsrcZ2\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:33:34.103Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/documents/filter?page=0&size=20",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"x-correlation-id\":\"f37b26af-76f9-45bb-8886-5c6a9749ca3b\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:33:34.104Z",
+    "phase": "res",
+    "status": 201,
+    "method": "POST",
+    "url": "http://localhost:5176/api/internal/documents",
+    "body": "{\"contentHash\":\"b18080ffd8157389586e939e02926f3f30abb1c4fa8c3c2063638faac10d67da\",\"createdAt\":\"2026-09-27T14:33:34.063201355\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"currentVersion\":1,\"currentVersionId\":\"c0ec5d79-610e-4ecd-b6ae-0bffa7c683a5\",\"description\":\"Documento criado no harness B8.3 para validacao de ACL.\",\"documentTypeId\":null,\"id\":\"1b5d7573-35e0-4e2e-bb77-ed1d008c7ad7\",\"metadata\":null,\"metadataJson\":\"{}\",\"sizeBytes\":46,\"status\":\"DRAFT\",\"title\":\"Contrato Harness QA\"}"
+  },
+  {
+    "ts": "2026-09-27T17:33:34.129Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"x-correlation-id\":\"3c7ed4e5-b84b-46dc-9cad-6fb72ed951e3\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:33:34.129Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/breadcrumb",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"x-correlation-id\":\"818c38dd-bdfc-42e6-b8ef-52f081e07b69\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:33:34.129Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/children?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"x-correlation-id\":\"3d422929-b465-4268-9ed2-2ec03a1a1ccf\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:33:34.129Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/documents?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"x-correlation-id\":\"31296248-4b5e-44d8-a273-c9fb1f03499a\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:33:34.130Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/documents/filter?page=0&size=20",
+    "body": "{\"content\":[{\"contentHash\":null,\"createdAt\":\"2026-09-27T14:33:34.063201\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"currentVersion\":1,\"currentVersionId\":\"c0ec5d79-610e-4ecd-b6ae-0bffa7c683a5\",\"description\":\"Documento criado no harness B8.3 para validacao de ACL.\",\"documentTypeId\":null,\"effectivePermission\":\"MANAGE\",\"id\":\"1b5d7573-35e0-4e2e-bb77-ed1d008c7ad7\",\"metadata\":null,\"metadataJson\":null,\"sizeBytes\":null,\"status\":\"DRAFT\",\"title\":\"Contrato Harness QA\"}],\"page\":{\"size\":20,\"number\":0,\"totalElements\":1,\"totalPages\":1}}"
+  },
+  {
+    "ts": "2026-09-27T17:33:34.144Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/breadcrumb",
+    "body": "[{\"code\":\"ROOT\",\"createdAt\":\"2026-09-27T14:33:22.069566\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":0,\"id\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"name\":\"Raiz\",\"parentId\":null,\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/\",\"updatedAt\":\"2026-09-27T14:33:22.069566\"},{\"code\":\"CUSTOM\",\"createdAt\":\"2026-09-27T14:33:27.914809\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":1,\"id\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"name\":\"Contratos QA\",\"parentId\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/487c9dae-da8e-42a0-886c-e1ef75a6222d/\",\"updatedAt\":\"2026-09-27T14:33:27.918548\"}]"
+  },
+  {
+    "ts": "2026-09-27T17:33:34.144Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/children?page=0&size=100",
+    "body": "{\"content\":[],\"page\":{\"size\":100,\"number\":0,\"totalElements\":0,\"totalPages\":0}}"
+  },
+  {
+    "ts": "2026-09-27T17:33:34.144Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d",
+    "body": "{\"code\":\"CUSTOM\",\"createdAt\":\"2026-09-27T14:33:27.914809\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":1,\"effectivePermission\":\"MANAGE\",\"id\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"name\":\"Contratos QA\",\"parentId\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/487c9dae-da8e-42a0-886c-e1ef75a6222d/\",\"updatedAt\":\"2026-09-27T14:33:27.918548\"}"
+  },
+  {
+    "ts": "2026-09-27T17:33:34.147Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/documents?page=0&size=100",
+    "body": "{\"content\":[{\"currentVersionId\":\"c0ec5d79-610e-4ecd-b6ae-0bffa7c683a5\",\"effectivePermission\":\"MANAGE\",\"id\":\"1b5d7573-35e0-4e2e-bb77-ed1d008c7ad7\",\"status\":\"DRAFT\",\"title\":\"Contrato Harness QA\"}],\"page\":{\"size\":100,\"number\":0,\"totalElements\":1,\"totalPages\":1}}"
+  },
+  {
+    "ts": "2026-09-27T17:33:36.629Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive\",\"x-correlation-id\":\"5c3317e7-314f-4893-9f05-ed43ca33f9c9\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:33:36.669Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/types/filter?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive\",\"x-correlation-id\":\"e94cbea1-3f2f-4b7b-a4cb-9734110578c7\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:33:36.669Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/tree?depth=1",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive\",\"x-correlation-id\":\"f3efcb8e-e836-4451-89db-8f19ed5232c7\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:33:36.670Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "body": "{\"companyId\":\"c902c42b-e74a-4532-ba16-22cb4b5f058c\",\"email\":\"qa.admin@atlas-harness.local\",\"id\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"mustChangePassword\":<REDACTED>,\"name\":\"QA Harness Admin\",\"roles\":[\"COMPANY_ADMIN\"]}"
+  },
+  {
+    "ts": "2026-09-27T17:33:36.685Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/types/filter?page=0&size=100",
+    "body": "{\"content\":[],\"page\":{\"size\":100,\"number\":0,\"totalElements\":0,\"totalPages\":0}}"
+  },
+  {
+    "ts": "2026-09-27T17:33:36.699Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/tree?depth=1",
+    "body": "[{\"children\":[{\"children\":[],\"depth\":1,\"effectivePermission\":\"MANAGE\",\"id\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"name\":\"Contratos QA\",\"parentId\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\"}],\"depth\":0,\"effectivePermission\":\"MANAGE\",\"id\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"name\":\"Raiz\",\"parentId\":null}]"
+  },
+  {
+    "ts": "2026-09-27T17:33:38.751Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"73e74515-8912-482b-bda3-3d7cd563befc\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:33:38.751Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/breadcrumb",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"f3bc1c9b-6c98-4791-af55-e77f6c9d2ea8\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:33:38.751Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/children?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"2885276f-800f-404e-a50e-72f3ce300e56\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:33:38.751Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/documents?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"a878ac93-5bea-4661-b203-50106d0a546b\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:33:38.765Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/breadcrumb",
+    "body": "[{\"code\":\"ROOT\",\"createdAt\":\"2026-09-27T14:33:22.069566\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":0,\"id\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"name\":\"Raiz\",\"parentId\":null,\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/\",\"updatedAt\":\"2026-09-27T14:33:22.069566\"}]"
+  },
+  {
+    "ts": "2026-09-27T17:33:38.765Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8",
+    "body": "{\"code\":\"ROOT\",\"createdAt\":\"2026-09-27T14:33:22.069566\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":0,\"effectivePermission\":\"MANAGE\",\"id\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"name\":\"Raiz\",\"parentId\":null,\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/\",\"updatedAt\":\"2026-09-27T14:33:22.069566\"}"
+  },
+  {
+    "ts": "2026-09-27T17:33:38.765Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/documents?page=0&size=100",
+    "body": "{\"content\":[],\"page\":{\"size\":100,\"number\":0,\"totalElements\":0,\"totalPages\":0}}"
+  },
+  {
+    "ts": "2026-09-27T17:33:38.769Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/children?page=0&size=100",
+    "body": "{\"content\":[{\"code\":\"CUSTOM\",\"createdAt\":\"2026-09-27T14:33:27.914809\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":1,\"effectivePermission\":\"MANAGE\",\"id\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"name\":\"Contratos QA\",\"parentId\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/487c9dae-da8e-42a0-886c-e1ef75a6222d/\",\"updatedAt\":\"2026-09-27T14:33:27.918548\"}],\"page\":{\"size\":100,\"number\":0,\"totalElements\":1,\"totalPages\":1}}"
+  },
+  {
+    "ts": "2026-09-27T17:33:40.672Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/permissions",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"86c42a99-33cc-4a89-a28c-0a958e43309c\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:33:40.702Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/permissions",
+    "body": "{\"grants\":[{\"createdAt\":\"2026-09-27T14:33:27.944426Z\",\"grantedBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"id\":\"497d5105-6028-4dd9-94fe-bf1c2c3965a8\",\"level\":\"MANAGE\",\"subjectGroupId\":null,\"subjectLabel\":\"QA Harness Admin\",\"subjectType\":\"USER\",\"subjectUserId\":\"f441c687-9793-44aa-a064-d19ec1fb1020\"}],\"inheritPermissions\":true,\"resourceId\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"resourceType\":\"FOLDER\",\"warnings\":[]}"
+  },
+  {
+    "ts": "2026-09-27T17:33:41.957Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/company-users/filter?search=&status=ACTIVE&page=0&size=20",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"7cbfb114-6ebf-4a08-b6a9-75a5f5ead741\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:33:41.990Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/company-users/filter?search=&status=ACTIVE&page=0&size=20",
+    "body": "{\"content\":[{\"companyId\":\"c902c42b-e74a-4532-ba16-22cb4b5f058c\",\"createdAt\":\"2026-09-27T14:33:22.190376\",\"email\":\"qa.admin@atlas-harness.local\",\"id\":\"f441c687-9793-44aa-a064-d19ec1fb1020\",\"mustChangePassword\":<REDACTED>,\"name\":\"QA Harness Admin\",\"status\":\"ACTIVE\",\"userId\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\"}],\"page\":{\"size\":20,\"number\":0,\"totalElements\":1,\"totalPages\":1}}"
+  },
+  {
+    "ts": "2026-09-27T17:33:43.752Z",
+    "phase": "req",
+    "method": "PUT",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/permissions",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"df2ec64c-3c9e-4db5-8a7c-992e551a24df\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\",\"content-type\":\"application/json\"}",
+    "postData": "{\"idempotencyKey\":\"82f4c6ad-34be-4a34-a1a3-cabbae9487ac\",\"grants\":[{\"subjectType\":\"USER\",\"subjectUserId\":\"f441c687-9793-44aa-a064-d19ec1fb1020\",\"subjectGroupId\":null,\"permissions\":[\"READ\",\"WRITE\",\"DELETE\",\"MANAGE\"]},{\"subjectType\":\"EVERYONE\",\"subjectUserId\":null,\"subjectGroupId\":null,\"permissions\":[\"READ\"]}],\"confirmPublicExposure\":true}"
+  },
+  {
+    "ts": "2026-09-27T17:33:43.835Z",
+    "phase": "res",
+    "status": 200,
+    "method": "PUT",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/permissions",
+    "body": "{\"grants\":[{\"createdAt\":\"2026-09-27T14:33:43.810164533Z\",\"grantedBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"id\":\"c1353e45-a7f2-4712-b6fe-08f01352ebc1\",\"level\":\"MANAGE\",\"subjectGroupId\":null,\"subjectLabel\":\"QA Harness Admin\",\"subjectType\":\"USER\",\"subjectUserId\":\"f441c687-9793-44aa-a064-d19ec1fb1020\"},{\"createdAt\":\"2026-09-27T14:33:43.810412334Z\",\"grantedBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"id\":\"b8a0fe38-f6f5-4183-a16c-23b636693c0d\",\"level\":\"READ\",\"subjectGroupId\":null,\"subjectLabel\":\"Todos\",\"subjectType\":\"EVERYONE\",\"subjectUserId\":null}],\"inheritPermissions\":true,\"resourceId\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"resourceType\":\"FOLDER\",\"warnings\":[{\"code\":\"EVERYONE_PUBLIC_EXPOSURE\",\"subjectType\":\"EVERYONE\"}]}"
+  },
+  {
+    "ts": "2026-09-27T17:33:46.237Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/company-users/filter?search=&status=ACTIVE&page=0&size=20",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"b0b6a2e3-fddc-44b2-be5f-b3c76b41e1ef\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:33:46.237Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/company-users/filter?search=&status=ACTIVE&page=0&size=20",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"f0791a27-8755-46bb-8683-4292008f4e65\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:33:46.249Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/company-users/filter?search=&status=ACTIVE&page=0&size=20",
+    "body": "{\"content\":[{\"companyId\":\"c902c42b-e74a-4532-ba16-22cb4b5f058c\",\"createdAt\":\"2026-09-27T14:33:22.190376\",\"email\":\"qa.admin@atlas-harness.local\",\"id\":\"f441c687-9793-44aa-a064-d19ec1fb1020\",\"mustChangePassword\":<REDACTED>,\"name\":\"QA Harness Admin\",\"status\":\"ACTIVE\",\"userId\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\"}],\"page\":{\"size\":20,\"number\":0,\"totalElements\":1,\"totalPages\":1}}"
+  },
+  {
+    "ts": "2026-09-27T17:33:46.262Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/company-users/filter?search=&status=ACTIVE&page=0&size=20",
+    "body": "{\"content\":[{\"companyId\":\"c902c42b-e74a-4532-ba16-22cb4b5f058c\",\"createdAt\":\"2026-09-27T14:33:22.190376\",\"email\":\"qa.admin@atlas-harness.local\",\"id\":\"f441c687-9793-44aa-a064-d19ec1fb1020\",\"mustChangePassword\":<REDACTED>,\"name\":\"QA Harness Admin\",\"status\":\"ACTIVE\",\"userId\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\"}],\"page\":{\"size\":20,\"number\":0,\"totalElements\":1,\"totalPages\":1}}"
+  },
+  {
+    "ts": "2026-09-27T17:34:02.217Z",
+    "phase": "req",
+    "method": "PUT",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/permissions/inheritance",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"90c700ff-2fed-4215-b87f-a4b1c6dd7267\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\",\"content-type\":\"application/json\"}",
+    "postData": "{\"inherit\":false}"
+  },
+  {
+    "ts": "2026-09-27T17:34:02.258Z",
+    "phase": "res",
+    "status": 200,
+    "method": "PUT",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/permissions/inheritance",
+    "body": "{\"grants\":[{\"createdAt\":\"2026-09-27T14:33:43.810165Z\",\"grantedBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"id\":\"c1353e45-a7f2-4712-b6fe-08f01352ebc1\",\"level\":\"MANAGE\",\"subjectGroupId\":null,\"subjectLabel\":\"QA Harness Admin\",\"subjectType\":\"USER\",\"subjectUserId\":\"f441c687-9793-44aa-a064-d19ec1fb1020\"},{\"createdAt\":\"2026-09-27T14:33:43.810412Z\",\"grantedBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"id\":\"b8a0fe38-f6f5-4183-a16c-23b636693c0d\",\"level\":\"READ\",\"subjectGroupId\":null,\"subjectLabel\":\"Todos\",\"subjectType\":\"EVERYONE\",\"subjectUserId\":null}],\"inheritPermissions\":false,\"resourceId\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"resourceType\":\"FOLDER\",\"warnings\":[]}"
+  },
+  {
+    "ts": "2026-09-27T17:34:04.080Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"7dedc3eb-422d-459f-b366-e1d5dbcbbe4b\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:04.099Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/types/filter?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"7b3622aa-e027-4656-b79d-ea9e2ac9147a\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:04.100Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"a1c3bcdc-cd2e-4b03-950d-78c08dfe0a64\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:04.100Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/breadcrumb",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"36eb917f-4e0c-4727-a7d4-c60eba01e21e\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:04.100Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/children?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"c01c899d-c4cd-4e87-a76c-c412e7cca0d5\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:04.100Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/documents?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"5954ab85-01e8-48a9-8f4e-4b511a6bad4c\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:04.105Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "body": "{\"companyId\":\"c902c42b-e74a-4532-ba16-22cb4b5f058c\",\"email\":\"qa.admin@atlas-harness.local\",\"id\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"mustChangePassword\":<REDACTED>,\"name\":\"QA Harness Admin\",\"roles\":[\"COMPANY_ADMIN\"]}"
+  },
+  {
+    "ts": "2026-09-27T17:34:04.109Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/types/filter?page=0&size=100",
+    "body": "{\"content\":[],\"page\":{\"size\":100,\"number\":0,\"totalElements\":0,\"totalPages\":0}}"
+  },
+  {
+    "ts": "2026-09-27T17:34:04.112Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/breadcrumb",
+    "body": "[{\"code\":\"ROOT\",\"createdAt\":\"2026-09-27T14:33:22.069566\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":0,\"id\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"name\":\"Raiz\",\"parentId\":null,\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/\",\"updatedAt\":\"2026-09-27T14:33:22.069566\"}]"
+  },
+  {
+    "ts": "2026-09-27T17:34:04.112Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8",
+    "body": "{\"code\":\"ROOT\",\"createdAt\":\"2026-09-27T14:33:22.069566\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":0,\"effectivePermission\":\"MANAGE\",\"id\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"name\":\"Raiz\",\"parentId\":null,\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/\",\"updatedAt\":\"2026-09-27T14:33:22.069566\"}"
+  },
+  {
+    "ts": "2026-09-27T17:34:04.114Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/children?page=0&size=100",
+    "body": "{\"content\":[{\"code\":\"CUSTOM\",\"createdAt\":\"2026-09-27T14:33:27.914809\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":1,\"effectivePermission\":\"MANAGE\",\"id\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"name\":\"Contratos QA\",\"parentId\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/487c9dae-da8e-42a0-886c-e1ef75a6222d/\",\"updatedAt\":\"2026-09-27T14:34:02.239882\"}],\"page\":{\"size\":100,\"number\":0,\"totalElements\":1,\"totalPages\":1}}"
+  },
+  {
+    "ts": "2026-09-27T17:34:04.122Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/documents?page=0&size=100",
+    "body": "{\"content\":[],\"page\":{\"size\":100,\"number\":0,\"totalElements\":0,\"totalPages\":0}}"
+  },
+  {
+    "ts": "2026-09-27T17:34:06.586Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/permissions",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"47e6a1d4-b910-478e-a257-d3efe83008cb\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:06.608Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/permissions",
+    "body": "{\"grants\":[{\"createdAt\":\"2026-09-27T14:33:43.810165Z\",\"grantedBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"id\":\"c1353e45-a7f2-4712-b6fe-08f01352ebc1\",\"level\":\"MANAGE\",\"subjectGroupId\":null,\"subjectLabel\":\"QA Harness Admin\",\"subjectType\":\"USER\",\"subjectUserId\":\"f441c687-9793-44aa-a064-d19ec1fb1020\"},{\"createdAt\":\"2026-09-27T14:33:43.810412Z\",\"grantedBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"id\":\"b8a0fe38-f6f5-4183-a16c-23b636693c0d\",\"level\":\"READ\",\"subjectGroupId\":null,\"subjectLabel\":\"Todos\",\"subjectType\":\"EVERYONE\",\"subjectUserId\":null}],\"inheritPermissions\":false,\"resourceId\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"resourceType\":\"FOLDER\",\"warnings\":[]}"
+  },
+  {
+    "ts": "2026-09-27T17:34:09.516Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"x-correlation-id\":\"aa400fb1-aced-47b1-b313-f407bf084efa\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:09.533Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/types/filter?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"x-correlation-id\":\"9057adc7-145b-4d86-ab38-ba7ad0634dd9\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:09.533Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"x-correlation-id\":\"e610c3c5-1957-4f76-81d2-2a9ee7251862\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:09.534Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/breadcrumb",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"x-correlation-id\":\"5062409c-74d0-4a7e-826c-1a5f89699d42\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:09.534Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/children?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"x-correlation-id\":\"00b855ba-3fe3-4296-8c4c-75ff62f00027\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:09.534Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/documents?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"x-correlation-id\":\"c787d0c0-938b-48aa-ba22-1469c24e75ad\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:09.543Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "body": "{\"companyId\":\"c902c42b-e74a-4532-ba16-22cb4b5f058c\",\"email\":\"qa.admin@atlas-harness.local\",\"id\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"mustChangePassword\":<REDACTED>,\"name\":\"QA Harness Admin\",\"roles\":[\"COMPANY_ADMIN\"]}"
+  },
+  {
+    "ts": "2026-09-27T17:34:09.564Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/types/filter?page=0&size=100",
+    "body": "{\"content\":[],\"page\":{\"size\":100,\"number\":0,\"totalElements\":0,\"totalPages\":0}}"
+  },
+  {
+    "ts": "2026-09-27T17:34:09.564Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/children?page=0&size=100",
+    "body": "{\"content\":[],\"page\":{\"size\":100,\"number\":0,\"totalElements\":0,\"totalPages\":0}}"
+  },
+  {
+    "ts": "2026-09-27T17:34:09.564Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/breadcrumb",
+    "body": "[{\"code\":\"ROOT\",\"createdAt\":\"2026-09-27T14:33:22.069566\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":0,\"id\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"name\":\"Raiz\",\"parentId\":null,\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/\",\"updatedAt\":\"2026-09-27T14:33:22.069566\"},{\"code\":\"CUSTOM\",\"createdAt\":\"2026-09-27T14:33:27.914809\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":1,\"id\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"name\":\"Contratos QA\",\"parentId\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/487c9dae-da8e-42a0-886c-e1ef75a6222d/\",\"updatedAt\":\"2026-09-27T14:34:02.239882\"}]"
+  },
+  {
+    "ts": "2026-09-27T17:34:09.564Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d",
+    "body": "{\"code\":\"CUSTOM\",\"createdAt\":\"2026-09-27T14:33:27.914809\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":1,\"effectivePermission\":\"MANAGE\",\"id\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"name\":\"Contratos QA\",\"parentId\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/487c9dae-da8e-42a0-886c-e1ef75a6222d/\",\"updatedAt\":\"2026-09-27T14:34:02.239882\"}"
+  },
+  {
+    "ts": "2026-09-27T17:34:09.570Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/documents?page=0&size=100",
+    "body": "{\"content\":[{\"currentVersionId\":\"c0ec5d79-610e-4ecd-b6ae-0bffa7c683a5\",\"effectivePermission\":\"MANAGE\",\"id\":\"1b5d7573-35e0-4e2e-bb77-ed1d008c7ad7\",\"status\":\"DRAFT\",\"title\":\"Contrato Harness QA\"}],\"page\":{\"size\":100,\"number\":0,\"totalElements\":1,\"totalPages\":1}}"
+  },
+  {
+    "ts": "2026-09-27T17:34:12.039Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/documents/1b5d7573-35e0-4e2e-bb77-ed1d008c7ad7/permissions",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"x-correlation-id\":\"31ffeca1-1243-46b5-99ed-79283900014f\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:12.061Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/documents/1b5d7573-35e0-4e2e-bb77-ed1d008c7ad7/permissions",
+    "body": "{\"grants\":[{\"createdAt\":\"2026-09-27T14:33:34.077950Z\",\"grantedBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"id\":\"9472c6d9-6cb3-4b79-be89-f6d7948cb90c\",\"level\":\"MANAGE\",\"subjectGroupId\":null,\"subjectLabel\":\"QA Harness Admin\",\"subjectType\":\"USER\",\"subjectUserId\":\"f441c687-9793-44aa-a064-d19ec1fb1020\"}],\"inheritPermissions\":true,\"resourceId\":\"1b5d7573-35e0-4e2e-bb77-ed1d008c7ad7\",\"resourceType\":\"DOCUMENT\",\"warnings\":[]}"
+  },
+  {
+    "ts": "2026-09-27T17:34:14.178Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive\",\"x-correlation-id\":\"1251f1fe-0a12-4e74-8239-ea20bc772bd5\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:14.200Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/types/filter?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive\",\"x-correlation-id\":\"21684f55-12f2-46d5-a8ab-d9e6de21872f\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:14.200Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/tree?depth=1",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive\",\"x-correlation-id\":\"5c430aad-3b5c-4a40-ba94-d55324b190bf\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:14.202Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "body": "{\"companyId\":\"c902c42b-e74a-4532-ba16-22cb4b5f058c\",\"email\":\"qa.admin@atlas-harness.local\",\"id\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"mustChangePassword\":<REDACTED>,\"name\":\"QA Harness Admin\",\"roles\":[\"COMPANY_ADMIN\"]}"
+  },
+  {
+    "ts": "2026-09-27T17:34:14.208Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/types/filter?page=0&size=100",
+    "body": "{\"content\":[],\"page\":{\"size\":100,\"number\":0,\"totalElements\":0,\"totalPages\":0}}"
+  },
+  {
+    "ts": "2026-09-27T17:34:14.215Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/tree?depth=1",
+    "body": "[{\"children\":[{\"children\":[],\"depth\":1,\"effectivePermission\":\"MANAGE\",\"id\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"name\":\"Contratos QA\",\"parentId\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\"}],\"depth\":0,\"effectivePermission\":\"MANAGE\",\"id\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"name\":\"Raiz\",\"parentId\":null}]"
+  },
+  {
+    "ts": "2026-09-27T17:34:16.257Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive\",\"x-correlation-id\":\"2e55c0d1-6fcc-463a-b13d-7224ae35367c\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:16.273Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/types/filter?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive\",\"x-correlation-id\":\"667c826f-c52c-4932-a178-193864c6b8f2\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:16.273Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/tree?depth=1",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive\",\"x-correlation-id\":\"817019cb-50d2-470a-9798-8fafde4dca22\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:16.277Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "body": "{\"companyId\":\"c902c42b-e74a-4532-ba16-22cb4b5f058c\",\"email\":\"qa.admin@atlas-harness.local\",\"id\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"mustChangePassword\":<REDACTED>,\"name\":\"QA Harness Admin\",\"roles\":[\"COMPANY_ADMIN\"]}"
+  },
+  {
+    "ts": "2026-09-27T17:34:16.280Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/types/filter?page=0&size=100",
+    "body": "{\"content\":[],\"page\":{\"size\":100,\"number\":0,\"totalElements\":0,\"totalPages\":0}}"
+  },
+  {
+    "ts": "2026-09-27T17:34:16.286Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/tree?depth=1",
+    "body": "[{\"children\":[{\"children\":[],\"depth\":1,\"effectivePermission\":\"MANAGE\",\"id\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"name\":\"Contratos QA\",\"parentId\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\"}],\"depth\":0,\"effectivePermission\":\"MANAGE\",\"id\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"name\":\"Raiz\",\"parentId\":null}]"
+  },
+  {
+    "ts": "2026-09-27T17:34:18.350Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"e8c71456-7d4a-46d3-91e1-238b9aee85f3\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:18.350Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/breadcrumb",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"a968352b-e8e4-45f0-90d4-3ebe92da0059\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:18.350Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/children?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"4773bcaf-8fc0-4380-b8c0-d0950d750b8f\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:18.350Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/documents?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"5ac10c69-1398-4a70-85e2-7640d17b05da\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:18.362Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/breadcrumb",
+    "body": "[{\"code\":\"ROOT\",\"createdAt\":\"2026-09-27T14:33:22.069566\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":0,\"id\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"name\":\"Raiz\",\"parentId\":null,\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/\",\"updatedAt\":\"2026-09-27T14:33:22.069566\"}]"
+  },
+  {
+    "ts": "2026-09-27T17:34:18.362Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/documents?page=0&size=100",
+    "body": "{\"content\":[],\"page\":{\"size\":100,\"number\":0,\"totalElements\":0,\"totalPages\":0}}"
+  },
+  {
+    "ts": "2026-09-27T17:34:18.363Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8",
+    "body": "{\"code\":\"ROOT\",\"createdAt\":\"2026-09-27T14:33:22.069566\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":0,\"effectivePermission\":\"MANAGE\",\"id\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"name\":\"Raiz\",\"parentId\":null,\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/\",\"updatedAt\":\"2026-09-27T14:33:22.069566\"}"
+  },
+  {
+    "ts": "2026-09-27T17:34:18.366Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/children?page=0&size=100",
+    "body": "{\"content\":[{\"code\":\"CUSTOM\",\"createdAt\":\"2026-09-27T14:33:27.914809\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":1,\"effectivePermission\":\"MANAGE\",\"id\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"name\":\"Contratos QA\",\"parentId\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/487c9dae-da8e-42a0-886c-e1ef75a6222d/\",\"updatedAt\":\"2026-09-27T14:34:02.239882\"}],\"page\":{\"size\":100,\"number\":0,\"totalElements\":1,\"totalPages\":1}}"
+  },
+  {
+    "ts": "2026-09-27T17:34:20.286Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/permissions",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"44a68059-ad99-4fb5-aa1c-3499ae8bce8d\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:20.308Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/permissions",
+    "body": "{\"grants\":[{\"createdAt\":\"2026-09-27T14:33:43.810165Z\",\"grantedBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"id\":\"c1353e45-a7f2-4712-b6fe-08f01352ebc1\",\"level\":\"MANAGE\",\"subjectGroupId\":null,\"subjectLabel\":\"QA Harness Admin\",\"subjectType\":\"USER\",\"subjectUserId\":\"f441c687-9793-44aa-a064-d19ec1fb1020\"},{\"createdAt\":\"2026-09-27T14:33:43.810412Z\",\"grantedBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"id\":\"b8a0fe38-f6f5-4183-a16c-23b636693c0d\",\"level\":\"READ\",\"subjectGroupId\":null,\"subjectLabel\":\"Todos\",\"subjectType\":\"EVERYONE\",\"subjectUserId\":null}],\"inheritPermissions\":false,\"resourceId\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"resourceType\":\"FOLDER\",\"warnings\":[]}"
+  },
+  {
+    "ts": "2026-09-27T17:34:23.459Z",
+    "phase": "req",
+    "method": "DELETE",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/permissions/c1353e45-a7f2-4712-b6fe-08f01352ebc1",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"63383ded-00eb-4b40-bb32-360e31e26b91\",\"idempotency-key\":\"34fb404b-332e-4201-92ad-afb61e9f0bde\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"accept-language\":\"pt-BR\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:23.499Z",
+    "phase": "res",
+    "status": 409,
+    "method": "DELETE",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/permissions/c1353e45-a7f2-4712-b6fe-08f01352ebc1",
+    "body": "{\"message\":\"LAST_MANAGE_REQUIRED\",\"status\":409,\"code\":\"LAST_MANAGE_REQUIRED\"}"
+  },
+  {
+    "ts": "2026-09-27T17:34:26.262Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"215bc196-4b69-4619-94b4-c9d0c2cf7b56\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:26.280Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/types/filter?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"e2ca7f87-830c-4141-b2ee-d674fa184831\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:26.281Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"ab80a85d-8b07-413b-9c09-2e2f74e09e2c\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:26.281Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/breadcrumb",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"430d39d3-8549-4df0-916f-910575c3e3a7\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:26.281Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/children?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"7bfb4f14-d785-4ce7-8060-23f8f2c0c5fc\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:26.281Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/documents?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"b95669c6-150f-4b96-bf5d-ba9ba8b32795\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:26.288Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "body": "{\"companyId\":\"c902c42b-e74a-4532-ba16-22cb4b5f058c\",\"email\":\"qa.admin@atlas-harness.local\",\"id\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"mustChangePassword\":<REDACTED>,\"name\":\"QA Harness Admin\",\"roles\":[\"COMPANY_ADMIN\"]}"
+  },
+  {
+    "ts": "2026-09-27T17:34:26.293Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/types/filter?page=0&size=100",
+    "body": "{\"content\":[],\"page\":{\"size\":100,\"number\":0,\"totalElements\":0,\"totalPages\":0}}"
+  },
+  {
+    "ts": "2026-09-27T17:34:26.296Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/breadcrumb",
+    "body": "[{\"code\":\"ROOT\",\"createdAt\":\"2026-09-27T14:33:22.069566\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":0,\"id\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"name\":\"Raiz\",\"parentId\":null,\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/\",\"updatedAt\":\"2026-09-27T14:33:22.069566\"}]"
+  },
+  {
+    "ts": "2026-09-27T17:34:26.296Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/documents?page=0&size=100",
+    "body": "{\"content\":[],\"page\":{\"size\":100,\"number\":0,\"totalElements\":0,\"totalPages\":0}}"
+  },
+  {
+    "ts": "2026-09-27T17:34:26.298Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8",
+    "body": "{\"code\":\"ROOT\",\"createdAt\":\"2026-09-27T14:33:22.069566\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":0,\"effectivePermission\":\"MANAGE\",\"id\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"name\":\"Raiz\",\"parentId\":null,\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/\",\"updatedAt\":\"2026-09-27T14:33:22.069566\"}"
+  },
+  {
+    "ts": "2026-09-27T17:34:26.298Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/children?page=0&size=100",
+    "body": "{\"content\":[{\"code\":\"CUSTOM\",\"createdAt\":\"2026-09-27T14:33:27.914809\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":1,\"effectivePermission\":\"MANAGE\",\"id\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"name\":\"Contratos QA\",\"parentId\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/487c9dae-da8e-42a0-886c-e1ef75a6222d/\",\"updatedAt\":\"2026-09-27T14:34:02.239882\"}],\"page\":{\"size\":100,\"number\":0,\"totalElements\":1,\"totalPages\":1}}"
+  },
+  {
+    "ts": "2026-09-27T17:34:28.773Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/permissions",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"8fde9296-a07a-4631-865f-36374f0a7e16\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:28.794Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/permissions",
+    "body": "{\"grants\":[{\"createdAt\":\"2026-09-27T14:33:43.810165Z\",\"grantedBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"id\":\"c1353e45-a7f2-4712-b6fe-08f01352ebc1\",\"level\":\"MANAGE\",\"subjectGroupId\":null,\"subjectLabel\":\"QA Harness Admin\",\"subjectType\":\"USER\",\"subjectUserId\":\"f441c687-9793-44aa-a064-d19ec1fb1020\"},{\"createdAt\":\"2026-09-27T14:33:43.810412Z\",\"grantedBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"id\":\"b8a0fe38-f6f5-4183-a16c-23b636693c0d\",\"level\":\"READ\",\"subjectGroupId\":null,\"subjectLabel\":\"Todos\",\"subjectType\":\"EVERYONE\",\"subjectUserId\":null}],\"inheritPermissions\":false,\"resourceId\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"resourceType\":\"FOLDER\",\"warnings\":[]}"
+  },
+  {
+    "ts": "2026-09-27T17:34:32.066Z",
+    "phase": "req",
+    "method": "DELETE",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/permissions/b8a0fe38-f6f5-4183-a16c-23b636693c0d",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"6cc2e71d-00e3-4067-9066-d1833fe53966\",\"idempotency-key\":\"20e4e1a4-4279-4f6e-86bf-fbb646c2d813\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"accept-language\":\"pt-BR\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:32.094Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/permissions",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"8b32617d-0688-4683-a18d-71f4893cf9d2\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:32.094Z",
+    "phase": "res",
+    "status": 204,
+    "method": "DELETE",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/permissions/b8a0fe38-f6f5-4183-a16c-23b636693c0d",
+    "body": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:32.106Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/permissions",
+    "body": "{\"grants\":[{\"createdAt\":\"2026-09-27T14:33:43.810165Z\",\"grantedBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"id\":\"c1353e45-a7f2-4712-b6fe-08f01352ebc1\",\"level\":\"MANAGE\",\"subjectGroupId\":null,\"subjectLabel\":\"QA Harness Admin\",\"subjectType\":\"USER\",\"subjectUserId\":\"f441c687-9793-44aa-a064-d19ec1fb1020\"}],\"inheritPermissions\":false,\"resourceId\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"resourceType\":\"FOLDER\",\"warnings\":[]}"
+  },
+  {
+    "ts": "2026-09-27T17:34:36.019Z",
+    "phase": "req",
+    "method": "POST",
+    "url": "http://localhost:5176/api/internal/auth/logout",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"7e5b17fc-4e8d-4bb4-9f7d-f04335800f91\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:36.037Z",
+    "phase": "res",
+    "status": 401,
+    "method": "POST",
+    "url": "http://localhost:5176/api/internal/auth/logout",
+    "body": "{\"message\":\"Unauthorized\",\"status\":401}"
+  },
+  {
+    "ts": "2026-09-27T17:34:37.684Z",
+    "phase": "req",
+    "method": "POST",
+    "url": "http://localhost:5176/api/internal/auth/login",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"referer\":\"http://localhost:5176/login?redirect=/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"d2c10880-661b-45e6-95e9-e6dec2de9d33\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\",\"content-type\":\"application/json\"}",
+    "postData": "{\"email\":\"qa.admin@atlas-harness.local\",\"password\":\"<REDACTED>\"}"
+  },
+  {
+    "ts": "2026-09-27T17:34:37.785Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/types/filter?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"f27b5d67-ed91-457f-8fd1-6be42f8d5a0a\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:37.785Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"0f76abc4-ce22-4a1f-8257-a217d9fc357e\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:37.785Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/breadcrumb",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"3197a5ce-c2e7-4500-bf16-912dd6f9f29d\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:37.785Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/children?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"7c50a1da-ad90-4b9c-a735-a7da95ca2a3e\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:37.785Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/documents?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"a3b83071-a0b8-4416-bdf7-92c62e943b39\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:37.789Z",
+    "phase": "res",
+    "status": 200,
+    "method": "POST",
+    "url": "http://localhost:5176/api/internal/auth/login",
+    "body": "{\"accessToken\":\"<REDACTED>\",\"companyId\":\"c902c42b-e74a-4532-ba16-22cb4b5f058c\",\"expiresIn\":900,\"roles\":[\"COMPANY_ADMIN\"],\"tokenType\":\"Bearer\",\"userId\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\"}"
+  },
+  {
+    "ts": "2026-09-27T17:34:37.791Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/companies/c902c42b-e74a-4532-ba16-22cb4b5f058c",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"e50912c2-a66e-489d-8687-4cad04ee0224\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:37.798Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/types/filter?page=0&size=100",
+    "body": "{\"content\":[],\"page\":{\"size\":100,\"number\":0,\"totalElements\":0,\"totalPages\":0}}"
+  },
+  {
+    "ts": "2026-09-27T17:34:37.798Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/breadcrumb",
+    "body": "[{\"code\":\"ROOT\",\"createdAt\":\"2026-09-27T14:33:22.069566\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":0,\"id\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"name\":\"Raiz\",\"parentId\":null,\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/\",\"updatedAt\":\"2026-09-27T14:33:22.069566\"}]"
+  },
+  {
+    "ts": "2026-09-27T17:34:37.799Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8",
+    "body": "{\"code\":\"ROOT\",\"createdAt\":\"2026-09-27T14:33:22.069566\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":0,\"effectivePermission\":\"MANAGE\",\"id\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"name\":\"Raiz\",\"parentId\":null,\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/\",\"updatedAt\":\"2026-09-27T14:33:22.069566\"}"
+  },
+  {
+    "ts": "2026-09-27T17:34:37.799Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/documents?page=0&size=100",
+    "body": "{\"content\":[],\"page\":{\"size\":100,\"number\":0,\"totalElements\":0,\"totalPages\":0}}"
+  },
+  {
+    "ts": "2026-09-27T17:34:37.803Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/children?page=0&size=100",
+    "body": "{\"content\":[{\"code\":\"CUSTOM\",\"createdAt\":\"2026-09-27T14:33:27.914809\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":1,\"effectivePermission\":\"MANAGE\",\"id\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"name\":\"Contratos QA\",\"parentId\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/487c9dae-da8e-42a0-886c-e1ef75a6222d/\",\"updatedAt\":\"2026-09-27T14:34:02.239882\"}],\"page\":{\"size\":100,\"number\":0,\"totalElements\":1,\"totalPages\":1}}"
+  },
+  {
+    "ts": "2026-09-27T17:34:37.803Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/companies/c902c42b-e74a-4532-ba16-22cb4b5f058c",
+    "body": "{\"address\":{\"city\":\"Sao Paulo\",\"complement\":null,\"country\":null,\"neighborhood\":\"Bela Vista\",\"number\":\"1000\",\"state\":\"SP\",\"street\":\"Avenida Paulista\",\"zipCode\":\"01310100\"},\"cellPhone\":null,\"createdAt\":\"2026-09-27T14:33:22.082599\",\"createdBy\":null,\"description\":null,\"document\":\"11.222.333/0001-81\",\"id\":\"c902c42b-e74a-4532-ba16-22cb4b5f058c\",\"industry\":null,\"legalName\":\"Harness UI QA Ltda\",\"locale\":\"pt_BR\",\"logoStorageId\":null,\"mainEmail\":\"contato@atlas-harness.local\",\"maxDocuments\":null,\"maxUsers\":null,\"municipalRegistration\":null,\"phone\":null,\"plan\":null,\"settings\":{},\"slug\":\"harness-ui-qa\",\"stateRegistration\":null,\"status\":\"ACTIVE\",\"storageQuotaBytes\":null,\"taxRegime\":null,\"timezone\":\"America/Sao_Paulo\",\"tradeName\":\"Harness UI QA\",\"type\":\"LEGAL_ENTITY\",\"updatedAt\":\"2026-09-27T14:33:22.082599\",\"website\":null}"
+  },
+  {
+    "ts": "2026-09-27T17:34:38.662Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"x-correlation-id\":\"78428c8c-0ee3-45d4-801a-af79a693e688\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:38.682Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/types/filter?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"x-correlation-id\":\"81d6435f-e43d-49b8-afd1-b454be97aa6f\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:38.682Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"x-correlation-id\":\"0c6422c8-9492-40bf-85b5-e79505c50e48\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:38.682Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/breadcrumb",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"x-correlation-id\":\"94988754-2b5f-4d37-ae40-6ec0d5d95f89\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:38.682Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/children?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"x-correlation-id\":\"5b198476-31f9-4422-b2c8-706e93a10ba6\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:38.682Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/documents?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"x-correlation-id\":\"3d70e487-f94b-48ff-b0d3-f89f26702366\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:38.691Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "body": "{\"companyId\":\"c902c42b-e74a-4532-ba16-22cb4b5f058c\",\"email\":\"qa.admin@atlas-harness.local\",\"id\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"mustChangePassword\":<REDACTED>,\"name\":\"QA Harness Admin\",\"roles\":[\"COMPANY_ADMIN\"]}"
+  },
+  {
+    "ts": "2026-09-27T17:34:38.696Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/types/filter?page=0&size=100",
+    "body": "{\"content\":[],\"page\":{\"size\":100,\"number\":0,\"totalElements\":0,\"totalPages\":0}}"
+  },
+  {
+    "ts": "2026-09-27T17:34:38.702Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/children?page=0&size=100",
+    "body": "{\"content\":[],\"page\":{\"size\":100,\"number\":0,\"totalElements\":0,\"totalPages\":0}}"
+  },
+  {
+    "ts": "2026-09-27T17:34:38.703Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/breadcrumb",
+    "body": "[{\"code\":\"ROOT\",\"createdAt\":\"2026-09-27T14:33:22.069566\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":0,\"id\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"name\":\"Raiz\",\"parentId\":null,\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/\",\"updatedAt\":\"2026-09-27T14:33:22.069566\"},{\"code\":\"CUSTOM\",\"createdAt\":\"2026-09-27T14:33:27.914809\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":1,\"id\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"name\":\"Contratos QA\",\"parentId\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/487c9dae-da8e-42a0-886c-e1ef75a6222d/\",\"updatedAt\":\"2026-09-27T14:34:02.239882\"}]"
+  },
+  {
+    "ts": "2026-09-27T17:34:38.703Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d",
+    "body": "{\"code\":\"CUSTOM\",\"createdAt\":\"2026-09-27T14:33:27.914809\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":1,\"effectivePermission\":\"MANAGE\",\"id\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"name\":\"Contratos QA\",\"parentId\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/487c9dae-da8e-42a0-886c-e1ef75a6222d/\",\"updatedAt\":\"2026-09-27T14:34:02.239882\"}"
+  },
+  {
+    "ts": "2026-09-27T17:34:38.703Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/documents?page=0&size=100",
+    "body": "{\"content\":[{\"currentVersionId\":\"c0ec5d79-610e-4ecd-b6ae-0bffa7c683a5\",\"effectivePermission\":\"MANAGE\",\"id\":\"1b5d7573-35e0-4e2e-bb77-ed1d008c7ad7\",\"status\":\"DRAFT\",\"title\":\"Contrato Harness QA\"}],\"page\":{\"size\":100,\"number\":0,\"totalElements\":1,\"totalPages\":1}}"
+  },
+  {
+    "ts": "2026-09-27T17:34:40.172Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive\",\"x-correlation-id\":\"dbca4d0a-cb91-4daa-aa34-ecdfc9205574\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:40.197Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/types/filter?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive\",\"x-correlation-id\":\"1ddf0762-9da4-4237-8185-f1d70b868b2a\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:40.197Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/tree?depth=1",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive\",\"x-correlation-id\":\"d8de2be4-38eb-4b34-8597-0dc3f175a8af\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:40.206Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "body": "{\"companyId\":\"c902c42b-e74a-4532-ba16-22cb4b5f058c\",\"email\":\"qa.admin@atlas-harness.local\",\"id\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"mustChangePassword\":<REDACTED>,\"name\":\"QA Harness Admin\",\"roles\":[\"COMPANY_ADMIN\"]}"
+  },
+  {
+    "ts": "2026-09-27T17:34:40.211Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/types/filter?page=0&size=100",
+    "body": "{\"content\":[],\"page\":{\"size\":100,\"number\":0,\"totalElements\":0,\"totalPages\":0}}"
+  },
+  {
+    "ts": "2026-09-27T17:34:40.228Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/tree?depth=1",
+    "body": "[{\"children\":[{\"children\":[],\"depth\":1,\"effectivePermission\":\"MANAGE\",\"id\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"name\":\"Contratos QA\",\"parentId\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\"}],\"depth\":0,\"effectivePermission\":\"MANAGE\",\"id\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"name\":\"Raiz\",\"parentId\":null}]"
+  },
+  {
+    "ts": "2026-09-27T17:34:41.774Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive\",\"x-correlation-id\":\"1d96376d-5b01-48ee-8b24-01a93dd4a075\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:41.792Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/types/filter?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive\",\"x-correlation-id\":\"504f9e5d-ca6f-4052-bba4-36c976a1f1a2\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:41.792Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/tree?depth=1",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive\",\"x-correlation-id\":\"0aec6b2d-e89d-475d-a3ee-cad533a98881\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:41.796Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "body": "{\"companyId\":\"c902c42b-e74a-4532-ba16-22cb4b5f058c\",\"email\":\"qa.admin@atlas-harness.local\",\"id\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"mustChangePassword\":<REDACTED>,\"name\":\"QA Harness Admin\",\"roles\":[\"COMPANY_ADMIN\"]}"
+  },
+  {
+    "ts": "2026-09-27T17:34:41.800Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/types/filter?page=0&size=100",
+    "body": "{\"content\":[],\"page\":{\"size\":100,\"number\":0,\"totalElements\":0,\"totalPages\":0}}"
+  },
+  {
+    "ts": "2026-09-27T17:34:41.810Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/tree?depth=1",
+    "body": "[{\"children\":[{\"children\":[],\"depth\":1,\"effectivePermission\":\"MANAGE\",\"id\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"name\":\"Contratos QA\",\"parentId\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\"}],\"depth\":0,\"effectivePermission\":\"MANAGE\",\"id\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"name\":\"Raiz\",\"parentId\":null}]"
+  },
+  {
+    "ts": "2026-09-27T17:34:43.868Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"7fe154f8-cbfa-46b8-9789-b5fb98e0b4f8\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:43.868Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/breadcrumb",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"7f84016e-72e7-4968-9b11-8d3b5fe1af1a\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:43.868Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/children?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"1afa95c1-f953-4432-9c86-04d9549d320e\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:43.868Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/documents?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"2534bebc-f4e2-4c58-9acf-224bac872123\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:43.883Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/breadcrumb",
+    "body": "[{\"code\":\"ROOT\",\"createdAt\":\"2026-09-27T14:33:22.069566\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":0,\"id\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"name\":\"Raiz\",\"parentId\":null,\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/\",\"updatedAt\":\"2026-09-27T14:33:22.069566\"}]"
+  },
+  {
+    "ts": "2026-09-27T17:34:43.883Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/documents?page=0&size=100",
+    "body": "{\"content\":[],\"page\":{\"size\":100,\"number\":0,\"totalElements\":0,\"totalPages\":0}}"
+  },
+  {
+    "ts": "2026-09-27T17:34:43.883Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8",
+    "body": "{\"code\":\"ROOT\",\"createdAt\":\"2026-09-27T14:33:22.069566\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":0,\"effectivePermission\":\"MANAGE\",\"id\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"name\":\"Raiz\",\"parentId\":null,\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/\",\"updatedAt\":\"2026-09-27T14:33:22.069566\"}"
+  },
+  {
+    "ts": "2026-09-27T17:34:43.894Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/children?page=0&size=100",
+    "body": "{\"content\":[{\"code\":\"CUSTOM\",\"createdAt\":\"2026-09-27T14:33:27.914809\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":1,\"effectivePermission\":\"MANAGE\",\"id\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"name\":\"Contratos QA\",\"parentId\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/487c9dae-da8e-42a0-886c-e1ef75a6222d/\",\"updatedAt\":\"2026-09-27T14:34:02.239882\"}],\"page\":{\"size\":100,\"number\":0,\"totalElements\":1,\"totalPages\":1}}"
+  },
+  {
+    "ts": "2026-09-27T17:34:45.788Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/permissions",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"9ad73750-3cd7-4903-99e4-80210356728d\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:45.809Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/permissions",
+    "body": "{\"grants\":[{\"createdAt\":\"2026-09-27T14:33:43.810165Z\",\"grantedBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"id\":\"c1353e45-a7f2-4712-b6fe-08f01352ebc1\",\"level\":\"MANAGE\",\"subjectGroupId\":null,\"subjectLabel\":\"QA Harness Admin\",\"subjectType\":\"USER\",\"subjectUserId\":\"f441c687-9793-44aa-a064-d19ec1fb1020\"}],\"inheritPermissions\":false,\"resourceId\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"resourceType\":\"FOLDER\",\"warnings\":[]}"
+  },
+  {
+    "ts": "2026-09-27T17:34:47.819Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/dashboard\",\"x-correlation-id\":\"9746b40d-9544-4a8e-9c20-935793ece6a5\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:47.840Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "body": "{\"companyId\":\"c902c42b-e74a-4532-ba16-22cb4b5f058c\",\"email\":\"qa.admin@atlas-harness.local\",\"id\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"mustChangePassword\":<REDACTED>,\"name\":\"QA Harness Admin\",\"roles\":[\"COMPANY_ADMIN\"]}"
+  },
+  {
+    "ts": "2026-09-27T17:34:49.097Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/users\",\"x-correlation-id\":\"edd29f27-5ea3-463d-89e5-3dee799023e2\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:49.113Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/company-users/filter?page=0&size=20&companyId=c902c42b-e74a-4532-ba16-22cb4b5f058c",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/users\",\"x-correlation-id\":\"eea883e2-03eb-43c4-8bf7-938dc9748cac\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:49.119Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "body": "{\"companyId\":\"c902c42b-e74a-4532-ba16-22cb4b5f058c\",\"email\":\"qa.admin@atlas-harness.local\",\"id\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"mustChangePassword\":<REDACTED>,\"name\":\"QA Harness Admin\",\"roles\":[\"COMPANY_ADMIN\"]}"
+  },
+  {
+    "ts": "2026-09-27T17:34:49.141Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/company-users/filter?page=0&size=20&companyId=c902c42b-e74a-4532-ba16-22cb4b5f058c",
+    "body": "{\"content\":[{\"companyId\":\"c902c42b-e74a-4532-ba16-22cb4b5f058c\",\"createdAt\":\"2026-09-27T14:33:22.190376\",\"email\":\"qa.admin@atlas-harness.local\",\"id\":\"f441c687-9793-44aa-a064-d19ec1fb1020\",\"mustChangePassword\":<REDACTED>,\"name\":\"QA Harness Admin\",\"status\":\"ACTIVE\",\"userId\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\"}],\"page\":{\"size\":20,\"number\":0,\"totalElements\":1,\"totalPages\":1}}"
+  },
+  {
+    "ts": "2026-09-27T17:34:50.414Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/groups\",\"x-correlation-id\":\"a816bd19-c63f-4b50-a433-31a4ec9caf0c\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:50.438Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/groups/filter?page=0&size=20",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/groups\",\"x-correlation-id\":\"764d2de5-496e-431a-8438-3860a7a030c6\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:50.444Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "body": "{\"companyId\":\"c902c42b-e74a-4532-ba16-22cb4b5f058c\",\"email\":\"qa.admin@atlas-harness.local\",\"id\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"mustChangePassword\":<REDACTED>,\"name\":\"QA Harness Admin\",\"roles\":[\"COMPANY_ADMIN\"]}"
+  },
+  {
+    "ts": "2026-09-27T17:34:50.500Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/groups/filter?page=0&size=20",
+    "body": "{\"content\":[{\"code\":\"ADMINISTRADORES\",\"createdAt\":\"2026-09-27T14:34:50.450655\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"description\":null,\"id\":\"b51536b8-f706-4619-99bc-1359a409875e\",\"memberCount\":0,\"name\":\"Administradores\",\"status\":\"ACTIVE\",\"type\":\"SYSTEM\",\"updatedAt\":\"2026-09-27T14:34:50.450655\"}],\"page\":{\"size\":20,\"number\":0,\"totalElements\":1,\"totalPages\":1}}"
+  },
+  {
+    "ts": "2026-09-27T17:34:51.772Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/types\",\"x-correlation-id\":\"a381117e-8398-4183-a568-67081ba8732b\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:51.793Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/types/filter?page=0&size=20",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/types\",\"x-correlation-id\":\"35e95581-4a05-4064-9ed8-73e39800cf8c\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:51.798Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "body": "{\"companyId\":\"c902c42b-e74a-4532-ba16-22cb4b5f058c\",\"email\":\"qa.admin@atlas-harness.local\",\"id\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"mustChangePassword\":<REDACTED>,\"name\":\"QA Harness Admin\",\"roles\":[\"COMPANY_ADMIN\"]}"
+  },
+  {
+    "ts": "2026-09-27T17:34:51.808Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/types/filter?page=0&size=20",
+    "body": "{\"content\":[],\"page\":{\"size\":20,\"number\":0,\"totalElements\":0,\"totalPages\":0}}"
+  },
+  {
+    "ts": "2026-09-27T17:34:54.013Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"x-correlation-id\":\"49fabaf7-3ee2-4a30-91dc-d89c7a85cf5f\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:54.030Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/types/filter?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"x-correlation-id\":\"9af02755-c45d-4735-82e3-2e1335b5bcd1\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:54.030Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"x-correlation-id\":\"d28086c1-8e64-4b9b-8354-dacf2955896f\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:54.030Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/breadcrumb",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"x-correlation-id\":\"40236e32-cd0e-44a4-a554-492f2e328a5a\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:54.030Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/children?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"x-correlation-id\":\"5047dbec-e03e-456c-9056-f2621b32754e\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:54.030Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/documents?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"x-correlation-id\":\"16ac9d28-14b0-4e2f-902a-d952a39a04d1\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:54.037Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "body": "{\"companyId\":\"c902c42b-e74a-4532-ba16-22cb4b5f058c\",\"email\":\"qa.admin@atlas-harness.local\",\"id\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"mustChangePassword\":<REDACTED>,\"name\":\"QA Harness Admin\",\"roles\":[\"COMPANY_ADMIN\"]}"
+  },
+  {
+    "ts": "2026-09-27T17:34:54.041Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/types/filter?page=0&size=100",
+    "body": "{\"content\":[],\"page\":{\"size\":100,\"number\":0,\"totalElements\":0,\"totalPages\":0}}"
+  },
+  {
+    "ts": "2026-09-27T17:34:54.045Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/breadcrumb",
+    "body": "[{\"code\":\"ROOT\",\"createdAt\":\"2026-09-27T14:33:22.069566\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":0,\"id\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"name\":\"Raiz\",\"parentId\":null,\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/\",\"updatedAt\":\"2026-09-27T14:33:22.069566\"},{\"code\":\"CUSTOM\",\"createdAt\":\"2026-09-27T14:33:27.914809\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":1,\"id\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"name\":\"Contratos QA\",\"parentId\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/487c9dae-da8e-42a0-886c-e1ef75a6222d/\",\"updatedAt\":\"2026-09-27T14:34:02.239882\"}]"
+  },
+  {
+    "ts": "2026-09-27T17:34:54.045Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/children?page=0&size=100",
+    "body": "{\"content\":[],\"page\":{\"size\":100,\"number\":0,\"totalElements\":0,\"totalPages\":0}}"
+  },
+  {
+    "ts": "2026-09-27T17:34:54.046Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d",
+    "body": "{\"code\":\"CUSTOM\",\"createdAt\":\"2026-09-27T14:33:27.914809\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":1,\"effectivePermission\":\"MANAGE\",\"id\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"name\":\"Contratos QA\",\"parentId\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/487c9dae-da8e-42a0-886c-e1ef75a6222d/\",\"updatedAt\":\"2026-09-27T14:34:02.239882\"}"
+  },
+  {
+    "ts": "2026-09-27T17:34:54.053Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/documents?page=0&size=100",
+    "body": "{\"content\":[{\"currentVersionId\":\"c0ec5d79-610e-4ecd-b6ae-0bffa7c683a5\",\"effectivePermission\":\"MANAGE\",\"id\":\"1b5d7573-35e0-4e2e-bb77-ed1d008c7ad7\",\"status\":\"DRAFT\",\"title\":\"Contrato Harness QA\"}],\"page\":{\"size\":100,\"number\":0,\"totalElements\":1,\"totalPages\":1}}"
+  },
+  {
+    "ts": "2026-09-27T17:34:55.509Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive\",\"x-correlation-id\":\"851db5c1-8087-46d8-99db-16b268d86923\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:55.536Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/types/filter?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive\",\"x-correlation-id\":\"466a329a-bb34-4702-af8b-4e258c754e94\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:55.536Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/tree?depth=1",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive\",\"x-correlation-id\":\"852c10bc-a091-4d8e-a50d-c062c5e64c4c\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:55.539Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "body": "{\"companyId\":\"c902c42b-e74a-4532-ba16-22cb4b5f058c\",\"email\":\"qa.admin@atlas-harness.local\",\"id\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"mustChangePassword\":<REDACTED>,\"name\":\"QA Harness Admin\",\"roles\":[\"COMPANY_ADMIN\"]}"
+  },
+  {
+    "ts": "2026-09-27T17:34:55.556Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/types/filter?page=0&size=100",
+    "body": "{\"content\":[],\"page\":{\"size\":100,\"number\":0,\"totalElements\":0,\"totalPages\":0}}"
+  },
+  {
+    "ts": "2026-09-27T17:34:55.570Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/tree?depth=1",
+    "body": "[{\"children\":[{\"children\":[],\"depth\":1,\"effectivePermission\":\"MANAGE\",\"id\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"name\":\"Contratos QA\",\"parentId\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\"}],\"depth\":0,\"effectivePermission\":\"MANAGE\",\"id\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"name\":\"Raiz\",\"parentId\":null}]"
+  },
+  {
+    "ts": "2026-09-27T17:34:57.112Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive\",\"x-correlation-id\":\"ec6709b2-918a-4d0a-ad12-cd3f2507bb41\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:57.129Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/types/filter?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive\",\"x-correlation-id\":\"1db79fcf-0a07-4b56-ab8d-f1b76e26df67\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:57.129Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/tree?depth=1",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive\",\"x-correlation-id\":\"a4b19a1b-aab5-4f92-8670-17422dca1e3e\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:57.133Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "body": "{\"companyId\":\"c902c42b-e74a-4532-ba16-22cb4b5f058c\",\"email\":\"qa.admin@atlas-harness.local\",\"id\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"mustChangePassword\":<REDACTED>,\"name\":\"QA Harness Admin\",\"roles\":[\"COMPANY_ADMIN\"]}"
+  },
+  {
+    "ts": "2026-09-27T17:34:57.138Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/types/filter?page=0&size=100",
+    "body": "{\"content\":[],\"page\":{\"size\":100,\"number\":0,\"totalElements\":0,\"totalPages\":0}}"
+  },
+  {
+    "ts": "2026-09-27T17:34:57.147Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/tree?depth=1",
+    "body": "[{\"children\":[{\"children\":[],\"depth\":1,\"effectivePermission\":\"MANAGE\",\"id\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"name\":\"Contratos QA\",\"parentId\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\"}],\"depth\":0,\"effectivePermission\":\"MANAGE\",\"id\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"name\":\"Raiz\",\"parentId\":null}]"
+  },
+  {
+    "ts": "2026-09-27T17:34:59.215Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"fd04e73e-3fb5-4fd6-8304-4c6ad3359788\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:59.215Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/breadcrumb",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"44aeb01e-395a-41c2-a348-8589b4a33696\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:59.215Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/children?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"4cc8648c-e01b-4d8a-a361-36013e94b7f9\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:59.215Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/documents?page=0&size=100",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"b64c3812-df59-4930-a82d-6cb39c8f98c3\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:34:59.229Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/documents?page=0&size=100",
+    "body": "{\"content\":[],\"page\":{\"size\":100,\"number\":0,\"totalElements\":0,\"totalPages\":0}}"
+  },
+  {
+    "ts": "2026-09-27T17:34:59.229Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/breadcrumb",
+    "body": "[{\"code\":\"ROOT\",\"createdAt\":\"2026-09-27T14:33:22.069566\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":0,\"id\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"name\":\"Raiz\",\"parentId\":null,\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/\",\"updatedAt\":\"2026-09-27T14:33:22.069566\"}]"
+  },
+  {
+    "ts": "2026-09-27T17:34:59.229Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8",
+    "body": "{\"code\":\"ROOT\",\"createdAt\":\"2026-09-27T14:33:22.069566\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":0,\"effectivePermission\":\"MANAGE\",\"id\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"name\":\"Raiz\",\"parentId\":null,\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/\",\"updatedAt\":\"2026-09-27T14:33:22.069566\"}"
+  },
+  {
+    "ts": "2026-09-27T17:34:59.232Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/ec4b792e-bada-447e-b045-5a55c2d9edc8/children?page=0&size=100",
+    "body": "{\"content\":[{\"code\":\"CUSTOM\",\"createdAt\":\"2026-09-27T14:33:27.914809\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"depth\":1,\"effectivePermission\":\"MANAGE\",\"id\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"name\":\"Contratos QA\",\"parentId\":\"ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"path\":\"/ec4b792e-bada-447e-b045-5a55c2d9edc8/487c9dae-da8e-42a0-886c-e1ef75a6222d/\",\"updatedAt\":\"2026-09-27T14:34:02.239882\"}],\"page\":{\"size\":100,\"number\":0,\"totalElements\":1,\"totalPages\":1}}"
+  },
+  {
+    "ts": "2026-09-27T17:35:01.152Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/permissions",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/drive/ec4b792e-bada-447e-b045-5a55c2d9edc8\",\"x-correlation-id\":\"c1616c81-87eb-4412-85b5-5d7eb47a0af7\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:35:01.170Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/folders/487c9dae-da8e-42a0-886c-e1ef75a6222d/permissions",
+    "body": "{\"grants\":[{\"createdAt\":\"2026-09-27T14:33:43.810165Z\",\"grantedBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"id\":\"c1353e45-a7f2-4712-b6fe-08f01352ebc1\",\"level\":\"MANAGE\",\"subjectGroupId\":null,\"subjectLabel\":\"QA Harness Admin\",\"subjectType\":\"USER\",\"subjectUserId\":\"f441c687-9793-44aa-a064-d19ec1fb1020\"}],\"inheritPermissions\":false,\"resourceId\":\"487c9dae-da8e-42a0-886c-e1ef75a6222d\",\"resourceType\":\"FOLDER\",\"warnings\":[]}"
+  },
+  {
+    "ts": "2026-09-27T17:35:03.162Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/dashboard\",\"x-correlation-id\":\"d1e5d72a-a18a-4fe4-98e3-7cafdfb4b383\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:35:03.172Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "body": "{\"companyId\":\"c902c42b-e74a-4532-ba16-22cb4b5f058c\",\"email\":\"qa.admin@atlas-harness.local\",\"id\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"mustChangePassword\":<REDACTED>,\"name\":\"QA Harness Admin\",\"roles\":[\"COMPANY_ADMIN\"]}"
+  },
+  {
+    "ts": "2026-09-27T17:35:04.414Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/users\",\"x-correlation-id\":\"9a3bd068-3cb4-41e7-9854-2adc2793ace3\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:35:04.424Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/company-users/filter?page=0&size=20&companyId=c902c42b-e74a-4532-ba16-22cb4b5f058c",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/users\",\"x-correlation-id\":\"4e5c5768-a682-4b0c-bf61-d78cff9b2823\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:35:04.425Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "body": "{\"companyId\":\"c902c42b-e74a-4532-ba16-22cb4b5f058c\",\"email\":\"qa.admin@atlas-harness.local\",\"id\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"mustChangePassword\":<REDACTED>,\"name\":\"QA Harness Admin\",\"roles\":[\"COMPANY_ADMIN\"]}"
+  },
+  {
+    "ts": "2026-09-27T17:35:04.435Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/company-users/filter?page=0&size=20&companyId=c902c42b-e74a-4532-ba16-22cb4b5f058c",
+    "body": "{\"content\":[{\"companyId\":\"c902c42b-e74a-4532-ba16-22cb4b5f058c\",\"createdAt\":\"2026-09-27T14:33:22.190376\",\"email\":\"qa.admin@atlas-harness.local\",\"id\":\"f441c687-9793-44aa-a064-d19ec1fb1020\",\"mustChangePassword\":<REDACTED>,\"name\":\"QA Harness Admin\",\"status\":\"ACTIVE\",\"userId\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\"}],\"page\":{\"size\":20,\"number\":0,\"totalElements\":1,\"totalPages\":1}}"
+  },
+  {
+    "ts": "2026-09-27T17:35:05.676Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/groups\",\"x-correlation-id\":\"800e5a6b-e3e7-43ef-abc9-87f523d8a49a\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:35:05.690Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/groups/filter?page=0&size=20",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/groups\",\"x-correlation-id\":\"d695fcf3-1aa8-4647-9dbe-dfae3c7acf0e\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:35:05.691Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "body": "{\"companyId\":\"c902c42b-e74a-4532-ba16-22cb4b5f058c\",\"email\":\"qa.admin@atlas-harness.local\",\"id\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"mustChangePassword\":<REDACTED>,\"name\":\"QA Harness Admin\",\"roles\":[\"COMPANY_ADMIN\"]}"
+  },
+  {
+    "ts": "2026-09-27T17:35:05.701Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/groups/filter?page=0&size=20",
+    "body": "{\"content\":[{\"code\":\"ADMINISTRADORES\",\"createdAt\":\"2026-09-27T14:34:50.450655\",\"createdBy\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"description\":null,\"id\":\"b51536b8-f706-4619-99bc-1359a409875e\",\"memberCount\":0,\"name\":\"Administradores\",\"status\":\"ACTIVE\",\"type\":\"SYSTEM\",\"updatedAt\":\"2026-09-27T14:34:50.450655\"}],\"page\":{\"size\":20,\"number\":0,\"totalElements\":1,\"totalPages\":1}}"
+  },
+  {
+    "ts": "2026-09-27T17:35:06.947Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/types\",\"x-correlation-id\":\"1aea6c8b-56a2-4ec7-97d2-749419cef745\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:35:06.963Z",
+    "phase": "req",
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/types/filter?page=0&size=20",
+    "headers": "{\"sec-ch-ua-platform\":\"\\\"Linux\\\"\",\"authorization\":\"<REDACTED> <REDACTED>\",\"referer\":\"http://localhost:5176/types\",\"x-correlation-id\":\"51205012-6531-4224-979b-be5554127e02\",\"accept-language\":\"pt-BR\",\"sec-ch-ua\":\"\\\"HeadlessChrome\\\";v=\\\"153\\\", \\\"Not_A Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"153\\\"\",\"sec-ch-ua-mobile\":\"?0\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36\",\"accept\":\"application/json, text/plain, */*\"}",
+    "postData": ""
+  },
+  {
+    "ts": "2026-09-27T17:35:06.967Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/users/me",
+    "body": "{\"companyId\":\"c902c42b-e74a-4532-ba16-22cb4b5f058c\",\"email\":\"qa.admin@atlas-harness.local\",\"id\":\"ef684d50-1d6b-4a36-aa4f-854f2c9c9fa0\",\"mustChangePassword\":<REDACTED>,\"name\":\"QA Harness Admin\",\"roles\":[\"COMPANY_ADMIN\"]}"
+  },
+  {
+    "ts": "2026-09-27T17:35:06.972Z",
+    "phase": "res",
+    "status": 200,
+    "method": "GET",
+    "url": "http://localhost:5176/api/internal/types/filter?page=0&size=20",
+    "body": "{\"content\":[],\"page\":{\"size\":20,\"number\":0,\"totalElements\":0,\"totalPages\":0}}"
+  }
+]

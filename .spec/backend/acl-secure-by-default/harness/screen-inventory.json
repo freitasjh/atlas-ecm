@@ -1,0 +1,114 @@
+[
+  {
+    "file": "screenshots/vp-1280x800-login-logged-in.png",
+    "screen": "login-logged-in",
+    "route": "/drive",
+    "viewport": "1280x800",
+    "renderedTextSample": "Pular para o conteúdo principal Atlas ECM Painel Usuários Grupos Drive Tipos documentais Sair Recolher menu Empresa atual: Harness UI QA Drive Raiz Filtros Enviar arquivo Nova past"
+  },
+  {
+    "file": "screenshots/vp-1280x800-dashboard.png",
+    "screen": "dashboard",
+    "route": "/dashboard",
+    "viewport": "1280x800",
+    "renderedTextSample": "Pular para o conteúdo principal Atlas ECM Painel Usuários Grupos Drive Tipos documentais Sair Recolher menu Empresa atual: Harness UI QA Nada por aqui ainda O conteúdo do painel ap"
+  },
+  {
+    "file": "screenshots/vp-1280x800-users.png",
+    "screen": "users",
+    "route": "/users",
+    "viewport": "1280x800",
+    "renderedTextSample": "Pular para o conteúdo principal Atlas ECM Painel Usuários Grupos Drive Tipos documentais Sair Recolher menu Empresa atual: Harness UI QA Usuários Filtros Novo usuário 1 de 1 usuári"
+  },
+  {
+    "file": "screenshots/vp-1280x800-groups.png",
+    "screen": "groups",
+    "route": "/groups",
+    "viewport": "1280x800",
+    "renderedTextSample": "Pular para o conteúdo principal Atlas ECM Painel Usuários Grupos Drive Tipos documentais Sair Recolher menu Empresa atual: Harness UI QA Grupos Filtros Novo grupo 1 de 1 grupos Nom"
+  },
+  {
+    "file": "screenshots/vp-1280x800-types.png",
+    "screen": "types",
+    "route": "/types",
+    "viewport": "1280x800",
+    "renderedTextSample": "Pular para o conteúdo principal Atlas ECM Painel Usuários Grupos Drive Tipos documentais Sair Recolher menu Empresa atual: Harness UI QA Tipos documentais Filtros Novo tipo 0 de 0 "
+  },
+  {
+    "file": "screenshots/vp-1280x800-companies.png",
+    "screen": "companies",
+    "route": "/companies",
+    "viewport": "1280x800",
+    "renderedTextSample": "Pular para o conteúdo principal Atlas ECM Painel Usuários Grupos Drive Tipos documentais Sair Recolher menu Empresa atual: Harness UI QA Nada por aqui ainda O conteúdo do painel ap"
+  },
+  {
+    "file": "screenshots/vp-1280x800-acl-panel.png",
+    "screen": "acl-panel",
+    "route": "/drive (pasta Contratos QA)",
+    "viewport": "1280x800",
+    "renderedTextSample": "Permissões Raiz Herança de permissões Este item usa apenas permissões próprias. Explícito Herança interrompida Adicionar permissão Sujeito Nível Ações QA Harness Admin Usuário Gest"
+  },
+  {
+    "file": "screenshots/vp-1280x800-acl-grant-modal.png",
+    "screen": "acl-grant-modal",
+    "route": "/drive (pasta Contratos QA)",
+    "viewport": "1280x800",
+    "renderedTextSample": "Sujeito Usuário Grupo Toda a empresa Sujeito QA Harness Admin ID do sujeito (UUID) Nível de acesso Leitura Escrita Exclusão Gestão Níveis são cumulativos: cada nível inclui os ante"
+  },
+  {
+    "file": "screenshots/vp-375x800-login-logged-in.png",
+    "screen": "login-logged-in",
+    "route": "/drive",
+    "viewport": "375x800",
+    "renderedTextSample": "Pular para o conteúdo principal Atlas ECM Painel Usuários Grupos Drive Tipos documentais Sair Recolher menu Empresa atual: Harness UI QA Drive Filtros Enviar arquivo Nova pasta 1 i"
+  },
+  {
+    "file": "screenshots/vp-375x800-dashboard.png",
+    "screen": "dashboard",
+    "route": "/dashboard",
+    "viewport": "375x800",
+    "renderedTextSample": "Pular para o conteúdo principal Atlas ECM Painel Usuários Grupos Drive Tipos documentais Sair Recolher menu Empresa atual: Harness UI QA Nada por aqui ainda O conteúdo do painel ap"
+  },
+  {
+    "file": "screenshots/vp-375x800-users.png",
+    "screen": "users",
+    "route": "/users",
+    "viewport": "375x800",
+    "renderedTextSample": "Pular para o conteúdo principal Atlas ECM Painel Usuários Grupos Drive Tipos documentais Sair Recolher menu Empresa atual: Harness UI QA Usuários Filtros Novo usuário 1 de 1 usuári"
+  },
+  {
+    "file": "screenshots/vp-375x800-groups.png",
+    "screen": "groups",
+    "route": "/groups",
+    "viewport": "375x800",
+    "renderedTextSample": "Pular para o conteúdo principal Atlas ECM Painel Usuários Grupos Drive Tipos documentais Sair Recolher menu Empresa atual: Harness UI QA Grupos Filtros Novo grupo 1 de 1 grupos Nom"
+  },
+  {
+    "file": "screenshots/vp-375x800-types.png",
+    "screen": "types",
+    "route": "/types",
+    "viewport": "375x800",
+    "renderedTextSample": "Pular para o conteúdo principal Atlas ECM Painel Usuários Grupos Drive Tipos documentais Sair Recolher menu Empresa atual: Harness UI QA Tipos documentais Filtros Novo tipo 0 de 0 "
+  },
+  {
+    "file": "screenshots/vp-375x800-companies.png",
+    "screen": "companies",
+    "route": "/companies",
+    "viewport": "375x800",
+    "renderedTextSample": "Pular para o conteúdo principal Atlas ECM Painel Usuários Grupos Drive Tipos documentais Sair Recolher menu Empresa atual: Harness UI QA Nada por aqui ainda O conteúdo do painel ap"
+  },
+  {
+    "file": "screenshots/vp-375x800-acl-panel.png",
+    "screen": "acl-panel",
+    "route": "/drive (pasta Contratos QA)",
+    "viewport": "375x800",
+    "renderedTextSample": "Permissões Raiz Herança de permissões Este item usa apenas permissões próprias. Explícito Herança interrompida Adicionar permissão Sujeito Nível Ações QA Harness Admin Usuário Gest"
+  },
+  {
+    "file": "screenshots/vp-375x800-acl-grant-modal.png",
+    "screen": "acl-grant-modal",
+    "route": "/drive (pasta Contratos QA)",
+    "viewport": "375x800",
+    "renderedTextSample": "Sujeito Usuário Grupo Toda a empresa Sujeito QA Harness Admin ID do sujeito (UUID) Nível de acesso Leitura Escrita Exclusão Gestão Níveis são cumulativos: cada nível inclui os ante"
+  }
+]

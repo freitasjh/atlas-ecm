@@ -1,0 +1,197 @@
+{
+  "results": [
+    {
+      "name": "panel opens with a loaded table",
+      "ok": true,
+      "detail": "rows=1"
+    },
+    {
+      "name": "table rendered with grants",
+      "ok": true,
+      "detail": "rows=1"
+    },
+    {
+      "name": "edit and remove present",
+      "ok": true,
+      "detail": "edit=1 remove=1"
+    },
+    {
+      "name": "no error banner on a clean load",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "no announcement on a clean load",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "load failure shows the banner",
+      "ok": true,
+      "detail": "O serviço de permissões está indisponível. Tente novamente em instantes. Tentar novamente"
+    },
+    {
+      "name": "load failure hides the grants table",
+      "ok": true,
+      "detail": "rows=0"
+    },
+    {
+      "name": "retry stays available",
+      "ok": true
+    },
+    {
+      "name": "load failure is announced once",
+      "ok": true,
+      "detail": "1 :: O serviço de permissões está indisponível. Tente novamente em instantes."
+    },
+    {
+      "name": "banner is neutral, not a second live region",
+      "ok": true,
+      "detail": "role=note live=null"
+    },
+    {
+      "name": "retry restores the table",
+      "ok": true,
+      "detail": "rows=1"
+    },
+    {
+      "name": "table survives a write rejection",
+      "ok": true,
+      "detail": "rows=1"
+    },
+    {
+      "name": "edit survives a write rejection",
+      "ok": true,
+      "detail": "edit=1"
+    },
+    {
+      "name": "remove survives a write rejection",
+      "ok": true,
+      "detail": "remove=1"
+    },
+    {
+      "name": "add stays enabled after a write rejection",
+      "ok": true,
+      "detail": "disabled=false"
+    },
+    {
+      "name": "banner survives a write rejection",
+      "ok": true,
+      "detail": "O sistema recusou o envio. Recarregue o painel e tente de novo. Tentar novamente"
+    },
+    {
+      "name": "banner stays neutral after a write rejection",
+      "ok": true,
+      "detail": "role=note"
+    },
+    {
+      "name": "write rejection announced exactly once",
+      "ok": true,
+      "detail": "1 :: O sistema recusou o envio. Recarregue o painel e tente de novo."
+    },
+    {
+      "name": "the confirm dialog can be dismissed after a rejected delete",
+      "ok": true
+    },
+    {
+      "name": "the second attempt reached the real API",
+      "ok": true,
+      "detail": "announcement=\"Permissão removida com sucesso.\""
+    },
+    {
+      "name": "the real write removed the row it targeted",
+      "ok": true,
+      "detail": "1 -> 0"
+    },
+    {
+      "name": "no banner survives a real success",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "the success is announced once",
+      "ok": true,
+      "detail": "1 :: Permissão removida com sucesso."
+    },
+    {
+      "name": "overlays dismissed before the next write",
+      "ok": true
+    },
+    {
+      "name": "the panel is still open for the next write",
+      "ok": true
+    },
+    {
+      "name": "EVERYONE warning banner is visible",
+      "ok": true
+    },
+    {
+      "name": "EVERYONE banner is static, not a second live region",
+      "ok": true,
+      "detail": "live=null"
+    },
+    {
+      "name": "one announcement in the live region",
+      "ok": true,
+      "detail": "1 :: Permissões salvas com sucesso."
+    },
+    {
+      "name": "banner and live region are not both speaking",
+      "ok": true,
+      "detail": "region=\"Permissões salvas com sucesso.\""
+    },
+    {
+      "name": "EVERYONE row is in the table",
+      "ok": true,
+      "detail": "0 -> 1"
+    },
+    {
+      "name": "a real remove works after the rejections",
+      "ok": true,
+      "detail": "1 -> 0"
+    },
+    {
+      "name": "the success is announced once",
+      "ok": true,
+      "detail": "1 :: Permissão removida com sucesso."
+    },
+    {
+      "name": "the EVERYONE banner is gone after the removal",
+      "ok": false
+    },
+    {
+      "name": "reopen reloads the table",
+      "ok": true,
+      "detail": "rows=0"
+    },
+    {
+      "name": "reopen does not replay the old announcement",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "no horizontal overflow at 375",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "mobile panel shows the loaded state",
+      "ok": true,
+      "detail": "rows=0"
+    },
+    {
+      "name": "no horizontal overflow with the panel open",
+      "ok": true,
+      "detail": "overflow=0px"
+    }
+  ],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"
+  ],
+  "consoleWarns": [],
+  "networkErrors": [
+    "503 http://localhost:5173/api/internal/folders/89d6bee2-99f0-4f37-97ae-58b72cf25c95/permissions",
+    "422 http://localhost:5173/api/internal/folders/89d6bee2-99f0-4f37-97ae-58b72cf25c95/permissions/d8f5ac61-71a9-456c-8920-d5530e45fa26"
+  ]
+}
