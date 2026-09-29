@@ -244,7 +244,7 @@ Prazo: Corrigir critico antes de coding
    Codigo + testes unitarios + integracao
        |
        v
-5. CODE REVIEW (fullstack-code-reviewer subagent)
+5. CODE REVIEW (code-reviewer subagent)
    Verifica codigo contra spec e regras
 ```
 
@@ -292,7 +292,7 @@ R: Ambos:
 
 ### Não use quando:
 
-- Quer revisar código (use subagent `fullstack-code-reviewer`)
+- Quer revisar código (use subagent `code-reviewer`)
 - Quer validar testes (use subagent `qa-engineer`)
 - Quer análise de segurança profunda (use subagent `security-engineer`)
 

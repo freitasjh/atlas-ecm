@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "project": "atlas-ecm",
+  "stack": {
+    "backend": "java+vue backend (declared via Q&A)",
+    "frontend": "java+vue frontend (declared via Q&A)"
+  },
+  "moduleMap": {
+    "plugins": ".opencode/plugins",
+    "rules": ".agents/rules",
+    "schemas": ".agents/schemas"
+  },
+  "commands": {
+    "suiteFull": "mvn -f backend/pom.xml clean install -Dintegration.test.skip=false -Pintegration && npm run test:run --prefix frontend",
+    "unit": "mvn -f backend/pom.xml clean install -Dintegration.test.skip=false -Pintegration && npm run test:run --prefix frontend"
+  },
+  "infra": {
+    "composeFile": "docker/docker-compose-postgresql.yml",
+    "ports": {
+      "backend": 8080,
+      "frontend": 5173
+    }
+  },
+  "mcp": {
+    "required": [
+      "chrome-devtools"
+    ]
+  },
+  "protectedPaths": [
+    ".opencode/plugins/**",
+    ".agents/rules/**",
+    ".agents/schemas/**",
+    ".agents/agents/**",
+    "opencode.json",
+    "harness.config.json"
+  ],
+  "gates": {
+    "picco": "enforce",
+    "evidence": "enforce",
+    "hitlBatch": "enforce",
+    "e2eGreenfield": "warn"
+  },
+  "riskPaths": [
+    "**/security/**",
+    "**/auth/**",
+    "**/acl/**",
+    "**/*Permission*",
+    "**/i18n/**"
+  ],
+  "escalateOnRisk": {
+    "e2eGreenfield": "enforce",
+    "evidenceScenario": "required"
+  },
+  "contraproveTimeoutMs": 900000,
+  "evidence": {
+    "path": "harness/",
+    "schema": ".agents/schemas/harness-report.schema.json"
+  }
+}

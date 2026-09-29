@@ -1,14 +1,18 @@
 {
   "$schema": "https://opencode.ai/config.json",
-   "plugin": ["./.opencode/plugins/harness-validator.js", "./.opencode/plugins/hitl-guardrail.js"],
+  "plugin": [
+    "./.opencode/plugins/harness-validator.js",
+    "./.opencode/plugins/hitl-guardrail.js",
+    "./.opencode/plugins/gate.js"
+  ],
   "instructions": [
     ".agents/rules/*.md"
   ],
   "permission": {
     "task": "ask"
   },
-   "agent": {
-     "orchestrator": {
+  "agent": {
+    "orchestrator": {
       "mode": "primary",
       "prompt": "{file:./.agents/agents/orchestrator/AGENT.md}",
       "tools": {
@@ -47,7 +51,6 @@
     "qa-engineer": {
       "mode": "subagent",
       "prompt": "{file:./.agents/agents/qa-engineer/AGENT.md}",
-      "model" : "opencode-go/mimo-v2.5",
       "tools": {
         "write": true,
         "edit": false,
@@ -66,19 +69,8 @@
     "security-engineer": {
       "mode": "subagent",
       "prompt": "{file:./.agents/agents/security-engineer/AGENT.md}",
-      "model": "opencode-go/mimo-v2.5",
       "tools": {
         "write": true,
-        "edit": false,
-        "bash": true
-      }
-    },
-    "fullstack-code-reviewer": {
-      "mode": "subagent",
-      "prompt": "{file:./.agents/agents/fullstack-code-reviewer/PROMPT.md}",
-      "model" : "opencode-go/mimo-v2.5",
-      "tools": {
-        "write": false,
         "edit": false,
         "bash": true
       }
@@ -86,7 +78,15 @@
     "ux-designer": {
       "mode": "subagent",
       "prompt": "{file:./.agents/agents/ux-designer/AGENT.md}",
-      "model" : "opencode/mimo-v2.5-free",
+      "tools": {
+        "write": false,
+        "edit": false,
+        "bash": true
+      }
+    },
+    "code-reviewer": {
+      "mode": "subagent",
+      "prompt": "{file:./.agents/agents/code-reviewer/PROMPT.md}",
       "tools": {
         "write": false,
         "edit": false,

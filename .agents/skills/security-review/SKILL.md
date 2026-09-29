@@ -104,7 +104,7 @@ For each new endpoint or data flow, identify:
 
 ### Fase 3 — Review: Security-Focused Code Review
 
-After the `fullstack-code-reviewer` completes the general review, run the security-specific review:
+After the `code-reviewer` completes the general review, run the security-specific review:
 
 #### 3.1 OWASP Top 10 Code Review
 - [ ] **A01 (Broken Access Control):** Every endpoint has `@HasPermission`. Ownership check in service layer. No IDOR patterns.

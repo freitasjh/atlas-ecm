@@ -26,6 +26,8 @@
 - Verificar ownership/autorização em toda operação (anti-IDOR): usuário só acessa recursos que lhe pertencem ou que o RBAC conceda.
 - Evitar `ObjectNotFoundException` genérica que vaze existência de recurso; usar mensagens uniformes.
  - **Atlas ECM:** usar `@HasPermission("PERMISSION_NAME")` em todos os endpoints; validar grants por recurso (RBAC/ReBAC).
+ - **Atlas ECM (ACL, ADR-019):** `node_grant.granted_by` persiste `app_user.id` (FK `app_user(id)`); o ator de negócio permanece `company_user` e é resolvido para `app_user.id` na mesma transação de escrita. Nunca persistir `company_user.id` em `granted_by` nem usar os dois identificadores como intercambiáveis.
+ - **Atlas ECM (ACL, ADR-019):** a remoção de grant `EVERYONE` persiste `event_action=EVERYONE_REVOKE` em qualquer endpoint; `GRANT_REMOVED` é exclusivo de `subject_type` `COMPANY_USER`/`ORGANIZATION_GROUP`. A matriz de auditoria ACL nunca pode exigir combinação recusada pelo CHECK `chk_acl_audit_event_subject_action`.
 
 ### A02 — Cryptographic Failures (Falhas Criptográficas)
 - Proteger dados em trânsito: **TLS 1.2+ obrigatório** (HTTPS em produção).

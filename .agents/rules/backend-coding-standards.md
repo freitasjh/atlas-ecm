@@ -73,6 +73,7 @@ Regras:
 - Nome: `{Entidade}ServiceImpl`
 - Injeção por construtor (sem `@Autowired`)
 - `@Transactional(REQUIRED)` em escrita, `SUPPORTS`/`NOT_SUPPORTED` em leitura
+- **Atlas ECM (ACL, ADR-020):** exceção limitada e registrada ao `SUPPORTS` de leitura — as cinco entradas de projeção multi-window (`FolderServiceImpl.filter`/`children`/`tree`/`documentsInFolder` e `DocumentServiceImpl.filter`) usam `@Transactional(propagation = REQUIRED, readOnly = true, isolation = REPEATABLE_READ)`, para que todas as janelas de candidatos leiam um snapshot MVCC único e o total pós-filtro seja exato. Duplicata de `id` entre janelas, estouro de budget (10 janelas/1.000 candidatos), deadline estourado e falha de query falham fechados em 503 genérico, sem página nem total parcial. Todas as demais leituras seguem `SUPPORTS`; propagar `REPEATABLE_READ` além dessas cinco entradas exige SPEC nova (desvio DEV-06)
 - `try-catch`: `catch (BaseException e) throw e`, `catch (Exception e) throw new DomainException(...)` + log SLF4J
 - Logger: `private static final Logger log = LoggerFactory.getLogger(...)`
 

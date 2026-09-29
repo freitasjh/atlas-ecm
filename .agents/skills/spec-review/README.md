@@ -249,7 +249,7 @@ A skill consulta **sempre** as seguintes regras:
    ├── sdd-compiler generate-plan → PLAN.md
    ├── sdd-compiler generate-tasks → TASKS.md
    ├── Implementação via tasks
-   └── Code review (fullstack-code-reviewer)
+   └── Code review (code-reviewer)
    ↓
 6. QA + Merge
 ```
@@ -265,7 +265,7 @@ A skill consulta **sempre** as seguintes regras:
 - Quer criar um plano de ação para correções
 
 ### Não use quando:
-- Quer revisar código implementado (use subagent `fullstack-code-reviewer`)
+- Quer revisar código implementado (use subagent `code-reviewer`)
 - Quer validar testes (use subagent `qa-engineer`)
 - Quer análise profunda de segurança (use subagent `security-engineer`)
 

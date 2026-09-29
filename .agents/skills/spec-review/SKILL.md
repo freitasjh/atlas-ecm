@@ -27,7 +27,7 @@ Seu objetivo é:
 - Quer criar um plano de ação para correções
 
 **Não use para:**
-- Revisar código implementado (use `fullstack-code-reviewer` subagent)
+- Revisar código implementado (use `code-reviewer` subagent)
 - Validar apenas testes (use `qa-engineer` subagent)
 - Análise profunda de segurança (use `security-engineer` subagent)
 
@@ -180,7 +180,7 @@ Use o template em `assets/output-template.md`:
 
 ## Skills Relacionadas
 
-- subagent `fullstack-code-reviewer` — Revisar código implementado contra spec
+- subagent `code-reviewer` — Revisar código implementado contra spec
 - subagent `qa-engineer` — Validar cobertura de testes
 - subagent `security-engineer` — Auditoria de segurança
 

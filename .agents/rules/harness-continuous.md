@@ -273,13 +273,42 @@ brain_store(
 Toda vez que DevTools / harness subir backend `:8080` ou frontend `:5173`, **DEVE** encerrar ao terminar:
 
 ```bash
-# Verificar e matar processos órfãos
-lsof -ti :8080 | xargs kill -9 2>/dev/null
-lsof -ti :5173 | xargs kill -9 2>/dev/null
-# Verificar zero resultado antes de devolver
+# 1) Identificar o PID pela PORTA (nunca por nome de processo)
+lsof -ti :8080 > /tmp/harness-pids-8080.txt
+lsof -ti :5173 > /tmp/harness-pids-5173.txt
+
+# 2) Conferir a PROCESS OWNER antes de matar: se o comando nao pertence a este
+#    projeto, o processo NAO deve ser morto — e isso precisa ser declarado.
+ps -o pid,command -p "$(cat /tmp/harness-pids-8080.txt | head -1)" 2>/dev/null
+
+# 3) Matar somente o que for deste projeto
+xargs -r kill -9 < /tmp/harness-pids-8080.txt
+xargs -r kill -9 < /tmp/harness-pids-5173.txt
+
+# 4) Verificar antes de devolver e ANEXAR a saida como evidencia
 lsof -i :8080 || echo "8080 free"
 lsof -i :5173 || echo "5173 free"
 ```
+
+#### 🚨 Proibido `pkill -f` em harness (B8.3, 2026-09-27)
+
+`pkill -f <string>` casa por **command line**, não por porta. Consequences
+observadas em B8.3, quando um agente de harness rodou `pkill -f` descuidado no
+cleanup: o padrão casou com processos de **outro projeto** (`~/wsProjeto/hive`,
+`:8080` e `:5173`) e derrubou o stack alheio, sem que o agente conseguisse
+atribuir a causa. Isso é incidente de ambiente, não "cleanup descuido**so" — e
+o próprio agente assumiu que havia derrubado o próprio shell, o que provou que
+o comando não é nem determinístico em relação ao próprio batch.
+
+**Regra**:
+1. **Nunca** `pkill -f` em harness. O único caminho aceito é
+   `lsof -ti :PORT` → conferir owner com `ps -o pid,command` → `kill` pelo PID.
+2. Se a porta pertence a **outro projeto**, o processo **não é morto**: declarar
+   a ocupação no relatório e seguir com porta alternativa.
+3. A saída do `lsof` antes e depois é **evidência obrigatória** do batch, anexada
+   ao `REPORT.md` — sem ela, o cleanup não é considerado feito.
+4. Derrubar stack de outro projeto é **incidente a reportar ao usuário**, nunca
+   nota de rodapé do relatório.
 
 ### H5.2 — Brain store por tipo de achado
 
