@@ -766,7 +766,7 @@
     },
     "plan_tasks": "PLAN 190l + TASKS 269l, 5 fases, 28 microtasks"
   },
-  "next_phase": "SPEC 1 (camada de recovery: porta de break-glass com precondicao de zero admins ativos + coluna suspension_source + reinstalacao explicita + sinal distinguivel de 503) -> IT num tenant apagado SINTETICAMENTE -> ux-designer (distinguir 403 de 503 e o aviso de consequencia no bloqueio do ultimo admin) -> SPEC 2 (cascata) -> SPEC 3 (convergencia dos tenants ja apagados) -> ADR-024. TOKEN JA EMITIDO SOBREVIVENDO AO BLOQUEIO GLOBAL: pendencia de seguranca viva, explicitamente fora deste ciclo.",
+  "next_phase": "BLOQUEIO NOVO a resolver antes da cascata: USER_BLOCK concede COMPANY_ADMIN e o endpoint de bloqueio global nao e @TenantScoped (PermissionCatalog:95, UserController:100-106, UserServiceImpl:198-220) — um COMPANY_ADMIN de um tenant pode bloquear globalmente uma app_user arbitraria HOJE, e a cascata amplifica isso de 1 tenant para N. Batch proprio com SPEC proprio, no caminho critico da cascata. Depois: SPEC 1 (coluna + CHECK + choke point, com auto-teste do check) -> porta (bandeira) -> cascata -> sinal ROOT_ADMIN_CARRIER_ABSENT -> convergencia.",
   "previous_phase": "Completed",
   "type": "refactor",
   "discovery_ecm_mvp_beta": {
@@ -3883,6 +3883,140 @@
         "100% das moderacoes sobre ultimo-admin com motivo registrado e revisado",
         "mediana bloco -> admin substituto < 1 hora util",
         "ZERO relatos de confusao 403/503 em tenant escuro"
+      ]
+    },
+    "arquitetura_camada_de_recovery": {
+      "data": "2026-10-01",
+      "executado_por": "architect",
+      "nada_escrito": true,
+      "BLOQUEIO_0_USER_BLOCK": {
+        "achado": "USER_BLOCK e concedido a {PLATFORM_ADMIN, COMPANY_ADMIN} (PermissionCatalog.java:95, all = Set.of(PLATFORM_ADMIN, COMPANY_ADMIN) em :87). O endpoint de bloqueio global NAO e @TenantScoped (UserController.java:100-106 e :112-118, so @HasPermission(\"USER_BLOCK\"); contraste com CompanyUserController, cujos 9 endpoints sao todos @TenantScoped). E o servico nao checa papel nenhum (UserServiceImpl:198-220: le CompanyContext.getCurrentUserId() APENAS para montar a chave do rate limiter).",
+        "consequencia": "HOJE um COMPANY_ADMIN do tenant X pode bloquear GLOBALMENTE uma app_user arbitraria. Nada impede; nao ha FK composta nem checagem de tenant.",
+        "por_que_bloqueia_a_cascata": "a cascata (BR-7/BR-8: app_user.status <> ACTIVE implica nenhuma membership ACTIVE em nenhum tenant) transforma um overreach de UM tenant em indisponibilidade de TODOS os tenants onde aquela pessoa era admin. O raio de estrago muda de ordem de grandeza.",
+        "correcao": "restringir o bloqueio global a PLATFORM_ADMIN — UMA LINHA NOVA em PermissionCatalog (USER_BLOCK_GLOBAL -> adminOnly). NAO e alteracao dos catalogos existentes. O architect NAO consultou o PO porque isso nao e decisao de produto, e furo.",
+        "consequencia_para_a_ordem": "a cascata (etapa C) tem uma pre-condicao de autorizacao que nao estava no enunciado. E esta no CAMINHO CRITICO de C, mas NAO dentro de C — batch proprio com SPEC proprio."
+      },
+      "1_a_porta": {
+        "porta": "TenantAdminRecoveryPort em identity/api",
+        "verbos": "nominate(TenantAdminNominationCommand) e reinstate(TenantAdminReinstatementCommand)",
+        "rotas": "POST /internal/platform/tenants/{tenantId}/admin-nominations e POST /internal/platform/tenants/{tenantId}/admin-reinstatements",
+        "permissao": "@HasPermission(\"TENANT_ADMIN_RECOVERY\") — codigo NOVO no catalogo, concedido so a PLATFORM_ADMIN. PLATFORM_SUPPORT fica de fora (adminOnly = Set.of(PLATFORM_ADMIN) em :86).",
+        "tenant_scoped": "AUSENTE, deliberadamente",
+        "onde_mora_a_decisao": "CompanyUserServiceImpl (identity/impl), dono de company_user e company_user_role. Impl: TenantAdminRecoveryServiceImpl, transacional REQUIRED.",
+        "por_que_duas_rotas": "cada rota tem UMA pre-condicao, UMA acao de auditoria e UM motivo de recusa. Uma rota com discriminador daria a tentacao de unionar as duas pre-condicoes numa clause if, e a clause que se esquece e a que abre o estado divergente.",
+        "contencao_do_cross_tenant": "a natureza cross-tenant fica na FORMA DA ROTA, nao dentro de um metodo. O {tenantId} no PATH e a unica ocorrencia de \"tenant vem de fora do token\" em todo o codigo, e ela e legivel num grep de @PostMapping. Tres invariantes: (1) checkTenantAccess NAO e reutilizada nem relaxada; (2) @TenantScoped ausente E @HasPermission com codigo exclusivo de plataforma — PermissionInterceptor:56-61 nega codigo desconhecido com 403; (3) PLATFORM_SUPPORT fora.",
+        "nao_concede_autoridade_de_tenant": "o PLATFORM_ADMIN nao ganha membership no tenant-alvo: a membership criada e do nominee. O ator continua sem company_id naquele tenant e continua recebendo 404 uniforme em rota @TenantScoped (TenantContextInterceptor:47-56).",
+        "nao_abre_caminho_de_escrita_de_raiz": "a porta NAO chama RootGrantSeeder e NAO escreve folders nem node_grant. Produz membership ACTIVE + role link e publica TenantAdminAssigned pelo MESMO helper unico (CompanyUserServiceImpl:719-736) -> TenantAdminRootGrantListener:61 (@Transactional MANDATORY) -> ProcessedEventStore (CONSUMER acl-root-bootstrap) -> RootGrantSeederImpl.seedRoot. Consequencias: nenhum node_grant novo; o grant dormente do ex-admin SOBREVIVE e REATIVA SOZINHO quando a membership volta a ACTIVE, porque VALID_MANAGE_QUERY le cu.status e u.status ao vivo (RootAccessStateReaderImpl:44-45); idempotencia herdada por processed_event chaveado por companyUserId; RootGrantSeederImpl.requireValidCreator (:82-96) passa porque a nomination produz exatamente o predicado que ele exige — e e exatamente a razao pela qual a porta recusa nominee BLOCKED_GLOBAL.",
+        "permitido_nao_autorizado": "POST /internal/companies, POST /internal/registrations e POST /internal/company-users/invite sao as tres unicas com essa natureza hoje."
+      },
+      "2_precondicao_de_zero_admins": {
+        "a_contagem_que_NAO_pode_ser_reutilizada": "CompanyUserRoleRepository.countActiveByCompanyAndRoleCode (:104-119) e usada por checkInviteAccess (:757) e conta SO company_user.status=ACTIVE. Sem JOIN UserEntity u. Um COMPANY_ADMIN cujo app_user esta BLOCKED_GLOBAL conta como ativo — sob a definicao ratificada NAO e admin ativo. Usar essa contagem na porta criaria um tenant em que \"zero admins ativos\" e falso e a porta agiria sobre a mentira.",
+        "tres_consumidores_hoje": "RootAccessStateReaderImpl:33-62 (VALID_MANAGE_QUERY, conta PORTADORES com JOIN app_user), RootGrantSeederImpl.countActiveAdmins:98-109 (conta ADMINS com JOIN app_user), CompanyUserRoleRepository:104-119 (conta ADMINS SEM JOIN app_user). Uma quarta surge na porta. Quatro e o numero em que as duas comecam a divergir.",
+        "proposta": "constante unica ActiveAdminPredicate em commons/api/.../api/tenant/, com o JOIN app_user u ON u.id = cu.user_id. Os tres consumidores passam a CONCATENAR a mesma constante em vez de reescrever o predicado.",
+        "por_que_constante_sql_e_nao_jpql": "os tres consumidores ja usam NATIVE QUERY, logo nenhum troca de tecnologia; commons e o unico kernel compartilhado e commons/api nao tem dependencia de JPA.",
+        "anti_drift": "ActiveAdminDefinitionDriftTest (Surefire, sem container) afirma que cada consumidor contem a STRING EXATA e que nenhuma ocorrencia de COMPANY_ADMIN combinada com status aparece fora dos quatro sitios autorizados. Mesma forma de SchemaAlignmentTest e TenantResolverContractTest.",
+        "trade_off_namedo": "SQL em commons/api e um peso no kernel. A alternativa (porta ActiveAdminCounter em identity/api) e mais limpa em DDD mas QUEBRA: access-control/impl depende de identity/api e nao de identity/impl, entao o leitor e o seeder precisariam de injecao de porta — mais indirecao para um predicado que ja existe em native SQL. Escolhe a constante, com o drift-test como preco.",
+        "em_que_transacao": "REQUIRED, mesma transacao da escrita, com a contagem lida ANTES da primeira mutacao e o actor logado antes da primeira mutacao. Um count em outra transacao e uma janela.",
+        "tres_barreiras": "(1) contagem ratificada (count>=1 -> 409 RECOVERY_PRECONDITION_FAILED); (2) confirmacao dentro da mesma transacao; (3) RootGrantSeederImpl.seedRootInternal:48-52 — se a porta passar por bug e NAO criar admin, o seeder recusa e a transacao inteira reverte.",
+        "concorrencia_NOMEADA": "hoje o codigo NAO tem defesa: varredura por FOR UPDATE, PESSIMISTIC, advisory ou isolation em identity/impl e access-control/impl -> ZERO ocorrencias. AbstractRepository e CrudRepository puro, sem @Version em BaseEntity, entao o ultimo escritor vence em silencio. Candidatos: (i) SELECT FOR UPDATE na linha company do tenant-alvo; (ii) advisory lock chaveado por company_id; (iii) indice unico parcial que admite no maximo uma recovery em aberto por tenant — NAO resolve, porque duas nominations de contas diferentes para o mesmo tenant quebrado sao ambas legitimas por BR-1; (iv) SERIALIZABLE com retry. Preferencia do architect: (i) ou (ii). A ESCOLHA E DO ADR, nao dele — mas o teste que a prova e obrigatorio em qualquer uma."
+      },
+      "3_ordem_imposta_pelo_build": {
+        "a_chave": "COMO o IT semeia o tenant quebrado. PlatformAdminNominationBrokenTenantIT:608-620 escreve o estado quebrado por SQL DIRETO (insertUser com BLOCKED_GLOBAL + INSERT company_user status SUSPENDED + role link + node_grant level=4). O gate NAO invoca blockGlobal. Logo o IT da porta e VALIDO ANTES da cascata — nao e consequencia dela. Se semeasse via blockGlobal, seria circular: so passaria depois da cascata, e a ordem seria impossivel de provar.",
+        "pre_condicion_ja_provada": "PlatformAdminNominationBrokenTenantIT esta verde com 8 casos (GATE-1..GATE-5), incluindo GATE-1 afirmando validRootCarrierCount==0 e activeAdminCount==0 ANTES de qualquer nomeacao.",
+        "(a)_bandeira_desligada": "@ConditionalOnProperty(name=\"atlas.acl.recovery.port-enabled\", havingValue=\"true\") nos dois @RestController e no TenantAdminRecoveryServiceImpl. Default ausente => beans nao registrados => rota nao existe => 404 do dispatcher, nao 403, nao 500. O IT TenantAdminRecoveryPortIT tem como PRIMEIRO caso o perfil com a bandeira ausente, afirmando 404 — prova a ausencia em vez de afirma-la. LIGAR A BANDEIRA e um commit separado e revisavel.",
+        "(b)schema_alignment": "SchemaAlignmentTest:122 varre CompanyUserEntity contra as migrations. @Column(name=\"suspension_source\") sem a migration => build vermelho antes de qualquer container subir.",
+        "(c)bandeira_compartilhada": "UserServiceImpl.blockGlobal so executa a cascata se atlas.acl.recovery.port-enabled=true. E FISICAMENTE IMPOSSIVEL uma build com a cascata ativa e a porta ausente.",
+        "sequencia_de_commits": "A: coluna + CHECK + choke point + churn-scan (porta ainda ausente, 404 provado) -> B: porta de nomination (bandeira) + PermissionCatalog + audit table -> C: cascata + reinstatement -> D: sinal ROOT_ADMIN_CARRIER_ABSENT -> E: convergencia (batch separado). B vem DEPOIS de A porque reinstate le suspension_source."
+      },
+      "4_suspension_source": {
+        "coluna": "company_user.suspension_source VARCHAR(32), dominio identity, migration V20261001001__company_user_suspension_source.sql",
+        "nulo": "NOT NULL DEFAULT NONE",
+        "enum": "SuspensionSource.java em arquivo proprio: NONE (nao esta SUSPENDED; a pergunta nao se aplica) | GLOBAL_BLOCK (escrito EXCLUSIVAMENTE pela cascata, so em ACTIVE->SUSPENDED efetivo; REINSTALAVEL) | TENANT_REVIEW (futura; nao reinstalavel) | UNKNOWN (esta SUSPENDED e nao sabemos por que; nao reinstalavel)",
+        "por_que_not_null": "com coluna nulavel, NULL significa duas coisas com comportamento OPOSTO: \"nao esta suspensa\" e \"esta suspensa e nao sabemos\". Uma coluna com dois meanings opostos nao pode ser fail-closed — o leitor tem de adivinhar. Com NOT NULL, UNKNOWN e um valor explicito e suspension_source=GLOBAL_BLOCK e a UNICA condicao de reinstalacao; o resto e negacao.",
+        "check_do_banco": "chk_company_user_suspension_source_known: (status=SUSPENDED AND suspension_source<>NONE) OR (status<>SUSPENDED AND suspension_source=NONE). Duas propriedades: nenhuma suspensao sem proveniencia entra (violacao 23514 no BANCO, nao numa review), e a coluna nao pode contradizer o status. O CHECK de status existente (V20260903002:57) NAO e tocado; o novo e aditivo e nomeado.",
+        "por_que_nao_pode_editar_migration": "V20260903002 esta aplicada. Editar muda o checksum e o proximo boot de TODO ambiente aborta com checksum mismatch. Regra explicita em db-migration-flyway.md."
+      },
+      "5_choke_point": {
+        "ACHADO_CENTRAL": "a lista dos caminhos que passam por ele hoje e VAZIA. grep de SUSPENDED em codigo de producao retorna: o enum CompanyUserStatus:8, o CHECK de V20260903002:57, e o CompanyStatus de company (outro agregado). ZERO chamadas de producao escrevem SUSPENDED em company_user. Quem escreve hoje: dois ITs, por SQL crua. E o caminho mais proximo — block:615 — grava BLOCKED, nao SUSPENDED.",
+        "consequencia_do_achado": "o choke point nao tem trafego hoje. O primeiro escritor sera a cascata. Todo o seu valor e ser um TRIPWIRE, e e assim que deve ser justificado no SPEC — nao como normalizacao, que seria mentira.",
+        "por_que_nao_pode_ser_so_metodo_de_entidade": "AbstractRepository.update e entityManager.merge e — decisivamente — AbstractRepository.saveNativeQuery(String) existe como metodo publico herdado por todos os repositorios. Um WHERE status=SUSPENDED escrito por la NAO passa por callback nenhum: @PreUpdate de BaseEntity:38-41 so toca updated_at, e merge nao tem como saber quem mudou o que. Alem disso o cascade e BULK (um app_user bloqueado afeta N memberships em N tenants). merge e por entidade. Uma operacao em massa nao passa por metodo de entidade — um choke point unico em Java e INSUFICIENTE POR CONSTRUCAO.",
+        "desenho": "MembershipSuspensionRule (identity/impl), puro e sem I/O, absorve: a cascata escreve GLOBAL_BLOCK so quando a transicao e de fato ACTIVE->SUSPENDED (membership ja SUSPENDED nao e marcada nem re-marcada); quais status a cascata toca — ACTIVE->SUSPENDED, com PENDING_INVITE de fora (login ja recusado por LocalAuthenticationProvider:51 e AuthServiceImpl:105), SUSPENDED de fora (BR-5), BLOCKED e REMOVED terminais de fora. ENTRADA 1: CompanyUserEntity.suspend(SuspensionSource) grava status E suspension_source juntos, com guarda interna que recusa NONE. ENTRADA 2 (bulk canonico): GlobalBlockMembershipCascade — o UNICO UPDATE company_user SET status=SUSPENDED, suspension_source=GLOBAL_BLOCK do repo, com AND cu.status=ACTIVE no WHERE (e a codificacao SQL de \"nao re-marca\").",
+        "check_de_varredura_obrigatorio": "SuspensionSourceChokePointTest com SOURCE_ROOT = backend/**/src/main/java — NUNCA identity/impl. O precedente do erro e literal: NodeGrantWriteGuardArchitectureTest:61 tem SOURCE_ROOT local ao modulo, por isso nao viu organization nem identity. Formas detectadas: setter de entidade (setStatus com SUSPENDED), chamada do choke point (suspend — unica ocorrencia autorizada por arquivo), SQL cru nomeando a tabela (string com company_user E SUSPENDED), escape de repositorio (saveNativeQuery / UPDATE company_user). Allowlist viva: entrada com reason em branco FALHA, e entrada que nao casa mais nenhum escritor detectado TAMBEM FALHA. Fail-closed: se a raiz nao for encontrada o teste falha.",
+        "caminho_novo_que_nao_passa": "dois niveis: o check de build falha; e se for burlado (SQL cru com literal montado em partes, ou setStatus por enum built), o CHECK do BANCO recusa com 23514. Nenhum dos dois depende do outro, e e por isso que os dois existem."
+      },
+      "6_reinstalacao": {
+        "diferenca_vs_nominate": "nominate cria membership ACTIVE + role link, entrada nomineeEmail+reason, pre-condicao count=0 admins ativos E nominee<>BLOCKED_GLOBAL, evento TenantAdminNomination, auditoria ADMIN_NOMINATED. reinstate faz SUSPENDED->ACTIVE numa membership existente, entrada membershipId+reason, pre-condicao suspension_source=GLOBAL_BLOCK E app_user.status=ACTIVE lida na mesma transacao, evento TenantAdminReinstatement, auditoria ADMIN_REINSTATED.",
+        "resolvido_sem_perguntar": "se ja existir membership para o email do nominee, nominate recusa com 409 MEMBERSHIP_EXISTS e aponta para admin-reinstatements. Nomear e reinstalar nunca se sobrepoem.",
+        "por_que_reconferir_e_obrigatorio": "o estado muda entre o login do moderador e o clique: unblockGlobal -> moderador navega -> alguem bloqueia de novo -> moderador clica. Com checagem so na leitura, a reinstalacao restaura membership ACTIVE sobre conta bloqueada — o estado divergente recriado, e suspension_source limpo enquanto a causa persiste, e a coluna mente. E o defeito (c) nomeado pelo PO.",
+        "a_ordem_e_desbloquear-e-depois-reinstalar": "unblockGlobal (UserServiceImpl:224-238) restaura a CONTA APENAS — verificado: so setGlobalStatus(ACTIVE), nenhum toque em company_user. Esse comportamento JA e o correto e NAO muda.",
+        "tres_fechamentos_contra_reabertura": "(1) reinstalar conta bloqueada -> reconfere app_user.status na transacao; (2) reinstalar suspensao de causa desconhecida -> so GLOBAL_BLOCK e reinstalavel, TENANT_REVIEW e UNKNOWN recusam com 409 SUSPENSION_NOT_RESTORABLE, e a RAZAO DA RECUSA NAO e devolvida ao cliente (anti-oracle); (3) reinstalar sem zero admins -> reinstate TAMBEM exige count=0."
+      },
+      "7_sinal_distinguivel": {
+        "problema_atual": "ROOT_MANAGE_MISSING e emitido tanto por \"root so tem EVERYONE\" quanto por \"nao ha admin nenhum\". Um operador le ROOT_MANAGE_MISSING e nao sabe se precisa nomear um admin ou consertar a ACL do root.",
+        "reason_novo": "ROOT_ADMIN_CARRIER_ABSENT — o tenant nao tem administrador ativo nenhum. O reparo exige intervencao da plataforma para nomear um.",
+        "distincao_no_leitor": "validManageCount==0 AND activeAdmins==0 -> ADMIN_CARRIER_ABSENT; validManageCount==0 AND activeAdmins>0 -> noValidManage (inalterado); validManageCount>0 -> ready (inalterado). activeAdmins vem da MESMA constante ActiveAdminPredicate; o leitor ja usa native SQL e ja faz JOIN app_user (:44-45), entao sai da mesma conexao sem nova aresta de modulo.",
+        "call_sites_a_traduzir": "FolderServiceImpl:628 e DocumentServiceImpl:414",
+        "como_o_cliente_distingue": "o discriminador NAO e o status, e o PAR (status, code): 403 do PermissionInterceptor:97-105 tem corpo SEM code; 403 de UserInactiveException tem code; 503 de raiz tem code+reason. Regra do cliente: code===ROOT_REPAIR_REQUIRED -> tela de intervencao de plataforma; reason ROOT_ADMIN_CARRIER_ABSENT -> \"o tenant precisa que a plataforma nomeie um administrador\"; demais -> \"a raiz precisa de reparo autorizado\". status 403 sem code -> tela de permissao (acionavel: pedir convite). 403 com code -> tela de conta inativa.",
+        "a_mensagem_503": "o message e byte-identical desde acl-root-everyone-permissao-perdida e o Javadoc de RootRepairRequiredException:11-14 diz que o tenant quebrado e o grep de suporte dependem dela. MANTER message intacto e alterar apenas reason. Nenhuma mencao a \"nomeie um administrador\" no corpo — essa orientacao vive no reason e no texto da UI.",
+        "impacto_no_contrato_de_erro": "aditivo no JSON (o code nao muda, nenhum cliente existente quebra) mas QUEBRADICO para um switch exaustivo em reason, que cai no default. Precisa de: entrada na secao Delta Specs; extensao, nao reescrita, do pin de corpo em RootEveryoneLockoutIT:386-393; nota explicita de que clientes DEVEM ter default para reason desconhecido.",
+        "consequencia_a_registrar": "o leitor 503 e dirigido a TODO usuario do tenant, inclusive COMPANY_MEMBER. O novo reason diz, para um membro, algo que ele nao pode agir. Isso e correto — a mensagem e de tenant, e a orientacao a quem pode agir e o reason lido apenas por quem tem TENANT_ADMIN_RECOVERY. NAO criar um reason separado por perfil: transformaria o reason em editor de comportamento."
+      },
+      "8_auditoria": {
+        "por_que_nao_acl_audit_operation": "chk_acl_audit_operation_action admite 5 valores, nenhum de recovery. chk_acl_audit_operation_resource_type admite SO FOLDER, DOCUMENT — um tenant nao e nenhum dos dois. chk_acl_audit_event_subject_action amarra subject_type a event_action, e o SECURITY-STANDARD.md registra que a matriz nao pode ser esticada a toa. E um quarto, semantico: acl_audit_operation tem actor_company_user_id NOT NULL sem FK, e uma recovery e cross-tenant — a linha seria sintaticamente valida e semanticamente falsa, porque um relatorio do tenant-alvo mostraria um ator que nao pertence a ele.",
+        "tabela_nova": "tenant_admin_recovery, migration V20261001002__tenant_admin_recovery_audit.sql, em identity. Colunas: recovery_id, company_id FK RESTRICT, action CHECK IN (ADMIN_NOMINATED, ADMIN_REINSTATED, RECOVERY_REFUSED), outcome CHECK IN (SUCCESS, REFUSED), actor_company_user_id FK company_user(id), actor_user_id FK app_user(id), target_company_user_id FK NULL, reason NOT NULL CHECK btrim<>'', precondition_snapshot JSONB NOT NULL, refusal_code NULL, occurred_at, retention_until 7 anos, idempotency_key, UNIQUE (company_id, idempotency_key)",
+        "tres_detalhes_nao_acidentais": "(1) actor_company_user_id referencia company_user(id) pelo PK, NUNCA (company_id, actor_company_user_id) — uma FK composta obrigaria o ator a ser membro do tenant-alvo, o que mataria a porta; (2) precondition_snapshot guarda os FATOS observados (activeAdminCount, nomineeGlobalStatus), nao a conclusao — auditoria de uma negativa precisa guardar o numero; (3) RECOVERY_REFUSED tambem e gravado, porque uma negativa nao auditada e um oraculo de sondagem.",
+        "reason_fora_de_subject_metadata": "o CHECK proibe email, name, path, password, secret, token, payload; o reason e texto livre de operador. Vai para coluna propria, e o log carrega so ids.",
+        "anti_oracle": "para PLATFORM_ADMIN a recusa e 409 RECOVERY_PRECONDITION_FAILED; o anti-oracle protege contra sondagem por FORA, e PLATFORM_ADMIN nao e fora. Para qualquer outro ator, PermissionInterceptor responde 403 e o servico nunca e chamado. 404 nao e usado nesta rota."
+      },
+      "9_convergencia": {
+        "parte_A_a_coluna": "ADD COLUMN IF NOT EXISTS + default + CHECK NOT VALID + VALIDATE CONSTRAINT. Idempotente por construcao. Transacao unica (Flyway roda migration PostgreSQL em transacao). Gate: SchemaAlignmentTest.",
+        "parte_B_tenants_ja_apagados": "UPDATE company_user SET suspension_source=UNKNOWN WHERE status=SUSPENDED AND suspension_source=NONE.",
+        "UNKNOWN_e_nao_GLOBAL_BLOCK": "o ponto que nao pode ser negociado: como NAO EXISTE caminho de producao que escreva SUSPENDED, nenhuma linha SUSPENDED em qualquer ambiente pode ter sua causa provada. Marcar GLOBAL_BLOCK seria FABRICAR PROVENIENCIA — exatamente a classe de defeito que a coluna existe para eliminar. UNKNOWN e a afirmacao honesta, e tem consequencia de produto correta: essas memberships nao sao reinstalaveis; exigem decisao humana.",
+        "por_que_batch_separado": "a cascata e a primeira coisa que passa a CRIAR linhas SUSPENDED em runtime. Convergencia e produtor vivo na mesma transacao e uma CORRIDA: a convergencia teria de recontar atras de um escritor que ja comecou. Ordem forcada: C entra, depois E.",
+        "o_gate_que_nomeia": "TenantAdminReadinessGateIT, no formato exato do existente: dump limitado a 50, contagem exata, nomeia o tenant (slug, legal_name).",
+        "severidade_do_gate": "NAO e fail puro. Um tenant recem-criado e ainda sem admin e LEGITIMO — POST /internal/companies cria tenant sem membro por design. Um gate que falha em todo tenant novo e um gate que alguem desliga na primeira semana. Allowlist de tenants em triagem, versionada no repo, com o MESMO formato de allowlist viva do NodeGrantWriteGuardArchitectureTest: entrada com reason em branco FALHA, e entrada que nao casa mais nenhum tenant detectado TAMBEM FALHA — um tenant ja reparado tem de sair da lista ou o build fica vermelho para sempre."
+      },
+      "10_requisitos_negativos_com_artefato": [
+        "N-1 TenantAdminRecoveryPortIT: a porta nao instala admin ativo para conta BLOCKED_GLOBAL -> 409 e, por JDBC, count de company_user ACTIVE = 0, nenhum company_user_role novo, NENHUM processed_event com consumer acl-root-bootstrap",
+        "R-1/R-2 TenantAdminReinstallIT: reinstalacao com conta re-bloqueada ANTES do clique e DURANTE (dois writers com CountDownLatch, provando a recondicao NA TRANSACAO) -> ambos recusam",
+        "ActiveAdminDefinitionDriftTest: nenhuma listagem/relatorio/notificacao decide \"quem sao os admins\" lendo SO a membership. Inclui CompanyUserRoleRepository:104-119 como OFFENSOR CONHECIDO — a ausencia do JOIN app_user e a violacao, e o teste a nomeia",
+        "SuspensionProvenanceConstraintIT: tenta UPDATE para SUSPENDED sem tocar a coluna, e tenta status=ACTIVE com suspension_source=GLOBAL_BLOCK — ambos esperam SQLSTATE 23514 + nome do constraint. E a prova de que o fail-closed e do BANCO, nao da review",
+        "N-2/N-3: tenant COM admin ativo -> recusa; tenant com GRUPO ativo na raiz e ZERO admins -> recusa (N-3 e a que fecha a definicao: um gate escrito como \"0 portadores validos\" reabriria o vetor EVERYONE). RootEveryoneLockoutIT INALTERADO e a prova negativa de que um root so-EVERYONE nao e gatilho de nomeacao"
+      ],
+      "11_o_que_a_porta_nao_faz": [
+        "nao cria app_user (so company_user e company_user_role)",
+        "nao desbloqueia nem bloqueia conta alguma — a ordem e unblockGlobal -> reinstate",
+        "nao escreve folders nem node_grant",
+        "nao aceita PLATFORM_SUPPORT, nem COMPANY_ADMIN, nem nenhum ator de tenant",
+        "nao toca tenant saudavel (recusa com count>=1)",
+        "nao aceita nominee BLOCKED_GLOBAL",
+        "nao reinstala proveniencia != GLOBAL_BLOCK",
+        "nao gera nem reenvia token de convite; nao envia e-mail; nao devolve token bruto",
+        "nao faz auto-cura em runtime (convergencia e dado)",
+        "nao relaxa requireNotLastActiveAdmin (aquela e sobre REMOCAO; a porta so ADICIONA)",
+        "nao emite PII em log",
+        "nao muda a resposta do invite — invite continuar PENDING_INVITE e nao recuperar o tenant E O COMPORTAMENTO CORRETO"
+      ],
+      "lacuna_nomeada": "o que fazer com uma membership UNKNOWN ja existente no tenant que se quer reparar: nominate recusa com 409 MEMBERSHIP_EXISTS e reinstate recusa com 409 SUSPENSION_NOT_RESTORABLE. O caminho e POST /internal/company-users normal, que exige membership ACTIVE do moderador no tenant. Para um tenant quebrado, NAO HA CAMINHO dentro do produto para descartar uma membership UNKNOWN. Lacuna pre-existente, nomeada em vez de escondida.",
+      "12_risco_por_etapa": {
+        "A": "coluna + CHECK + choke point + churn-scan. A coluna existe, o CHECK existe, o metodo existe, e NENHUM caminho de producao o chama. Tudo verde e nada protegido. FALHA SILENCIOSA.",
+        "B": "pre-condicao calculada pela contagem errada -> a porta age sobre um zero admins falso. Nao silenciosa se N-3 existir; PODE passar sem ele.",
+        "C": "USER_BLOCK concede COMPANY_ADMIN: a cascata propaga um overreach de um tenant para todos. NENHUM IT FALHA — a cascata faz o que foi pedido e o estrago e cross-tenant e silencioso. FALHA SILENCIOSA.",
+        "D": "switch exaustivo em reason no cliente cai no default e nao da erro. Parcial: sem frontend, so contrato.",
+        "E": "marcar SUSPENDED pre-existente como GLOBAL_BLOCK em vez de UNKNOWN. NENHUM IT PEGA, porque em nenhum ambiente real existe linha SUSPENDED. Backfill que fabrica proveniencia e verde em todos os testes. FALHA SILENCIOSA.",
+        "F": "allowlist que nunca e podada -> build vermelho pra sempre -> alguem desliga o gate. Nao silenciosa, mas e a rota de saida mais provavel para C e E"
+      },
+      "mitigacao_dos_tres_silenciosos": "o defeito de A e de E so aparece quando ALGO escreve a linha — e hoje NADA escreve. A mitigacao nao e mais logica, e ORDEM E SEMENTE. A: SuspensionSourceChokePointTest precisa de SOURCE_ROOT = backend/**/src/main/java, e o IT precisa de um CASO DE AUTO-TESTE — uma classe de teste que faz setStatus(SUSPENDED) fora do choke point e confirma que o check a rejeita; check que nunca foi visto rejeitar e check nao testado. E: TenantAdminReinstallIT semeia uma membership SUSPENDED por SQL e afirma suspension_source=UNKNOWN depois da convergencia E que reinstate recusa nela. Sem a semente, o UPDATE nao tem linha para atualizar e um backfill errado passa.",
+      "13_fora_da_entrega": [
+        "a tela de 503 (nao existe modulo frontend no repo)",
+        "e-mail, reenvio de convite, devolucao de token bruto",
+        "job de reconciliacao em runtime / self-heal",
+        "PermissionCatalog alterar concessoes existentes — so UMA linha nova (TENANT_ADMIN_RECOVERY -> {PLATFORM_ADMIN}); a correcao de USER_BLOCK e batch proprio, no caminho critico de C mas nao dentro dele",
+        "invite deixar de ser PENDING_INVITE",
+        "o vetor root-so-com-EVERYONE (reparo diferente, bug diferente)",
+        "PLATFORM_SUPPORT como ator de recovery",
+        "descartar uma membership UNKNOWN",
+        "OpenAPI, politica de retencao alem do default, AGENTS.md, workflow-state.json, SPEC.md, ADR"
       ]
     }
   }
