@@ -51,7 +51,7 @@ public class UserController extends AbstractController {
     }
 
     @PostMapping
-    @HasPermission("USER_WRITE")
+    @HasPermission("USER_CREATE_GLOBAL")
     @Operation(summary = "Create user")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "User created"),

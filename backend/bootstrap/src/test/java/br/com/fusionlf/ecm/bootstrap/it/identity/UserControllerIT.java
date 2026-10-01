@@ -81,6 +81,16 @@ class UserControllerIT extends AbstractIT {
         return user;
     }
 
+    /**
+     * acl-global-row-scope (A-3): {@code POST /internal/users} carries {@code USER_CREATE_GLOBAL},
+     * a platform-only code, so these rows must authenticate as the platform. The default header of
+     * this class is a {@code COMPANY_ADMIN}, which is exactly the role the change refuses — and
+     * that refusal is asserted in {@code GlobalRowScopeIT}, not here, where the service is mocked.
+     */
+    private String platformAdminToken() {
+        return bearerForCompany(UUID.randomUUID(), "PLATFORM_ADMIN");
+    }
+
     @Test
     @DisplayName("POST /internal/users -> 201 created")
     void whenCreate_thenReturn201() throws Exception {
@@ -88,6 +98,7 @@ class UserControllerIT extends AbstractIT {
         doReturn(fakeDomain(id)).when(userService).create(any(User.class), any(String.class));
 
         mockMvc.perform(post("/internal/users")
+                        .header("Authorization", platformAdminToken())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(validSaveDTO())))
                 .andExpect(status().isCreated())
@@ -102,6 +113,7 @@ class UserControllerIT extends AbstractIT {
                 .when(userService).create(any(User.class), any(String.class));
 
         mockMvc.perform(post("/internal/users")
+                        .header("Authorization", platformAdminToken())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(validSaveDTO())))
                 .andExpect(status().isConflict());
@@ -114,6 +126,7 @@ class UserControllerIT extends AbstractIT {
         dto.setEmail("not-an-email");
 
         mockMvc.perform(post("/internal/users")
+                        .header("Authorization", platformAdminToken())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isBadRequest());

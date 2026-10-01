@@ -8,9 +8,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class PermissionCatalogTest {
 
-    private static final Set<String> ALL_26 = Set.of(
+    private static final Set<String> ALL_CODES = Set.of(
             "COMPANY_READ", "COMPANY_WRITE", "COMPANY_SUSPEND",
-            "USER_READ", "USER_WRITE", "USER_BLOCK", "USER_BLOCK_GLOBAL", "USER_INVITE",
+            "USER_READ", "USER_WRITE", "USER_BLOCK", "USER_BLOCK_GLOBAL",
+            // acl-global-row-scope (A-3): creating a membership-less app_user is global by nature
+            "USER_CREATE_GLOBAL", "USER_INVITE",
             "GROUP_READ", "GROUP_WRITE", "GROUP_DELETE", "GROUP_BLOCK", "GROUP_MANAGE_MEMBERS",
             "FOLDER_READ", "FOLDER_WRITE", "FOLDER_MOVE", "FOLDER_DELETE",
             "DOCUMENT_READ", "DOCUMENT_WRITE", "DOCUMENT_DELETE", "DOCUMENT_PUBLISH",
@@ -18,15 +20,16 @@ class PermissionCatalogTest {
             "TYPE_READ", "TYPE_WRITE", "TYPE_BLOCK", "TYPE_DELETE");
 
     /**
-     * Codes reserved to the platform. {@code app_user} and {@code company} are global rows,
-     * so acting on them cannot be delegated to a tenant administrator.
+     * Codes reserved to the platform. {@code app_user} and {@code company} are global rows, so
+     * acting on them cannot be delegated to a tenant administrator.
      */
-    private static final Set<String> PLATFORM_ONLY = Set.of("COMPANY_SUSPEND", "USER_BLOCK_GLOBAL");
+    private static final Set<String> PLATFORM_ONLY =
+            Set.of("COMPANY_SUSPEND", "USER_BLOCK_GLOBAL", "USER_CREATE_GLOBAL");
 
     @Test
-    void whenCatalog_thenAll26CodesPresent() {
+    void whenCatalog_thenEveryCodePresent() {
         PermissionCatalog catalog = new PermissionCatalog("A");
-        assertThat(catalog.allCodes()).containsExactlyInAnyOrderElementsOf(ALL_26);
+        assertThat(catalog.allCodes()).containsExactlyInAnyOrderElementsOf(ALL_CODES);
     }
 
     @Test

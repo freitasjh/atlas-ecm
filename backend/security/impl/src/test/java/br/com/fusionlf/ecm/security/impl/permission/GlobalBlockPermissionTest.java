@@ -26,6 +26,7 @@ class GlobalBlockPermissionTest {
 
     private static final String USER_BLOCK = "USER_BLOCK";
     private static final String USER_BLOCK_GLOBAL = "USER_BLOCK_GLOBAL";
+    private static final String USER_CREATE_GLOBAL = "USER_CREATE_GLOBAL";
 
     @Test
     @DisplayName("USER_BLOCK_GLOBAL is a known code, otherwise PermissionInterceptor denies fail-closed")
@@ -114,13 +115,16 @@ class GlobalBlockPermissionTest {
         // PLATFORM_ADMIN keeps every code of the catalog, the new one included
         assertThat(catalog.allCodes()).allMatch(code -> catalog.grantsRole(code, "PLATFORM_ADMIN"));
 
-        // COMPANY_ADMIN lacks exactly the two platform-only codes and nothing else.
+        // COMPANY_ADMIN lacks exactly the platform-only codes and nothing else.
         // Computed over the whole catalog: codesFor() only returns what the role HAS.
+        // USER_CREATE_GLOBAL joined the set with acl-global-row-scope (A-3): creating a
+        // membership-less app_user is a global operation by nature, the same reasoning as
+        // USER_BLOCK_GLOBAL, and the tenant-scoped creation paths are untouched.
         assertThat(catalog.allCodes().stream()
                 .filter(code -> !catalog.grantsRole(code, "COMPANY_ADMIN"))
                 .toList())
                 .as("COMPANY_ADMIN must lack only the platform-only codes")
-                .containsExactlyInAnyOrder("COMPANY_SUSPEND", USER_BLOCK_GLOBAL);
+                .containsExactlyInAnyOrder("COMPANY_SUSPEND", USER_BLOCK_GLOBAL, USER_CREATE_GLOBAL);
 
         // read codes for members and support are untouched
         assertThat(catalog.codesFor("COMPANY_MEMBER")).containsExactlyInAnyOrder(
@@ -134,9 +138,11 @@ class GlobalBlockPermissionTest {
     void whenAddingGlobalBlockCode_thenCatalogGrewByOne() {
         PermissionCatalog catalog = new PermissionCatalog("A");
 
-        assertThat(catalog.allCodes()).hasSize(26).contains(USER_BLOCK_GLOBAL);
+        // 26 after USER_BLOCK_GLOBAL, 27 after USER_CREATE_GLOBAL (A-3).
+        assertThat(catalog.allCodes()).hasSize(27).contains(USER_BLOCK_GLOBAL, USER_CREATE_GLOBAL);
         assertThat(Set.copyOf(catalog.allCodes())).containsAll(Set.of(
                 "COMPANY_READ", "COMPANY_WRITE", "COMPANY_SUSPEND",
-                "USER_READ", "USER_WRITE", USER_BLOCK, USER_BLOCK_GLOBAL, "USER_INVITE"));
+                "USER_READ", "USER_WRITE", USER_BLOCK, USER_BLOCK_GLOBAL, USER_CREATE_GLOBAL,
+                "USER_INVITE"));
     }
 }

@@ -109,7 +109,13 @@ class UserServiceImplTest {
     @Test
     void whenFindById_thenReturnSuccess() {
         UUID id = UUID.randomUUID();
+        UUID tenant = UUID.randomUUID();
+        // acl-global-row-scope (A-2): reading a GLOBAL row now needs a caller whose scope says
+        // so. A test with no context at all is the fail-closed case, and it has its own row in
+        // UserGlobalRowReadBoundaryTest; this one is the ordinary tenant-admin read.
+        CompanyContext.set(tenant, UUID.randomUUID(), List.of("COMPANY_ADMIN"));
         doReturn(Optional.of(fakeEntity(id))).when(repository).findById(id);
+        doReturn(true).when(companyUserRepository).existsByCompanyIdAndUserId(tenant, id);
 
         User result = service.findById(id);
 

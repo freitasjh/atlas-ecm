@@ -6,7 +6,6 @@ import br.com.fusionlf.ecm.commons.api.exceptions.ObjectNotFoundException;
 import br.com.fusionlf.ecm.company.api.domain.Company;
 import br.com.fusionlf.ecm.company.api.domain.CompanyFilter;
 import br.com.fusionlf.ecm.company.api.domain.CompanyStatus;
-import br.com.fusionlf.ecm.company.api.exception.CompanyAccessDeniedException;
 import br.com.fusionlf.ecm.company.api.exception.CompanyAlreadyExistsException;
 import br.com.fusionlf.ecm.company.api.exception.CompanyImmutableFieldException;
 import br.com.fusionlf.ecm.company.api.service.TenantRootProvisioner;
@@ -68,9 +67,23 @@ class CompanyServiceImplTest {
     @InjectMocks
     private CompanyServiceImpl service;
 
+    /**
+     * acl-global-row-scope (I-3): the service now answers a GLOBAL row only to a caller whose
+     * scope says so, so a test that exercises a happy path has to say who the caller is. The
+     * default here is the platform, which is the operator of a global row; the tests that are
+     * ABOUT the scope set their own tenant and assert the refusal.
+     */
+    private static final UUID PLATFORM_SCOPE = UUID.fromString("a6000000-0000-4000-8000-000000000001");
+
     @BeforeEach
     void setUp() {
         CompanyContext.clear();
+        CompanyContext.set(null, UUID.randomUUID(), List.of("PLATFORM_ADMIN"));
+    }
+
+    /** A tenant administrator whose own tenant is `tenantId`. */
+    private void callerIsAdminOf(UUID tenantId) {
+        CompanyContext.set(tenantId, UUID.randomUUID(), List.of("COMPANY_ADMIN"));
     }
 
     @AfterEach
@@ -237,13 +250,16 @@ class CompanyServiceImplTest {
     }
 
     @Test
-    void whenFindById_thenThrowAccessDenied_crossTenant() {
+    void whenFindById_thenRefusedOutOfScope_crossTenant() {
         UUID current = UUID.randomUUID();
         UUID other = UUID.randomUUID();
-        CompanyContext.setCurrentCompanyId(current);
+        callerIsAdminOf(current);
 
         assertThatThrownBy(() -> service.findById(other))
-                .isInstanceOf(CompanyAccessDeniedException.class);
+                .as("the refusal is the ABSENT answer, not 403: a 403 next to a 404 is an oracle")
+                .isInstanceOf(ObjectNotFoundException.class)
+                .hasMessageNotContaining(other.toString());
+        verify(repository, never()).findById(eq(other));
     }
 
     @Test
@@ -505,13 +521,14 @@ class CompanyServiceImplTest {
     }
 
     @Test
-    void whenFindById_asTenant_thenThrowAccessDenied_crossTenant() {
+    void whenFindById_asTenant_thenRefusedOutOfScope_crossTenant() {
         UUID ownCompany = UUID.randomUUID();
         UUID target = UUID.randomUUID();
-        CompanyContext.set(ownCompany, UUID.randomUUID(), List.of("COMPANY_ADMIN"));
+        callerIsAdminOf(ownCompany);
 
         assertThatThrownBy(() -> service.findById(target))
-                .isInstanceOf(CompanyAccessDeniedException.class);
+                .isInstanceOf(ObjectNotFoundException.class)
+                .hasMessageNotContaining(target.toString());
         verify(repository, never()).findById(any());
     }
 
@@ -540,15 +557,16 @@ class CompanyServiceImplTest {
     }
 
     @Test
-    void whenUpdate_asTenant_thenThrowAccessDenied_crossTenant() {
+    void whenUpdate_asTenant_thenRefusedOutOfScope_crossTenant() {
         UUID ownCompany = UUID.randomUUID();
         UUID target = UUID.randomUUID();
-        CompanyContext.set(ownCompany, UUID.randomUUID(), List.of("COMPANY_ADMIN"));
+        callerIsAdminOf(ownCompany);
         Company input = CompanyFake.fake();
         input.setId(target);
 
         assertThatThrownBy(() -> service.update(input))
-                .isInstanceOf(CompanyAccessDeniedException.class);
+                .isInstanceOf(ObjectNotFoundException.class)
+                .hasMessageNotContaining(target.toString());
         verify(repository, never()).findById(any());
     }
 
@@ -572,13 +590,14 @@ class CompanyServiceImplTest {
     }
 
     @Test
-    void whenPatchStatus_asTenant_thenThrowAccessDenied_crossTenant() {
+    void whenPatchStatus_asTenant_thenRefusedOutOfScope_crossTenant() {
         UUID ownCompany = UUID.randomUUID();
         UUID target = UUID.randomUUID();
-        CompanyContext.set(ownCompany, UUID.randomUUID(), List.of("COMPANY_ADMIN"));
+        callerIsAdminOf(ownCompany);
 
         assertThatThrownBy(() -> service.patchStatus(target, CompanyStatus.SUSPENDED, "reason"))
-                .isInstanceOf(CompanyAccessDeniedException.class);
+                .isInstanceOf(ObjectNotFoundException.class)
+                .hasMessageNotContaining(target.toString());
         verify(repository, never()).findById(any());
     }
 

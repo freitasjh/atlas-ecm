@@ -1,0 +1,135 @@
+==============================================================
+ acl-global-row-scope :: red
+ started 2026-10-01T15:39:28-03:00 :: backend :8081 :: postgres :5434/atlas_scope
+==============================================================
+
+--- [0] health ---
+GET /actuator/health -> HTTP 200
+
+--- [1] two DISJOINT tenants seeded in the real DB ---
+  (the schema is not empty: 8 app_user rows total, of which
+   2 come from the
+   seed migration; only the a3-% rows are this fixture)
+tenant X (attacker) company=a3000000-0000-4000-8000-000000000001  user=a3000000-0000-4000-8000-000000000011  membership=a3000000-0000-4000-8000-000000000021
+tenant Y (victim)   company=a3000000-0000-4000-8000-000000000002  user=a3000000-0000-4000-8000-000000000012  membership=a3000000-0000-4000-8000-000000000022
+colleague of X      user=a3000000-0000-4000-8000-000000000013 membership=a3000000-0000-4000-8000-000000000023
+multi-tenant person user=a3000000-0000-4000-8000-000000000014 memberships=a3000000-0000-4000-8000-000000000024 (X) + a3000000-0000-4000-8000-000000000025 (Y)
+no-membership person user=a3000000-0000-4000-8000-000000000015
+platform operator  user=a3000000-0000-4000-8000-000000000016 membership=a3000000-0000-4000-8000-000000000027 (PLATFORM_ADMIN, its own row)
+COMPANY_ADMIN(X) token: roles=['COMPANY_ADMIN'] company_id=a3000000-0000-4000-8000-000000000001 sub=a3000000-0000-4000-8000-000000000011
+COMPANY_ADMIN(Y) token: roles=['COMPANY_ADMIN'] company_id=a3000000-0000-4000-8000-000000000002 sub=a3000000-0000-4000-8000-000000000012
+PLATFORM_ADMIN    token: roles=['PLATFORM_ADMIN'] company_id=a3000000-0000-4000-8000-000000000001 sub=a3000000-0000-4000-8000-000000000016
+
+--- [2] ownership proof, read from the DB ---
+  victim  a3000000-0000-4000-8000-000000000012 memberships in tenant X: 0
+  victim  a3000000-0000-4000-8000-000000000012 memberships total:       1
+  multi   a3000000-0000-4000-8000-000000000014 memberships:         a3000000-0000-4000-8000-000000000001,a3000000-0000-4000-8000-000000000002
+  orphan  a3000000-0000-4000-8000-000000000015 memberships:       0
+  victim  app_user name in DB:        Victim Y Secret Name  email=a3-victimy@example.invalid
+
+--- [3] A-2 BREACH: COMPANY_ADMIN of tenant X READS the app_user of tenant Y ---
+  COMPANY_ADMIN(X) GET /internal/users/{victim-Y} -> HTTP 200
+  DTO leaked: id='a3000000-0000-4000-8000-000000000012' | name='Victim Y Secret Name' | email='a3-victimy@example.invalid' | username='a3_victimy' | globalStatus='ACTIVE' | createdAt='2026-10-01T15:39:28.550046'
+  >>> LEAK: the DTO of a user with NO membership in X was served (PII: name, email, username, status)
+
+--- [3b] A-2: the same DTO for a user with NO membership in ANY tenant (the orphan) ---
+  COMPANY_ADMIN(X) GET /internal/users/{orphan}     -> HTTP 200
+  DTO leaked: id='a3000000-0000-4000-8000-000000000015' | name='No Membership Person' | email='a3-orphan@example.invalid' | username='a3_orphan' | globalStatus='ACTIVE' | createdAt='2026-10-01T15:39:28.550046'
+
+--- [4] A-2 BREACH: the filter pages the WHOLE global table ---
+  COMPANY_ADMIN(X) GET /internal/users/filter -> HTTP 200
+  page totalElements = 8
+  rows served        = 8
+  expected for X     = 4 (distinct members of X)
+  emails served: a3-adminx@example.invalid,a3-colx@example.invalid,a3-multi@example.invalid,a3-orphan@example.invalid,a3-platform@example.invalid,a3-victimy@example.invalid,admin@atlas-demo.local,admin@atlas.local
+  app_user rows in the DATABASE that are not members of tenant X:
+      a3-orphan@example.invalid
+      a3-victimy@example.invalid
+      admin@atlas-demo.local
+      admin@atlas.local
+  of those, served in the page: 0   <<< the verdict; 0 means the leak is closed
+
+--- [5] A-3 BREACH: COMPANY_ADMIN of tenant X CREATES a membership-less global app_user ---
+  COMPANY_ADMIN(X) POST /internal/users     -> HTTP 201
+  response: {"createdAt":"2026-10-01T15:39:29.973248062","email":"a3-created-by-x@example.invalid","globalStatus":"ACTIVE","id":"1f8dff29-4fae-4cc1-9f3b-466c37072ee1","name":"Created By Tenant X","username":null}
+  DB app_user rows with that email: 1
+  DB company_user rows for that app_user: 0
+  >>> LEAK: a global row with ZERO membership was created by a tenant actor
+
+--- [5b] A-3 CONTROL: the platform must keep creating global rows ---
+  PLATFORM_ADMIN  POST /internal/users     -> HTTP 201
+  DB app_user rows with that email: 1
+
+--- [5c] A-3 NEIGHBOUR: the tenant-scoped creation path must keep working for a COMPANY_ADMIN ---
+  COMPANY_ADMIN(X) POST /internal/company-users -> HTTP 201
+  response: {"companyId":"a3000000-0000-4000-8000-000000000001","createdAt":"2026-10-01T15:39:30.415402588","email":"a3-tenant-scoped@example.invalid","id":"b49025e2-d8c7-4c8c-9022-26a006851aca","mustChangePassword":true,"name":"Tenant Scoped Person","status":"ACTIVE","userId":"3853f3f8-b90f-4332-8689-657e60b0be76"}
+  DB app_user rows: 1  company_user rows: 1
+
+--- [6] grafia 3 (checkIdor): COMPANY_ADMIN of X probes the company row of Y ---
+  COMPANY_ADMIN(X) GET /internal/companies/{Y}            -> HTTP 403
+  COMPANY_ADMIN(X) GET /internal/companies/{nonexistent} -> HTTP 403
+  companies/{Y} -> {"message":"Access denied to company: a3000000-0000-4000-8000-000000000002","status":403}
+  companies/{absent} -> {"message":"Access denied to company: 00000000-0000-4000-8000-0000000000ff","status":403}
+  companies/{Y} id-normalized -> {"message":"Access denied to company: <PROBED_ID>","status":403}
+  companies/{absent} id-normalized -> {"message":"Access denied to company: <PROBED_ID>","status":403}
+  VERDICT: indistinguishable -> this pair is NOT an oracle
+  NOTE: a body echoes the probed id (ADR-015 violation of the anti-oracle)
+  >>> the scope refusal answers 403, not the 404 anti-oracle the project asks for
+
+--- [6b] grafia 3 by slug (same checkIdor, a DIFFERENT entry point and a DIFFERENT absent path) ---
+  COMPANY_ADMIN(X) GET /internal/companies/by-slug/{Y}      -> HTTP 403
+  COMPANY_ADMIN(X) GET /internal/companies/by-slug/{absent}  -> HTTP 404
+  by-slug/{Y} -> {"message":"Access denied to company: a3000000-0000-4000-8000-000000000002","status":403}
+  by-slug/{absent} -> {"message":"Company not found by slug: no-such-slug-a3","status":404}
+  by-slug/{Y} id-normalized -> {"message":"Access denied to company: <PROBED_ID>","status":403}
+  by-slug/{absent} id-normalized -> {"message":"Company not found by slug: <PROBED_ID>","status":404}
+  VERDICT: DIFFERENT -> this pair IS an oracle
+  NOTE: a body echoes the probed id (ADR-015 violation of the anti-oracle)
+
+--- [7] CONTROLS: the legitimate reads must keep working (200) ---
+  COMPANY_ADMIN(X) GET /internal/users/{colleague-X}  -> HTTP 200   (must stay 200)
+  COMPANY_ADMIN(Y) GET /internal/users/{victim-Y}     -> HTTP 200   (own tenant, must stay 200)
+  COMPANY_ADMIN(X) GET /internal/users/{multi}        -> HTTP 200   (member of X, must stay 200)
+  PLATFORM_ADMIN  GET /internal/users/{orphan}        -> HTTP 200   (global row, must stay 200)
+  PLATFORM_ADMIN  GET /internal/users/{victim-Y}      -> HTTP 200   (global reach, must stay 200)
+  COMPANY_ADMIN(X) GET /internal/companies/{X}        -> HTTP 200   (own tenant, must stay 200)
+  PLATFORM_ADMIN  GET /internal/companies/{Y}         -> HTTP 200   (global reach, must stay 200)
+
+--- [8] ANTI-ORACLE by byte comparison: 'out of scope' must equal 'does not exist' ---
+  users/{victim-Y}    -> HTTP 200
+  users/{nonexistent} -> HTTP 404
+  users/{victim-Y} -> {"createdAt":"2026-10-01T15:39:28.550046","email":"a3-victimy@example.invalid","globalStatus":"ACTIVE","id":"a3000000-0000-4000-8000-000000000012","name":"Victim Y Secret Name","username":"a3_victimy"}
+  users/{absent} -> {"message":"User not found: a3000000-0000-4000-8000-0000000000ff","status":404}
+  users/{victim-Y} id-normalized -> {"createdAt":"2026-10-01T15:39:28.550046","email":"a3-victimy@example.invalid","globalStatus":"ACTIVE","id":"<PROBED_ID>","name":"Victim Y Secret Name","username":"a3_victimy"}
+  users/{absent} id-normalized -> {"message":"User not found: <PROBED_ID>","status":404}
+  VERDICT: DIFFERENT -> this pair IS an oracle
+  NOTE: a body echoes the probed id (ADR-015 violation of the anti-oracle)
+  companies/{Y}       -> HTTP 403
+  companies/{absent}  -> HTTP 403
+  companies/{Y} -> {"message":"Access denied to company: a3000000-0000-4000-8000-000000000002","status":403}
+  companies/{absent} -> {"message":"Access denied to company: a3000000-0000-4000-8000-0000000000ff","status":403}
+  companies/{Y} id-normalized -> {"message":"Access denied to company: <PROBED_ID>","status":403}
+  companies/{absent} id-normalized -> {"message":"Access denied to company: <PROBED_ID>","status":403}
+  VERDICT: indistinguishable -> this pair is NOT an oracle
+  NOTE: a body echoes the probed id (ADR-015 violation of the anti-oracle)
+
+--- [8b] the update pair closed by ef057b2 must STAY indistinguishable ---
+  PUT users/{victim-Y}    -> HTTP 404  body={"message":"User not found","status":404}
+  PUT users/{nonexistent} -> HTTP 404  body={"message":"User not found","status":404}
+  PUT users/{victim-Y} -> {"message":"User not found","status":404}
+  PUT users/{absent} -> {"message":"User not found","status":404}
+  PUT users/{victim-Y} id-normalized -> {"message":"User not found","status":404}
+  PUT users/{absent} id-normalized -> {"message":"User not found","status":404}
+  VERDICT: indistinguishable -> this pair is NOT an oracle
+
+--- [9] a refused operation writes nothing ---
+  victim name before: Victim Y Secret Name   updated_at: 2026-10-01 18:39:28.550046+00
+  victim name after : Victim Y Secret Name   updated_at: 2026-10-01 18:39:28.550046+00
+  company Y trade_name after the refused read: Scope Y
+
+--- [10] database verdict ---
+  app_user rows whose name was hijacked: 0
+  app_user total: 11 (2 of them from the seed migration)
+  membership-less app_user rows: 2
+
+=== finished 2026-10-01T15:39:31-03:00 :: red ===

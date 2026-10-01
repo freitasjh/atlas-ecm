@@ -99,6 +99,15 @@ public class PermissionCatalog {
         // another tenant. USER_BLOCK above keeps its grant for the tenant-scoped
         // company-users block/unblock pair.
         catalog.put("USER_BLOCK_GLOBAL", adminOnly);
+        // Creating an app_user is the same operation by nature: the row it writes belongs to NO
+        // tenant, so a COMPANY_ADMIN of X used to mint global rows that X can neither see (the
+        // read filter is scoped) nor manage (the membership endpoints need a membership) — an
+        // orphan with PII, measured at HTTP 201 with zero company_user rows. The tenant-scoped
+        // way to add a person is `POST /internal/company-users` and `/invite`, both of which
+        // stay with `all`. USER_WRITE above keeps its grant, because the tenant-scoped rename
+        // (`PUT /internal/company-users/{id}`) and the in-tenant `username` write
+        // (`PUT /internal/users/{id}`) genuinely belong to a tenant administrator.
+        catalog.put("USER_CREATE_GLOBAL", adminOnly);
         catalog.put("USER_INVITE", all);
         catalog.put("GROUP_READ", read);
         catalog.put("GROUP_WRITE", all);

@@ -1,0 +1,79 @@
+# H3 :: acl-global-row-scope :: GREEN (browser real, backend real :8081, PostgreSQL real :5434)
+
+new_page  http://127.0.0.1:8081/actuator/health   -> snapshot {"groups":["liveness","readiness"],"status":"UP"}
+reload    (clears the network log, so the list below is ONE run)
+evaluate_script  fetch same-origin, tokens minted by POST /internal/auth/login
+
+Tokens used (decoded from the JWT the PRODUCT issued):
+  tenantAdminX : roles=["COMPANY_ADMIN"]          company_id=a3000000-…-0001  sub=a3000000-…-0011
+  platform     : roles=["PLATFORM_ADMIN"]         company_id=a3000000-…-0001  sub=a3000000-…-0016
+  ^ the platform operator has its OWN user and its OWN membership on purpose. A platform
+    token on the attacker's membership would hand the probe global reach and make the
+    anti-oracle pair come out "identical" for the wrong reason (the trap this cycle already
+    paid for once, in acl-user-update-cross-tenant).
+
+## Verdicts (evaluate_script)
+A-2 cross-tenant read (must be 404)       : 404
+A-2 orphan read (must be 404)              : 404
+CONTROL in-tenant read (must be 200)       : 200
+CONTROL platform read (must be 200)        : 200
+A-2 filter total (= distinct members of X) : 6
+A-2 filter foreign rows served             : 0
+CONTROL platform filter total (global)     : 12
+A-3 tenant create global user (403)        : 403
+CONTROL platform create global user (201)  : 201
+CONTROL tenant-scoped create (201)         : 201
+company cross-tenant read (404)            : 404
+CONTROL company own (200)                  : 200
+CONTROL company platform (200)             : 200
+anti-oracle users  out-of-scope == absent  : true   body {"message":"User not found","status":404}
+anti-oracle company out-of-scope == absent : true   body {"message":"Company not found","status":404}
+
+## list_network_requests (fetch + document), after the reload
+reqid=42 GET  /actuator/health                                   200
+reqid=44 POST /internal/auth/login                               200
+reqid=45 POST /internal/auth/login                               200
+reqid=46 GET  /internal/users/…-0012   (victim of Y,  X's token) 404  <- A-2 closed
+reqid=47 GET  /internal/users/…-0015   (orphan,       X's token) 404  <- A-2 closed
+reqid=48 GET  /internal/users/…-0013   (colleague of X)         200  <- control
+reqid=49 GET  /internal/users/…-0012   (victim of Y, PLATFORM)  200  <- control, global reach
+reqid=50 GET  /internal/users/filter?size=100  (X's token)       200  total 6, 0 foreign
+reqid=51 GET  /internal/users/filter?size=100  (PLATFORM)        200  total 12, global
+reqid=52 POST /internal/users             (X's token)            403  <- A-3 closed
+reqid=53 POST /internal/users             (PLATFORM)            409  (e-mail reused by the previous run)
+reqid=54 POST /internal/company-users     (X's token)            409  (e-mail reused by the previous run)
+reqid=55 GET  /internal/companies/…-0002  (Y, X's token)         404  <- grafia 3 closed
+reqid=56 GET  /internal/companies/…-0001  (X, X's token)         200  <- control
+reqid=57 GET  /internal/companies/…-0002  (Y, PLATFORM)         200  <- control, global reach
+reqid=58 GET  /internal/users/…-0012      (anti-oracle arm A)    404
+reqid=59 GET  /internal/users/…-0ff       (anti-oracle arm B)    404   byte-identical
+reqid=60 GET  /internal/companies/…-0002  (anti-oracle arm A)    404
+reqid=61 GET  /internal/companies/…-0ff   (anti-oracle arm B)    404   byte-identical
+reqid=62 POST /internal/auth/login                               200
+reqid=63 POST /internal/auth/login                               200
+reqid=64 POST /internal/users             (PLATFORM, unique e-mail) 201  <- control
+reqid=65 POST /internal/company-users     (X's token, unique e-mail) 201  <- control
+reqid=66 POST /internal/users             (X's token, unique e-mail) 403  <- A-3, again
+
+Total: 24 requests. 15x 2xx, 9x 4xx. EVERY 4xx is either the answer under test (403 of A-3,
+404 of the anti-oracle) or a duplicate e-mail from a previous run of this same script (409).
+No 5xx. No /api/api/. No request outside /internal/ and /actuator/.
+
+## list_console_messages
+6 entries, ALL of them the browser's own network log for the responses above:
+  401 x1  (the automatic GET /favicon.ico the browser fires on its own)
+  404 x7  (the correct answer of the anti-oracle probes)
+  403 x2  (the correct answer of A-3)
+  409 x2  (duplicate e-mail from a previous run of this script)
+ZERO JavaScript of the application, ZERO warning, ZERO uncaught exception.
+
+## take_screenshot
+harness/h3-evidence.png
+
+## Tela de frontend: NAO EXISTE para estes endpoints — e declaro, nao finjo
+GET/POST /internal/users* e /internal/companies* sao a API interna de administracao
+(identity/web/internal, company/web/internal). O frontend do projeto nao tem rota de leitura de
+usuario global (so /internal/users/me, em frontend/src/modules/users/service/userService.ts) e a
+tela de empresa usa /internal/companies/filter. A evidencia de H3 e portanto API: Network +
+Console + leitura direta do banco (harness/repro-green-http-VERIFIED.log) + screenshot. Nao medi
+tela porque nao ha tela para medir.

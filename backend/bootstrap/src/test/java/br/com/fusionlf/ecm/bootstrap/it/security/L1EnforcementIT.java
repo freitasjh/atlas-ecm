@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.api.TestInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -35,6 +36,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class L1EnforcementIT extends AbstractIT {
 
     @RestController
@@ -81,6 +83,8 @@ class L1EnforcementIT extends AbstractIT {
                 new Case("USER_BLOCK", "POST", "/internal/company-users/" + id + "/block", member),
                 // global block acts on app_user, a row with no tenant: a COMPANY_ADMIN lacks it
                 new Case("USER_BLOCK_GLOBAL", "POST", "/internal/users/" + id + "/block-global", "COMPANY_ADMIN"),
+                // creating a membership-less app_user is global by nature too (A-3)
+                new Case("USER_CREATE_GLOBAL", "POST", "/internal/users", "COMPANY_ADMIN"),
                 new Case("USER_INVITE", "POST", "/internal/company-users/invite", member),
                 new Case("GROUP_READ", "GET", "/internal/groups/" + id, guest),
                 new Case("GROUP_WRITE", "POST", "/internal/groups", member),
@@ -250,16 +254,42 @@ class L1EnforcementIT extends AbstractIT {
     // acting outside the scope of the resource -> refused", because a code says nothing about
     // WHICH rows the holder may touch. `app_user` and `company` are GLOBAL rows (no tenant_id;
     // tenancy lives in `company_user`), so this is exactly where a grant silently overreaches:
-    // COMPANY_ADMIN holds USER_WRITE and USER_READ, therefore the matrix had no way to accuse
-    // three cross-tenant holes that all survived it (A-1/A-2/A-3, bugs acl-block-global-tenant-boundary
-    // and acl-user-update-cross-tenant).
+    // COMPANY_ADMIN holds USER_READ/USER_WRITE, therefore the matrix had no way to accuse
+    // three cross-tenant holes that all survived it (A-1/A-2/A-3, bugs
+    // acl-block-global-tenant-boundary, acl-user-update-cross-tenant and acl-global-row-scope).
     //
-    // A row here means: the role HOLDS the code, so the refusal MUST come from resource scope.
-    // Only closed endpoints may appear — a row for an open hole would fail the suite, and the
-    // open holes are declared in KNOWN_OPEN_GLOBAL_ROW_HOLES instead of being hidden here.
+    // There are exactly two ways to close a global-row endpoint, and they are different axes:
+    //
+    //   CATALOG  — the code is narrowed to the platform, which denies the whole OPERATION. Right
+    //              only when the operation is global by nature (a global block, creating a
+    //              membership-less global row).
+    //   ROW      — `GlobalRowScope` (commons/impl) decides the ROW, with one refusal shape for
+    //              "out of scope" and "absent", fail-closed on an unresolved tenant.
+    //
+    // Anything else is an open hole, and an open hole is declared below. This table is the
+    // machine-checked statement of "which of the two closes this endpoint", so a new endpoint
+    // cannot be added without choosing: the sweep below fails on any pattern of these three
+    // controllers that is not classified.
     // =====================================================================================
 
-    record ScopeCase(String code, String method, String endpoint, String roleThatHoldsTheCode) {
+    /** How an endpoint of a global-row context is closed. */
+    enum Guard {
+        /** {@code GlobalRowScope} refuses out-of-scope reads/writes with the "absent" answer. */
+        REFUSED_404,
+        /** A list: the query is narrowed to the caller's tenant, and the platform keeps the global one. */
+        SCOPED_200,
+        /** The catalog code is platform-only, so the operation never runs for a tenant role. */
+        CATALOG_403,
+        /** The endpoint reads the CALLER's own row out of the context; it takes no target id. */
+        OWN_ROW,
+        /** Declared open below. */
+        OPEN
+    }
+
+    private record ScopeCase(String code, String method, String pattern, Guard guard) {
+        String endpoint() {
+            return method + " " + pattern;
+        }
     }
 
     private static final UUID SCOPE_TENANT_X = UUID.fromString("a3000000-0000-4000-8000-000000000001");
@@ -268,23 +298,126 @@ class L1EnforcementIT extends AbstractIT {
     private static final UUID SCOPE_ADMIN_X_MEMBERSHIP = UUID.fromString("a3000000-0000-4000-8000-000000000021");
     private static final UUID SCOPE_VICTIM_Y_USER = UUID.fromString("a3000000-0000-4000-8000-000000000012");
     private static final UUID SCOPE_VICTIM_Y_MEMBERSHIP = UUID.fromString("a3000000-0000-4000-8000-000000000022");
+    private static final UUID SCOPE_COLLEAGUE_X_USER = UUID.fromString("a3000000-0000-4000-8000-000000000013");
+    private static final UUID SCOPE_COLLEAGUE_X_MEMBERSHIP = UUID.fromString("a3000000-0000-4000-8000-000000000023");
+    private static final UUID SCOPE_MISSING = UUID.fromString("a3000000-0000-4000-8000-0000000000ff");
 
     /**
-     * Global-row endpoints still reachable by a tenant actor outside its tenant. Declared, not
-     * fixed: A-2 (cross-tenant read of {@code app_user}, PII) and A-3 (creation of a membership-less
-     * global {@code app_user}). Kept as an executable list so that closing one of them breaks this
-     * test and forces the declaration to shrink, instead of the hole silently outliving its note.
+     * Every endpoint of {@code UserController}, {@code MeController} and
+     * {@code CompanyController}, with the mechanism that closes it. The sweep
+     * {@link #whenEveryGlobalRowEndpointIsClassified_thenNoUndeclaredOne} fails if a pattern is
+     * missing from this table, so "a new endpoint has to choose" is enforced by the build and not
+     * by a reviewer's memory. The behavioural proof of each row lives in {@code GlobalRowScopeIT},
+     * {@code GlobalUserUpdateTenantBoundaryIT} and {@code GlobalBlockTenantBoundaryIT}, against a
+     * real filter chain and a real database.
      */
-    static final Set<String> KNOWN_OPEN_GLOBAL_ROW_HOLES = Set.of(
-            "GET /internal/users/{id}",
-            "GET /internal/users/filter",
-            "POST /internal/users");
-
     static final List<ScopeCase> GLOBAL_SCOPE_CASES = List.of(
-            new ScopeCase("USER_WRITE", "PUT", "PUT /internal/users/{id}", "COMPANY_ADMIN"));
+            new ScopeCase("USER_CREATE_GLOBAL", "POST", "/internal/users", Guard.CATALOG_403),
+            new ScopeCase("USER_READ", "GET", "/internal/users/{id}", Guard.REFUSED_404),
+            new ScopeCase("USER_WRITE", "PUT", "/internal/users/{id}", Guard.REFUSED_404),
+            new ScopeCase("USER_READ", "GET", "/internal/users/filter", Guard.SCOPED_200),
+            new ScopeCase("USER_READ", "GET", "/internal/users/me", Guard.OWN_ROW),
+            new ScopeCase("USER_BLOCK_GLOBAL", "POST", "/internal/users/{id}/block-global", Guard.CATALOG_403),
+            new ScopeCase("USER_BLOCK_GLOBAL", "POST", "/internal/users/{id}/unblock-global", Guard.CATALOG_403),
+            new ScopeCase("COMPANY_WRITE", "POST", "/internal/companies", Guard.OPEN),
+            new ScopeCase("COMPANY_READ", "GET", "/internal/companies/{id}", Guard.REFUSED_404),
+            new ScopeCase("COMPANY_READ", "GET", "/internal/companies/by-slug/{slug}", Guard.OPEN),
+            new ScopeCase("COMPANY_WRITE", "PUT", "/internal/companies/{id}", Guard.REFUSED_404),
+            // the code itself is platform-only, so the operation never runs for a tenant role
+            new ScopeCase("COMPANY_SUSPEND", "PATCH", "/internal/companies/{id}/status", Guard.CATALOG_403),
+            new ScopeCase("COMPANY_READ", "GET", "/internal/companies/filter", Guard.SCOPED_200));
+
+    /**
+     * Global-row endpoints still reachable by a tenant actor, declared rather than hidden.
+     *
+     * <p>Every entry carries a non-blank {@code reason} — an entry without one is a hole nobody
+     * can triage — and, more importantly, a <b>probe</b> that must still reproduce the hole. An
+     * entry whose probe stops reproducing it fails this suite and has to be removed, which is the
+     * property that makes the list shrink instead of lying: closing A-2 and A-3 deleted three
+     * entries, and a fourth grafia declared here would be a hole nobody declared.</p>
+     */
+    record OpenGlobalRowHole(String endpoint, String reason, CrossTenantProbe probe) {
+    }
+
+    @FunctionalInterface
+    interface CrossTenantProbe {
+        /**
+         * Performs the probe and returns what it OBSERVED, as a verdict starting with
+         * {@code OPEN} (the hole is still there) or {@code CLOSED} (it is not). A verdict string
+         * rather than a boolean on purpose: when this row goes red, the message then says what
+         * the probe actually saw instead of only that the truth changed.
+         */
+        String observe() throws Exception;
+    }
+
+    private final List<OpenGlobalRowHole> knownOpenGlobalRowHoles = List.of(
+            new OpenGlobalRowHole(
+                    "POST /internal/companies",
+                    "COMPANY_WRITE is granted to COMPANY_ADMIN, and `company` is a GLOBAL row: a "
+                            + "tenant admin can POST /internal/companies and create a whole new "
+                            + "tenant (measured HTTP 201 with the row in the database). Not fixed "
+                            + "here: the only correct form is to decide whether a tenant admin may "
+                            + "provision tenants at all, which is a product decision, and narrowing "
+                            + "COMPANY_WRITE would also take COMPANY_ADMIN's own-tenant update away. "
+                            + "Same family as A-3, other context.",
+                    () -> {
+                        seedTwoDisjointTenantsForScope();
+                        // A VALID cnpj (the `Document` value object checks the digits), or the
+                        // probe is refused with 400 and the hole looks closed when it is not. The
+                        // database is truncated by the seed above, so one fixed document is enough.
+                        String document = "12345678000195";
+                        var result = mockMvc.perform(post("/internal/companies")
+                                        .header("Authorization", companyAdminOfTenantX())
+                                        .contentType(MediaType.APPLICATION_JSON)
+                                        .content("{\"legalName\":\"Probe LTDA\",\"tradeName\":\"Probe Scope\","
+                                                + "\"document\":\"" + document + "\",\"type\":\"LEGAL_ENTITY\","
+                                                // mainEmail is NOT NULL in the schema and NOT @NotBlank in the DTO,
+                                                // so without it the probe is refused by a constraint violation
+                                                // (reported, misleadingly, as "Tenant root provisioning failed")
+                                                // and the hole looks closed when it is not.
+                                                + "\"mainEmail\":\"probe-scope@example.invalid\"}"))
+                                .andReturn();
+                        int status = result.getResponse().getStatus();
+                        int rows = jdbcTemplate.queryForObject(
+                                "SELECT COUNT(*) FROM company WHERE document = ?", Integer.class, document);
+                        return (status == 201 && rows > 0 ? "OPEN" : "CLOSED")
+                                + " (POST /internal/companies -> HTTP " + status
+                                + ", body=" + result.getResponse().getContentAsString()
+                                + ", company rows with that document=" + rows + ")";
+                    }),
+            new OpenGlobalRowHole(
+                    "GET /internal/companies/by-slug/{slug}",
+                    "The scope guard is there and refuses (it was 403 WITH the probed id, now 404 "
+                            + "without it), but the absent path of THIS endpoint answers a different "
+                            + "literal, so the pair 'exists in another tenant' / 'no such slug' is still "
+                            + "distinguishable: measured 403 vs 404 before, two different 404 bodies after. "
+                            + "Registered as TD-GLOBALROW-BYSLUG-NO-GUARD; closing it means one literal "
+                            + "for the whole company context, which belongs to that batch.",
+                    () -> {
+                        seedTwoDisjointTenantsForScope();
+                        var outOfScope = mockMvc.perform(get("/internal/companies/by-slug/scope-y-a3")
+                                        .header("Authorization", companyAdminOfTenantX()))
+                                .andReturn().getResponse();
+                        var absent = mockMvc.perform(get("/internal/companies/by-slug/no-such-slug-a3")
+                                        .header("Authorization", companyAdminOfTenantX()))
+                                .andReturn().getResponse();
+                        boolean distinguishable = outOfScope.getStatus() != absent.getStatus()
+                                || !outOfScope.getContentAsString().equals(absent.getContentAsString());
+                        return (distinguishable ? "OPEN" : "CLOSED")
+                                + " (out-of-scope -> HTTP " + outOfScope.getStatus()
+                                + " " + outOfScope.getContentAsString()
+                                + " | absent -> HTTP " + absent.getStatus()
+                                + " " + absent.getContentAsString() + ")";
+                    }));
+
+    private String companyAdminOfTenantX() {
+        return bearerForCompany(SCOPE_ADMIN_X_USER, SCOPE_TENANT_X, SCOPE_ADMIN_X_MEMBERSHIP, "COMPANY_ADMIN");
+    }
 
     static Stream<Arguments> globalScopeMatrix() {
-        return GLOBAL_SCOPE_CASES.stream().map(Arguments::of);
+        return GLOBAL_SCOPE_CASES.stream()
+                .filter(kase -> kase.guard() == Guard.REFUSED_404)
+                .map(Arguments::of);
     }
 
     private void seedTwoDisjointTenantsForScope() {
@@ -302,12 +435,14 @@ class L1EnforcementIT extends AbstractIT {
                 SCOPE_TENANT_X, SCOPE_TENANT_Y);
         jdbcTemplate.update("INSERT INTO app_user (id, email, name, status) VALUES "
                         + "(?, 'scope-admin-x@example.invalid', 'Scope X Admin', 'ACTIVE'), "
-                        + "(?, 'scope-victim-y@example.invalid', 'Scope Y Victim', 'ACTIVE')",
-                SCOPE_ADMIN_X_USER, SCOPE_VICTIM_Y_USER);
+                        + "(?, 'scope-victim-y@example.invalid', 'Scope Y Victim', 'ACTIVE'), "
+                        + "(?, 'scope-colleague-x@example.invalid', 'Scope X Colleague', 'ACTIVE')",
+                SCOPE_ADMIN_X_USER, SCOPE_VICTIM_Y_USER, SCOPE_COLLEAGUE_X_USER);
         jdbcTemplate.update("INSERT INTO company_user (id, company_id, user_id, status) VALUES "
-                        + "(?, ?, ?, 'ACTIVE'), (?, ?, ?, 'ACTIVE')",
+                        + "(?, ?, ?, 'ACTIVE'), (?, ?, ?, 'ACTIVE'), (?, ?, ?, 'ACTIVE')",
                 SCOPE_ADMIN_X_MEMBERSHIP, SCOPE_TENANT_X, SCOPE_ADMIN_X_USER,
-                SCOPE_VICTIM_Y_MEMBERSHIP, SCOPE_TENANT_Y, SCOPE_VICTIM_Y_USER);
+                SCOPE_VICTIM_Y_MEMBERSHIP, SCOPE_TENANT_Y, SCOPE_VICTIM_Y_USER,
+                SCOPE_COLLEAGUE_X_MEMBERSHIP, SCOPE_TENANT_X, SCOPE_COLLEAGUE_X_USER);
         UUID adminRole = jdbcTemplate.queryForObject(
                 "SELECT id FROM role WHERE code = 'COMPANY_ADMIN'", UUID.class);
         jdbcTemplate.update("INSERT INTO company_user_role (company_user_id, role_id) VALUES (?, ?)",
@@ -326,14 +461,13 @@ class L1EnforcementIT extends AbstractIT {
                 .isZero();
 
         var request = switch (kase.method()) {
-            case "PUT" -> put("/internal/users/" + SCOPE_VICTIM_Y_USER);
-            case "POST" -> post("/internal/users/" + SCOPE_VICTIM_Y_USER);
-            case "GET" -> get("/internal/users/" + SCOPE_VICTIM_Y_USER);
+            case "PUT" -> put(scopePath(kase.pattern()));
+            case "POST" -> post(scopePath(kase.pattern()));
+            case "PATCH" -> patch(scopePath(kase.pattern()));
+            case "GET" -> get(scopePath(kase.pattern()));
             default -> throw new IllegalArgumentException("method " + kase.method());
         };
-        request.header("Authorization",
-                bearerForCompany(SCOPE_ADMIN_X_USER, SCOPE_TENANT_X, SCOPE_ADMIN_X_MEMBERSHIP,
-                        kase.roleThatHoldsTheCode()));
+        request.header("Authorization", companyAdminOfTenantX());
         request.contentType(MediaType.APPLICATION_JSON);
         // A WELL-FORMED body, mandatory for this gate to mean anything: UserUpdateDTO declares
         // `name` as @NotBlank, so an empty body is refused by @Valid with 4xx *before the service
@@ -343,7 +477,7 @@ class L1EnforcementIT extends AbstractIT {
         if (kase.method().equals("GET")) {
             request.content("{}");
         } else {
-            request.content("{\"name\":\"Scope Probe\"}");
+            request.content(scopeBody(kase.pattern()));
         }
 
         mockMvc.perform(request)
@@ -356,26 +490,140 @@ class L1EnforcementIT extends AbstractIT {
                 String.class, SCOPE_VICTIM_Y_USER))
                 .as("a refusal must leave the global row exactly as it was")
                 .isEqualTo("Scope Y Victim");
+        assertThat(jdbcTemplate.queryForObject("SELECT trade_name FROM company WHERE id = ?",
+                String.class, SCOPE_TENANT_Y))
+                .as("a refusal must leave the other tenant's company row exactly as it was")
+                .isEqualTo("Scope Y");
+    }
+
+    /** Replaces the path variable of a pattern with a target that is really out of scope. */
+    private static String scopePath(String pattern) {
+        if (pattern.contains("{id}")) {
+            return pattern.replace("{id}", SCOPE_VICTIM_Y_USER.toString());
+        }
+        if (pattern.contains("{slug}")) {
+            return pattern.replace("{slug}", "scope-y");
+        }
+        return pattern;
+    }
+
+    /**
+     * A valid body for the write rows, so @Valid can never be what refuses them. The company shape
+     * declares `document` as @NotBlank AND the `Document` value object validates the CPF/CNPJ
+     * check digits, so an earlier version of this helper sent "FY-A3000001" and the row answered
+     * 400 -- a validation error standing in for the scope check the row exists to prove.
+     * 12345678000195 is a well-known valid CNPJ.
+     */
+    private static String scopeBody(String pattern) {
+        if (pattern.startsWith("/internal/companies")) {
+            return "{\"legalName\":\"Scope Y LTDA\",\"tradeName\":\"Hijacked\","
+                    + "\"document\":\"12345678000195\"}";
+        }
+        return "{\"name\":\"Scope Probe\"}";
+    }
+
+    // ------------------------------------------------------------------ the executable open list
+
+    @ParameterizedTest(name = "still open: {0}")
+    @MethodSource("knownOpenGlobalRowHoles")
+    @DisplayName("every declared open hole is still open, and still has a reason")
+    void whenDeclaredOpenHole_thenItStillReproducesAndHasAReason(OpenGlobalRowHole hole) throws Exception {
+        assertThat(hole.reason())
+                .as("an entry without a reason is a hole nobody can triage")
+                .isNotBlank();
+        assertThat(hole.endpoint())
+                .as("an entry must name the endpoint it is about")
+                .isNotBlank();
+        String observed = hole.probe().observe();
+        assertThat(observed)
+                .as("%s is declared open but its probe observed CLOSED: the hole is closed, so the "
+                        + "declaration must be deleted and the endpoint moved to GLOBAL_SCOPE_CASES. "
+                        + "Probe said: %s", hole.endpoint(), observed)
+                .startsWith("OPEN");
+    }
+
+    Stream<Arguments> knownOpenGlobalRowHoles() {
+        return knownOpenGlobalRowHoles.stream().map(Arguments::of);
     }
 
     @Test
-    @DisplayName("every still-open global-row hole is declared here, and none of them is in the scope matrix")
-    void whenGlobalRowMatrix_thenOpenHolesAreDeclaredAndUnclaimed() {
-        Set<String> closed = GLOBAL_SCOPE_CASES.stream()
+    @DisplayName("an endpoint is never both closed and declared open")
+    void whenEndpointIsBothClosedAndOpen_thenFail() {
+        Set<String> open = knownOpenGlobalRowHoles.stream()
+                .map(OpenGlobalRowHole::endpoint)
+                .collect(java.util.stream.Collectors.toSet());
+        Set<String> openButClosed = GLOBAL_SCOPE_CASES.stream()
+                .filter(kase -> kase.guard() != Guard.OPEN)
                 .map(ScopeCase::endpoint)
+                .filter(open::contains)
                 .collect(java.util.stream.Collectors.toSet());
 
-        assertThat(closed)
-                .as("an endpoint cannot be both closed and declared open")
-                .doesNotContainAnyElementsOf(KNOWN_OPEN_GLOBAL_ROW_HOLES);
+        assertThat(openButClosed).isEmpty();
+        assertThat(open)
+                .as("every OPEN row of the classification table must appear in the open list, or the "
+                        + "table is claiming a hole nobody declared")
+                .containsAll(GLOBAL_SCOPE_CASES.stream()
+                        .filter(kase -> kase.guard() == Guard.OPEN)
+                        .map(ScopeCase::endpoint)
+                        .toList());
+    }
 
-        assertThat(KNOWN_OPEN_GLOBAL_ROW_HOLES)
-                .as("A-2 (cross-tenant read, PII) and A-3 (membership-less global row) stay open: "
-                        + "closing either one must remove it from this list, which is what this "
-                        + "assertion is here to force")
-                .containsExactlyInAnyOrder(
-                        "GET /internal/users/{id}",
+    @Test
+    @DisplayName("closing a hole shrinks the list: no closed endpoint may be declared open")
+    void whenListIsStale_thenFail() {
+        Set<String> open = knownOpenGlobalRowHoles.stream()
+                .map(OpenGlobalRowHole::endpoint)
+                .collect(java.util.stream.Collectors.toSet());
+
+        assertThat(open)
+                .as("A-2 (GET /internal/users/{id} and /filter) and A-3 (POST /internal/users) were "
+                        + "closed by acl-global-row-scope; if any of them is back here, one of the "
+                        + "two fixes was undone")
+                .doesNotContain("GET /internal/users/{id}",
                         "GET /internal/users/filter",
                         "POST /internal/users");
+    }
+
+    // ------------------------------------------------------------------ the sweep
+
+    @Test
+    @DisplayName("every endpoint of users/companies is classified, so a new one must choose")
+    void whenEveryGlobalRowEndpointIsClassified_thenNoUndeclaredOne() {
+        Set<String> declared = GLOBAL_SCOPE_CASES.stream().map(ScopeCase::endpoint)
+                .collect(java.util.stream.Collectors.toCollection(TreeSet::new));
+        Set<String> live = globalRowEndpointPatterns();
+
+        assertThat(live)
+                .as("these endpoints of UserController / MeController / CompanyController exist in "
+                        + "the running application but are not classified in GLOBAL_SCOPE_CASES: a new "
+                        + "endpoint has to pick CATALOG_403 (the operation is global) or the row guard "
+                        + "(which rows the holder may touch) — nothing in the code used to say which")
+                .isSubsetOf(declared);
+        assertThat(declared)
+                .as("these entries of GLOBAL_SCOPE_CASES do not match any live endpoint: the "
+                        + "declaration drifted from the application")
+                .isSubsetOf(live);
+    }
+
+    /** Every pattern mapped by the three controllers that reach a global row. */
+    private Set<String> globalRowEndpointPatterns() {
+        Set<Class<?>> controllers = Set.of(
+                br.com.fusionlf.ecm.identity.web.internal.controller.UserController.class,
+                br.com.fusionlf.ecm.identity.web.internal.controller.MeController.class,
+                br.com.fusionlf.ecm.company.web.internal.controller.CompanyController.class);
+        Set<String> patterns = new TreeSet<>();
+        for (Map.Entry<RequestMappingInfo, HandlerMethod> entry : handlerMapping.getHandlerMethods().entrySet()) {
+            HandlerMethod handlerMethod = entry.getValue();
+            if (!controllers.contains(handlerMethod.getBeanType())) {
+                continue;
+            }
+            for (String pattern : entry.getKey().getPatternValues()) {
+                for (org.springframework.web.bind.annotation.RequestMethod method
+                        : entry.getKey().getMethodsCondition().getMethods()) {
+                    patterns.add(method.name() + " " + pattern);
+                }
+            }
+        }
+        return patterns;
     }
 }

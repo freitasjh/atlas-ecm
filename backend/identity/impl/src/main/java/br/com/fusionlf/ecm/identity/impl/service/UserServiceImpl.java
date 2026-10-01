@@ -12,6 +12,7 @@ import br.com.fusionlf.ecm.identity.api.exception.UserNotFoundException;
 import br.com.fusionlf.ecm.identity.api.service.AuthenticationProvider;
 import br.com.fusionlf.ecm.identity.api.service.UserService;
 import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
+import br.com.fusionlf.atlas.ecm.impl.scope.GlobalRowScope;
 import br.com.fusionlf.ecm.identity.impl.entity.UserEntity;
 import br.com.fusionlf.ecm.identity.impl.infra.security.RateLimiter;
 import br.com.fusionlf.ecm.identity.impl.mapper.UserDomainMapper;
@@ -32,12 +33,23 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 @Service
 public class UserServiceImpl implements UserService {
 
     private static final Logger log = LoggerFactory.getLogger(UserServiceImpl.class);
     private static final int MAX_PAGE_SIZE = 100;
+
+    /**
+     * The single "absent or out of scope" answer of {@code app_user} (acl-global-row-scope).
+     * One supplier, used by BOTH the "no such id" path and the scope refusal, so the two responses
+     * cannot drift apart: an anti-oracle held together by two literals is not an anti-oracle.
+     * The body carries no id — an echoed id is what lets a tenant compare two probes and learn
+     * which one exists.
+     */
+    private static final Supplier<BaseException> USER_NOT_FOUND =
+            () -> new UserNotFoundException("User not found");
 
     private final UserRepository repository;
     private final CompanyUserRepository companyUserRepository;
@@ -114,8 +126,15 @@ public class UserServiceImpl implements UserService {
             }
             Optional<UserEntity> opt = repository.findById(id);
             if (opt.isEmpty()) {
-                throw new UserNotFoundException("User not found: " + id);
+                throw USER_NOT_FOUND.get();
             }
+            // acl-global-row-scope (A-2): `app_user` is a GLOBAL row, so the `findById` above
+            // resolves rows that belong to ANY tenant. Measured before this guard: a
+            // COMPANY_ADMIN of tenant X read the whole DTO — name, e-mail, username, status — of
+            // an app_user whose only membership was in tenant Y, at HTTP 200. The guard runs
+            // AFTER the existence check and raises the very same exception the absent path
+            // raises, so the two are byte-identical and neither echoes the id.
+            requireWithinCallerTenant(id);
             return mapper.toDomain(opt.get());
         } catch (BaseException e) {
             throw e;
@@ -148,19 +167,21 @@ public class UserServiceImpl implements UserService {
     public Page<User> findAll(String search, UserStatus status, Pageable pageable) throws BaseException {
         try {
             Pageable capped = capPageable(pageable);
-            Page<UserEntity> page = repository.findAll(capped);
-
-            String lowered = search == null ? null : search.trim().toLowerCase();
-
-            List<User> filtered = page.getContent().stream()
-                    .map(mapper::toDomain)
-                    .filter(u -> status == null || u.getGlobalStatus() == status)
-                    .filter(u -> lowered == null || lowered.isBlank()
-                            || (u.getName() != null && u.getName().toLowerCase().contains(lowered))
-                            || (u.getEmail() != null && u.getEmail().value().toLowerCase().contains(lowered)))
-                    .toList();
-
-            return new PageImpl<>(filtered, capped, page.getTotalElements());
+            // acl-global-row-scope (A-2): `app_user` has no tenant_id, so an unscoped list is the
+            // WHOLE global table. Measured before this: a COMPANY_ADMIN of tenant X paged every
+            // user of the system, PII included, and `totalElements` counted the global table
+            // rather than the rows it had just filtered. A list has no single row to refuse, so
+            // the guard here is `requireResolvedCallerTenant` (fail closed when the tenant is
+            // unresolved) and the narrowing itself is the query: a caller with a tenant sees its
+            // own members, the platform keeps the global list.
+            UUID callerCompanyId = null;
+            if (!GlobalRowScope.isPlatformScope()) {
+                GlobalRowScope.requireResolvedCallerTenant(USER_NOT_FOUND);
+                callerCompanyId = CompanyContext.getCurrentCompanyId();
+            }
+            Page<UserEntity> page = repository.findInScopeOf(callerCompanyId, search, status, capped);
+            return new PageImpl<>(page.getContent().stream().map(mapper::toDomain).toList(),
+                    capped, page.getTotalElements());
         } catch (BaseException e) {
             throw e;
         } catch (Exception e) {
@@ -178,18 +199,16 @@ public class UserServiceImpl implements UserService {
 
             Optional<UserEntity> userSaved = repository.findById(id);
             if (userSaved.isEmpty()) {
-                throw new UserNotFoundException("User not found");
+                throw USER_NOT_FOUND.get();
             }
 
             // acl-user-update-cross-tenant: `app_user` is a GLOBAL row (it has no tenant_id;
             // the tenancy lives in `company_user`), so the `findById` above resolves rows that
             // belong to ANY tenant. Without this guard a COMPANY_ADMIN of tenant X renamed an
             // app_user whose only membership was in tenant Y — measured at HTTP 200 with the row
-            // changed in the database. The check runs AFTER the existence check and raises the
-            // very same 404 with the very same body, so the refusal cannot be used as an
-            // oracle to find out whether an id exists in another tenant. It is strictly before
-            // the first mutation, so a refused rename writes nothing at all.
-            requireTargetWithinCallerTenant(id);
+            // changed in the database. It is strictly before the first mutation, so a refused
+            // rename writes nothing at all.
+            requireWithinCallerTenant(id);
 
             UserEntity userBeforeUpdate = userSaved.get();
             if (name != null) {
@@ -210,42 +229,26 @@ public class UserServiceImpl implements UserService {
     }
 
     /**
-     * Possession guard for a write on the <b>global</b> {@code app_user} row (bug
-     * {@code acl-user-update-cross-tenant}).
+     * Possession guard for a read or a write on the <b>global</b> {@code app_user} row, delegated
+     * to the single scope guard of the system ({@link GlobalRowScope}) — the same decision that
+     * {@code CompanyServiceImpl} takes for the {@code company} row.
      *
-     * <p>The refusal is deliberately the <b>same exception class and the same body</b> the
-     * "no such id" path raises, so a tenant administrator cannot tell "this id belongs to another
-     * tenant" from "this id does not exist" — the anti-oracle rule of ADR-015, applied to a
-     * resource that a tenant can name but not read. Neither body echoes the id back: the caller
-     * already knows which id it asked for, and an echoed id is what would let a tenant compare
-     * two probes and learn that one of them exists. It is raised before the caller mutates the
-     * entity, so nothing is written.</p>
+     * <p>What the guard decides, once, for every caller: {@code PLATFORM_ADMIN} keeps global
+     * reach; a caller with no resolved tenant is <b>refused</b> (fail closed); anything else must
+     * have a {@code company_user} membership in the caller's own tenant. The refusal is the
+     * {@link #USER_NOT_FOUND} answer — the very one the "no such id" path raises — so a tenant
+     * cannot tell "this id belongs to another tenant" from "this id does not exist", and neither
+     * body echoes the id back.</p>
      *
      * <p>The membership is what is checked, not the role: a person with a membership in several
      * tenants is in scope for <b>each</b> of them, which is the case an over-strict reading
      * (single-membership) would break. A target with no membership at all is in scope for nobody
-     * but the platform, and never for a tenant administrator.</p>
-     *
-     * <p>{@code PLATFORM_ADMIN} keeps global reach. It is the operator of a global row —
-     * {@code USER_BLOCK_GLOBAL} already reserves exactly that to the platform, and this guard
-     * removes no capability from it. Without an exemption the platform would lose the only path
-     * it has to fix a user who belongs to no tenant at all, which {@code PUT
-     * /internal/company-users/{id}} cannot serve because it needs a membership id.</p>
-     *
-     * <p>A caller with no resolved tenant is refused: fail closed, never open. {@code update} has
-     * a single entry point, {@code UserController}, which is {@code @TenantScoped} at the class
-     * level, so this branch is unreachable over HTTP.</p>
+     * but the platform.</p>
      */
-    private void requireTargetWithinCallerTenant(UUID userId) {
-        if (CompanyContext.isPlatformAdmin()) {
-            return;
-        }
-        UUID currentCompanyId = CompanyContext.getCurrentCompanyId();
-        if (currentCompanyId != null
-                && companyUserRepository.existsByCompanyIdAndUserId(currentCompanyId, userId)) {
-            return;
-        }
-        throw new UserNotFoundException("User not found");
+    private void requireWithinCallerTenant(UUID userId) {
+        GlobalRowScope.requireWithinCallerTenant(userId,
+                companyUserRepository::existsByCompanyIdAndUserId,
+                USER_NOT_FOUND);
     }
 
     @Override

@@ -6,13 +6,13 @@ import br.com.fusionlf.ecm.commons.api.exceptions.ObjectNotFoundException;
 import br.com.fusionlf.ecm.company.api.domain.Company;
 import br.com.fusionlf.ecm.company.api.domain.CompanyFilter;
 import br.com.fusionlf.ecm.company.api.domain.CompanyStatus;
-import br.com.fusionlf.ecm.company.api.exception.CompanyAccessDeniedException;
 import br.com.fusionlf.ecm.company.api.exception.CompanyAlreadyExistsException;
 import br.com.fusionlf.ecm.company.api.exception.CompanyImmutableFieldException;
 import br.com.fusionlf.ecm.company.api.service.CompanyService;
 import br.com.fusionlf.ecm.company.api.service.TenantRootProvisioner;
 import br.com.fusionlf.ecm.company.api.util.SlugUtils;
 import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
+import br.com.fusionlf.atlas.ecm.impl.scope.GlobalRowScope;
 import br.com.fusionlf.ecm.company.impl.entity.CompanyEntity;
 import br.com.fusionlf.ecm.company.impl.mapper.CompanyDomainMapper;
 import br.com.fusionlf.ecm.company.impl.ratelimit.CompanyCreateRateLimiter;
@@ -36,11 +36,21 @@ import java.net.URI;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 @Service
 public class CompanyServiceImpl implements CompanyService {
 
     private static final Logger logger = LoggerFactory.getLogger(CompanyServiceImpl.class);
+
+    /**
+     * The single "absent or out of scope" answer of the {@code company} row (acl-global-row-scope).
+     * One supplier, used by BOTH the "no such company" path and the scope refusal, so the two
+     * responses cannot drift apart. The body carries no id and no slug: the caller already knows
+     * which one it asked for, and echoing it is what lets a tenant compare two probes.
+     */
+    private static final Supplier<BaseException> COMPANY_NOT_FOUND =
+            () -> new ObjectNotFoundException("Company not found", HttpStatus.NOT_FOUND);
 
     private final CompanyRepository repository;
     private final CompanyCreateRateLimiter rateLimiter;
@@ -128,10 +138,10 @@ public class CompanyServiceImpl implements CompanyService {
                 throw new DomainException("Company id is required for update");
             }
             validateWebsite(company.getWebsite());
-            checkIdor(company.getId());
+            requireCompanyWithinCallerTenant(company.getId());
 
             CompanyEntity existing = repository.findById(company.getId())
-                    .orElseThrow(() -> new ObjectNotFoundException("Company not found: " + company.getId()));
+                    .orElseThrow(COMPANY_NOT_FOUND);
 
             if (company.getSlug() != null && !company.getSlug().equals(existing.getSlug())) {
                 throw new CompanyImmutableFieldException("Slug is immutable");
@@ -205,9 +215,9 @@ public class CompanyServiceImpl implements CompanyService {
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     public Company findById(UUID id) throws BaseException {
         try {
-            checkIdor(id);
+            requireCompanyWithinCallerTenant(id);
             CompanyEntity entity = repository.findById(id)
-                    .orElseThrow(() -> new ObjectNotFoundException("Company not found: " + id));
+                    .orElseThrow(COMPANY_NOT_FOUND);
             return CompanyDomainMapper.getInstance().toDomain(entity);
         } catch (BaseException e) {
             throw e;
@@ -223,7 +233,7 @@ public class CompanyServiceImpl implements CompanyService {
         try {
             CompanyEntity entity = repository.findBySlug(slug)
                     .orElseThrow(() -> new ObjectNotFoundException("Company not found by slug: " + slug));
-            checkIdor(entity.getId());
+            requireCompanyWithinCallerTenant(entity.getId());
             return CompanyDomainMapper.getInstance().toDomain(entity);
         } catch (BaseException e) {
             throw e;
@@ -240,7 +250,7 @@ public class CompanyServiceImpl implements CompanyService {
             String doc = document.replaceAll("[^0-9A-Za-z]", "").toUpperCase();
             CompanyEntity entity = repository.findByDocument(doc)
                     .orElseThrow(() -> new ObjectNotFoundException("Company not found by document: " + document));
-            checkIdor(entity.getId());
+            requireCompanyWithinCallerTenant(entity.getId());
             return CompanyDomainMapper.getInstance().toDomain(entity);
         } catch (BaseException e) {
             throw e;
@@ -257,9 +267,9 @@ public class CompanyServiceImpl implements CompanyService {
             if (status == null) {
                 throw new DomainException("Status is required");
             }
-            checkIdor(id);
+            requireCompanyWithinCallerTenant(id);
             CompanyEntity entity = repository.findById(id)
-                    .orElseThrow(() -> new ObjectNotFoundException("Company not found: " + id));
+                    .orElseThrow(COMPANY_NOT_FOUND);
             entity.setStatus(status);
             CompanyEntity updated = repository.update(entity);
             logger.info("Company {} status patched to {} reason={}", id, status, reason);
@@ -278,11 +288,15 @@ public class CompanyServiceImpl implements CompanyService {
         try {
             org.springframework.data.jpa.domain.Specification<CompanyEntity> spec =
                     br.com.fusionlf.ecm.company.impl.specification.CompanySpecification.createFilter(filter);
-            if (!CompanyContext.isPlatformAdmin()) {
+            // acl-global-row-scope (I-3): the same guard, on the path that has no single row to
+            // refuse. `if (current != null)` used to be the whole decision, so a caller with a role
+            // and no tenant got the WHOLE table instead of a refusal — a third spelling of the
+            // invariant, failing open in the same place. `requireResolvedCallerTenant` is the
+            // fail-closed half of the one guard; the narrowing itself is the specification.
+            if (!GlobalRowScope.isPlatformScope()) {
+                GlobalRowScope.requireResolvedCallerTenant(COMPANY_NOT_FOUND);
                 UUID current = CompanyContext.getCurrentCompanyId();
-                if (current != null) {
-                    spec = spec.and((root, query, cb) -> cb.equal(root.get("id"), current));
-                }
+                spec = spec.and((root, query, cb) -> cb.equal(root.get("id"), current));
             }
             Page<CompanyEntity> page = repository.findAll(spec, pageable);
             return page.map(entity -> CompanyDomainMapper.getInstance().toDomain(entity));
@@ -294,14 +308,25 @@ public class CompanyServiceImpl implements CompanyService {
         }
     }
 
-    private void checkIdor(UUID targetId) {
-        if (CompanyContext.isPlatformAdmin()) {
-            return;
-        }
-        UUID current = CompanyContext.getCurrentCompanyId();
-        if (current != null && !current.equals(targetId)) {
-            throw new CompanyAccessDeniedException("Access denied to company: " + targetId);
-        }
+    /**
+     * acl-global-row-scope (I-3): the scope guard of the {@code company} row, delegated to the
+     * single guard of the system ({@link GlobalRowScope}) — the same decision
+     * {@code UserServiceImpl} takes for the {@code app_user} row.
+     *
+     * <p>{@code company} is a global row too: the row's own id <b>is</b> the tenant, and the
+     * caller's tenant is a claim. So "is this row mine" is a comparison, and the caller needs a
+     * comparison to make. Before this, the guard was {@code if (current != null && !current.equals(targetId)) throw}:
+     * it did not raise at all when the tenant was unresolved — and {@code CompanyController} is
+     * deliberately NOT {@code @TenantScoped}, so a token with a role and no {@code company_id}
+     * reached any {@code company} row (measured at HTTP 200 with the other tenant's legal name in
+     * the body) — and it answered {@code 403} carrying the probed id, which is the response ADR-015
+     * exists to forbid. {@link GlobalRowScope} makes both decisions once: platform reach,
+     * fail-closed on an unresolved tenant, and a refusal shaped exactly like "absent".</p>
+     */
+    private void requireCompanyWithinCallerTenant(UUID targetId) {
+        GlobalRowScope.requireWithinCallerTenant(targetId,
+                (callerCompanyId, companyId) -> callerCompanyId.equals(companyId),
+                COMPANY_NOT_FOUND);
     }
 
     void validateWebsite(String website) {

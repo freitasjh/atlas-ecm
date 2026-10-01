@@ -1,0 +1,389 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------< br.com.fusionlf.atlas.ecm:atlas-ecm-bootstrap >------------
+[INFO] Building Atlas ECM Bootstrap 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ atlas-ecm-bootstrap ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- flatten:1.6.0:flatten (flatten) @ atlas-ecm-bootstrap ---
+[INFO] Generating flattened POM of project br.com.fusionlf.atlas.ecm:atlas-ecm-bootstrap:jar:1.0.0-SNAPSHOT...
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ atlas-ecm-bootstrap ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ atlas-ecm-bootstrap ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ atlas-ecm-bootstrap ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ atlas-ecm-bootstrap ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running br.com.fusionlf.ecm.bootstrap.it.TestAuthHelperTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.167 s -- in br.com.fusionlf.ecm.bootstrap.it.TestAuthHelperTest
+[INFO] Running br.com.fusionlf.ecm.bootstrap.schema.SchemaAlignmentTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.179 s -- in br.com.fusionlf.ecm.bootstrap.schema.SchemaAlignmentTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ atlas-ecm-bootstrap ---
+[INFO] 
+[INFO] --- failsafe:3.5.6:integration-test (default) @ atlas-ecm-bootstrap ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running br.com.fusionlf.ecm.bootstrap.it.security.GlobalRowScopeIT
+15:17:25.017 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [br.com.fusionlf.ecm.bootstrap.it.security.GlobalRowScopeIT]: GlobalRowScopeIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+15:17:25.266 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration br.com.fusionlf.ecm.AtlasEcmApplication for test class br.com.fusionlf.ecm.bootstrap.it.security.GlobalRowScopeIT
+15:17:25.337 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [br.com.fusionlf.ecm.bootstrap.it.security.GlobalRowScopeIT]: GlobalRowScopeIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+15:17:25.343 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration br.com.fusionlf.ecm.AtlasEcmApplication for test class br.com.fusionlf.ecm.bootstrap.it.security.GlobalRowScopeIT
+15:17:25.346 [main] WARN org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- For test class [br.com.fusionlf.ecm.bootstrap.it.security.GlobalRowScopeIT], the following 'default' context configuration classes were detected but are currently ignored: br.com.fusionlf.ecm.bootstrap.it.AbstractIT$AuthenticatedRequests. In Spring Framework 7.1, these classes will no longer be ignored. Please update your test configuration accordingly. For details, see: https://docs.spring.io/spring-framework/reference/testing/testcontext-framework/ctx-management/default-config.html
+15:17:25.396 [main] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+15:17:25.398 [main] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+15:17:25.422 [main] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.20.6
+15:17:25.544 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+15:17:25.836 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+15:17:25.838 [main] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+15:17:25.860 [main] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.8.1
+  API Version: 1.56
+  Operating System: Linux Mint 21.3
+  Total Memory: 31869 MB
+15:17:25.916 [main] INFO tc.testcontainers/ryuk:0.11.0 -- Creating container for image: testcontainers/ryuk:0.11.0
+15:17:25.921 [main] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.11.0, configFile: /home/joao/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /home/joao/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+15:17:26.041 [main] INFO tc.testcontainers/ryuk:0.11.0 -- Container testcontainers/ryuk:0.11.0 is starting: 35594ab1f8f17c96e33947ddac5e271e7c8a046db1d106a31be8824c532da8a8
+15:17:26.273 [main] INFO tc.testcontainers/ryuk:0.11.0 -- Container testcontainers/ryuk:0.11.0 started in PT0.357304744S
+15:17:26.279 [main] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+15:17:26.279 [main] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+15:17:26.280 [main] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+15:17:26.281 [main] INFO tc.postgres:16-alpine -- Creating container for image: postgres:16-alpine
+15:17:26.298 [main] INFO tc.postgres:16-alpine -- Container postgres:16-alpine is starting: c00e72b960d2dc1e225ee5e3de2d9b087745e91d30fae3d8b0c1d3a67deafe92
+15:17:27.523 [main] INFO tc.postgres:16-alpine -- Container postgres:16-alpine started in PT1.242373934S
+15:17:27.524 [main] INFO tc.postgres:16-alpine -- Container is started (JDBC URL: jdbc:postgresql://localhost:33118/test?loggerLevel=OFF)
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-10-01T15:17:27.856-03:00  INFO 3303788 --- [atlas-ecm] [           main] b.c.f.e.b.it.security.GlobalRowScopeIT   : Starting GlobalRowScopeIT using Java 21.0.8 with PID 3303788 (started by joao in /home/joao/fusionlf/wsProjeto/atlas-ecm/backend/bootstrap)
+2026-10-01T15:17:27.858-03:00  INFO 3303788 --- [atlas-ecm] [           main] b.c.f.e.b.it.security.GlobalRowScopeIT   : The following 1 profile is active: "it"
+2026-10-01T15:17:29.329-03:00  INFO 3303788 --- [atlas-ecm] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-10-01T15:17:29.375-03:00  INFO 3303788 --- [atlas-ecm] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 32 ms. Found 0 JPA repository interfaces.
+2026-10-01T15:17:30.461-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-10-01T15:17:30.502-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-10-01T15:17:30.503-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-10-01T15:17:30.619-03:00  INFO 3303788 --- [atlas-ecm] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 2741 ms
+2026-10-01T15:17:31.338-03:00  INFO 3303788 --- [atlas-ecm] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-10-01T15:17:31.509-03:00  INFO 3303788 --- [atlas-ecm] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-10-01T15:17:31.555-03:00  INFO 3303788 --- [atlas-ecm] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:33118/test?loggerLevel=OFF (PostgreSQL 16.9)
+2026-10-01T15:17:31.650-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-10-01T15:17:31.655-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 27 migrations (execution time 00:00.033s)
+2026-10-01T15:17:31.672-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-10-01T15:17:31.751-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-10-01T15:17:31.765-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260903001 - create company"
+2026-10-01T15:17:31.813-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260903002 - create identity"
+2026-10-01T15:17:31.818-03:00  WARN 3303788 --- [atlas-ecm] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: extension "pgcrypto" already exists, skipping (SQL State: 42710 - Error Code: 0)
+2026-10-01T15:17:31.866-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260905001 - add plan column"
+2026-10-01T15:17:31.876-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260905002 - add missing columns"
+2026-10-01T15:17:31.887-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260906001 - seed platform admin"
+2026-10-01T15:17:31.901-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260907001 - add must change password"
+2026-10-01T15:17:31.915-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260909001 - create organization"
+2026-10-01T15:17:31.916-03:00  WARN 3303788 --- [atlas-ecm] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: extension "pgcrypto" already exists, skipping (SQL State: 42710 - Error Code: 0)
+2026-10-01T15:17:31.936-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260910001 - add group type"
+2026-10-01T15:17:31.939-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: constraint "chk_organization_group_status" of relation "organization_group" does not exist, skipping
+2026-10-01T15:17:31.951-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260910002 - create metadata"
+2026-10-01T15:17:31.953-03:00  WARN 3303788 --- [atlas-ecm] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: extension "pgcrypto" already exists, skipping (SQL State: 42710 - Error Code: 0)
+2026-10-01T15:17:31.979-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260910003 - create document"
+2026-10-01T15:17:31.981-03:00  WARN 3303788 --- [atlas-ecm] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: extension "pgcrypto" already exists, skipping (SQL State: 42710 - Error Code: 0)
+2026-10-01T15:17:32.007-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: constraint "fk_documents_current_version" of relation "documents" does not exist, skipping
+2026-10-01T15:17:32.015-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260910004 - fix contents default"
+2026-10-01T15:17:32.021-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260910005 - create folders"
+2026-10-01T15:17:32.023-03:00  WARN 3303788 --- [atlas-ecm] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: extension "pgcrypto" already exists, skipping (SQL State: 42710 - Error Code: 0)
+2026-10-01T15:17:32.044-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260910006 - document parent"
+2026-10-01T15:17:32.057-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260911001 - seed demo tenant"
+2026-10-01T15:17:32.067-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260912001 - create access control"
+2026-10-01T15:17:32.093-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260912002 - inherit permissions"
+2026-10-01T15:17:32.101-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260912006 - backfill root grants"
+2026-10-01T15:17:32.116-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260912007 - processed event"
+2026-10-01T15:17:32.129-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260912008 - strict platform isolation demo seed"
+2026-10-01T15:17:32.141-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260924001 - acl provenance manifest"
+2026-10-01T15:17:32.162-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260924002 - create acl audit"
+2026-10-01T15:17:32.202-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260924003 - normalize doc roots"
+2026-10-01T15:17:32.212-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260924004 - acl seed reversal"
+2026-10-01T15:17:32.219-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260925001 - company user company id id unique"
+2026-10-01T15:17:32.230-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260926001 - acl resolution snapshot"
+2026-10-01T15:17:32.250-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260927001 - converge tenant roots"
+2026-10-01T15:17:32.266-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260928001 - folder personal owner"
+2026-10-01T15:17:32.268-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: constraint "folders_owner_company_user_id_fkey" of relation "folders" does not exist, skipping
+2026-10-01T15:17:32.280-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 27 migrations to schema "public", now at version v20260928001 (execution time 00:00.325s)
+2026-10-01T15:17:32.401-03:00  INFO 3303788 --- [atlas-ecm] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-10-01T15:17:32.451-03:00  INFO 3303788 --- [atlas-ecm] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.5.Final
+2026-10-01T15:17:32.773-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-10-01T15:17:32.840-03:00  INFO 3303788 --- [atlas-ecm] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:33118/test?loggerLevel=OFF]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 16.9
+	Default catalog/schema: test/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-10-01T15:17:33.802-03:00  INFO 3303788 --- [atlas-ecm] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-10-01T15:17:33.809-03:00  INFO 3303788 --- [atlas-ecm] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-10-01T15:17:35.084-03:00  WARN 3303788 --- [atlas-ecm] [           main] .s.a.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 1628e9d8-15d6-41ea-9a42-7cf9aa1e57c5
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-10-01T15:17:35.100-03:00  INFO 3303788 --- [atlas-ecm] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-10-01T15:17:36.312-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring TestDispatcherServlet ''
+2026-10-01T15:17:36.312-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-10-01T15:17:36.334-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 22 ms
+2026-10-01T15:17:36.466-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 39099 (http) with context path '/'
+2026-10-01T15:17:36.558-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-10-01T15:17:36.561-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-10-01T15:17:36.562-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-10-01T15:17:36.578-03:00  INFO 3303788 --- [atlas-ecm] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 105 ms
+2026-10-01T15:17:36.603-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-10-01T15:17:36.688-03:00  INFO 3303788 --- [atlas-ecm] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 41943 (http) with context path '/'
+2026-10-01T15:17:36.708-03:00  INFO 3303788 --- [atlas-ecm] [           main] b.c.f.e.b.it.security.GlobalRowScopeIT   : Started GlobalRowScopeIT in 9.155 seconds (process running for 12.509)
+2026-10-01T15:17:37.410-03:00  WARN 3303788 --- [atlas-ecm] [           main] b.c.f.e.s.i.i.PermissionInterceptor      : Forbidden: access to /internal/users required permission=USER_CREATE_GLOBAL
+2026-10-01T15:17:38.707-03:00  INFO 3303788 --- [atlas-ecm] [           main] b.c.f.e.i.i.s.CompanyUserServiceImpl     : CompanyUser created directly companyId=b3000000-0000-4000-8000-000000000001 userId=4db20d4b-7ce9-43bc-a1d1-c3274a111007
+
+MockHttpServletRequest:
+      HTTP Method = GET
+      Request URI = /internal/users/b3000000-0000-4000-8000-000000000012
+       Parameters = {}
+          Headers = [Authorization:"Bearer eyJraWQiOiJ2MSIsImFsZyI6IlJTMjU2IiwidHlwIjoiSldUIn0.eyJpc3MiOiJhdGxhcy1lY20iLCJhdWQiOiJhdGxhcy1lY20tYXBpIiwic3ViIjoiYjMwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDExIiwianRpIjoiZjIxOGM5NTAtZDhmYi00MDQ2LTk0YTctMWNiZTU4ZTZjZjIwIiwiaWF0IjoxNzkwODc4NjU4LCJleHAiOjE3OTA4Nzk1NTgsImNvbXBhbnlfaWQiOiJiMzAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJjb21wYW55X3VzZXJfaWQiOiJiMzAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMjEiLCJtY3AiOmZhbHNlLCJyb2xlcyI6WyJDT01QQU5ZX0FETUlOIl19.h4U4cI4Ajg4JI4vd_UKnz18_ExfkJD7nexXHqUKoOGhN0z6zt02E3PBAcfsXgs_7fbo6e90X3cQvSYUXPzErFyQuUhX4DNdRw3SxCuTGKrCi1VZmigxrEBYjlAj4EyGtoizolPg8Mb1gDFb9JlDm9lDYUls2GvsJYlwkyG_-kYu4Wr1F0nOiPfMHWs83Nw6QusbcgImxCbO2Q13CO-OWjjEwZCXMhckux3sM57Wikq4fI_ZY8U0A55z8fVzfBB3-jdqhBVvb-IWzBKw2pacaKq6ra1eHfIjr6kX56Lo8kAcX4aikGJsVjqpsDco7Gy0v3gcDPrWO9cL_8ZOq6ew6qQ"]
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = br.com.fusionlf.ecm.identity.web.internal.controller.UserController
+           Method = br.com.fusionlf.ecm.identity.web.internal.controller.UserController#findById(UUID)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"createdAt":"2026-10-01T15:17:38.983044","email":"b3-victim-y@example.invalid","globalStatus":"ACTIVE","id":"b3000000-0000-4000-8000-000000000012","name":"Victim Y Confidential Name","username":"b3_victim_y"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+2026-10-01T15:17:39.519-03:00  INFO 3303788 --- [atlas-ecm] [           main] b.c.f.e.i.impl.service.UserServiceImpl   : User created id=01a71615-12d0-42cb-baa2-0034fa13b038
+
+MockHttpServletRequest:
+      HTTP Method = GET
+      Request URI = /internal/users/filter
+       Parameters = {size=[100]}
+          Headers = [Authorization:"Bearer eyJraWQiOiJ2MSIsImFsZyI6IlJTMjU2IiwidHlwIjoiSldUIn0.eyJpc3MiOiJhdGxhcy1lY20iLCJhdWQiOiJhdGxhcy1lY20tYXBpIiwic3ViIjoiYjMwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDExIiwianRpIjoiZDU3OTRjMmMtNWIyZS00MTJhLWEzMTItNWIzNTBiMGI2NDY2IiwiaWF0IjoxNzkwODc4NjU5LCJleHAiOjE3OTA4Nzk1NTksImNvbXBhbnlfaWQiOiJiMzAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJjb21wYW55X3VzZXJfaWQiOiJiMzAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMjEiLCJtY3AiOmZhbHNlLCJyb2xlcyI6WyJDT01QQU5ZX0FETUlOIl19.jaCcuIFePaHMh3S1Q779D4KbVs7XFLQE25FmvYC_jlfMD2Q8rwKSns4mG2TAYHO9iePNySbvUqee3DoxzC7Z6-pCvIhM-El-orp5u0iI_t8OwgXTG7GgwHeTteoNrsNinYfgxNo6gM8mvEAU6myQ7inmiLrJzDTBVFtmbzOgWG_B4-88pIVAv2Y2YmpAFbI82MFOP8GOtb6oUTtC-FiRdx4nbaSszZ9sEK6k-sH94XGtIcOW1qfN-17m1KTlr55KH3BgjKaDuhLlhB7IvPHHW3EAhv_sgxXmoSaex4TwOgQhXTUKBH1IeFtar0G_MWV3mll1tUWEcpT-upQNIYiomQ"]
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = br.com.fusionlf.ecm.identity.web.internal.controller.UserController
+           Method = br.com.fusionlf.ecm.identity.web.internal.controller.UserController#filter(UserFilterDTO, Pageable)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"content":[{"createdAt":"2026-10-01T15:17:39.633123","email":"b3-admin-x@example.invalid","globalStatus":"ACTIVE","id":"b3000000-0000-4000-8000-000000000011","name":"Scope X Admin","username":"b3_admin_x"},{"createdAt":"2026-10-01T15:17:39.633123","email":"b3-victim-y@example.invalid","globalStatus":"ACTIVE","id":"b3000000-0000-4000-8000-000000000012","name":"Victim Y Confidential Name","username":"b3_victim_y"},{"createdAt":"2026-10-01T15:17:39.633123","email":"b3-colleague-x@example.invalid","globalStatus":"ACTIVE","id":"b3000000-0000-4000-8000-000000000013","name":"Scope X Colleague","username":"b3_colleague_x"},{"createdAt":"2026-10-01T15:17:39.633123","email":"b3-multi@example.invalid","globalStatus":"ACTIVE","id":"b3000000-0000-4000-8000-000000000014","name":"Multi Tenant Person","username":"b3_multi"},{"createdAt":"2026-10-01T15:17:39.633123","email":"b3-orphan@example.invalid","globalStatus":"ACTIVE","id":"b3000000-0000-4000-8000-000000000015","name":"No Membership Person","username":"b3_orphan"}],"page":{"size":100,"number":0,"totalElements":5,"totalPages":1}}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = GET
+      Request URI = /internal/users/b3000000-0000-4000-8000-000000000015
+       Parameters = {}
+          Headers = [Authorization:"Bearer eyJraWQiOiJ2MSIsImFsZyI6IlJTMjU2IiwidHlwIjoiSldUIn0.eyJpc3MiOiJhdGxhcy1lY20iLCJhdWQiOiJhdGxhcy1lY20tYXBpIiwic3ViIjoiYjMwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDExIiwianRpIjoiYTA0NzZkZTQtY2JiMS00NjczLTlkMzgtZWNjYjgxYTRiNDM0IiwiaWF0IjoxNzkwODc4NjU5LCJleHAiOjE3OTA4Nzk1NTksImNvbXBhbnlfaWQiOiJiMzAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJjb21wYW55X3VzZXJfaWQiOiJiMzAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMjEiLCJtY3AiOmZhbHNlLCJyb2xlcyI6WyJDT01QQU5ZX0FETUlOIl19.rPyINITeFzkKRv2t6Fxqlk_0IqXFI7ZyMqPjqwbTUoFTHTqgt0cDH7x5PIs2HtGzfe-ak3tRUKEiPK0-_n7LfoKl1OokJL-ucvZYXteKBCzriHVXXgWZQZvuoQE8yJkGhSySFthh0ad6tCcuZbntsiLCE3HE0Ztv--dj3vwA0YVccQY0zS7QXock5mgwYITlhjvtx4g2e6ixqUqGapkS3cVm1P_f2PXOtjRANOIgrFxcbCSa4z7i99U-__4kq1ypWJl4oChiVJhgeCs-KK6h803kxrAW28ZKjEvF1g2veI8mGP-Vyh3bwJVAXG79lOZo46KYVOVt8Od5-qDg1QBPDw"]
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = br.com.fusionlf.ecm.identity.web.internal.controller.UserController
+           Method = br.com.fusionlf.ecm.identity.web.internal.controller.UserController#findById(UUID)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"createdAt":"2026-10-01T15:17:39.896554","email":"b3-orphan@example.invalid","globalStatus":"ACTIVE","id":"b3000000-0000-4000-8000-000000000015","name":"No Membership Person","username":"b3_orphan"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = GET
+      Request URI = /internal/users/b3000000-0000-4000-8000-000000000012
+       Parameters = {}
+          Headers = [Authorization:"Bearer eyJraWQiOiJ2MSIsImFsZyI6IlJTMjU2IiwidHlwIjoiSldUIn0.eyJpc3MiOiJhdGxhcy1lY20iLCJhdWQiOiJhdGxhcy1lY20tYXBpIiwic3ViIjoiYjMwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDExIiwianRpIjoiMzU4NjRhZDUtZDhmZi00YWIxLTgwZWQtZDRiYTcxZjRhMzQyIiwiaWF0IjoxNzkwODc4NjYwLCJleHAiOjE3OTA4Nzk1NjAsImNvbXBhbnlfaWQiOiJiMzAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJjb21wYW55X3VzZXJfaWQiOiJiMzAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMjEiLCJtY3AiOmZhbHNlLCJyb2xlcyI6WyJDT01QQU5ZX0FETUlOIl19.BBqw_sGqcTtcPs_efI4RtPBuUlUoetVIMtMl9u8XIBIcK9ogXliNBbdKU2Uvr_PyBcrkqrJc1AmzplqbeElsBSh-Ce7fpdNLrkzni9KtAfD06cww38TMtOm6Y5KbOOzTxvw13cbA1Yn9R5189badpGkNLm4CIDKtMmbpu65g2siR4TB3Jj5Jktc_k_ho-2SgQcJX5tsMjQeXqAaxtsbYkp3dRctSIdMnCFvKRiggNEgMU0wU06z5mMENuyBR_l1iIgeh5ejVJw3gnA9MeqN-5y4Owb211MgJ7BlQCtaS-ToQqoOOb_Kus0eSfpOfas6A8OOY7px8hnn1lM7xNOub_g"]
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = br.com.fusionlf.ecm.identity.web.internal.controller.UserController
+           Method = br.com.fusionlf.ecm.identity.web.internal.controller.UserController#findById(UUID)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"createdAt":"2026-10-01T15:17:40.245143","email":"b3-victim-y@example.invalid","globalStatus":"ACTIVE","id":"b3000000-0000-4000-8000-000000000012","name":"Victim Y Confidential Name","username":"b3_victim_y"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+[ERROR] Tests run: 15, Failures: 4, Errors: 0, Skipped: 0, Time elapsed: 15.67 s <<< FAILURE! -- in br.com.fusionlf.ecm.bootstrap.it.security.GlobalRowScopeIT
+[ERROR] br.com.fusionlf.ecm.bootstrap.it.security.GlobalRowScopeIT.whenCrossTenantRead_thenByteIdenticalToMissing -- Time elapsed: 0.141 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<404> but was:<200>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at br.com.fusionlf.ecm.bootstrap.it.security.GlobalRowScopeIT.whenCrossTenantRead_thenByteIdenticalToMissing(GlobalRowScopeIT.java:193)
+
+[ERROR] br.com.fusionlf.ecm.bootstrap.it.security.GlobalRowScopeIT.whenFilter_thenOnlyTenantMembersAndExactTotal -- Time elapsed: 0.130 s <<< FAILURE!
+java.lang.AssertionError: JSON path "$.content.length()" expected:<3> but was:<5>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.util.JsonPathExpectationsHelper.assertValue(JsonPathExpectationsHelper.java:172)
+	at org.springframework.test.web.servlet.result.JsonPathResultMatchers.lambda$value$2(JsonPathResultMatchers.java:111)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at br.com.fusionlf.ecm.bootstrap.it.security.GlobalRowScopeIT.whenFilter_thenOnlyTenantMembersAndExactTotal(GlobalRowScopeIT.java:222)
+
+[ERROR] br.com.fusionlf.ecm.bootstrap.it.security.GlobalRowScopeIT.whenTargetHasNoMembershipAtAll_thenRefused -- Time elapsed: 0.130 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<404> but was:<200>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at br.com.fusionlf.ecm.bootstrap.it.security.GlobalRowScopeIT.whenTargetHasNoMembershipAtAll_thenRefused(GlobalRowScopeIT.java:159)
+
+[ERROR] br.com.fusionlf.ecm.bootstrap.it.security.GlobalRowScopeIT.whenCompanyAdminReadsUserOfOtherTenant_then404AndNoFieldLeaks -- Time elapsed: 0.159 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<404> but was:<200>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at br.com.fusionlf.ecm.bootstrap.it.security.GlobalRowScopeIT.whenCompanyAdminReadsUserOfOtherTenant_then404AndNoFieldLeaks(GlobalRowScopeIT.java:142)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   GlobalRowScopeIT.whenCompanyAdminReadsUserOfOtherTenant_then404AndNoFieldLeaks:142 Status expected:<404> but was:<200>
+[ERROR]   GlobalRowScopeIT.whenCrossTenantRead_thenByteIdenticalToMissing:193 Status expected:<404> but was:<200>
+[ERROR]   GlobalRowScopeIT.whenFilter_thenOnlyTenantMembersAndExactTotal:222 JSON path "$.content.length()" expected:<3> but was:<5>
+[ERROR]   GlobalRowScopeIT.whenTargetHasNoMembershipAtAll_thenRefused:159 Status expected:<404> but was:<200>
+[INFO] 
+[ERROR] Tests run: 15, Failures: 4, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- failsafe:3.5.6:integration-test (integration-tests) @ atlas-ecm-bootstrap ---
+[INFO] Skipping execution of surefire because it has already been run for this configuration
+[INFO] 
+[INFO] --- failsafe:3.5.6:verify (default) @ atlas-ecm-bootstrap ---
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  21.170 s
+[INFO] Finished at: 2026-10-01T15:17:40-03:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-failsafe-plugin:3.5.6:verify (default) on project atlas-ecm-bootstrap: There are test failures.
+[ERROR] 
+[ERROR] See /home/joao/fusionlf/wsProjeto/atlas-ecm/backend/bootstrap/target/failsafe-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
