@@ -766,7 +766,7 @@
     },
     "plan_tasks": "PLAN 190l + TASKS 269l, 5 fases, 28 microtasks"
   },
-  "next_phase": "PRECONDICAO: IT provando que PLATFORM_ADMIN nomeia admin sem admin ativo no tenant (se nao funcionar, a decisao de degradar por suspensao e inviavel e volta ao PO). Depois: SPEC A (unificar leitura em 1 leitor) + IT de equivalencia de 12 estados -> SPEC B (fechar produtor) -> ux-designer -> developer-engineer ADR-024 -> migration de convergencia",
+  "next_phase": "DEVOLVER AO PO: 2 decisoes rebotas — (1) nomeacao do substituto sem admin ativo: opcao (a) platform admin ja e membro ACTIVE, ou (b) bypass cross-tenant autorizado; (2) restauracao por proveniencia nao existe (unblockGlobal nao desfaz SUSPENDED) — precisa de coluna de proveniencia. Depois: SPEC A, SPEC B, ux, ADR-024.",
   "previous_phase": "Completed",
   "type": "refactor",
   "discovery_ecm_mvp_beta": {
@@ -3787,6 +3787,33 @@
       ],
       "10_criterio": "\"Administrador ativo\" e uma unica pergunta, feita por um unico leitor, cujo nome e o proprio criterio — e ninguem reescreve essa pergunta no proprio call site. Se alguem discordar da definicao, a discordancia e contra a SPEC: corrigir a SPEC, mudar o leitor E o teste. Introduzir uma segunda definicao e o defeito, nao a melhoria."
     },
-    "proximo_gate": "PRECONDICAO BLOQUEANTE do PO: provar por IT que a nomeacao de admin por PLATFORM_ADMIN funciona SEM admin ativo no tenant. Se nao funcionar, a decisao do item 2 (degradar por suspensao) e INVIAVEL e volta ao PO. Nao codar a cascata antes de provar isso."
+    "proximo_gate": "PRECONDICAO BLOQUEANTE do PO: provar por IT que a nomeacao de admin por PLATFORM_ADMIN funciona SEM admin ativo no tenant. Se nao funcionar, a decisao do item 2 (degradar por suspensao) e INVIAVEL e volta ao PO. Nao codar a cascata antes de provar isso.",
+    "gate_precondicao": {
+      "data": "2026-10-01",
+      "executado_por": "developer-engineer",
+      "resultado": "PARCIALMENTE — e na pratica INVIÁVEL como a PO descreveu",
+      "h1": "BUILD SUCCESS exit 0, unit 840, IT 655, 0/0/0; IT novo 8/8 na suite completa; debito pre-existente zero",
+      "h3": "Postgres descartavel :5434, backend :8081, vite :5174 (config fora do repo), Chrome DevTools. step-1 folders/tree 503 ROOT_MANAGE_MISSING com grant dormente presente e 0 portadores; step-2 nomeacao direta 201 -> grant semeado -> leitor 200. Console 0 erros 0 warns. 2 screenshots em .spec/backend/acl-root-admin-carrier-invariant/harness/",
+      "h5": "8081 free, 5434 free, 5174 free; container atlas-gate-pg removido; atlas-ecm-postgres intacto; :8080/:5173/:5432/:5433 nunca tocados",
+      "achado_1_nomeacao": {
+        "resultado": "NAO. Um PLATFORM_ADMIN NAO consegue nomear admin num tenant sem admin ativo.",
+        "detalhe": "POST /internal/company-users/invite responde 201 e grava o role link, mas o tenant CONTINUA 503 porque grava PENDING_INVITE (:136), nao ACTIVE. A nomeacao que de fato recupera (POST /internal/company-users) exige membership ACTIVE do platform admin DENTRO do tenant quebrado — pre-condicao que o tenant quebrado nao tem.",
+        "por_que": "checkTenantAccess (:730-737) exige CompanyContext.getCurrentCompanyId() == companyId, e o tenant vem SEMPRE do token, nunca do corpo. CompanyUserController.create:131-133 ainda recusa companyId explicito com 400. Para obter token com o company_id do tenant quebrado, AuthServiceImpl.resolveCompanyUser:232 exige membership ACTIVE la — sem ela, 403 No membership in company.",
+        "permissao_ok": "PermissionCatalog:94-96 — USER_WRITE/USER_INVITE = {PLATFORM_ADMIN, COMPANY_ADMIN}. NAO e a permissao que barra. E a TECNICA de tenant (ADR-015).",
+        "invite_e_a_excecao": "checkInviteAccess (:745) e a unica cross-tenant, e so abre para PLATFORM_ADMIN nomeando o PRIMEIRO COMPANY_ADMIN, com roleIds puramente admin (allMatch :753). Member ou misto -> 404. Provado: 3 convites simultaneos no tenant quebrado -> todos 201, porque o predicado conta ACTIVE e nao PENDING_INVITE."
+      },
+      "achado_2_restauracao": "unblockGlobal NAO cumpre a restauracao por proveniencia que o PO descreveu. Provado: apos o desbloqueio global a membership segue SUSPENDED e o leitor segue 503. NAO existe coluna de proveniencia da cascata. Isso quebra uma SEGUNDA decisao do PO, independente da primeira, e eu nao a tinha colocado no portao.",
+      "o_que_precisa": "a nomeacao que recupera so existe se o platform admin JA for membro ACTIVE do tenant quebrado.",
+      "grant_dormente": "o grant do ex-admin SOBREVIVEU na raiz — preservado, adormecido por status, nao apagado. Com um novo admin nomeado, processed_event (acl-root-bootstrap) garante idempotencia.",
+      "accept_e_inalcancavel": "accept e o unico que fecha o grant via convite, e exige o TOKEN BRUTO. O sistema persiste so SHA-256; a resposta HTTP nao o carrega; NAO HA E-MAIL NO PROJETO; nao ha endpoint de reenvio. Um operador sozinho nao consegue.",
+      "saidas_para_o_po": [
+        "(a) declarar que o platform admin JA e membro ACTIVE do tenant quebrado — ai a nomeacao direta funciona e o grant fecha",
+        "(b) autorizar bypass de produto em checkTenantAccess, para nomeacao cross-tenant de admin"
+      ],
+      "nenhuma_exige_permission_catalog": "confirmado: as duas saidas sao de produto/tenancy, nao de permissao.",
+      "achado_h4_de_tela": "o 503 aparece como texto de usuario final mas NAO distingue \"root quebrado\" de \"sem permissao\". Um operador nao sabe que precisa nomear admin. Entra no escopo do ux-designer.",
+      "brain": "arquitetura/projetos/atlas-ecm/acl-root-admin-carrier-invariant/gate-nominacao-admin-sem-admin-ativo e regras/projetos/atlas-ecm/acl/endpoint-existe-nao-e-recovery",
+      "veredito_final": "A DECISAO DO PO (item 2, degradar por suspensao) E INVIÁVEL COMO DESCRITA. Duas decisoes voltam ao PO: (1) quem nomeia o substituto e por qual canal; (2) a restauracao por proveniencia que o PO descreveu nao existe e precisa de coluna de proveniencia ou equivalente."
+    }
   }
 }
