@@ -303,6 +303,16 @@ class L1EnforcementIT extends AbstractIT {
     private static final UUID SCOPE_MISSING = UUID.fromString("a3000000-0000-4000-8000-0000000000ff");
 
     /**
+     * The slug that really belongs to tenant Y, and the one that really does not exist. Both
+     * constants exist so the probe below and {@link #scopePath(String)} cannot drift apart again:
+     * an earlier version of the probe hard-coded a slug the seed never creates, both of its
+     * requests then fell into the SAME absent path, and the entry reported OPEN by accident —
+     * blind to the very guard it claimed to be probing.
+     */
+    private static final String SLUG_OF_TENANT_Y = "scope-y";
+    private static final String SLUG_ABSENT = "no-such-slug-a3";
+
+    /**
      * Every endpoint of {@code UserController}, {@code MeController} and
      * {@code CompanyController}, with the mechanism that closes it. The sweep
      * {@link #whenEveryGlobalRowEndpointIsClassified_thenNoUndeclaredOne} fails if a pattern is
@@ -391,27 +401,87 @@ class L1EnforcementIT extends AbstractIT {
                             + "without it), but the absent path of THIS endpoint answers a different "
                             + "literal, so the pair 'exists in another tenant' / 'no such slug' is still "
                             + "distinguishable: measured 403 vs 404 before, two different 404 bodies after. "
-                            + "Registered as TD-GLOBALROW-BYSLUG-NO-GUARD; closing it means one literal "
-                            + "for the whole company context, which belongs to that batch.",
+                            + "The P1 of this endpoint (any member reading another tenant's company) is "
+                            + "CLOSED — see TD-GLOBALROW-BYSLUG-NO-GUARD, now 'MECANISMO FECHADO'. What is "
+                            + "declared here is only the residual: two literals in the same endpoint, which "
+                            + "is TD-GLOBALROW-TWO-ANTIORACLE-LITERALS. Closing it means one literal for the "
+                            + "whole company context, which belongs to that batch.",
                     () -> {
                         seedTwoDisjointTenantsForScope();
-                        var outOfScope = mockMvc.perform(get("/internal/companies/by-slug/scope-y-a3")
-                                        .header("Authorization", companyAdminOfTenantX()))
-                                .andReturn().getResponse();
-                        var absent = mockMvc.perform(get("/internal/companies/by-slug/no-such-slug-a3")
-                                        .header("Authorization", companyAdminOfTenantX()))
-                                .andReturn().getResponse();
-                        boolean distinguishable = outOfScope.getStatus() != absent.getStatus()
-                                || !outOfScope.getContentAsString().equals(absent.getContentAsString());
-                        return (distinguishable ? "OPEN" : "CLOSED")
-                                + " (out-of-scope -> HTTP " + outOfScope.getStatus()
-                                + " " + outOfScope.getContentAsString()
-                                + " | absent -> HTTP " + absent.getStatus()
-                                + " " + absent.getContentAsString() + ")";
+                        return probeBySlugPair();
                     }));
 
     private String companyAdminOfTenantX() {
         return bearerForCompany(SCOPE_ADMIN_X_USER, SCOPE_TENANT_X, SCOPE_ADMIN_X_MEMBERSHIP, "COMPANY_ADMIN");
+    }
+
+    /**
+     * The probe behind the {@code by-slug} entry, split out so it can <b>assert</b> what it is
+     * measuring instead of only narrating it.
+     *
+     * <p><b>Why this method exists.</b> The probe used to ask for {@code scope-y-a3}, a slug the
+     * seed never creates, so BOTH of its requests fell into the same {@code orElseThrow} of
+     * {@code CompanyServiceImpl.findBySlug} and never reached {@code requireCompanyWithinCallerTenant}
+     * — the guard this batch added. The two 404s differed only because the absent path echoes the
+     * slug it was given, so {@code distinguishable} was true and the verdict was {@code OPEN} by
+     * accident. Deleting the guard changed nothing the probe could see: a probe blind to the fix
+     * is worse than no probe, because it certifies a hole it never touched.</p>
+     *
+     * <p><b>What it proves now</b>, before it reports anything:</p>
+     * <ol>
+     *   <li>the probed slug really belongs to tenant Y and the caller really is tenant X
+     *       (asserted against the database, so a fixture that stops seeding the row fails here
+     *       instead of silently turning both probes into absent ones again);</li>
+     *   <li>the out-of-scope answer is the <b>guard's</b>, not the absent path's — both are 404, so
+     *       the status alone cannot tell them apart, and the discriminator is that the guard's
+     *       answer carries no slug while the absent one echoes the slug back. A probe that cannot
+     *       name which path produced the answer is measuring the wrong thing, so it asserts it.</li>
+     * </ol>
+     */
+    private String probeBySlugPair() throws Exception {
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM company WHERE slug = ? AND id = ?", Integer.class,
+                SLUG_OF_TENANT_Y, SCOPE_TENANT_Y))
+                .as("the probed slug must REALLY be tenant Y's row: a slug the seed does not create "
+                        + "sends both probes down the absent path and this probe goes blind to the guard")
+                .isOne();
+
+        var outOfScope = mockMvc.perform(get("/internal/companies/by-slug/" + SLUG_OF_TENANT_Y)
+                        .header("Authorization", companyAdminOfTenantX()))
+                .andReturn().getResponse();
+        var absent = mockMvc.perform(get("/internal/companies/by-slug/" + SLUG_ABSENT)
+                        .header("Authorization", companyAdminOfTenantX()))
+                .andReturn().getResponse();
+
+        String outOfScopeBody = outOfScope.getContentAsString();
+        String absentBody = absent.getContentAsString();
+
+        // Which PATH produced the out-of-scope answer. Its status is 404 AND the absent path's is
+        // 404 too, so the status alone cannot tell the two apart; the discriminator is that the
+        // guard's answer echoes no slug (its supplier is the fixed COMPANY_NOT_FOUND literal,
+        // CompanyServiceImpl:52) while the absent path echoes the slug back (:235). Asserting it is
+        // what turns "the pair looks different" into "the pair comes from the two paths it claims to"
+        // — and it is the assertion that goes red when the guard is deleted, because then the row
+        // of tenant Y is served at 200 with its own slug in the body.
+        assertThat(outOfScope.getStatus())
+                .as("the guard's exact status: a validation error must never stand in for the scope check")
+                .isEqualTo(404);
+        assertThat(outOfScopeBody)
+                .as("the out-of-scope answer must come from the GUARD, which echoes no slug: if it "
+                        + "carries the slug, both probes fell into the absent path and this entry is "
+                        + "certifying a hole it never reached")
+                .doesNotContain(SLUG_OF_TENANT_Y);
+
+        // Deliberately NOT asserted that the absent answer echoes its slug. That is the very defect
+        // this entry declares, so asserting it would make a FUTURE unification of the two literals
+        // throw here instead of reporting CLOSED — and CLOSED is what has to happen: it is what
+        // forces the declaration to be deleted. Both bodies go into the verdict instead, so whoever
+        // reads the failure can see which path produced what.
+        boolean distinguishable = outOfScope.getStatus() != absent.getStatus()
+                || !outOfScopeBody.equals(absentBody);
+        return (distinguishable ? "OPEN" : "CLOSED")
+                + " (out-of-scope(guard) -> HTTP " + outOfScope.getStatus() + " " + outOfScopeBody
+                + " | absent(orElseThrow) -> HTTP " + absent.getStatus() + " " + absentBody + ")";
     }
 
     static Stream<Arguments> globalScopeMatrix() {
@@ -502,7 +572,9 @@ class L1EnforcementIT extends AbstractIT {
             return pattern.replace("{id}", SCOPE_VICTIM_Y_USER.toString());
         }
         if (pattern.contains("{slug}")) {
-            return pattern.replace("{slug}", "scope-y");
+            // the SAME constant the by-slug probe uses: the two literals living in one file is how
+            // the probe ended up asking for a slug nobody seeds
+            return pattern.replace("{slug}", SLUG_OF_TENANT_Y);
         }
         return pattern;
     }

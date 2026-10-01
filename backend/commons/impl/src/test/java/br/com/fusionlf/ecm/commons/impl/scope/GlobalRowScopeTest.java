@@ -70,6 +70,45 @@ class GlobalRowScopeTest {
                 .hasValue(0);
     }
 
+    // ------------------------------------------------------------------ who is the platform
+
+    /**
+     * PLATFORM_SUPPORT is <b>not</b> the platform operator of a global row.
+     *
+     * <p>It holds {@code USER_READ} through the catalog's {@code read} set, so it reaches
+     * {@code GET /internal/users/{id}} and {@code GET /internal/users/filter}; but
+     * {@code isPlatformScope()} is true only for {@code PLATFORM_ADMIN}, so it is decided by
+     * <b>possession</b> like any tenant actor. This narrowing was real but undeclared for a whole
+     * cycle, and this is the cheap pin on the predicate itself: widening {@code isPlatformScope()}
+     * to accept {@code PLATFORM_SUPPORT} — one {@code ||} in {@code GlobalRowScope} — turns these
+     * two rows red before the question ever reaches an endpoint.</p>
+     */
+    @Test
+    @DisplayName("PLATFORM_SUPPORT is NOT platform scope: possession decides for it")
+    void whenPlatformSupport_thenNotPlatformScopeAndPossessionDecides() {
+        CompanyContext.set(TENANT_X, UUID.randomUUID(), List.of("PLATFORM_SUPPORT"));
+        assertThat(GlobalRowScope.isPlatformScope())
+                .as("widening this to PLATFORM_SUPPORT would hand every support operator the whole "
+                        + "global app_user table, which is the hole A-2 closed")
+                .isFalse();
+
+        assertThatThrownBy(() -> GlobalRowScope.requireWithinCallerTenant(
+                TARGET, (caller, target) -> false, outOfScope))
+                .as("out of scope -> refused, even for a role the catalog calls 'platform'")
+                .isInstanceOf(TenantResourceNotFoundException.class);
+    }
+
+    @Test
+    @DisplayName("PLATFORM_SUPPORT keeps what it could do: it reads the rows of ITS OWN tenant")
+    void whenPlatformSupport_thenOwnTenantRowsStillInScope() {
+        CompanyContext.set(TENANT_X, UUID.randomUUID(), List.of("PLATFORM_SUPPORT"));
+
+        assertThatCode(() -> GlobalRowScope.requireWithinCallerTenant(
+                TARGET, (caller, target) -> caller.equals(TENANT_X) && target.equals(TARGET), outOfScope))
+                .as("the narrowing must remove reach over OTHER tenants, not the caller's own")
+                .doesNotThrowAnyException();
+    }
+
     // ------------------------------------------------------------------ fail closed
 
     @Test

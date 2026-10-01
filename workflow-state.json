@@ -661,7 +661,7 @@
     "status": "passed"
   },
   "last_update": "2026-10-01",
-  "code_review_status": "failed",
+  "code_review_status": "passed_pending_rereview",
   "harness_status": "passed (suite verde; H3 parcial declarada pelo dev)",
   "ratification_2026_09_16": {
     "date": "2026-09-16",
@@ -787,7 +787,7 @@
     },
     "plan_tasks": "PLAN 190l + TASKS 269l, 5 fases, 28 microtasks"
   },
-  "next_phase": "developer-engineer: corrigir a sonda decorativa de by-slug (scope-y-a3 -> scope-y) + declarar e pinar o estreitamento de PLATFORM_SUPPORT -> orchestrator atualiza TASKS.md:199-200 -> code-reviewer -> cascata de acl-root-admin-carrier-invariant",
+  "next_phase": "orchestrator: commit -> re-review (loop 3 de 3, opcional: so os 2 itens de codigo) -> cascata de acl-root-admin-carrier-invariant",
   "previous_phase": "BugReview",
   "type": "refactor",
   "discovery_ecm_mvp_beta": {
@@ -4241,6 +4241,34 @@
       ],
       "o_que_libera_para_a_cascata": "Com 1 e 2 fechados, a lista volta a ser a afirmacao executavel de \"quais endpoints de row global existem e qual mecanismo fecha cada um\", e a cascata pode acrescentar endpoints a GLOBAL_SCOPE_CASES com a confianca de que a varredura vai FALHAR se alguem esqueceu de escolher. E o valor que esta batch entrega a cascata — e exatamente o que o item 1 destroe.",
       "liberacao_condicional": "o reviewer NAO liberaria o item 3 em silencio: a cascata vai trabalhar sobre a premissa \"o unico estreitamento de capacidade foi o que voce autorizou\". Se for levada a serio e for falsa, o proximo batch toma decisao sobre ela."
+    },
+    "loop_2_review": {
+      "data": "2026-10-01",
+      "escopo": "apenas 3 arquivos de TESTE. ZERO arquivo de producao alterado — git diff --name-only | grep -v /src/test/ = 0",
+      "item_1_sonda_corrigida": "um token (scope-y-a3 -> scope-y) MAIS a prova de que a sonda ALCANCA a guarda, que a troca sozinha nao daria. Mutacao: removida requireCompanyWithinCallerTenant(entity.getId()) de CompanyServiceImpl.findBySlug e o jar reinstalado antes de rodar -> L1EnforcementIT Tests run 45, Failures 1, \"expected: 404 but was: 200\". Esse era o RED que faltava.",
+      "item_1_motivo_correto": "a entrada continua OPEN, e o motivo agora e o REAL: dois literais, nao guarda ausente. O reason foi corrigido — dizia \"Registered as TD-GLOBALROW-BYSLUG-NO-GUARD\", e essa entrada esta MECANISMO FECHADO; agora declara so o residual e aponta TD-GLOBALROW-TWO-ANTIORACLE-LITERALS.",
+      "item_1_como_se_verifica_os_caminhos": "tres coisas asseridas: (1) precondicao contra o banco — SELECT COUNT(*) FROM company WHERE slug=scope-y AND id=SCOPE_TENANT_Y = 1; (2) o status NAO discrimina (ambos 404), o que discrimina e estrutural — a guarda usa o literal fixo COMPANY_NOT_FOUND que NAO ecoa slug, o orElseThrow ecoa; a sonda assere que o corpo fora-de-escopo doesNotContain(\"scope-y\"); (3) medido no app real. Tambem trocou o literal repetido em scopePath() pela mesma constante — dois literais a 107 linhas no mesmo arquivo e como o drift aconteceu.",
+      "item_1_defeito_que_o_dev_introduziu_e_corrigiu": "ele tinha asserido que o caminho AUSENTE ecoa o slug. Isso assertaria O DEFEITO DECLARADO — uma futura unificacao dos literais lancaria excecao em vez de reportar CLOSED, e CLOSED e o que forca a remocao da entrada. Afastou a assercao; ambos os corpos vao para o texto do veredito. DECLARADO por ele, nao escondido.",
+      "item_2_plataforma_support": "pinado nos dois sentidos, 7 IT + 2 unit. Nao le app_user de outro tenant (GET /users/{id} 404 exato campo a campo sem PII; GET /users/filter totalElements = membros do proprio tenant, 0 estrangeiras). Capacidade preservada: 200 na propria linha, filtro lista os proprios membros. Anti-oracle: par cross-tenant/absente byte-identico. Controle: PLATFORM_ADMIN com MESMO usuario/membership/tenant, so o papel muda -> 200 global.",
+      "item_2_armadilha_do_tenant_scoped": "o token de PLATFORM_SUPPORT carrega company_id DE PROPOSITO. UserController e @TenantScoped, entao um token sem tenant seria recusado pelo TenantContextInterceptor ANTES do servico — e a prova viria do interceptor, verde com a guarda removida. E a armadilha #4 do proprio briefing do orquestrador.",
+      "item_2_mutacao": "alargado isPlatformScope() para incluir PLATFORM_SUPPORT (um ||): unit GlobalRowScopeTest 14 testes, 1 falha (isPlatformScope esperado false, veio true); IT GlobalRowScopeIT 22 testes, 4 falhas (cross-tenant read esperado 404 veio 200; filter totalElements esperado 3 veio 5 = a tabela global). E o que importa: as linhas de CAPACIDADE PRESERVADA ficaram VERDES — a mutacao quebra o estreitamento, nao a capacidade.",
+      "item_2_julgamento_do_dev": "o estreitamento esta CORRETO, nao errado. Uma linha para documentacao: fechar A-2 IMPLICA o estreitamento, porque nao existe \"selar a leitura cross-tenant e deixar PLATFORM_SUPPORT lendo qualquer app_user\"; e PLATFORM_ADMIN e o operador da row global, PLATFORM_SUPPORT nao e. Nao mexeu nem reverteu.",
+      "h1": "exit 0, BUILD SUCCESS, 2:56 min, reator inteiro. unit 1013 (104 classes) + IT 731 (83 classes) = TOTAL 1744, 0/0/0. Dois metodos concordam. Base 1735 -> delta +9 = 2 unit + 7 IT, exatamente o que este batch acrescentou. H2: rodou suite na arvore virgem ANTES da primeira alteracao — exit 0, 1735, zero falhas.",
+      "h3": "backend real em :8081 (health UP), Postgres descartavel, Chrome DevTools. Token do proprio produto via POST /internal/auth/login, bcrypt real, roles [\"PLATFORM_SUPPORT\"], company_id presente. Medido: cross-tenant read 404 {\"message\":\"User not found\"} com PII leak false; controle own-tenant 200; filter totalElements = 2 (o proprio tenant), foreign rows false; anti-oracle identical true; by-slug guarda 404 {\"message\":\"Company not found\"}; by-slug ausente 404 {\"message\":\"Company not found by slug: no-such-slug-c4\"}; guarda sem slug true; par distinguivel (OPEN) true. Network 9 requisicoes, 4x 2xx, 5x 4xx (4 a resposta sob teste + 1 favicon 401), ZERO 5xx. Console: 2 entradas, ambas o log de rede do proprio browser, zero JS da aplicacao.",
+      "h3_o_que_nao_e_observavel": "NAO ha tela para estes endpoints — grep no frontend so acha /internal/users/me e /internal/companies/filter. Medir \"a tela de usuarios\" seria medir company-users, que e linha TENANT-OWNED e que esta batch nao tocou. A evidencia e portanto API + leitura do banco. Declarado em vez de fingido.",
+      "h5": "lsof -nP -iTCP:8081 -sTCP:LISTEN -t -> 3475342; ps -o pid,command -> dono AtlasEcmApplication DESTE projeto; /proc/3475342/cmdline conferido apontando para atlas-ecm/backend/bootstrap/target/classes; kill por PID; 8081 free. Container atlas-ecm-scope-pg-review removido. atlas_ecm nunca tocado — nao conectou ao atlas-ecm-postgres (segue Up 3 days healthy) nem procurou atlas-ecm-postgres-uxb. docker-compose-postgresql.yml sem mudanca (git status --porcelain docker/ = 0). Conferencia final: 8081/5434/8080/5173/5432/5433 todas livres.",
+      "brain": "regras/global/atlas-ecm/acl/sonda-decorativa-estado-pelo-motivo-errado (a REGRA: sonda tem que responder DUAS perguntas — o furo reproduz? e a sonda ALCANCA o mecanismo? — com as tres formas de declarar a segunda, e a armadilha irma de \"nao asserte o defeito que voce declarou\"); regras/projetos/atlas-ecm/acl/estreitamento-nao-declarado-platform-support; sessoes/atlas-ecm/2026-10-01-acl-global-row-scope-review-loop2",
+      "h4_lacuna_real_que_esta_batch_expos_e_nao_fecha": "a varredura pega ENDPOINT nao classificado, mas nao pega PAPEL cuja capacidade mudou. GlobalRowScope decide alcance por papel e nada obriga a DECLARAR o delta quando um guard novo e aplicado. Foi exatamente assim que PLATFORM_SUPPORT ficou estreitado sem uma linha. Segunda lacuna: a lista de padroes e manual quanto ao contexto — CompanyUserController nao esta em globalRowEndpointPatterns, correto porque company_user e tenant-owned, mas e uma exclusao que ninguem revalida quando um endpoint novo nasce la.",
+      "continua_aberto": [
+        "POST /internal/companies (declarado, com sonda)",
+        "residual de dois literais do by-slug (declarado, OPEN pelo motivo certo, com sonda que alcanca a guarda)",
+        "TD-GLOBALROW-ACCEPT-LIFTS-BLOCK",
+        "CompanyUserServiceImpl.checkTenantAccess (quarta grafia)",
+        "TD-GLOBALROW-TWO-ANTIORACLE-LITERALS",
+        "empacotamento P2 (classpath de runtime sem web/logging)",
+        "acionamento de PAPEL na largura do guard — a lacuna de governanca que esta batch expos e nao fecha"
+      ],
+      "bloqueio_para_o_orquestrador": "nenhum. Nenhuma decisao pendente deste batch."
     }
   },
   "decisoes_do_usuario_2026_10_01": {

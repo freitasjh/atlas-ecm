@@ -127,9 +127,151 @@ class GlobalRowScopeIT extends AbstractIT {
         return bearerForCompany(ADMIN_X_USER, TENANT_X, ADMIN_X_MEMBERSHIP, "PLATFORM_ADMIN");
     }
 
+    /**
+     * PLATFORM_SUPPORT on the very same membership and the very same tenant as
+     * {@link #platformAdmin()} — so the ONLY difference between the two callers is the role.
+     *
+     * <p>The {@code company_id} claim is <b>not optional</b> here. {@code UserController} is
+     * {@code @TenantScoped}, so a PLATFORM_SUPPORT token without a company would be refused by
+     * {@code TenantContextInterceptor} <b>before the service runs</b> — and a test that proved its
+     * refusal in the interceptor would go green with the service guard deleted, which is the trap
+     * this class exists to avoid. Carrying the claim forces the request through the interceptor so
+     * the only thing that can refuse it is {@code GlobalRowScope}.</p>
+     */
+    private String platformSupport() {
+        return bearerForCompany(ADMIN_X_USER, TENANT_X, ADMIN_X_MEMBERSHIP, "PLATFORM_SUPPORT");
+    }
+
     /** A token with a COMPANY_ADMIN role and NO company_id — the fail-open shape. */
     private String companyAdminWithoutCompany() {
         return bearerWithoutCompany("COMPANY_ADMIN");
+    }
+
+    // ==================================================== PLATFORM_SUPPORT: a DECLARED narrowing
+    //
+    // PLATFORM_SUPPORT was ALSO narrowed by this batch, and for a long time nobody declared it.
+    //
+    //   PermissionCatalog:87 — the `read` set includes PLATFORM_SUPPORT, so it holds USER_READ.
+    //   GlobalRowScope:62   — isPlatformScope() is true only for PLATFORM_ADMIN, so PLATFORM_SUPPORT
+    //                          falls into POSSESSION, not platform reach.
+    //
+    // Before acl-global-row-scope, `findById` had NO guard at all: a PLATFORM_SUPPORT token read
+    // any `app_user` in the system at HTTP 200. It is now 404 without a membership of its own — the
+    // same narrowing a COMPANY_ADMIN got, and the same reason: `app_user` is a global row and
+    // PLATFORM_ADMIN is the operator of a global row, PLATFORM_SUPPORT is not.
+    //
+    // These rows pin it in BOTH directions. The negative ones (the narrowing) and the positive ones
+    // (the capability that must survive) are asserted by the same fixture, so neither can be
+    // satisfied by accident: a test that only refused would pass with the endpoint broken for
+    // everybody, and a test that only allowed would pass with the hole wide open.
+    //
+    // The mutation that must turn them red: widening `isPlatformScope()` to accept PLATFORM_SUPPORT.
+
+    @Test
+    @DisplayName("PLATFORM_SUPPORT (narrowing): does NOT read an app_user of another tenant -> 404")
+    void whenPlatformSupportReadsUserOfOtherTenant_then404AndNoFieldLeaks() throws Exception {
+        String body = mockMvc.perform(get("/internal/users/" + VICTIM_Y_USER)
+                        .header("Authorization", platformSupport()))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(body)
+                .as("field by field: PLATFORM_SUPPORT narrowing is only real if NO field leaks")
+                .doesNotContain(VICTIM_NAME)
+                .doesNotContain(VICTIM_EMAIL)
+                .doesNotContain(VICTIM_USERNAME)
+                .doesNotContain(VICTIM_Y_USER.toString())
+                .doesNotContain("ACTIVE");
+    }
+
+    @Test
+    @DisplayName("PLATFORM_SUPPORT (narrowing): the filter is scoped to its own tenant, not global")
+    void whenPlatformSupportFilters_thenOnlyItsOwnTenantMembers() throws Exception {
+        int globalTotal = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM app_user", Integer.class);
+        int tenantTotal = jdbcTemplate.queryForObject(
+                "SELECT COUNT(DISTINCT user_id) FROM company_user WHERE company_id = ?", Integer.class, TENANT_X);
+        assertThat(tenantTotal).as("the fixture must really have a non-global tenant").isLessThan(globalTotal);
+
+        String body = mockMvc.perform(get("/internal/users/filter?size=100")
+                        .header("Authorization", platformSupport()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.page.totalElements").value(tenantTotal))
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(body)
+                .as("a user of another tenant, or of no tenant, must not appear in the page")
+                .doesNotContain(VICTIM_EMAIL)
+                .doesNotContain(ORPHAN_EMAIL)
+                .contains("b3-colleague-x@example.invalid");
+    }
+
+    @Test
+    @DisplayName("PLATFORM_SUPPORT (capability preserved): still reads a member of its OWN tenant -> 200")
+    void whenPlatformSupportReadsMemberOfOwnTenant_then200() throws Exception {
+        mockMvc.perform(get("/internal/users/" + COLLEAGUE_X_USER)
+                        .header("Authorization", platformSupport()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(COLLEAGUE_X_USER.toString()))
+                .andExpect(jsonPath("$.email").value("b3-colleague-x@example.invalid"));
+    }
+
+    @Test
+    @DisplayName("PLATFORM_SUPPORT (capability preserved): the filter still lists its own members")
+    void whenPlatformSupportFilters_thenOwnTenantMembersAreListed() throws Exception {
+        int tenantTotal = jdbcTemplate.queryForObject(
+                "SELECT COUNT(DISTINCT user_id) FROM company_user WHERE company_id = ?", Integer.class, TENANT_X);
+
+        mockMvc.perform(get("/internal/users/filter?size=100")
+                        .header("Authorization", platformSupport()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(tenantTotal))
+                .andExpect(jsonPath("$.page.totalElements").value(tenantTotal));
+    }
+
+    @Test
+    @DisplayName("PLATFORM_SUPPORT is the ONLY difference: PLATFORM_ADMIN keeps global reach on the same rows")
+    void whenOnlyTheRoleDiffers_thenPlatformAdminStillReadsGlobally() throws Exception {
+        // the same user, the same membership, the same tenant — only the role differs, so a green
+        // PLATFORM_SUPPORT refusal cannot be an artefact of the token or of the fixture
+        mockMvc.perform(get("/internal/users/" + VICTIM_Y_USER)
+                        .header("Authorization", platformAdmin()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(VICTIM_Y_USER.toString()));
+
+        mockMvc.perform(get("/internal/users/" + ORPHAN_USER)
+                        .header("Authorization", platformAdmin()))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("PLATFORM_SUPPORT still holds USER_READ: the refusal is the row guard, not L1")
+    void whenPlatformSupportCallsUsersRead_thenItIsNotRefusedByTheCatalog() throws Exception {
+        // If PLATFORM_SUPPORT ever loses USER_READ, every PLATFORM_SUPPORT row above would still be
+        // green — it would just be answering 403 from the interceptor. This row reads a member of
+        // its OWN tenant and demands 200, which only the code in the catalog can grant.
+        mockMvc.perform(get("/internal/users/" + COLLEAGUE_X_USER)
+                        .header("Authorization", platformSupport()))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("anti-oracle for PLATFORM_SUPPORT: cross-tenant is byte-identical to 'does not exist'")
+    void whenPlatformSupportCrossTenantRead_thenByteIdenticalToMissing() throws Exception {
+        var crossTenant = mockMvc.perform(get("/internal/users/" + VICTIM_Y_USER)
+                        .header("Authorization", platformSupport()))
+                .andExpect(status().isNotFound())
+                .andReturn();
+        var missing = mockMvc.perform(get("/internal/users/" + MISSING)
+                        .header("Authorization", platformSupport()))
+                .andExpect(status().isNotFound())
+                .andReturn();
+
+        assertThat(crossTenant.getResponse().getStatus()).isEqualTo(404);
+        assertThat(missing.getResponse().getStatus()).isEqualTo(404);
+        assertThat(crossTenant.getResponse().getContentAsString())
+                .as("the narrowing is only worth having if the refusal does not disclose existence")
+                .isEqualTo(missing.getResponse().getContentAsString());
     }
 
     // ================================================================== A-2: read by id

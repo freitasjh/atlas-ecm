@@ -1,0 +1,51 @@
+=== H3 review-fix loop 2 :: acl-global-row-scope (by-slug probe + PLATFORM_SUPPORT pin) ===
+Backend: real AtlasEcmApplication, :8081, health 200 (snapshot: {"groups":["liveness","readiness"],"status":"UP"})
+Postgres: disposable container atlas-ecm-scope-pg-review, 127.0.0.1:5434/atlas_scope, 27 migrations
+Browser: Chrome DevTools, same-origin fetch. NO UI route exists for these endpoints (declared, not faked).
+
+--- token minted by the PRODUCT itself (POST /internal/auth/login, real bcrypt) ---
+{"tokenRoles":["PLATFORM_SUPPORT"],"tokenCompanyId":"c4000000-0000-4000-8000-000000000001"}
+The company_id claim is present on purpose: UserController is @TenantScoped, so a support token
+WITHOUT a company would be refused by TenantContextInterceptor before the service runs, and the
+probe would be proving the interceptor instead of GlobalRowScope.
+
+--- evaluate_script result ---
+{"PS cross-tenant read (must be 404)":404,
+ "PS cross-tenant body":"{\"message\":\"User not found\",\"status\":404}",
+ "PS cross-tenant leaks PII":false,
+ "PS missing read (must be 404)":404,
+ "PS anti-oracle identical":true,
+ "CONTROL PS own-tenant read (must be 200)":200,
+ "PS filter status":200,
+ "PS filter totalElements (own tenant = 2)":2,
+ "PS filter served foreign rows":false,
+ "PS filter served own members":true,
+ "by-slug out-of-scope (guard)":"404 {\"message\":\"Company not found\",\"status\":404}",
+ "by-slug absent (orElseThrow)":"404 {\"message\":\"Company not found by slug: no-such-slug-c4\",\"status\":404}",
+ "by-slug guard body has no slug":true,
+ "by-slug absent body echoes slug":true,
+ "by-slug pair distinguishable (OPEN)":true}
+
+--- list_network_requests (all resource types, one run) ---
+reqid=1 GET  http://127.0.0.1:8081/actuator/health                        [200]
+reqid=2 GET  http://127.0.0.1:8081/favicon.ico                             [401]  <- automatic browser request
+reqid=3 POST http://127.0.0.1:8081/internal/auth/login                     [200]
+reqid=4 GET  http://127.0.0.1:8081/internal/users/<victim-Y>               [404]  <- under test
+reqid=5 GET  http://127.0.0.1:8081/internal/users/<missing>                [404]  <- under test
+reqid=6 GET  http://127.0.0.1:8081/internal/users/<colleague-X>            [200]  <- control
+reqid=7 GET  http://127.0.0.1:8081/internal/users/filter?size=100         [200]
+reqid=8 GET  http://127.0.0.1:8081/internal/companies/by-slug/rev-y        [404]  <- guard
+reqid=9 GET  http://127.0.0.1:8081/internal/companies/by-slug/no-such-...  [404]  <- orElseThrow
+9 requests: 4x 2xx, 5x 4xx (4 of them the answer under test + 1 favicon 401), ZERO 5xx,
+no /api/api/, nothing outside /internal/ and /actuator/.
+
+--- list_console_messages (types: error, warn) ---
+msgid=1 [error] Failed to load resource: 401 ()      <- the browser's own log for favicon
+msgid=2 [error] Failed to load resource: 404 () x4   <- the browser's own log for the 4 refusals under test
+ZERO application JavaScript, ZERO warnings, ZERO unhandled exceptions.
+
+--- database, read straight out ---
+companies 'rev-x' / 'rev-y' seeded; app_user 3 rows; company_user 3 rows;
+PLATFORM_SUPPORT granted to the rev-x membership c4000000-...-0021 (the login above resolved to it).
+
+Screenshot: harness/review2-h3-evidence.png
