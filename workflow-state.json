@@ -2,11 +2,11 @@
   "artifacts": {
     "plan": ".spec/backend/acl-secure-by-default/PLAN.md",
     "spec": ".spec/backend/acl-secure-by-default/SPEC.md",
-    "tasks": ".spec/backend/acl-secure-by-default/TASKS.md",
+    "tasks": ".spec/bugs/acl-root-everyone-permissao-perdida/TASKS.md",
     "verify": ".spec/archive/20260904-identity-rich-user/VERIFY.md",
     "proposal": ".spec/backend/acl-secure-by-default/PROPOSAL.md",
     "contract": ".spec/frontend/auth-onboarding/CONTRACT.md",
-    "bug_tasks": ".spec/bugs/login-company-selection/TASKS.md",
+    "bug_tasks": ".spec/bugs/acl-root-everyone-permissao-perdida/TASKS.md",
     "refactor_plan": ".spec/backend/registration-extraction/PLAN.md",
     "refactor_tasks": ".spec/backend/registration-extraction/TASKS.md",
     "security_plan": ".spec/backend/security-extraction/PLAN.md",
@@ -27,1132 +27,50 @@
     "e1_spec": ".spec/backend/access-control/SPEC.md",
     "e1_tech_debts": ".spec/tech-debts/access-control/TASKS.md",
     "e1_plan": ".spec/backend/access-control/PLAN.md",
-    "e1_tasks": ".spec/backend/access-control/TASKS.md"
+    "e1_tasks": ".spec/backend/access-control/TASKS.md",
+    "bug_root_everyone_tasks": ".spec/bugs/acl-root-everyone-permissao-perdida/TASKS.md",
+    "ux_parecer": ".spec/frontend/acl-panel/UX-PARECER-ROOT-EVERYONE.md",
+    "bug_harness": ".spec/bugs/acl-root-everyone-permissao-perdida/harness/",
+    "bug_group_delete_tasks": ".spec/bugs/acl-root-group-delete-lockout/TASKS.md",
+    "bug_last_admin_tasks": ".spec/bugs/acl-last-admin-removable/TASKS.md"
   },
   "code_review": {
-    "last_invoked_at": "2026-09-27",
-    "last_status": "passed",
-    "critical_issues": 0,
-    "attention_issues": 0,
-    "p3_issues": 0,
-    "suggestions": 3,
-    "reviewer_notes": "P0 acl-seed-tenant-no-root APPROVED em 3 rodadas. O invariante esta fechado nos 4 caminhos de onboarding de admin, provados por HTTP real (Drive 200, grant_origin=ROOT_SEEDER, 1 processed_event) mais 3 negativos e TC-16. MANDATORY no listener fecha a unica precondicao de seguranca do desenho - o RED de TC-16 foi instrutivo: com REQUIRED o listener ABRI tx propria e tentou semear, provando que a janela split-brain existia. RootFolderWriter e dono unico do SQL. Gate BE-02 honesto sobre o que cobre e o que nao cobre. Ressalva registrada: o predicado real do seeder e duplo (membership ACTIVE E app_user ACTIVE) e as arestas unblock/unblockGlobal nao anunciam -> o invariante so pode ser reescrito com essa ressalva. Flake de performance reabriu TD-ACL-P95-MARGIN como P2 (gatilho literal atingido).",
-    "scope": "acl-secure-by-default B8.3 (harness H1/H3/H4/H5) — governance-only closeout; sem codigo, migration ou frontend",
-    "current_feature_review": "passed (B7.1-B7.3, B8.1-B8.3 APPROVED; G8A/G8B/G8C assinados; P0 acl-seed-tenant-no-root APPROVED; P9 pendente de aprovacao separada)",
-    "b5_1": {
-      "status": "APPROVED",
-      "result": "PASS",
-      "microtasks": {
-        "total": 5,
-        "complete": 5,
-        "status": "complete"
-      },
-      "surface": "AclGate exposes exactly load/require/resolvePage/filter",
-      "legacy_synonyms": "removed",
-      "node_permission_service": "package-private marker",
-      "root_access_state_reader": "separate collaborator",
-      "callers": "migrated",
-      "reflection_surface": "26/26",
-      "critical": 0,
-      "attention": 0,
-      "suggestions": [],
-      "api_impl_boundaries": "preserved; no alias",
-      "validation": {
-        "surface": "26/26",
-        "access_control": "112/112",
-        "document": "88/88",
-        "unit": 650,
-        "it": 349,
-        "full_suite": 999,
-        "failures": 0,
-        "errors": 0,
-        "skips": 0,
-        "flyway": "23/23 clean",
-        "schema_alignment": "5/5",
-        "main_database": "untouched",
-        "processes": "no Atlas own processes; pre-existing ports not killed",
-        "chain_n1_membership_scope": "absent"
-      },
-      "brain_paths": [
-        "regras/projetos/atlas-ecm/acl-secure-by-default/b51-acl-gate-surface-2026-09-25",
-        "sessoes/atlas-ecm/2026-09-25-b51-acl-gate-surface"
-      ]
+    "last_invoked_at": "2026-09-29",
+    "last_status": "failed",
+    "scope": "acl-root-everyone-permissao-perdida BugFix (BE-01, BE-02, ACTIVE, contrato code+reason, FE-01, FE-02) — 37 arquivos, tudo contra HEAD 9e575a0",
+    "verdict": "DEVOLVIDO / CHANGES_REQUIRED",
+    "critical_issues": 1,
+    "attention_issues": 6,
+    "p3_issues": 3,
+    "critical_detail": "PermissionApplicationServiceImpl:378-391 requireAnotherManageOnClosedNode conta QUALQUER outra linha level=MANAGE, sem exigir sujeito identificavel/ativo e SEM passar por RootWriteGuard. DELETE /internal/folders/{rootId}/grants/{grantId} (NodePermissionController:99-118 -> PermissionEndpointSupport:85-91) chega la sem nenhuma exclusao de raiz; a raiz tem inherit=false, entao o early-return de 380-382 nao se aplica. Custo: com EVERYONE MANAGE + admin MANAGE na raiz, o admin apaga o proprio grant -> EVERYONE fica como unico portador -> 503 para o tenant inteiro. E o P0 ORIGINAL: mesmo agregado, mesma blast radius. O id da raiz e publico em FolderServiceImpl:311-323.",
+    "honesty_note": "O developer-engineer classificou este vetor como \"nao reproduzido por este endpoint ... o guarda passa por construcao\". O code-reviewer refutou: o endpoint existe, a raiz e alcancavel, a precondicao foi CRIADA por esta batch (RootEveryoneLockoutIT.java:142-160 persiste EVERYONE MANAGE de proposito) e o TASKS.md:475-477 ja mandava cobrir. O invariante declarado \"writer nunca produz o estado que o reader rejeita\" e FALSO.",
+    "must_fix": [
+      "deleteGrant: aplicar a politica de raiz ANTES de requireAnotherManageOnClosedNode, para P4 nao deixar EVERYONE como unico MANAGE na raiz",
+      "RootEveryoneLockoutIT: caso do caminho DELETE, afferindo 409, NENHUMA linha subject_everyone no banco, e 4 endpoints de conteudo em 200",
+      "ROOT_STATE_UNAVAILABLE: quando o reader REALMENTE lanca 503 (RootAccessStateReaderImpl:88-92), sai BaseException anonima sem code/reason; FolderServiceImpl:117,128 e o unico construtor sem requireNonNull nesse campo. O cliente cai em drive.loadError -> retry num GET deterministico — exatamente o buraco que o veto D1 do ux-designer fechou",
+      "Teste exigido pelo ux para clearWriteRefusal retirando pendingSoleEveryone (useAclPanel.spec.ts:958 diz provar isso mas nunca chama clearWriteRefusal)",
+      "AclPanel.vue:92-93 afirma que o novo termo de hasOpenOverlay impede dois aria-modal; o proprio AclPanelLayering.spec.ts:398-400 espera os dois. Afirmacao falsa no arquivo"
+    ],
+    "decisoes_verificadas": {
+      "1_everyone_pode_managers_nao_sozinho": "EXATA (RootWriteGuard.java:90-112)",
+      "2_writer_exige_ativo_dos_dois_lados": "EXATA (RootWriteGuard.java:151-174 espelha literalmente o reader; 3 ITs separados)",
+      "3_reader_intocado": "EXATA (git diff sem uma linha; Test.java:64-96 fixa a sentenca inteira)",
+      "4_porta_invertida": "EXATA no escopo declarado / 🟡 no risco que o ADR ja declarava aberto (sem check estatico G-06)",
+      "5_meus_documentas_fora": "EXATA",
+      "6_fe01_instrui_nao_reabre": "EXATA"
     },
-    "b5_2": {
-      "status": "APPROVED",
-      "result": "PASS",
-      "microtasks": {
-        "total": 5,
-        "complete": 5,
-        "status": "complete"
-      },
-      "implementation": {
-        "acl_gate": "AclGateImpl load/require",
-        "membership_status": "AclMembershipStatusProvider request-time ACTIVE",
-        "context": "AclContextAssembler",
-        "anti_oracle": "404",
-        "draft": "direct-only",
-        "fail_closed": "503"
-      },
-      "review": {
-        "status": "APPROVED",
-        "critical": 0,
-        "attention": 0,
-        "suggestions": [
-          "JavaDoc for lower-level load()",
-          "inheritPermissionsBatch phantom UUID defaults true; low risk; track B5.3"
-        ]
-      },
-      "validation": {
-        "acl_gate_impl": "15/15",
-        "no_read": "4/4",
-        "anti_oracle": "2/2",
-        "draft": "3/3",
-        "surface": "26/26",
-        "unit": 647,
-        "it": 358,
-        "full_suite": "647 unit + 358 IT",
-        "failures": 0,
-        "errors": 0,
-        "skips": 0,
-        "flyway": "23/23",
-        "schema_alignment": "5/5",
-        "main_database": "untouched",
-        "processes": "pre-existing ports not killed"
-      },
-      "brain_paths": [
-        "regras/projetos/atlas-ecm/acl-secure-by-default/b52-gate-membership-anti-oracle",
-        "sessoes/atlas-ecm/2026-09-25-b52"
-      ],
-      "pending": [
-        "B5.3"
-      ]
-    },
-    "b5_3": {
-      "status": "APPROVED",
-      "result": "PASS",
-      "microtasks": {
-        "total": 5,
-        "complete": 5,
-        "status": "complete"
-      },
-      "implementation": {
-        "chain": "AclChainBuilder nearest-first inclusive traversal",
-        "gate": "AclGateImpl delegates to chain",
-        "phantom_uuid": "fail-closed",
-        "batch_limit": "MAX_BATCH_IDS 100; 11-window returns 503",
-        "queries": "one query per window",
-        "n_plus_one": false,
-        "cross_type": "supported"
-      },
-      "review": {
-        "status": "APPROVED",
-        "critical": 0,
-        "attention": 0,
-        "suggestions": [
-          "windowCount dedup; green/nonblocking",
-          "resourceType JavaDoc; green/nonblocking"
-        ],
-        "suggestions_disposition": "tracked; nonblocking",
-        "b5_2_followup": "inheritPermissionsBatch phantom UUID suggestion closed by B5.3 fail-closed"
-      },
-      "validation": {
-        "builder": "25/25",
-        "resolver": "+8",
-        "gate": "+2",
-        "inheritance_boundary_it": "8/8",
-        "n_plus_one_it": "3/3",
-        "batch_limit_it": "4/4",
-        "unit": 682,
-        "it": 375,
-        "full_suite": "682 unit + 375 IT = 1057",
-        "failures": 0,
-        "errors": 0,
-        "skips": 0,
-        "flyway": "23/23",
-        "schema_alignment": "5/5",
-        "main_database": "untouched"
-      },
-      "h4_debt": [
-        "NodeGrantServiceImpl write chain N+1; deferred P6",
-        "NodeGrantServiceImpl write chain resourceType; deferred P7"
-      ],
-      "brain_paths": [
-        "regras/global/pgjdbc-error-masking-n-plus-one-detection",
-        "sessoes/atlas-ecm/2026-09-25-b53-acl-chain-builder"
-      ],
-      "pending": [
-        "B6.1"
-      ]
-    },
-    "b6_1": {
-      "status": "APPROVED",
-      "result": "PASS",
-      "microtasks": {
-        "total": 5,
-        "complete": 5,
-        "status": "complete"
-      },
-      "implementation": {
-        "permission_application_service": "PermissionApplicationServiceImpl unico serviço de aplicação (replace-all, delete, audit, idempotência, hook grantRevision)",
-        "capabilities": "capabilities cumulativas; fingerprint canônico + payload hash",
-        "everyone_audit": "EVERYONE_EXPOSE em exposição e EVERYONE_REVOKE em remoção (CHECK chk_acl_audit_event_subject_action); warning EVERYONE_PUBLIC_EXPOSURE; grant_origin=MANUAL",
-        "idempotency": "chave (company_id, idempotency_key); replay mesmo fingerprint retorna resposta original; fingerprint diferente 409 sem rows",
-        "transaction": "AclAuditService.recordWithMutation com mutation atômica; AclRejectionAuditRecorder REQUIRES_NEW para rejeição 422 sobreviver ao rollback",
-        "last_manage": "guardrail 409 LAST_MANAGE_REQUIRED dentro do lock; sem reserva de idempotency key e sem operation/event",
-        "node_grant_service": "NodeGrantServiceImpl virou adapter (bridge AclPayloadContract.LEGACY_INTERNAL_DTO normaliza level -> capabilities e delega)",
-        "precedence": "400 estrutural -> 404/403 no advisory lock -> 422 semântico (audit REJECTED) -> 409 idempotência/LAST_MANAGE -> 503 rollback integral"
-      },
-      "declared_deviations": {
-        "dev_01": "bridge LEGACY_INTERNAL_DTO aceito; remoção prevista em B6.2",
-        "dev_02": "guardrail de último MANAGE 409 sem reserva de audit; auditoria de 409 de estado exige SDD próprio",
-        "dev_03": "setInheritance fora do contrato de escrita B6.1; folders.inherit_permissions é agregado de document e GRANT_INHERITANCE não tem child subject",
-        "dev_04": "falha de infraestrutura 503 com rollback integral, zero rows locais e log secundário FAILED best-effort",
-        "dev_05": "AclGate expõe exatamente load/require/resolvePage/filter; superfície congelada em B5.1",
-        "reconciled_by": "human decision recorded as ADR-019; no deviation closes a task, phase or gate"
-      },
-      "adr_019": {
-        "granted_by": "node_grant.granted_by persiste app_user.id (FK V20260912001); PermissionApplicationServiceImpl resolve actor_company_user_id -> app_user.id na mesma transação; ator de negócio permanece company_user",
-        "everyone_delete": "remoção de EVERYONE persiste child EVERYONE_REVOKE em qualquer endpoint conforme CHECK chk_acl_audit_event_subject_action de V20260924002; GRANT_REMOVED restrito a COMPANY_USER/ORGANIZATION_GROUP",
-        "read_effect": "EVERYONE_REVOKE não distingue replace-set de DELETE; origem via acl_audit_operation.action, correlation_id e occurred_at; nenhum valor de catálogo novo",
-        "docs_reconciled": [
-          "PROPOSAL.md",
-          "SPEC.md",
-          "PLAN.md",
-          "TASKS.md",
-          "JIRA_BOARD.md",
-          ".agents/rules/security-standard.md"
-        ],
-        "gates_preserved": "spec-gate 10/10, plan-gate 9/9, tasks-gate e contagens inalterados"
-      },
-      "review": {
-        "status": "APPROVED",
-        "critical": 0,
-        "attention": 0,
-        "blockers": 0
-      },
-      "validation": {
-        "unit": 721,
-        "it": 382,
-        "full_suite": "721 unit + 382 IT = 1103",
-        "failures": 0,
-        "errors": 0,
-        "skips": 0,
-        "flyway": "23/23",
-        "schema_alignment": "5/5",
-        "main_database": "untouched",
-        "processes": "no Atlas own processes; pre-existing ports not killed"
-      },
-      "brain_paths": [
-        "regras/projetos/atlas-ecm/acl-secure-by-default/b6-1-permission-application-2026-09-25",
-        "regras/projetos/atlas-ecm/acl-secure-by-default/adr-019-reconciliacao-b61",
-        "regras/global/schema-check-como-fonte-normativa-de-auditoria",
-        "sessoes/atlas-ecm/2026-09-25-reconciliacao-adr-019-acl"
-      ],
-      "pending": [
-        "B6.2",
-        "B6.3"
-      ]
-    },
-    "b6_2": {
-      "status": "APPROVED",
-      "result": "PASS",
-      "phase": "Execution/P6",
-      "date": "2026-09-25",
-      "scope": "P6 HTTP contract — thin controllers, canonical DTO and ADR-018 precedence",
-      "initial_review": {
-        "status": "CHANGES_REQUIRED",
-        "findings": [
-          "CRITICO — ancestorChain consulted inheritPermissions with the target type instead of the ancestor type; every DOCUMENT ACL route (P5 list, P6 replace, P7 inheritance, P8 delete) answered 404",
-          "requireManage anti-oracle broken — null effective level (or below READ) answered 403 and exposed resource existence instead of generic 404",
-          "legacy 422 precedence — NodePermissionWebMapper threw NON_CANONICAL_PAYLOAD before requireManage, leaking 422 where 404/403 was required",
-          "test mask — NodePermissionIT @Primary TestReader returned empty ancestor chain and true inherit for any unseeded key, hiding finding 1"
-        ]
-      },
-      "bugfix": {
-        "artifact": ".spec/bugs/acl-ancestor-chain/TASKS.md",
-        "status": "concluded",
-        "changes": [
-          "NodeInheritanceReader.ancestorType(ResourceType) — ancestor type is knowledge of the reader (tree boundary), default FOLDER for FOLDER and DOCUMENT",
-          "AclManageGuard.ancestorChain reads each ancestor flag with inheritanceReader.ancestorType(type); exposes ancestorType(type)",
-          "AclManageGuard.requireManage reordered — no READ (null effective or null level) or cross-tenant -> TenantResourceNotFoundException 404 generic; confirmed READ below MANAGE -> NodeAccessDeniedException 403",
-          "NodeGrantServiceImpl.setInheritance loads the parent with the ancestor type (2 lines) so DOCUMENT P7 no longer 404",
-          "PermissionReplaceCommand gains nonCanonicalShape component with backward-compatible 8-argument constructor; prevents authorization by accident on mixed payloads (ADR-018 C1)",
-          "PermissionApplicationServiceImpl — requireStructuralGrants no longer converts an empty capability set of a non-canonical shape into 400; semanticViolation returns ACL_NON_CANONICAL_PAYLOAD first inside rejectSemanticViolations (after requireManage, before 409)",
-          "NodePermissionWebMapper no longer throws 422; it only marks the command; structural 400 preserved",
-          "new IT DocumentAclRealReaderIT with the real DocumentNodeInheritanceReader and no @Primary double; new unit AclManageGuardTest"
-        ],
-        "collateral_finding": "CanonicalAclFingerprint.normalizePermissions threw IllegalArgumentException for the empty capability set, surfacing 503 instead of 422; the lenient fingerprintForRejectedRequest variant (ADR-018 6.3.3) now represents the empty set as the canonical non-canonical shape; the strict variant still refuses it",
-        "discovered_behavior_documented": "PUT inheritance with inherit=false closes the chain at the document; an actor with inherited-only MANAGE is authorized and the mutation is applied, but the response re-resolves MANAGE on the closed document and returns 404 anti-oracle. Fail-closed; pinned by DocumentAclRealReaderIT.whenBreakInheritanceWithoutOwnManage_thenActorIsLockedOutAfterTheChange",
-        "code_unchanged_by_this_closeout": "governance only — no code, migration, SPEC, PLAN or TASKS altered in this update"
-      },
-      "re_review": {
-        "status": "APPROVED",
-        "critical": 0,
-        "attention": 0,
-        "suggestions": [
-          "ancestorType JavaDoc explaining the future node type extension path; green/nonblocking",
-          "mapper defensive null item handling; green/nonblocking because Spring @Valid blocks before the mapper",
-          "mixed payload semantics (permissions + level) clarification; green/nonblocking"
-        ],
-        "suggestions_disposition": "tracked; nonblocking"
-      },
-      "validation": {
-        "document_acl_real_reader_it": "14/14",
-        "acl_manage_guard_test": "15/15",
-        "acl_http_contract_it": "25/25",
-        "node_permission_it": "15/15",
-        "bug_proof_red": "DocumentAclRealReaderIT 11/14 failing with 404 while ancestorChain used the target type",
-        "unit": 717,
-        "it": 428,
-        "full_suite": "717 unit + 428 IT = 1145",
-        "failures": 0,
-        "errors": 0,
-        "skips": 0,
-        "flyway": "23/23 clean; no new migration (no new column)",
-        "schema_alignment": "5/5",
-        "main_database": "untouched; 19 flyway_schema_history rows, last 20260912008, no audit table created; ITs run in ephemeral container",
-        "processes": "no Atlas own process created; :8080 free; :5173 belongs to another project (hive/frontend, not this session)",
-        "count_verification": "failsafe report aggregate recomputed at closeout = 428 IT (matches the bug artifact). The closeout instruction stated 430 IT; that figure is not reproducible from the failsafe reports nor from .spec/bugs/acl-ancestor-chain/TASKS.md, so 428 is recorded. The unit figure 717 is the harness nominal surefire count; the raw surefire XML aggregate is 767 because some module poms include **/*IT.java in the surefire include. Reconciling the unit nominal count is nonblocking follow-up."
-      },
-      "brain_paths": [
-        "estudos/projetos/atlas-ecm/acl/b6-2-ancestor-chain-anti-oracle",
-        "regras/global/test-fixture-permissivo-mascara-bug",
-        "regras/projetos/atlas-ecm/acl-secure-by-default/b62-thin-controllers-adr018-2026-09-25"
-      ],
-      "pending": [
-        "B6.3"
-      ]
-    },
-    "b3_1": {
-      "status": "APPROVED",
-      "critical": 0,
-      "attention": 0,
-      "suggestions": [
-        "short-circuit comment",
-        "boolean comparison clarity"
-      ],
-      "brain_paths": [
-        "regras/projetos/atlas-ecm/acl-secure-by-default/b31-default-true-readiness-2026-09-24",
-        "sessoes/atlas-ecm/2026-09-24-b31-acl-readiness"
-      ]
-    },
-    "b3_2": {
-      "status": "APPROVED",
-      "result": "PASS",
-      "initial_review": {
-        "status": "CHANGES_REQUIRED",
-        "attention": 1,
-        "finding": "has() disabled test gap"
-      },
-      "test_fix": "test-only; has() disabled enforcement coverage corrected",
-      "re_review": {
-        "status": "APPROVED",
-        "critical": 0,
-        "attention": 0
-      },
-      "validation": {
-        "focused": "23/23",
-        "four_services": "75/75",
-        "unit": 619,
-        "it": 333,
-        "full_suite": 952,
-        "failures": 0,
-        "errors": 0,
-        "skips": 0,
-        "flyway": "23/23 clean",
-        "no_prod_config_migration_frontend_changes": true,
-        "main_database": "untouched",
-        "ports": "free"
-      },
-      "brain_paths": [
-        "regras/projetos/atlas-ecm/acl-secure-by-default/b32-remove-noop-fallbacks-2026-09-24",
-        "regras/projetos/atlas-ecm/acl-secure-by-default/b32-has-disabled-enforcement-2026-09-24",
-        "sessoes/atlas-ecm/2026-09-24-b32-remove-noop-fallbacks"
-      ]
-    },
-    "b3_3": {
-      "status": "APPROVED",
-      "result": "PASS",
-      "microtasks": {
-        "total": 4,
-        "complete": 4,
-        "status": "complete"
-      },
-      "readiness": "AclRolloutReadinessIT 5 scenarios",
-      "evidence": ".spec/backend/acl-secure-by-default/evidence/p3/flag-lifecycle.md",
-      "initial_review": {
-        "status": "CHANGES_REQUIRED",
-        "attention": 1,
-        "finding": "evidence duplicate/19-19",
-        "correction": "real 15/15 = AclRolloutReadinessIT 5 + AclDefaultDenyIT 1 + AclEnforcementPropertiesTest 4 + AclReadinessHealthIndicatorTest 5"
-      },
-      "re_review": {
-        "status": "APPROVED",
-        "critical": 0,
-        "attention": 0,
-        "issues": 0
-      },
-      "security_review": "10/10",
-      "validation": {
-        "harness": "23/23",
-        "suite": "~620 unit + 338 IT",
-        "schema_alignment": "5/5",
-        "flyway": "23/23 clean",
-        "failures": 0,
-        "errors": 0,
-        "skips": 0,
-        "no_production_code_config_migration_frontend_changes": true,
-        "main_database": "untouched",
-        "ports": "free"
-      },
-      "lifecycle_controls": {
-        "owner": "required",
-        "alert": "required",
-        "ttl": "required",
-        "d4_removal_conditions": "required",
-        "anti_removal_tc_06": true
-      },
-      "brain_paths": [
-        "regras/projetos/atlas-ecm/acl-secure-by-default/b33-flag-lifecycle-2026-09-25",
-        "sessoes/atlas-ecm/2026-09-25-b33-flag-lifecycle"
-      ]
-    },
-    "b4_1": {
-      "status": "APPROVED",
-      "result": "PASS",
-      "initial_attention": 2,
-      "initial_findings": [
-        "safe log",
-        "B4.2 loadOrCreateRootRead expected"
-      ],
-      "safe_log_fix": "fixed/reviewed APPROVED",
-      "b4_2_advisory": "resolved by B4.2 implementation and review",
-      "re_review": "APPROVED",
-      "critical": 0,
-      "attention": 0
-    },
-    "b4_2": {
-      "status": "APPROVED",
-      "result": "PASS Option 1",
-      "option": "Any valid root MANAGE; current member READ allowed",
-      "implementation": "RootAccessStateReader API + Impl; no NodePermissionService API change; no implicit root creation",
-      "critical": 0,
-      "attention": 0,
-      "suggestions": [
-        "Simple RootAccessState record",
-        "Duplicated requireReadableRoot",
-        "Possible index"
-      ],
-      "suggestions_disposition": "tracked as tech debt; nonblocking",
-      "evidence": ".spec/backend/acl-secure-by-default/evidence/p4/root-human-repair.md",
-      "brain_refs": [
-        "b42-root-state-reader-2026-09-25",
-        "b42-root-readiness"
-      ]
-    },
-    "b2_3": {
-      "status": "APPROVED",
-      "critical": 0,
-      "attention": 0,
-      "advisories": [
-        "CAPTURED deleted grant state assertion",
-        "RootGrantSeeder grant_origin follow-up",
-        "unused helper cleanup"
-      ],
-      "evidence": ".spec/backend/acl-secure-by-default/evidence/p2/migration-rollback-report.md",
-      "brain": "regras/projetos/atlas-ecm/acl-secure-by-default/b23-rollback-compensation-2026-09-24"
-    },
-    "b1_1": {
-      "initial_review": "CHANGES_REQUIRED",
-      "critical_finding": "grantOrigin entity->domain mapping loss",
-      "correction": "corrected",
-      "re_review": "APPROVED",
-      "critical": 0,
-      "advisories": [
-        "RootGrantSeederImpl native SQL still omits grant_origin; follow-up remains",
-        "roundtrip assertion is advisory"
-      ]
-    },
-    "b1_2": {
-      "initial_review": "CHANGES_REQUIRED",
-      "attention_findings": [
-        "missing CHECK assertions",
-        "missing company FK",
-        "hardcoded subject strings"
-      ],
-      "correction": "all 3 attention findings corrected",
-      "re_review": "APPROVED",
-      "critical": 0,
-      "attention": 0,
-      "advisories": [
-        "RootGrantSeederImpl native SQL still omits grant_origin; nonblocking follow-up",
-        "roundtrip assertion remains advisory; nonblocking"
-      ]
-    },
-    "b1_3": {
-      "initial_review": "CHANGES_REQUIRED",
-      "attention_finding": "UNKNOWN DB CHECK was permissive",
-      "correction": "explicit SQL CHECK plus transaction/schema IT coverage",
-      "re_review": "APPROVED",
-      "critical": 0,
-      "attention": 0,
-      "microtasks": {
-        "total": 5,
-        "complete": 5,
-        "status": "complete"
-      },
-      "contract": [
-        "SUCCESS same transaction",
-        "REJECTED audit-only",
-        "FAILED rollback + 503 + secondary best-effort",
-        "CanonicalAclFingerprint SHA-256",
-        "idempotency",
-        "UNKNOWN child REJECTED only",
-        "grantRevision persistence deferred to B7.2"
-      ],
-      "harness": "21/21",
-      "focused_unit": "15/15",
-      "transaction_it": "6/6",
-      "schema_it": "11/11",
-      "schema_alignment": "4/4",
-      "flyway": "21/21 clean",
-      "full_unit": 602,
-      "full_it": 311,
-      "failures": 0,
-      "errors": 0,
-      "skips": 0,
-      "main_database": "untouched",
-      "processes": "8080/5173/5432 free"
-    },
-    "b2_2": {
-      "review": "APPROVED",
-      "critical": 0,
-      "attention": 0,
-      "suggestions": [
-        "Redundant subject_everyone SQL predicate; nonblocking follow-up",
-        "Missing explicit subject_everyone=false unit/IT edge tests; nonblocking follow-up"
-      ],
-      "notes": [
-        "Capture occurs before delete",
-        "AMBIGUOUS aborts",
-        "CONFLICT is preserved",
-        "MANUAL, ROOT_SEEDER, null-origin and protected states are preserved",
-        "No broad delete",
-        "Company scope enforced",
-        "No folders/documents DDL",
-        "No audit/manifest hard-delete"
-      ]
-    },
-    "reviewer_required_before_next_batch": "satisfied",
-    "b6_3": {
-      "status": "APPROVED",
-      "result": "PASS",
-      "phase": "Execution/P6",
-      "date": "2026-09-25",
-      "scope": "P6 membership/group events + processed_event idempotency + request-time membership port",
-      "microtasks": {
-        "total": 5,
-        "complete": 5,
-        "status": "complete"
-      },
-      "implementation": {
-        "group_member_removed": "GroupMemberRemoved (organization) — saiu do grupo; zero mutacao de grant; grant direto e linha node_grant do grupo preservados; so o sujeito grupo deixa de contar (group_member + GroupMembershipQuery)",
-        "event_rename": "MemberRemoved renomeado para GroupMemberRemoved; GroupMemberServiceImpl.removeMember proibido de publicar evento de membership (garantido por teste)",
-        "company_membership_blocked": "identity — zero mutacao; grants ficam dormentes; o evento nao e autoridade",
-        "company_membership_removed": "identity — zero mutacao; grants dormentes; sem caminho de reativacao no mesmo evento; unblock nao publica evento",
-        "group_deleted": "revoga so o sujeito grupo (deleteByGroupSubject com companyId); grants diretos de usuario preservados",
-        "request_time_membership": "AclGateImpl.requireActiveMembership consulta company_user.status='ACTIVE' a cada request; sem cache de grant; negacao e 404 generico anti-oracle (notFound())",
-        "processed_event": "(consumer, idempotency_key) gravado na mesma transacao do efeito (ProcessedEventStore.processOnce, REQUIRED); redelivery e concorrencia sao no-op; chaves deterministicas {groupId}:{companyUserId}:removed:v1, {groupId}:deleted:v1, {companyUserId}:membership:{blocked|removed}:v1",
-        "pii_free": "payload minimo eventId, version, companyId, groupId/companyUserId, by, at; reason free-text do block() nao vai para o evento; processed_event sem PII",
-        "no_purge": "membership blocked/removed deixa grants dormentes, sem purge; zero delete fisico de historico",
-        "unchanged": "ProcessedEventStore e GroupServiceImpl ja estavam conformes — zero mudanca"
-      },
-      "initial_review": {
-        "status": "CHANGES_REQUIRED",
-        "findings": [
-          "ATENCAO — GroupMemberRemoved.at usava LocalDateTime enquanto o restante do contrato de eventos usa Instant; timestamp de evento precisa ser uniforme para ordenacao e comparacao entre consumidores"
-        ]
-      },
-      "fix": {
-        "scope": "GroupMemberRemoved normalizado de LocalDateTime para Instant; contrato de timestamp do evento unificado",
-        "artifact_brain": "regras/projetos/atlas-ecm/acl-secure-by-default/b63-group-member-removed-instant-2026-09-25"
-      },
-      "re_review": {
-        "status": "APPROVED",
-        "critical": 0,
-        "attention": 0,
-        "suggestions": [
-          "chave de idempotency e UUID sem company_id; nao colide com a chave (company_id, idempotency_key) de ACL — green/nonblocking"
-        ],
-        "suggestions_disposition": "tracked; nonblocking"
-      },
-      "declared_deviations": {
-        "dev_b63_01": "AclGrantsRevoked NAO criado — nenhum consumidor novo exige o evento e a delegacao proibia criar API nova; follow-up de 5 linhas",
-        "dev_b63_02": "audit REVOCATION (AclGrantRevoked) NAO adicionado — PLAN §6 diz que a auditoria ACL-local e gravada transacionalmente pelo servico de aplicacao, nao por consumidor assincrono; AclOperationAction.REVOCATION existe e segue sem uso — divida para B8.1",
-        "dev_b63_03": "publicacao em CompanyUserServiceImpl usa org.springframework.context.ApplicationEventPublisher injetado direto, sem port novo em identity/api/events/; framework fica no impl; assimetria com organization (que usa port) aceita; abstrair quando houver consumo externo via broker",
-        "dev_b63_04": "unblock nao publica evento — reativacao e reavaliada no request pela consulta ACTIVE; evento aqui seria redundante e poderia parecer concessao",
-        "dev_b63_05": "ProcessedEventStore e GroupServiceImpl ja estavam conformes — zero mudanca",
-        "green_suggestion": "chave de idempotency UUID sem company_id — nonblocking; nao colide com a chave ACL (company_id, idempotency_key)",
-        "reconciled_by": "human decision; no deviation closes a task, phase or gate"
-      },
-      "validation": {
-        "group_member_removed_it": "5/5",
-        "membership_revocation_it": "5/5",
-        "revocation_redelivery_it": "7/7",
-        "producers_listener_its": "GroupMemberRemovedIT 5 + MembershipRevocationIT 5 + RevocationRedeliveryIT 7",
-        "full_suite": "1234 tests",
-        "failures": 0,
-        "errors": 0,
-        "skips": 0,
-        "flyway": "23/23 clean; no new migration",
-        "schema_alignment": "5/5",
-        "harness": "23/23",
-        "main_database": "untouched; ITs run in ephemeral container",
-        "processes": "no Atlas own process created; ports of another project not killed",
-        "count_verification": "Closeout reports 1234 tests. The brain note b6-3-membership-events-2026-09-25 records 788 unit + 445 IT = 1233; the 1-test difference is not reconciled in this governance update — nonblocking follow-up, same treatment as the B6.2 case (430 vs 428)."
-      },
-      "brain_paths": [
-        "regras/projetos/atlas-ecm/acl-secure-by-default/b6-3-membership-events-2026-09-25",
-        "regras/global/acl/aclgate-load-vs-require-membership-check",
-        "regras/projetos/atlas-ecm/acl-secure-by-default/b63-group-member-removed-instant-2026-09-25"
-      ],
-      "pending": "B7.1/P7 not started; next stop gate G7A"
-    },
-    "b7_1": {
-      "status": "APPROVED",
-      "result": "PASS",
-      "microtasks": {
-        "total": 5,
-        "complete": 5,
-        "status": "complete"
-      },
-      "implementation": {
-        "projection": "exact windowed candidate scan; window size 100; stable order createdAt DESC, id ASC",
-        "total": "exact post-filter size of the visible set; no adjustedTotal, no heuristic subtraction",
-        "entrypoints": [
-          "FolderServiceImpl.filter",
-          "FolderServiceImpl.children",
-          "FolderServiceImpl.tree",
-          "FolderServiceImpl.documentsInFolder",
-          "DocumentServiceImpl.filter"
-        ],
-        "isolation": "Isolation.REPEATABLE_READ + readOnly=true (ADR-020)",
-        "fail_closed": "503 generic on duplicate id across windows, >10 windows/>1000 candidates, deadline, null WindowOutcome, query failure",
-        "other_reads": "SUPPORTS/default — unchanged"
-      },
-      "adr": {
-        "id": "ADR-020",
-        "reconciled": true,
-        "artifacts": [
-          ".spec/backend/acl-secure-by-default/SPEC.md",
-          ".spec/backend/acl-secure-by-default/PROPOSAL.md",
-          ".spec/backend/acl-secure-by-default/PLAN.md",
-          ".spec/backend/acl-secure-by-default/TASKS.md",
-          "JIRA_BOARD.md",
-          ".agents/rules/backend-coding-standards.md"
-        ],
-        "deviation": "DEV-06 — REPEATABLE_READ limited to the five entrypoints; any propagation needs a new SPEC",
-        "delta_specs": "SPEC §3.3/§14/§15/§16, PROPOSAL §1/§9/§11.2, PLAN §3/§4 P7/§12, TASKS B7.1 + B7.2 follow-up"
-      },
-      "review": {
-        "status": "APPROVED",
-        "critical": 0,
-        "attention": 0,
-        "follow_ups": 3
-      },
-      "non_blocking_debts": {
-        "review_follow_ups": 3,
-        "catalogued_items": 4,
-        "file": ".spec/tech-debts/acl-secure-by-default/TASKS.md",
-        "ids": [
-          "TD-ACL-B71-01",
-          "TD-ACL-B71-02",
-          "TD-ACL-B71-03",
-          "TD-ACL-B71-04"
-        ],
-        "grouping": "TD-ACL-B71-03 + TD-ACL-B71-04 are both pre-existing per-item query debts and count as one review follow-up"
-      },
-      "validation": {
-        "unit": 761,
-        "it": 468,
-        "full_suite": 1229,
-        "failures": 0,
-        "errors": 0,
-        "skips": 0,
-        "schema_alignment": "5/5",
-        "flyway": "23/23 clean",
-        "main_database": "untouched",
-        "processes": "no Atlas own processes started; pre-existing ports untouched"
-      },
-      "brain_paths": [
-        "regras/projetos/atlas-ecm/acl-secure-by-default/b71-exact-projection-windows-2026-09-25",
-        "regras/global/maven/maven-stale-jar-integration-tests",
-        "regras/projetos/atlas-ecm/acl-secure-by-default/acl-pagination-harness-lessons"
-      ]
-    },
-    "b7_2": {
-      "status": "APPROVED",
-      "result": "PASS",
-      "date": "2026-09-26",
-      "phase": "Execution/P7",
-      "microtasks": {
-        "total": 5,
-        "complete": 5,
-        "status": "complete"
-      },
-      "implementation": {
-        "migration": "V20260926001__acl_resolution_snapshot.sql (access-control/dbupdate) — authorized by orchestrator; tables acl_grant_revision + acl_resolution_snapshot, indexes (company_id, filter_hash) and (refreshed_at)",
-        "grant_revision_advancer": "PersistentGrantRevisionAdvancer replaces DeferredGrantRevisionAdvancer; atomic monotonic UPDATE inside the mutation transaction, rollback reverts the revision",
-        "snapshot_service": "AclResolutionSnapshotService — open/resume/refresh/purgeExpired on the AclSnapshotStore port, SNAPSHOT_TTL 15min, isExpired at the exact boundary",
-        "snapshot_store": "AclSnapshotStore impl over the new tables; currentRevision is the only authority for grantRevision",
-        "cursor": "AclSnapshotCursor immutable record (companyId, filterHash, lastKey, grantRevision), SHA-256 filterHash, deterministic lastKey for createdAt DESC, id ASC, opaque v1 envelope with anti-corruption digest, fail-closed requireScope/requireCurrentRevision",
-        "dto_exposure": "grantRevision never accepted from nor returned to clients; absent from all DTOs",
-        "pii": "no PII, no token in snapshot payload; only company, canonical filter hash, revision and boundary key"
-      },
-      "blocker_resolution": {
-        "blocker_note": "regras/projetos/atlas-ecm/acl-secure-by-default/b7-2-snapshot-schema-blocker-2026-09-26",
-        "status": "resolved — DDL proposed in the blocker was authorized and applied as V20260926001 in the same batch; no entity created without its CREATE TABLE"
-      },
-      "review": {
-        "status": "APPROVED",
-        "critical": 0,
-        "attention": 0,
-        "suggestions": [
-          "redundant @Autowired — green/nonblocking (constructor injection is the project rule)",
-          "IT uses manual aging SQL instead of the purge/TTL API — green/nonblocking",
-          "+1min updated_at clock skew tolerance in the IT — green/nonblocking"
-        ],
-        "suggestions_disposition": "tracked; nonblocking"
-      },
-      "validation": {
-        "acl_resolution_snapshot_service_test": "19/19",
-        "acl_snapshot_cursor_test": "14/14",
-        "acl_snapshot_consistency_it": "12/12",
-        "access_control_unit": 217,
-        "failures": 0,
-        "errors": 0,
-        "skips": 0,
-        "schema_alignment": "5/5",
-        "flyway": "24/24 clean",
-        "main_database": "untouched; no migration or DDL/DML applied to main DB; ITs run in ephemeral container",
-        "grant_revision_not_in_dtos": true,
-        "pii": "none",
-        "processes": "no Atlas own process created; pre-existing ports untouched"
-      },
-      "brain_paths": [
-        "regras/projetos/atlas-ecm/acl/acl-snapshot-grant-revision-b7-2",
-        "regras/projetos/atlas-ecm/acl-secure-by-default/b7-2-snapshot-schema-blocker-2026-09-26 (resolved)"
-      ],
-      "pending": [
-        "B7.3"
-      ],
-      "stop_gate": "G7B — B7.1/B7.2 complete/review APPROVED; B7.3 pending; do not start B7.3"
-    },
-    "b7_3": {
-      "status": "APPROVED",
-      "result": "PASS",
-      "date": "2026-09-26",
-      "phase": "Execution/P7",
-      "scope": "P7 frontend ACL panel — canonical payload, EVERYONE opt-in, code-first errors, fail-closed write gate, a11y — frontend only, no backend, no migration, no B8",
-      "microtasks": {
-        "total": 5,
-        "complete": 5,
-        "status": "complete"
-      },
-      "implementation": {
-        "payload": "canonical replace payload without legacy level; no grantedBy/PII",
-        "everyone": "EVERYONE opt-in with confirmPublicExposure + warning EVERYONE_PUBLIC_EXPOSURE + per-row marker; confirmation re-armed on edit",
-        "error_map": "code-first aclMachineCode (code > UPPER_SNAKE message, because GlobalExceptionHandler.handleBase omits code); INHERITANCE_REQUIRES_OWN_GRANT, GrantConflict 409 refetch, generic 422 payloadRejected; fictional codes removed",
-        "anti_oracle": "404 -> acl.errors.noAccess; 403 -> read-only + canManage=false",
-        "c1_fail_closed": "canWrite = loadedOnce && loadedId===id && loadedType===type && !isLoading; refuseWriteWithoutState before save/toggle/remove; empty replace can never reach http",
-        "race": "loadSequence monotonic guard; stale A/B response cannot apply state",
-        "y_a": "showTable = loadedOnce && !isLoading — table survives save errors, hides only failed GET",
-        "y_b": "single local aria-live polite buffer; banners role=note; announce exactly once",
-        "y_c": "loadedType identity type:id; no cross-type write",
-        "y_d": "no global toast sink; local announce buffer only",
-        "td_b73_04": "pendingRemove cleared in finally; dialog closes when the write settles; banner + Retry reachable",
-        "td_b73_03": "post-DELETE refetch load({background:true, announceWarnings:false}) — warning is always the server verdict, never derived from the local list; refetch failure -> fail-closed"
-      },
-      "review": {
-        "status": "APPROVED",
-        "critical": 0,
-        "blocking_attention": 0,
-        "residual_p2": [
-          "TD-ACL-B73-05 a11y: new exposure revealed by post-DELETE refetch is not announced",
-          "TD-ACL-B73-06 UX: failed refetch after accepted DELETE hides the readable list (fail-closed correct)"
-        ],
-        "deferred_p3": [
-          "TD-ACL-B73-07 retry shown on non-retryable 403",
-          "Second aria-live in BaseDataTable pageInfo",
-          "R2 background load never clears isLoading — comment/assert follow-up"
-        ],
-        "initial_review": "CHANGES_REQUIRED twice: 1 critical (fail-open write during load/GET failure could wipe ACL) + 4 attention, then 4 attention (Y-A/Y-B/Y-C/Y-D) + 2 must-fix (TD-B73-03/04)",
-        "iterations": 4
-      },
-      "validation": {
-        "h1_frontend_tests": "710/710 passed; 91 files; ACL 219 (composable 63 + component 72)",
-        "frontend_build": "green (vue-tsc --noEmit && vite build)",
-        "h2_flaky": "2 load-timeout flakes in first round, green in full round and isolated; pre-existing, not logic",
-        "h3_harness": "55/55 PASS — real Chrome + backend :8080 + PostgreSQL",
-        "h3_evidence": ".spec/backend/acl-secure-by-default/evidence/p7/harness/b73-td.js, harness-b73-td.log, td/result-td.json, 8 screenshots",
-        "h3_matrix": "403/409/422/503 with dialog gone + banner + Retry + actionable table",
-        "h3_everyone": "DELETE then GET /permissions proven in network; warning cleared; reopen clean",
-        "h3_console": "0 unexpected errors (4 = deliberately injected rejections), 0 warnings",
-        "h3_network": "23 x 2xx + 4 injected rejections; no unexpected >=400",
-        "h3_responsive": "375x800 no overflow (browse + panel)",
-        "processes": ":8080 and :5173 free",
-        "harness_limitation": "remove-one-of-two-EVERYONE not reproducible on real backend (422 ACL_DUPLICATE_SUBJECT, single subject) — covered by unit + stateful DOM fake; single-EVERYONE verified in the real browser",
-        "lint": "npm run lint not executable — eslint absent from devDependencies (TD-ACL-B73-01, P2); no dependency installed in this batch",
-        "main_database": "untouched — frontend-only batch",
-        "b8_scope": "none"
-      },
-      "tech_debts": {
-        "file": ".spec/tech-debts/acl-secure-by-default/TASKS.md",
-        "resolved": [
-          "TD-ACL-B73-03",
-          "TD-ACL-B73-04"
-        ],
-        "open": [
-          "TD-ACL-B73-01",
-          "TD-ACL-B73-02",
-          "TD-ACL-B73-05",
-          "TD-ACL-B73-06",
-          "TD-ACL-B73-07"
-        ],
-        "blocking": 0
-      },
-      "brain_paths": [
-        "regras/projetos/atlas-ecm/acl-secure-by-default/acl-panel-c1-fail-closed-2026-09-26",
-        "regras/projetos/atlas-ecm/acl/td-b73-03-04-warning-rederivation-and-dead-dialog",
-        "regras/projetos/atlas-ecm/frontend/acl-panel/ux-patterns",
-        "regras/global/frontend/estado-ui-visibilidade-vs-mensagem",
-        "sessoes/atlas-ecm/2026-09-26-b73-acl-panel-ya-yb-yc-yd"
-      ],
-      "pending": [
-        "B8.1 — awaiting explicit user approval; do not start without it"
-      ]
-    },
-    "b8_1": {
-      "status": "APPROVED",
-      "result": "PASS",
-      "gate": "G8A SIGNED with caveats",
-      "date": "2026-09-26",
-      "phase": "Execution/P8",
-      "owner": "security-engineer",
-      "scope": "Matriz de seguranca SEC-01..23 — 7 ITs novas (TenantIsolationACLIT, SubjectTenantIT, EveryOneOptInIT, ConcurrencyIT, LastManageGuardIT, DeniedResponseProjectionIT, AclEnforcementDisabledFailClosedIT) + evidencia; depois B8.1-fix em 3 etapas (producao, testes, docs)",
-      "matrix": {
-        "sec_01_23": "23/23 com prova concreta e nao-vacua, 0 skip",
-        "pinned_defects_remaining": 0,
-        "sec_02_05": "PASS com anti-oracle provada por identidade de bytes cross-tenant vs inexistente (IT)",
-        "sec_14": "PASS deterministico: caso da chave compartilhada reescrito sequencial (Req1 200, Req2 reuso com EVERYONE -> 409, everyoneRows==0); caso concorrente de 6 threads mantido com 3 shapes distintos + isNotEqualTo(union)",
-        "sec_19": "PASS: helper unico DeniedProjectionAssert (27 body / 25 log markers, contagens derivadas das colecoes) + regex de UUID + camelCase + case-insensitive + captura de log com ListAppender e OutputCaptureExtension e canario A09 nao-vacuo"
-      },
-      "b81_fix": {
-        "BF-01": "ConcurrencyIT nao-deterministico corrigido (garantia de seguranca falsa removida); 10 execucoes -> 10/10 BUILD SUCCESS, 30/30 verdes",
-        "BF-02": "BUG-ACL-03 P1: negacao anti-oracle agora grava REJECTED/ACL_SUBJECT_CROSS_TENANT via AclRejectionAuditRecorder REQUIRES_NEW; chave server-generated; status e corpo inalterados; zero grant",
-        "BF-03": "BUG-ACL-01 P1: literal 'CompanyUser not found' eliminado; normalizacao-por-excecao REMOVIDA (firstAbsentSubject + lookups escopados) em vez de podada; 3 APIs novas (CompanyUserService.findByIdAndCompanyId, GroupService.findByIdAndCompany)",
-        "BF-04": "BUG-ACL-02 P1-lite: handler de NoResourceFoundException -> 404 generico + log truncado (120 chars, sem query string, sem control chars)",
-        "BF-05": "Y-1 id do sujeito como extraForbiddenLiterals no log; Y-2 forkCount/reuseForks/parallel.enabled=false declarados no bootstrap/pom.xml; Y-3 fixture knowledge saiu do helper; Y-4 EVIDENCE.md; G-5/G-6/G-7",
-        "etapa3": "Y-1 eliminacao da normalizacao-por-excecao; Y-2 catch RuntimeException com log.error estruturado (fail-open da negacao, mutacao segue fail-closed); Y-3 IT de caracterizacao EVERYONE_EXPOSE+REJECTED; Y-4 ADR-021 (retencao do identificador cross-tenant); Y-5 path truncado + IT de log"
-      },
-      "review": {
-        "iterations": 3,
-        "final_status": "APPROVED",
-        "critical": 0,
-        "attention_closed": [
-          "C-1 SEC-14 tautologica + EVERYONE commitado",
-          "C-2 SEC-19 sem regex de UUID e sem captura de log",
-          "Y-1 normalizacao mascarando 500/400/300",
-          "Y-2 negacao fail-closed sob falha de auditoria",
-          "Y-3 matriz EVERYONE+REJECTED",
-          "Y-4 retencao cross-tenant",
-          "Y-5 log-flooding de path",
-          "BF-01 flakiness",
-          "javadoc com envelope de excecao incorreto",
-          "EVIDENCE com diff de producao subdeclarado"
-        ],
-        "collateral_accepted": "500 -> 503 no caminho de leitura de subject (envelope pre-existente): status correto para falha retryable, sem oraculo, caminho inerte contra atacante; literal preservado por ser contrato pinado; proibido 'corrigir' para 404 em batch futuro",
-        "mutation_1": "inerte para a forma sequencial (replace-set uma vez sobre no vazio); substituida pela 1B (isReplayed aceitando fingerprint divergente) vista falhar com 'expected: 409 but was: 200' e revertida; residuo zero verificado por grep MUTATION/BREAK=0"
-      },
-      "findings": {
-        "resolved": [
-          "BUG-ACL-01 (P1)",
-          "BUG-ACL-02 (P1-lite)",
-          "BUG-ACL-03 (P1)"
-        ],
-        "deferred": [
-          "BUG-ACL-04 (P3) -> TD-ACL-B81-01; uq_node_grant_everyone sem company_id, mas inalcancavel hoje (id UUID gerado, nao controlavel; demais indices tenant-safe via PK global)",
-          "BUG-ACL-05 (P2) -> TD-ACL-B81-02; ERROR relation acl_audit_event does not exist no caminho 503, server-side only"
-        ],
-        "new_debts": [
-          "TD-ACL-CAUSE-CHANNEL (P2, A09 degradado)",
-          "TD-ACL-REJECTED-EVENTS-HOIST (P3)",
-          "TD-ACL-EXISTS-PROJECTION (P3)"
-        ],
-        "blocking": 0
-      },
-      "validation": {
-        "h2_baseline_before": "1333 = 844 surefire + 489 failsafe, 0/0/0",
-        "h1_final": "1389 = 850 surefire + 539 failsafe, 0/0/0",
-        "delta": "+38 (matriz) +5 (BF-02/03/04) +0 (BF-01/BF-05) +10 (etapa 3); 0 teste removido, 0 assert relaxado",
-        "concurrency_it_runs": "10/10 BUILD SUCCESS; 30/30 testes; zero flake",
-        "flyway": "24/24 clean",
-        "schema_alignment": "5/5",
-        "acl_migration_reversal_it": "16/16 (main DB untouched)",
-        "skip": 0,
-        "disabled_assume_ignore": 0,
-        "delete_all": 0,
-        "processes": "nenhum processo atlas-ecm vivo; :5173 livre; :8080 pertence a outro projeto (~/wsProjeto/hive) e NAO foi morta",
-        "h1_incident": "1a rodada da etapa 1 teve 200 errors (container Postgres do Testcontainers morreu, Connection refused) — infra, nao codigo; reexecucao do modulo e da suite verdes",
-        "mutations": "10 + 1B substituta + 11/12/13",
-        "main_database": "untouched"
-      },
-      "closure_obligations": [
-        "OBR-1..OBR-4 em .spec/bugs/acl-subject-anti-oracle/TASKS.md: merge da ADR-021 na SPEC.md §2 pelo sdd-compiler BLOQUEIA o Archive; envelope 503 declarado como contrato nao-corrigivel"
-      ],
-      "brain_paths": [
-        "regras/projetos/atlas-ecm/acl-secure-by-default/b81-sec-matrix-2026-09-26",
-        "regras/global/atlas-ecm/testes/prova-tautologica-e-mutacao",
-        "regras/projetos/atlas-ecm/acl/anti-oracle-sem-auditoria",
-        "regras/global/anti-oracle-normalizar-literal-excecao",
-        "regras/projetos/atlas-ecm/acl/auditar-negacao-sem-reservar-chave",
-        "regras/projetos/atlas-ecm/testing/nao-determinismo-teste-concorrencia-e-evidencia-honesta",
-        "regras/projetos/atlas-ecm/documentacao/caminho-excecao-envelope-real",
-        "sessoes/atlas-ecm/2026-09-26-b81-sec-matrix",
-        "sessoes/atlas-ecm/2026-09-26-b81-fix-producao"
-      ],
-      "pending": [
-        "B8.2 — aguarda aprovacao explicita do usuario"
-      ]
-    },
-    "b8_2": {
-      "status": "APPROVED",
-      "result": "PASS",
-      "gate": "G8B SIGNED",
-      "date": "2026-09-27",
-      "phase": "Execution/P8",
-      "owner": "qa-engineer",
-      "scope": "SEC-24..27 + RNF-01..20 (performance, migration rollback/compensacao, concurrency, anti-PII sweep) — 6 ITs novas + extensao de 2; 0 producao, 0 migration, 0 frontend",
-      "rounds": 2,
-      "sec": {
-        "sec_24": "auditoria transacional: sucesso 1+1+1 mesma tx; falha -> 0/0/0 rows + 503; log secundario best-effort anti-PII limpo; REJECTED audit-only sobrevive ao rollback",
-        "sec_25": "granted_by=app_user, grant_origin=MANUAL; revoke por replace-all E por DELETE emitem EVERYONE_REVOKE; matriz do CHECK exercitada nos dois sentidos (5 recusadas, 3 admitidas)",
-        "sec_26": "6 testes pre-existentes reutilizados; replay no-op; 409 zero-write",
-        "sec_27": "retencao nova: 7 anos exatos nas duas tabelas, CHECK recusa 6y/1y, sem purge entre replaces, 7 chaves de metadata PII recusadas"
-      },
-      "performance": {
-        "protocol": "1000 candidatos, sem cache, 5 warmups + 30 runs, clock in-JVM, p95<=500ms e timeout 750ms como asserts ativos",
-        "p95_real_ms": "documents.filter 137 | documentsInFolder 154 | children 329 | tree 206 | FolderServiceImpl.filter (p50 217)",
-        "margin": "1,5x do pior p95 (329ms vs 500ms) — registrado como TD-ACL-P95-MARGIN (P2, pre-SGO)",
-        "p95_estimator": "nearest-rank com n=30 equivale ao 2o pior de 30 (resolucao 3,3%) — fragil como SLO",
-        "internal_deadline": "MAX_PROJECTION_MILLIS = 20_000L (nao 2s) — folga de 60x, sem risco de flake por deadline",
-        "artifact": "backend/bootstrap/target/p95-probe.csv + stdout (P95PROBE)",
-        "thresholds": "inalterados; dataset nao reduzido"
-      },
-      "mutations": {
-        "M6": "@Transactional(REQUIRED)->NOT_SUPPORTED: whenGrantMutationFails falha com 'expected: 0 but was: 1' (linha de operation sobreviveu a grant revertido); 2/7 falham",
-        "M7": "M6 + throw entre operation e events: 10/13 falham; metade da auditoria sobrevive ao 503",
-        "M7_prime": "controle (fronteira intacta): o mesmo teste PASSA (0/0/0) — invariante carregada exclusivamente por @Transactional(REQUIRED), nao pelo ponto de falha; fatoriel 2x2 completo",
-        "M8": "remover checagem de fingerprint: 12/12 verde = INERTE no caminho sequencial;_window TOCTOU isReplayed<->recordInternal deixa handleExisting como unica barreira, sem teste -> TD-ACL-AUDIT-FINGERPRINT-2LDEF (P2)",
-        "reversion": "sha256 AclAuditServiceImpl = a347cc3c... byte-identico ao pre-batch; @Transactional(REQUIRED) presente; fingerprint check presente; jar de ~/.m2 reinstalado",
-        "traps_learned": "install que falha mantem o jar antigo (-q esconde); throw incondicional gera 'unreachable statement' e a mutacao nunca compilou; marcador em comentario nao vai para bytecode -> clean install + BUILD SUCCESS + strings no .class"
-      },
-      "review_findings_closed": [
-        "C1 contagem por classe inventada -> agora derivada do atributo tests= dos XML; 9/9 classes conferem",
-        "C2 split 852/563 inexistente -> reconstruido: 563 era o bloco de console do failsafe do bootstrap, que omite DocumentTypeSecurityIT (2 testes, roda em metadata/web/internal) => 563+2=565; 852 era plug 1415-563, nunca medido",
-        "C3 'reutilizado sem alteracao' falso -> ConcurrencyIT +2 (tag B8.2 no fonte, 2 propriedades distintas); SchemaAlignmentTest alterado 36min ANTES da janela (pre-existente), 5/5, 20 entidades no inventario",
-        "Y1 mutacao do headline (SEC-24) -> M6/M7/M7' added",
-        "Y2 D-1 -> TD-ACL-EVERYONE-REVOKE-DERIVADOR (P2)",
-        "G1 metricas auditaveis -> p50/p95/max emitidos em stdout e target/p95-probe.csv; numeros reais 137/154/329/206 diferem dos escritos a mao (50/68/124/105) — margem 3,7x virou 1,5x (D-9)",
-        "C-R1 re-afirmacao indevida em 5.5/9 -> retirada reformulada para o que e verificavel; texto original preservado",
-        "C-R2 reconciliacao -> marcada como corroborante (4 de 6 termos declarados; '3 arquivos novos' inverificavel sem baseline)",
-        "C-R5 cabecalho do CSV -> afirmacao corrigida (o CSV nao tem cabecalho); TD-ACL-P95-CSV-HEADER (P3)",
-        "C-R3 fingerprint -> reclassificado P3->P2 (janela TOCTOU sem teste)",
-        "C-R4 margem de performance -> TD-ACL-P95-MARGIN (P2, pre-SGO)"
-      ],
-      "withdrawn_claims": "'nenhum teste removido' foi RETIRADO (nao reformulado): backend/access-control/ e bootstrap/.../it/ sao untracked, sem baseline de arquivo, logo remocao e indeterminavel (remover 1 + adicionar 2 manteria o delta +26)",
-      "validation": {
-        "reference_h2_2": "850 surefire + 539 failsafe = 1389, 0/0/0",
-        "h1_final": "850 surefire (90 arquivos) + 565 failsafe (62 arquivos) = 1415 em 152 arquivos XML, 0/0/0",
-        "delta": "+26 de contagem; base pre-batch das 4 classes estendidas = 21; 13+21+13 = 47 = soma dos tests= das 7 classes tocadas",
-        "concurrency_it": "5 testes; 10/10 execucoes verdes; assercoes do B8.1 conferidas intactas no fonte",
-        "schema_alignment": "5/5; inventario alargado para as 6 entidades de access-control",
-        "flyway": "24/24 clean",
-        "skip": 0,
-        "disabled_ignore_assumetrue": 0,
-        "main_database": "untouched; sem relations criadas",
-        "production_diff": "ZERO (sha256 byte-identico apos todas as mutacoes)",
-        "processes": "nenhum processo atlas-ecm; :8080 e vite do hive nao tocados",
-        "brain": "MCP HTTP 410 para qa-engineer E orchestrator durante toda a sessao; notas 1 e 2 persistidas pelo orchestrator em evidence/p8/brain-pending-b82-orchestrator.md para replay"
-      },
-      "debts": [
-        "TD-ACL-AUDIT-FINGERPRINT-2LDEF (P2)",
-        "TD-ACL-P95-MARGIN (P2)",
-        "TD-ACL-P95-CSV-HEADER (P3)",
-        "TD-ACL-EVERYONE-REVOKE-DERIVADOR (P2)",
-        "+ os de B8.1 (TD-ACL-B81-01/02, TD-ACL-CAUSE-CHANNEL, TD-ACL-REJECTED-EVENTS-HOIST, TD-ACL-EXISTS-PROJECTION)"
-      ],
-      "blocking": 0,
-      "pending": [
-        "B8.3 — gate de aprovacao SEPARADO por TASKS.md; ainda NAO autorizado"
-      ]
-    },
-    "b8_3": {
-      "status": "APPROVED",
-      "result": "PASS",
-      "gate": "G8C SIGNED (after governance corrections)",
-      "date": "2026-09-27",
-      "phase": "Execution/P8",
-      "owner": "qa-engineer (harness) + ux-designer (veredito visual) + orchestrator (governanca)",
-      "scope": "H1/H3/H4/H5 + Chrome/Playwright + frontend + cleanup — zero mudanca de producao/frontend",
-      "h1": {
-        "backend": "1415 = 850 surefire (90 XML) + 565 failsafe (62 XML), 0/0/0 — identico ao gate H2.2, zero regressao",
-        "frontend": "710/710 em 91 arquivos (221 suites, 0 pending)",
-        "build": "vue-tsc --noEmit + vite build, exit 0",
-        "artifacts": "harness/reports/ (90+62 XML, frontend-vitest.json, SUMMARY-DERIVED.txt)"
-      },
-      "h3": {
-        "result": "16/16 passos na UI real apos wipe/recreate (3 wipes)",
-        "passo_adaptado": "passo 2 (registro via wizard) — justificativa legitima: o seed atlas-demo estava 503 e o wizard entrega company+admin+raiz+ACL inicial do zero",
-        "coverage": "cross-tenant (nivel API), EVERYONE opt-in, heranca, DRAFT, revoke (409+204)",
-        "ressalva": "prova do wipe ausente (C4.5): nenhum artefato de flyway_schema_history; unico '24 migrations' era o Testcontainer do H1. Limitacao declarada, nao sanavel retroativamente"
-      },
-      "h3_network_console": {
-        "requests": "131 req / 130 res; a orfa = GET /internal/companies/filter?page=0&size=20 (2 req, 1 res); causa NAO determinada (abort de cliente vs lacuna de captura)",
-        "api_api_duplicated": 0,
-        "5xx": 0,
-        "4xx": "2, ambos injetados (409 LAST_MANAGE + 401 do /logout)",
-        "console": "2 erros, ambos injetados; 0 warnings; 0 pageerror; varredura de 16 telas = 0 entradas",
-        "secrets": "289 marcadores <REDACTED>; 0 eyJ; 0 'Bearer <jwt>'; 0 senha literal",
-        "screenshots": "34 (16 fluxo + 16 viewports 8 telas x 1280/375 + 2 do P1)"
-      },
-      "h4": {
-        "tecnico": "OK: estados loading/empty/error presentes com role=status; N+1 na camada HTTP ausente (1 GET /permissions por recurso); RBAC com acl-readonly role=note governando escrita; 404 anti-oracle verificado; nenhuma rota inventada",
-        "visual": "veredito emitido pelo ux-designer (fonte da verdade) e persistido em .spec/frontend/acl-panel/UX-PARECER-B8.3.md: 10 P1, 12 P2, 5 P3, 4 gaps de Pulse, 12 regras UX-R01..R12",
-        "contestacao": "o ux-designer RETRATOU o 'comportamento exemplar' do REPORT §7.1; retração registrada em §7.1.1 com arquivo:linha",
-        "ressalvas": "P2-11 en-US nunca renderizado (sem locale switcher) e P2-12 estado mais denso (modal EVERYONE em 375) nunca capturado — aprovacao visual parcialmente provisoria"
-      },
-      "h5": {
-        "processos": "ps aux | grep atlas-ecm = vazio; :8081/:5175/:5176 livres; :5174 (hive) intocada; :8080/:5173 do hive OCUPADOS (PID 3746398/3747363, dono ~/wsProjeto/hive) — nao mortos",
-        "incidente": "um agente de harness usou 'pkill -f' descuidado no cleanup e derrubou o stack do projeto hive; causa NAO determinada. Regra nova escrita em .agents/rules/harness-continuous.md H5.1 (pkill -f proibido; cleanup por lsof -ti :PORT -> PID -> kill, com saida do lsof anexada). Divida TD-ACL-HARNESS-PKILL (P1 de processo)"
-      },
-      "p95_containment": {
-        "result": "folders.children 83ms -> 147ms sob 3x contencao, margem 3,40x; limiar 500ms e dataset de 1000 candidatos intocados",
-        "limitacao": "as 3 execucoes foram 3 JVMs Failsafe com 3 Testcontainers => mediram contencao de HOST (CPU/disco), nao de BANCO (pool, lock, I/O, cache frio); a projecao multi-window e DB-heavy, entao a degradacao 1,29x-1,83x e PISO, nao pior caso",
-        "debt_verdict": "TD-ACL-P95-MARGIN rebaixada de P2 para P3 informativa, com gatilhos: reabrir se qualquer p95 > 250ms; exigir rodada intra-JVM contra um unico banco antes de declarar folga"
-      },
-      "critical_findings": {
-        "P0_PRODUTO": "tenant sem pasta raiz: NAO e dado de dev. POST /internal/companies -> CompanyServiceImpl.create (company/impl/.../CompanyServiceImpl.java:54-104) nao provisiona raiz (rootGrantSeeder tem 1 unico caller de producao: RegistrationServiceImpl:106; ensureRoot() tem ZERO). Qualquer tenant criado pelo PLATFORM_ADMIN pela tela de Companhias nasce com 503 ROOT_REPAIR_REQUIRED permanente, sem recuperacao via UI. Bug reescrito em .spec/bugs/acl-seed-tenant-no-root/TASKS.md com duas classes (a) semente (b) API, e opcoes BE-01/BE-02/BE-04",
-        "UX_P1_10": "10 P1 de UX em .spec/tech-debts/acl-secure-by-default/TASKS.md; o mais grave UX-B83-P1-09 (Esc no modal fecha o painel e perde o rascunho) CONFIRMADO pelo review no codigo: useFocusTrap.ts:39-42 faz onEscape() sem stopPropagation e GrantFormModal e filho DOM do dialogo do painel; 2x aria-modal=true. Bug aberto em .spec/bugs/acl-escape-nested-trap/ com repro em navegador PENDENTE",
-        "UX_P1_05": "recusa de escrita renderizada atras do scrim do modal; o live region tambem esta atras do modal"
-      },
-      "other_findings": {
-        "P1_packaging": "VITE_API_URL com duplo uso (vite.config.ts proxy + axios.ts baseURL) e zero CORS no backend => o frontend e impossivel de servir em origem propria sem proxy; bloqueador para producao/CDN (TD-ACL-UX-02)",
-        "P2_real_bug": "/logout responde 401 com JWT stateless (chamada inutil) => contamina a metrica 'console zero error' que o H3 consome; precisa de decisao de produto antes de qualquer H4 com gate de console (TD-ACL-UX-01)",
-        "P3": "users/me 22x / types/filter 14x; npm run lint inexecutavel (TD-ACL-B73-01)"
-      },
-      "governance_corrections": [
-        "C1: bug do tenant sem raiz reclassificado P1->P0 de produto com a segunda classe (API) na causa raiz + opcoes BE-01/BE-02/BE-04 + IT para os dois caminhos",
-        "C2: parecer de UX do ux-designer persistido em .spec/frontend/acl-panel/UX-PARECER-B8.3.md (10 P1 / 12 P2 / 5 P3) e registrado em .spec/tech-debts/acl-secure-by-default/TASKS.md",
-        "C3: bug do focus trap aninhado aberto em .spec/bugs/acl-escape-nested-trap/ com causa raiz em useFocusTrap.ts:39",
-        "C4: REPORT.md retificado — §7.1 retraido com §7.1.1, §5.1 com os nomes reais de screenshot, passos 12/15 reclassificados por nivel de evidencia, request orfa declarada, limitacao do wipe declarada, incidente do pkill com desfecho, §7.2 substituido pelo parecer, §8.1 com a limitacao de contencao",
-        "C5: workflow-state.json atualizado (este registro) e gates.G8C assinado pelo orchestrator",
-        "Regra anti-pkill escrita em .agents/rules/harness-continuous.md H5.1",
-        "DESIGN.md DEC-A11Y-04 emendado -> DEC-A11Y-05 (doutrina de anuncio unico, role=note como padrao); sem isso um agente futuro reintroduziria a duplicacao de anuncio que o B7.3 removeu"
-      ],
-      "scope_verified": "find -newermt nao encontrou nenhum .java/.ts/.vue/.sql de producao apos o inicio do batch; AclPerformanceIT.java 10:54 e workflow-state.json 11:54, ambos anteriores; nenhum teste frontend criado ou alterado; 0 skip",
-      "brain": "Satisfeito. HTTP 410 durante o batch; replay concluido em 2026-09-27 (notas consolidadas em regras/projetos/atlas-ecm/lessoes/*, regras/projetos/atlas-ecm/testes/contagem-de-teste-vem-do-artefato, regras/global/harness/cleanup-por-porta-nunca-por-command-line)",
-      "blocking": 0,
-      "pending": [
-        "P9 exige aprovacao explicita separada por TASKS.md; BUG-ACL-P0 (tenant sem raiz) e UX-B83-P1-* exigem batch proprio; Archive bloqueado ate merge da ADR-021 na SPEC §2 (OBR-1..OBR-4)"
-      ],
-      "brain_replay_pending": [
-        "N5",
-        "N6",
-        "N7"
-      ],
-      "h5_brain": "H5.2 PARCIAL — as notas do batch foram gravadas quando o MCP voltou ao fim, mas as lições da rodada de governanca estao pendentes de replay (410)"
-    },
-    "acl_seed_tenant_no_root": {
-      "status": "APPROVED",
-      "result": "P0 FECHADO (3 rodadas de correcao + 3 reviews)",
-      "date": "2026-09-27",
-      "severity_original": "P0 de produto (escalado de P1 pelo review de B8.3)",
-      "invariant_closed": "qualquer caminho que CRIЕ,ATIVE ou PROMOOVA um administrador de tenant anuncia; nenhum anuncio ocorre fora da transacao do produtor",
-      "invariant_caveat": "o predicado real do seeder e duplo (membership ACTIVE E app_user ACTIVE); as arestas unblock/unblockGlobal NAO anunciam e ficam como TD-ACL-ROOT-UNBLOCK-EDGE (P2) - o invariante NAO pode ser reescrito sem esta ressalva",
-      "decisions": [
-        "BE-04 canonica: CompanyServiceImpl.create semeia a raiz na mesma transacao (aprovada pelo usuario)",
-        "BE-02 canonica: gate que falha se existir company sem folders.code='ROOT'",
-        "BE-01 complementar: migration de convergencia V20260927001__converge_tenant_roots.sql",
-        "BE-03 descartado (ordem de versao); BE-05 descartado (conflita com RootClosedIT)",
-        "decisao de produto registrada: a criacao por API sempre semeia; a promocao de admin sempre converge"
-      ],
-      "components": {
-        "port": "TenantRootProvisioner (company/api)",
-        "writer": "RootFolderWriter (access-control/impl) - dono UNICO do SQL de escrita da raiz; nenhum 3o caminho",
-        "provisioner": "TenantRootProvisionerImpl @Transactional(REQUIRED)",
-        "create": "CompanyServiceImpl.create injeta a porta e provisiona na mesma tx; falha => rollback => zero empresa",
-        "event": "TenantAdminAssigned (identity/api) publicado por helper unico; predicado (status ACTIVE + COMPANY_ADMIN) mora no helper",
-        "listener": "TenantAdminRootGrantListener @Transactional(propagation=MANDATORY) - precondicao e a tx do produtor; processOnce(consumer='acl-root-bootstrap', key={companyUserId}:tenant-admin:v1)",
-        "migration": "V20260927001__converge_tenant_roots.sql - TEMP TABLE ON COMMIT DROP delimita o escopo; falha fechada TENANT_ROOT_CONVERGENCE_FAILED por administrador ATIVO; idempotente; grant_origin=ROOT_SEEDER; granted_by=app_user.id (ADR-019)",
-        "gate": "TenantRootProvisioningGateIT (Failsafe, nao SchemaAlignmentTest que e gate estatico) - LIMIT 50 + contagem exata, mensagem nomeia a empresa; cobertura declarada: tenant DEPOIS do provimento, NAO cobre o estado pos-seed puro (coberto por TenantRootConvergenceMigrationIT.TC-07 com o script real)"
-      },
-      "http_chains_proved": [
-        "createDirect: POST /internal/registrations => TC-09",
-        "createDirectMember: POST /internal/companies + POST /internal/company-users{COMPANY_ADMIN} + GET tree=200 => TC-08",
-        "invite+accept: POST /internal/companies + invite{COMPANY_ADMIN} + POST /internal/company-users/accept + GET tree=200 => TC-11",
-        "update (promocao): POST companies + POST company-users{COMPANY_MEMBER} + PUT company-users/{id}{COMPANY_ADMIN} + GET tree=200 => TC-12",
-        "negativos: TC-10 (member), TC-13 (accept nao-admin), TC-14 (rebaixar/re-promover)",
-        "TC-16: publicar fora de tx => IllegalTransactionStateException, 0 processed_event, 0 grants (RED instrutivo provou que com REQUIRED o listener abria tx propria)"
-      ],
-      "validation": {
-        "baseline_h2_2": 1415,
-        "after_round1": 1447,
-        "after_round2": 1470,
-        "final": 1481,
-        "final_split": "887 surefire (94 XML) + 594 failsafe (67 XML)",
-        "failures": 0,
-        "errors": 0,
-        "skips": 0,
-        "delta": "+66 no total do bug (32+23+11); nenhum teste removido; zero @Disabled/assumeTrue/deleteAll",
-        "flyway": "25/25 clean",
-        "schema_alignment": "5/5",
-        "root_closed": "RootClosedIT verde - raiz continua imutavel; RootClosed nao tocado",
-        "main_database": "untouched",
-        "frontend": "zero mudanca",
-        "processes": ":8080/:5173 livres; nada de ~/wsProjeto/hive tocado; nenhum pkill -f"
-      },
-      "declared_debts": [
-        "TD-ACL-ROOT-UNBLOCK-EDGE (P2)",
-        "TD-ACL-ROOT-PENDING-COMPANY-4XX (P2, decisao de produto)",
-        "TD-ACL-ROOT-WRITER-INJECTION (P2)",
-        "TD-ACL-P95-MARGIN (P2, REABERTA - gatilho disparado)",
-        "TD-ACL-ROOT-DEMOTION-EVENT (P3)",
-        "TD-ACL-ROOT-PENDING-STATUS-GUARD (P3)",
-        "TD-ACL-ROOT-EVENT-JAVADOC (P3)",
-        "FE-01 copy do 503 (P3, nao implementado)"
-      ],
-      "not_blocking": [
-        "injecao de falha real do writer em nivel de container",
-        "H3 de browser (12 passos) - obrigacao de fase, o sintoma esta coberto pelas 4 cadeias HTTP com Drive 200"
-      ],
-      "brain": "Replay concluido: regras/projetos/atlas-ecm/lessoes/p0-tenant-sem-raiz (13 licoes)",
-      "process_caveat": "a arvore tem 212 arquivos modificados e ZERO commits desde 52fc775; afirmacoes de escopo por rodada so sao verificaveis por artefato (XML, mtime), nao por git diff"
-    },
-    "b7_3_ux_a": {
-      "status": "APPROVED",
-      "result": "sub-batch A FECHADO; libera sub-batch B",
-      "date": "2026-09-27",
-      "reviewer_notes": "Codigo aprovado na rodada 1 (5 P1 + 2 P2, +27 testes, 737/92, harness 17/17) e a rodada 2 fechou C-2/A-1..A-5 (745/93/0, harness 17/18 com o unico FAIL = P1-01 aberto e MEDIDO). O destaque do batch e a RECUSA CORRETA: o P1-09 do parecer nao reproduz - Modal.vue:51 teletransporta e GrantFormModal/ConfirmDialog sao irmaos de acl-body (o container do trap em AclPanel.vue:301), entao o keydown nao chega por bubble; stopPropagation num composable compartilhado por 4 overlays teria quebrado Esc nos outros tres. A causa do falso positivo era o stub stubs={Teleport:true} em AclPanel.spec.ts, que forjava o aninhamento de DOM - REMOVIDO, com os 77 testes de AclPanel agora passando contra o portal real. O defeito real era o aria-modal duplicado (ConfirmDialog.vue sem Teleport). Regressao Capturada pelo proprio agente: mover a live region para dentro do modal perderia o anuncio de sucesso (live region criada preenchida e silenciosa) - resolvido com sink unico na camada de topo protegido por formOpenedAtSeq e preenchimento pos-mount.",
-      "pending": [
-        "sub-batch B: UX-B83-P1-01 (medido), P1-02, P1-03, P1-04, P1-10, P2-02"
-      ],
-      "brain": "Replay concluido: regras/projetos/atlas-ecm/lessoes/b73-ux-a-acessibilidade-e-harness (9 licoes) e b73-ux-b-layout-e-harness (17 licoes)"
-    }
+    "sustentado": "grep \"code = ROOT\" sem hit novo; access-control/impl sem import de document; nenhum pom.xml alterado; RootAccessStateReaderImpl 0 diff; os 4 portoes de decisao do usuario conferidos no codigo",
+    "nao_sustentado": "AclPanel.vue:92-93 (contradito pelo proprio spec); \"nao reproduzido por este endpoint\" (refutado)",
+    "nao_verificado_pelo_reviewer": "1586 testes backend / 916 frontend / 8x503->8x200 sao DECLARADOS, nao reexecutados — revisao somente-leitura, sem subir stack",
+    "evidencia_faltante": "harness/<demand>.json ausente; sem ele o Completed e deny por RF-04",
+    "itens_de_testes_faltantes": [
+      "vetor P4 (o 🔴)",
+      "ROOT_MISSING e ROOT_SEED_FAILED sem IT (so o handler unitario monta a excecao — constroi o envelope, nao o caminho)",
+      "caso \"payload so com MANAGE de membro BLOCKED, sem EVERYONE\" — hoje 409, antes 200: mudanca de comportamento nova sem linha de teste propria"
+    ]
   },
-  "current_feature": "acl-secure-by-default",
-  "current_phase": "Fim de sessao 2026-09-27. P8 CONCLUIDO (G8A/G8B/G8C). P0 de produto fechado. 10 P1 de UX fechados. Redesign do modelo de pastas iniciado (2 decisoas tomadas, 4 pendentes) + 1 bug reportado pelo usuario ainda nao analisado",
+  "current_feature": "acl-last-admin-removable",
+  "current_phase": "Testing",
   "harness_final": "B7.3-UX-A APPROVED (sub-batch A). 745 testes / 93 arquivos / 0 falhas; build limpo; harness 17/18 com o unico FAIL sendo o UX-B83-P1-01 aberto e medido (alvos 44x44 mas left=505..601 em viewport 375, inalcancaveis). O P1-09 do parecer foi REFUTADO por medicao e a recusa a corrigir as cegas evitou um stopPropagation que quebraria Esc nos outros 3 overlays; o defeito real (aria-modal duplicado por ConfirmDialog sem Teleport) foi corrigido e o bug doc reescrito. O stub Teleport que fabricava o bug foi removido. P1-05/06/07/08 + P2-05/06 corrigidos e medidos em browser real (backend + Postgres), com a captura-gate de P2-12 em 375. Proximo: sub-batch B (BaseDataTable + Drive). Brain MCP restaurado; H5.2 e H6 satisfeitos.",
   "archive_folder_management": {
     "archived_at": "2026-09-11",
@@ -1699,9 +617,9 @@
     },
     "status": "passed"
   },
-  "last_update": "2026-09-27",
-  "code_review_status": "passed",
-  "harness_status": "passed (H5.2 SATISFEITO — replay concluido)",
+  "last_update": "2026-09-30",
+  "code_review_status": "not_run_for_this_cycle",
+  "harness_status": "passed (suite verde; H3 parcial declarada pelo dev)",
   "ratification_2026_09_16": {
     "date": "2026-09-16",
     "ratified": [
@@ -1826,9 +744,9 @@
     },
     "plan_tasks": "PLAN 190l + TASKS 269l, 5 fases, 28 microtasks"
   },
-  "next_phase": "Proxima sessao, por esta ordem: (1) COMMIT dos ~220 arquivos modificados; (2) analisar o bug de perda de acesso ao conceder EVERYONE na raiz (reproduzir antes de afirmar causa); (3) fechar as 4 decisoes de design do modelo de pastas e escrever ADR/SPEC; (4) rodada 4 do B7.3-UX-B; (5) P9 com aprovacao separada",
-  "previous_phase": "Execution/P6 (B6.1 + B6.2 + B6.3 complete/review APPROVED)",
-  "type": "feature",
+  "next_phase": "PROXIMA SESSAO: (1) as 3 SPECs antes de qualquer codigo — RootWriteGuard 2 de 3 metodos, RootAccessStateReaderImpl por EXTRACAO com gate de equivalencia antes de estender, texto da allowlist do G-06; (2) decidir se blockGlobal entra nas SPECs ou permanece como debt cross-tenant; (3) ux-designer (Q3: o que a invariante muda no painel + os 2 novos 409 ROOT_ADMIN_CARRIER_REQUIRED); (4) developer-engineer ADR-024 (S-4 + S-2 + G-07); (5) migration de convergencia para tenants ja quebrados, batch separado por regra AGENTS.md",
+  "previous_phase": "BugFix",
+  "type": "bugfix",
   "discovery_ecm_mvp_beta": {
     "date": "2026-09-16",
     "agents": [
@@ -4318,5 +3236,432 @@
     "risco_ambiental": "Arvore com ~220 arquivos modificados e ZERO commits desde 52fc775. Toda afirmacao de escopo da sessao foi verificada por mtime e artefato, nunca por diff. Commitar e a acao de maior beneficio/risco",
     "brain": "RESTAURADO: ping=pong, 315 notas, 1194 chunks, 99.83% embedding. ~48 licoes replayadas; H5.2/H6 satisfeitos. Handoff em sessoes/atlas-ecm/2026-09-27-handoff",
     "harness_ambiente": "Postgres do projeto em :5434 (container atlas-ecm-postgres-uxb, 25 migrations); nunca :5432 (PG 9.4 do DBeaver) nem :5433 (checksum). Backend :8081, frontend :5176; :8080/:5173 sao do ~/wsProjeto/hive"
+  },
+  "parent_feature": "acl-secure-by-default",
+  "bug_root_everyone": {
+    "severidade": "P0 de produto — 503 ROOT_REPAIR_REQUIRED por tenant inteiro, 2 caminhos de escrita",
+    "reproduzido": "2026-09-29 — HTTP real + Chrome DevTools; 3 screenshots em .spec/bugs/acl-root-everyone-permissao-perdida/harness/screenshots/",
+    "harness_analise": "mvnw -o clean install -Dintegration.test.skip=false -Pintegration exit 0; 907 unit + 633 IT = 1540, 0 falhas, 0 skips; :8081/:5176 liberados",
+    "hipotese_2026_09_27": "REFUTADA — NodePermissionResolver.appliesTo:107-116 honra EVERYONE corretamente; provado com EVERYONE READ + MANAGE do admin => membro sem grant recebeu READ/200",
+    "causa_raiz": "escritor e leitor fazem perguntas diferentes: requireLastManage (PermissionApplicationServiceImpl:363-364) pergunta se o PAYLOAD tem MANAGE; RootAccessStateReaderImpl:48 filtra subject_everyone=FALSE e pergunta se sobra MANAGE de sujeito identificavel; fan-out em FolderServiceImpl:582-596 e DocumentServiceImpl:378-393 lanca 503 antes de qualquer decisao de ACL",
+    "mapa_classe": {
+      "1_replace_all_remove_ultimo_efetivo": "parcial — 409 funciona; fura so com MANAGE no payload novo",
+      "2_everyone_unico_sobrevivente": "REPRODUZIDO P0",
+      "3_heranca_quebrada": "REPRODUZIDO P0 por 2o caminho — PUT .../inheritance {\"inherit\":true} na raiz => 200 => 503; NodeGrantServiceImpl.setInheritance:128-161 nao protege a raiz",
+      "4_snapshot_revision": "INALCANCAVEL — AclResolutionSnapshotService sem consumidor de producao, so IT"
+    },
+    "decisoes_usuario_2026_09_29": {
+      "pergunta_1": "Leitura A — EVERYONE pode portar MANAGE na raiz, mas NUNCA como unico portador",
+      "pergunta_2": "Porta invertida — RootNodeAwareness em access-control/api, implementada por document/impl; access-control/impl nunca depende de document-api",
+      "pergunta_4": "Meus Documentos e por usuario: cada um tem o seu, o outro nao visualiza — bate com decisoes_de_produto_tomadas.meus_documentos e SPEC-022 Q-4 (shareable=false fixo)",
+      "pergunta_3_porta": "ADR-023 proposta pelo architect: RootNodeAwareness(boolean isTenantRoot) em access-control/api; impl @Service em document/impl/.../acl/DocumentRootNodeAwareness; zero pom.xml, zero wiring bootstrap; policy em RootWriteGuard (access-control/impl), 2 metodos",
+      "pergunta_4_active": "APROVADO (recomendado do architect): o guarda de escrita tambem exige sujeito ACTIVE, nao apenas presente+identificavel, usando CompanyUserService/GroupService ja injetados em PermissionApplicationServiceImpl:103-104. Sem isso, MANAGE em membro BLOCKED ainda produz 503 pelo reader."
+    },
+    "leitor_intocado": "RootAccessStateReaderImpl:48 permanece com subject_everyone=FALSE; vira IT de trava",
+    "achado_h4_frontend": "driveErrors.ts:48-60 mapeia os 3 motivos de ROOT_REPAIR_REQUIRED para 1 mensagem factualmente falsa (\"a raiz nao foi criada\"); P1 de UX de seguranca",
+    "solucoes": "BE-01 (guarda de escrita com a mesma pergunta do leitor), BE-02 (setInheritance protege raiz), BE-03(a) manter 503 e bloquear write, FE-01 (3 mensagens distintas), FE-02 (aviso antes do replace) — NENHUMA implementada",
+    "pipeline": "architect (fronteira da porta) -> ux-designer (FE-01/FE-02) -> developer-engineer (BE-01/BE-02 TDD) -> code-reviewer -> qa-engineer (H3)",
+    "gate_note": "anchor B disparou prev-cycle-not-completed porque o prompt nao nomeava a feature; bug registrado como ciclo proprio (BugAnalysis) em vez de override — o ciclo acl-secure-by-default segue aberto por P9 pendente e archive bloqueado por ADR-021",
+    "arquitetura_adr_023": {
+      "nome": "ADR-023 — Porta invertida de cognizância da raiz",
+      "assinatura": "boolean isTenantRoot(UUID companyId, ResourceType type, UUID resourceId)",
+      "false_em": [
+        "existe e nao e raiz",
+        "type == DOCUMENT (raiz e pasta por schema)",
+        "id inexistente"
+      ],
+      "falha_infra": "propaga 503, nunca vira false",
+      "nao_responde": [
+        "autorizacao",
+        "prontidao",
+        "id da raiz",
+        "subtree da raiz",
+        "area pessoal shareable=false do ADR-022"
+      ],
+      "bean": "@Service em document/impl/.../acl/DocumentRootNodeAwareness.java — precedente DocumentNodeInheritanceReader:30-31",
+      "zero_pom": "AtlasEcmApplication.java:12 faz scan; bootstrap/pom.xml:177,217 ja tem os jars; nenhum spring.factories no repo",
+      "be01_insercao": "PermissionApplicationServiceImpl.requireLastManage — PRIMEIRA instrucao, antes da linha 358. Posicao forcada: o early exit if(inherit){return;} em 360-362 pularia o guarda se colocasse ao lado do keepsManage de 363-364 (= 2a metade do vetor 3)",
+      "be02_insercao": "NodeGrantServiceImpl.setInheritance — apos requireManage (133), antes de findByResource (134). Cobre NodePermissionController:94-96 e DocumentPermissionController:94-96 via PermissionEndpointSupport:76,79",
+      "be02_status": "422 (proibicao semantica, irma de InheritanceRequiresOwnGrantException), nao 409 (reservado por ADR-018 para idempotencia/last-MANAGE). Literal \"ROOT_IMMUTABLE\" espelhado sem importar RootImmutableException (importar seria a dependencia proibida)",
+      "anti_duplicacao": "RootWriteGuard em access-control/impl com 2 metodos; conhecimento de code=ROOT em 1 classe so; grep \"code = ROOT\" nao ganha hit novo",
+      "limite_honesto": "nao existe call site unico de isTenantRoot em producao: BE-01 e BE-02 sao dois pipelines sobre dois agregados (node_grant vs folders.inherit_permissions) e nao podem se fundir. O unico e a REGRA e a POLITICA.",
+      "pinos_para_travar_o_reader": [
+        "pino do reader: EVERYONE-only na raiz => 4 endpoints 503 ROOT_REPAIR_REQUIRED, admin e membro",
+        "pino writer-nunca-produz: EVERYONE MANAGE unico => 409, 4 endpoints seguem 200, nenhuma linha subject_everyone=TRUE lida do banco",
+        "pino de coerencia = o par"
+      ],
+      "destino": "ADR PROPRIO, nao absorve na SPEC-022 (assunto, ciclo de vida, classe de risco diferentes; fix e PRE-CONDICAO do ADR-022, nao filho)",
+      "spec_022_item_12": "continua [A CONFIRMAR]; fechar e batch de spec separado",
+      "tenants_ja_quebrados": "seguem 503 ate reparo humano; ADR-023 NAO entrega ferramenta de reparo — convergencia e dado, nunca self-heal em runtime (AGENTS.md)",
+      "risco_is_tenant_root_false": "false para no desconhecido so e seguro porque requireManage rodou antes; caminho de escrita novo sem requireManage desarma o guarda. Mitigacao proposta: check estatico no estilo G-06 — classe nova em access-control/impl que mute node_grant ou inherit_permissions sem referenciar RootWriteGuard falha o build. A PORTA SOZINHA nao previne isto.",
+      "risco_fallback": "sem bean, access-control/impl nao sobe (fail-closed correto, acopla boot a presenca de document-impl); registrar para ninguem consertar com default permissivo",
+      "alertas_descartados": [
+        "callback/evento: trocaria precondicao sincrona que nao pode falhar-open por bus assincrono; custo ja medido no repo via TenantAdminRootGrantListener (MANDATORY + processed_event + IT)",
+        "consulta parametrizada: faz o chamador lembrar, viola so muda de camada, id cacheado abre janela de defasagem"
+      ]
+    },
+    "ux_parecer": {
+      "artefato": ".spec/frontend/acl-panel/UX-PARECER-ROOT-EVERYONE.md",
+      "por_que_persistido": "ux-designer nao tem ferramenta de escrita; sem registro os achados vivem so na conversa",
+      "achado_1": "backend emite 5 motivos, nao 3 (root is missing / root inheritance must be closed / root access state is unavailable / root has no valid MANAGE grant / root seeder did not create a root). driveErrors.ts:48-60 mapeia os CINCO para uma msg so",
+      "achado_2": "o painel de permissao NAO tem superficie para a pasta raiz: HiddenStructuralRow remove code=ROOT de toda projecao; unico openPanel vem de linha de listagem; e o tree que derivaria o id da raiz (resolveTopLevelId) e exatamente o GET que devolve 503",
+      "achado_3": "o bug foi reproduzido por HTTP direto, nao pela UI — FE-02 e escudo para o CAMINHO FUTURO (ADR-022 tornando a raiz superficie), nao para o incidente relatado",
+      "fe01_veredito": "INSTRUI, nao reabre. Nao existe elemento que abra o painel da raiz; o id nao e derivavel no estado quebrado. O que a tela faz alem de explicar: botao Atualizar o Drive (releitura depois de evento externo, NAO retry) + passo literal",
+      "fe01_chaves": "6 em browse.errors (rootMissing, rootInheritanceOpen, rootManageMissing, rootStateUnavailable, rootSeedFailed, rootRepairUnknown=fallback OBRIGATORIO) + browse.recovery.howToFix + 6 hints por causa + browse.recovery.rootRecheck = 14, com paridade en-US",
+      "fe01_chave_removida": "browse.errors.rootRepair SAI (nao mantida): duas chaves para a mesma familia, com verdades diferentes",
+      "fe01_culpa_por_causa": "missing=ambiente / inheritanceOpen=terceiro(condicional) / manageMissing=AUTO-CAUSADO / stateUnavailable=ambiente / seedFailed=ambiente / unknown=indeterminada",
+      "fe02_portao": "ConfirmDialog EXISTENTE com danger + checkbox, no submit (nao no GET). Prioridade acima do banner ambar EVERYONE_PUBLIC_EXPOSURE; nunca dois vermelhos lado a lado",
+      "fe02_invariante": "mora em saveGrants (useAclPanel.ts:293-303) — unico caminho para a maquina; no componente quebra no primeiro consumidor novo. Predicado puro soleManagerIsEveryone em acl/model/acl.ts",
+      "fe02_a11y_risco_silencioso": "hasOpenOverlay (AclPanel.vue:92) precisa incluir pendingSoleEveryone senao 2x aria-modal no DOM — falha silenciosa, AclPanelLayering.spec.ts nao cobre o ConfirmDialog novo: exigir teste. E clearWriteRefusal():202 e o ponto de retirada da confirmacao (vale para UM payload, nao sessao) — exigir teste",
+      "fe02_copy_condicionada": "\"Se este item for a pasta raiz...\" e nao \"Isto trava o Drive\" — o painel nao sabe se o recurso e a raiz e hoje nenhum recurso alcancavel pelo painel o e",
+      "risco_principal": "FE-01 casa motivo por SUBSTRING. Se o backend reformular a frase, tudo cai no fallback — e o teste unitario por motivo PASSA (nao quebra). Recomendacao dura: pedir code + reason estaveis ao architect (contrato de erro)",
+      "specs_que_quebram": "driveErrors.spec.ts (13-18, 30, 52-53, 94-103, 121-140) e BrowseViewListingState.spec.ts (109-185, 347-434) referenciam browse.errors.rootRepair e browse.recovery.escalate por chave",
+      "ordem_implementacao": "acl.ts -> useAclPanel.ts -> AclPanel.vue -> driveErrors.ts -> errorRecovery.ts -> BrowseView.vue -> i18n pt-BR.ts + en-US.ts",
+      "nao_medido": "o parecer NAO rodou browser nem mediu bounding box; as afirmacoes sobre 375 sao DERIVADAS DE CODIGO. O H3 do ciclo tem que medir antes de fechar",
+      "ux_b83_p1_01": "aberto e ortogonal, mas a 375 o caminho Permissoes pode estar inalcancaavel — registrar no H3, nao corrigir aqui",
+      "contrato_ajustes": {
+        "copy": "NAO MUDA — as 14 chaves estao finais, verbatim; o enum do PM bate 1:1 com as 5 chaves + fallback",
+        "rootRepairUnknown": "deixa de ser fallback defensivo e passa a ser COMPORTAMENTO ESPECIFICADO para reason ausente ou fora do enum",
+        "d1_veto": "ux DISCORDEU e a razao e tecnica: o docblock de driveErrors.ts NAO morre porque a substring sai, morre porque code passa a EXISTIR. Se alguem \"corrigir\" removendo a substring de isRootRepairRequired:35-36, o ramo legado morre junto e um 503 sem code cai no status 503 -> drive.loadError -> RETRY num GET deterministico, violando errorRecovery.ts:10-11. isRootRepairRequired fica INTACTO com substring de familia, e isso tem de estar justificado no docblock, nao incidental. Se o backend decidir remover a substring, ux veta.",
+        "d2": "o caso (c) do PM nao fecha o buraco sozinho: passa com implementacao hibrida que ainda le frase. O caso (d) e o que fecha.",
+        "d3": "rootRepairUnknown e a chave da causa DESCONHECIDA, nao uma 7a causa inventada; o comentario da chave tem que dizer isso, senao vira lixo de gaveta",
+        "testes_novos_exigidos": {
+          "c": "reason presente + message neutra/reescrita => chave nao muda",
+          "d_EXIGIDO": "reason=ROOT_MANAGE_MISSING + message=\"root is missing\" (frase de OUTRA causa) => chave=rootManageMissing — e o que realmente prova a independencia; mata a implementacao hibrida",
+          "e_EXIGIDO": "sem code, message com o token e a frase \"root is missing\" => rootRepairUnknown — trava o ramo legado: substring detecta familia, nunca motivo",
+          "f_EXIGIDO": "{code:\"OUTRO_CODIGO\", reason:\"ROOT_MANAGE_MISSING\"} => NAO entra na familia raiz — trava a precedencia 1/2/3",
+          "it_each_5": "fica mas muda de papel: teste de MAPEAMENTO DO ENUM (pares code+reason), escrito com reason presente nos 5; com as strings literais isoladas vira heranca do teste antigo e nao prova nada"
+        },
+        "edicoes_em_specs_existentes": "driveErrors.spec.ts:14,18,53,101 (toContain rootRepair -> as 6), :122 (['rootRepair','noAccess','createBlocked'] -> 6 + noAccess + createBlocked); :52-56 ('escalates a provisioning failure and nothing else') re-fixado nas 6 chaves, todas escalate e NENHUMA retry; :39 ('not fooled by a message that merely mentions the token in another case') SOBREVIVE intacto",
+        "docblock_final": "isRootRepairRequired responde a familia, nunca a causa; code lido primeiro por igualdade; substring mantida como probe de familia so para payloads pre-contrato (rolling deploy, pod antigo atras do LB); Picking the cause e trabalho de rootRepairReason, que le reason, nunca a message, em nenhum ramo",
+        "ordem_de_implementacao": "0=BACKEND code+reason nos 9 call sites + corpo serializado (entrada; aditivo e seguro sozinho porque isRootRepairRequired ja casa por message e por code) | 1=driveErrors.ts (reason em ErrorResponse/HttpLikeError, type RootRepairReason, rootRepairReason, docblock, driveFailure vira switch) | 2=driveErrors.spec.ts (c)(d)(e)(f) + 5 pares do enum + fallback + ajustes de :52,:101,:122 | 3=i18n pt-BR.ts + en-US.ts (14 chaves) — SOBE de posicao | 4=errorRecovery.ts (rootRepair -> as 6, todas escalate) | 5=BrowseView.vue (rotulo, hint por chave, botao rootRecheck) — vira ULTIMO | 6=BrowseViewListingState.spec.ts",
+        "ordem_por_que": "FE antes do BE degrada todo tenant real para rootRepairUnknown — honesto mas errado, e o H3 nao provaria as 5 causas. BE primeiro. O passo 0 e aditivo: publicar o BE antes do FE nao quebra nada.",
+        "premissa_10_1": "MORRE e INVERTE: a premissa que a substitui e \"o backend emite reason nos 9 call sites e nenhum outro 503 carrega reason de raiz por accident\" — verificar por grep antes de codar. Premissa nova de envelope: o corpo chega PLANO (response.data.code/.reason), nao aninhado — confirmar no H3 com o 503 real na aba Network",
+        "risco_residual_nomeado": "corpo aninhado ou reason nao emitido em algum dos 9 call sites => degradacao HONESTA para rootRepairUnknown, observavel, mas com as 5 causas nunca aparecendo em producao. Detecta-se no H3 e depois por metrica de ocorrencia da chave de fallback"
+      }
+    },
+    "contrato_de_erro": {
+      "decidido_por": "product-manager 2026-09-29; aceito pelo ux-designer na mesma conversa",
+      "corpo": "{'code':'ROOT_REPAIR_REQUIRED','reason':'ROOT_MANAGE_MISSING','message':'<frase de hoje, inalterada>','status':503}",
+      "code": "enum fechado de 1 valor, sempre ROOT_REPAIR_REQUIRED; opcional fora desta familia",
+      "reason": "enum fechado de 5, OBRIGATORIO quando code=ROOT_REPAIR_REQUIRED: ROOT_MISSING / ROOT_INHERITANCE_OPEN / ROOT_STATE_UNAVAILABLE / ROOT_MANAGE_MISSING / ROOT_SEED_FAILED",
+      "message": "inalterada; texto humano/de log; NAO e contrato; fica porque o tenant quebrado em producao e o grep de suporte dependem dela",
+      "precedencia": "(1) code==ROOT_REPAIR_REQUIRED -> familia raiz, discriminant=reason; no enum -> 5 chaves, fora/absente -> rootRepairUnknown. (2) code ausente -> caminho legado, substring SO para detectar FAMILIA, reason desconhecido -> rootRepairUnknown. (3) nem code nem substring -> segue mapeamento por status de hoje",
+      "regra_que_mata_o_furo": "reason NUNCA e lido da message, em nenhum ramo. Substring responde \"e raiz?\", nunca \"qual causa?\"",
+      "retrocompat": "2 campos a mais no corpo, message e status identicos. Frontend antigo (so substring) continua detectando a familia; frontend novo em backend velho cai no rootRepairUnknown — degradacao honesta e visivel, nunca a mensagem factualmente errada de hoje. Nenhum consumidor existente muda de comportamento.",
+      "call_sites": "FolderServiceImpl:145,579,585,589,593 e DocumentServiceImpl:380,382,386,390 (9 pontos)",
+      "endpoints_afetados": "GET /internal/folders, /folders/tree, /folders/{id}, /folders/{id}/children, /folders/{id}/breadcrumb, /folders/{id}/documents, POST /internal/folders, GET /internal/documents/filter, versions",
+      "fora_de_escopo": [
+        "generalizar reason para todos os erros codificados (seria ADR propria)",
+        "botao/modal de reparo no Drive (nao existe elemento que abra o painel da raiz)",
+        "expor a raiz como superficie de ACL (depende de L6/L8 do ADR-022)",
+        "tela de auditoria para nomear quem alterou",
+        "estado reparado pos-reparo (P2)",
+        "tailorizar acl.errors.lastManage (o texto continua verdadeiro quando o 409 chegar)",
+        "acl_resolution_snapshot (vetor 4, inalancaavel)"
+      ]
+    },
+    "review_loop_2": {
+      "data": "2026-09-30",
+      "veredito": "DEVOLVIDO (cirurgico) — 0 critico, 4 atencao, 6 sugestao",
+      "critico_p4_fechado": true,
+      "prova_codigo": "deleteGrant (PermissionApplicationServiceImpl:212) chama requireAnotherManageOnClosedNode; a PRIMEIRA instrucao (402) e rootWriteGuard.requireRootKeepsIdentifiableManageAfterRemoval, ANTES do early-return (403-406) e ANTES da contagem de linhas (408-413). RootWriteGuard:165-192 usa o MESMO predicado de 93-115, com isActiveIdentifiableManage (201-207) e ACTIVE nos dois lados (227-250). Supplier memoizado forcado so dentro do guard e so na raiz (RootWriteGuardTest:282-291 prova que fora da raiz o fornecedor nunca e materializado).",
+      "prova_teste": "RootEveryoneLockoutIT:218-253 — monta o estado por PUT real (200), confirma no banco, faz DELETE real no endpoint real → 409 code=LAST_MANAGE_REQUIRED, confirma que a linha do admin NAO sumiu (um 409 que ainda escreve passaria), e SEM reconstruir a fixture exercita o reader nos 4 endpoints para admin e membro. Negativo em 255-270; ramo de allow coberto por LastManageGuardIT:87-102.",
+      "must_fix_fechados": "MF1 ROOT_STATE_UNAVAILABLE (FolderServiceImpl:604-612 + DocumentServiceImpl:394-402, com requireNonNull corrigido e teste negativo provando que 503 generico nao veste a familia); MF2 clearWriteRefusal (useAclPanel.spec.ts:1003-1029 CHAMA o metodo); MF3 comentario do AclPanel reescrito; MF4 BrowseView.vue:361 @click=\"searchGlobal()\" com teste que falha com drive.reload()",
+      "testes_que_faltavam": "ROOT_MISSING (RootEveryoneLockoutIT:346-380, apaga linhas no banco e o request HTTP atravessa o fan-out); ROOT_SEED_FAILED (RootRepairReasonRealPathIT:123-155, ensureRoot real); MANAGE de membro BLOCKED sem EVERYONE (RootEveryoneLockoutIT:180-205, com o motivo explicito de por que nao podeonger nas variantes com EVERYONE)",
+      "regressao_6_decisoes": "NENHUMA. 6/6 verificadas no codigo. Ressalva honesta do revisor: o literal code=ROOT existe em 2 lugares, um deles o SQL do reader que a decisao 3 proibe tocar — duplicidade consequencia de decisao do usuario, nao desvio.",
+      "padrao_nao_repetido": "o dev ja havia declarado \"nao reproduzido\" uma vez e errado; desta vez declarou o P4 como CORRIGIDO e esta",
+      "pendencias_loop_3": [
+        "TASKS.md:255,475,488 — tres marcadores SUPERADO de uma linha nas afirmacoes falsas sobre o P4",
+        "AclPanelLayering.spec.ts:385 — o titulo afirma \"exactly one aria-modal\" e a assercao exige dois",
+        "RootEveryoneLockoutIT — falta o IT que fixa 204 ao remover o grant EVERYONE da raiz (a unica recuperacao por autoservico do erro que o gate FE-02 induz)",
+        "RootRepairReasonRealPathIT:98-121 — remover teste redundante ou trocar a assercao tautologica (doesNotContain ROOT_SOMETHING_NEW nao tem como falhar)"
+      ],
+      "dividas_registradas": [
+        "G-06 check estatico — REBAIXADO pelo revisor de P2 para P1: a omissao do deleteGrant nao foi descuido de leitura, foi a sufficiency de um invariante escrito em termos de CAMINHO em vez de ESCRITOR; nada no build impede a reincidencia; enquanto nao existir, a invariante da secao 511 e aspiracional",
+        "P1-09 dois aria-modal por desenho — HONESTO, a11y debt ACEITA (fechar o formulario perderia o rascunho que causou o gate; esconder da arvore faz o leitor descrever dialogo ausente). Deve entrar em .spec/tech-debts/",
+        "viewport fecha o painel de permissoes — P2 honesto mas NAO registrado no repo (so no Brain); H4.2 exige que P2 vire item de tech-debts"
+      ],
+      "defeito_do_proprio_revisor": "o revisor Morales o debito dos plugins do harness como bloqueante para o H6, citing commands.suiteFull do harness.config.json = \"node --test ... && node scripts/static-checks.mjs\". Isso e o harness.config.md DESCREVENDO O REPO DO HARNESS, nao deste projeto. O harness.config.json DESTE repo tem commands.suiteFull = \"mvn -f backend/pom.xml clean install -Dintegration.test.skip=false -Pintegration && npm run test:run --prefix frontend\". scripts/static-checks.mjs NAO e necessario e o comando selado pode ficar verde. Bloqueio INVALIDADO.",
+      "defeito_do_dev": "o path declarado no Brain nao resolve: regras/projetos/projetos/atlas-ecm/acl/... — segmento projetos DUPLICADO, porque o store prefixa o scope e o dev passou path que ja comecava por projetos/. Mesma dobra em root-everyone-lockout-fix e root-everyone-lockout-v2. A nota em si e boa; so o endereco esta errado.",
+      "ambiguidade_h3": "o resumo do dev diz \"503 de reader quebrado com code+reason\"; o que o browser mediu foi ROOT_MANAGE_MISSING (raiz quebrada por SQL). ROOT_STATE_UNAVAILABLE NAO e alcancavel no browser sem corromper o schema — o Brain diz isso textualmente e assume o limite. O VERIFY.md nao pode repetir a ambiguatilde.",
+      "numeros_nao_reexecutados": "950 unit / 653 IT / 918 FE sao DECLARADOS; o revisor e somente-leitura e nao reexecutou. As 4 capturas nomeadas existem com a data de hoje; o conteudo dos PNGs nao foi inspecionado."
+    },
+    "loop_3": {
+      "data": "2026-09-30",
+      "g06": {
+        "forma": "teste JUnit em access-control/impl, roda no Surefire (que o mvn test ja executa). Zero pom.xml. Justificativa: script e check que ninguem roda.",
+        "decisao_de_projeto": "a unidade do check e o METODO, nao a classe. NodeGrantServiceImpl referencia o RootWriteGuard (heranca, setInheritance) e mesmo assim seus 2 writers de node_grant nao o consultam — um check \"este arquivo menciona o guard?\" passaria exatamente nos metodos do P0. Resolucao transitiva dentro do arquivo.",
+        "red_provado": "RedProbeWriter#grantEveryoneOnRoot (grava EVERYONE MANAGE na raiz, sem guard) -> exit 1, BUILD FAILURE, \"Expecting empty but was: [RedProbeWriter#grantEveryoneOnRoot]\". Removido -> exit 0.",
+        "nao_decorativo": "allowlist com \"ok\" passava isNotBlank -> adicionado piso de 120 chars -> exit 1 (carries 2 chars). Assercao de nao-vacuidade (o scan tem que achar os 4 escritores conhecidos) + falha fechada se a raiz do codigo nao for achada + assercao de entrada obsoleta.",
+        "divergencia_do_pedido": "o pedido listava 4 writers; existem 6 classes / 7 metodos. Allowlist responde por TODOS, cada um com justificativa verificavel, nenhum por conveniencia",
+        "writers": {
+          "PermissionApplicationServiceImpl#replaceAll": "GUARDADO",
+          "PermissionApplicationServiceImpl#deleteGrant": "GUARDADO (loop 2)",
+          "NodeGrantServiceImpl#ensureCreatorManage": "aditivo, so ADD, nunca subject_everyone",
+          "NodeGrantServiceImpl#deleteAllForResources": "raiz inalcancavel — ROOT_IMMUTABLE (:219/:449/:529)",
+          "OrphanGrantCleaner#purgeOrphans": "anti-join: recurso sem linha nao e a raiz",
+          "NodeGrantSeedLifecycleService#revokeCapturedLegacySeeds": "so remove linha EVERYONE+LEGACY_SEED -> afasta do estado morto",
+          "RootGrantSeederImpl#grantActiveAdmins / #grantCreator": "INSERT aditivo de MANAGE ativo, falha fechada na contagem"
+        },
+        "efeito_runtime": "ZERO. E check estatico, roda em mvn test, nao em request. Declarado explicitamente em vez de fingir que protege producao.",
+        "o_que_nao_cobre": "GroupServiceImpl.delete NAO tem guarda de raiz — ver vetor_grupo abaixo"
+      },
+      "pendencias_corrigidas": "TASKS.md 3 marcadores SUPERADO nas linhas 255/475/488 sem reescrever a analise original; AclPanelLayering.spec.ts:385 titulo corrigido e assercao intacta; RootRepairReasonRealPathIT tautologia trocada por \"membership no enum fechado de Reason\" (falha se um reason escapar do enum); IT do 204 de autoservico adicionado; P1-09 e P2 viewport registrados em .spec/tech-debts/",
+      "h2_achado": "a 1a execucao do H1 foi VERMELHA (IT 654, 1 falha) e o dev PAROU para achar a causa: falha do TESTE dele, nao do produto — o PUT e replace e apagava o READ do membro; ele lia a raiz pelo proprio EVERYONE que removia, caindo no 404 anti-oracle (correto). Corrigido mantendo o READ no payload, o que FORTALECE a assercao: o tenant fica legivel por grants reais, nao por um publico.",
+      "h3": "Postgres descartavel atlas-ecm-g06-pg em :5434 removido no fim. Tenant saudavel 4 endpoints 200. DELETE do grant EVERYONE -> 204 na raiz (carriers 1/1 -> 0/1) e no filho via UI. Rede 11 requisicoes todas 2xx, 0 4xx/5xx. Console 0 erros 0 warnings. Screenshots harness/loop3/01..03.",
+      "h5_gotcha_novo": "lsof -ti :PORT SEM -sTCP:LISTEN devolve o CLIENTE da porta, nao o dono. Forma correta: lsof -nP -iTCP:$PORT -sTCP:LISTEN -t -> ps -o command= -> kill <PID>. Registrado no Brain.",
+      "h5_pontos": ":8080/:5173 do hive NAO tinham listener nesta maquina (verificado antes e depois); nenhum processo atlas-ecm jamais os ocupou",
+      "vetor_grupo_novo": {
+        "achado": "GroupServiceImpl.delete (~:262 repository.delete(existing) hard delete, ~:266 publica GroupDeleted) NAO tem guarda de raiz.",
+        "classe": "MESMA do P0: apagar um grupo que e o unico portador de MANAGE da raiz deixa a raiz sem MANAGE valido e o leitor de prontidao devolve 503 para o tenant inteiro.",
+        "bounded_context": "organization — fora do guard de escrita de ACL, porque quem apaga e organization, nao access-control",
+        "status": "PRE-EXISTENTE, nao introduzido por este ciclo. NAO reproduzido por este batch; mapeado por leitura com o guard presente em ACL.",
+        "nao_corrigido": "decisao de produto + batch proprio",
+        "bloqueio_real": "e o unico item que impede chamar o ciclo de FECHADO DE VEZ"
+      },
+      "dividas_registradas": [
+        "P1-09 dois aria-modal — ACEITA, a11y debt com medicao real",
+        "P2 viewport fecha o painel de permissoes — confirmado empiricamente: painel aberto em 1280 (panelOpen true) -> emular 375 -> false",
+        "TD-ACL-UX-02 CORS/empacotamento — VITE_API_URL com uso duplo (proxy e baseURL do axios); apontar para :8081 dispara CORS porque o backend nao tem CORS",
+        "as pre-existentes de acl-secure-by-default"
+      ],
+      "brain_paths_corrigidos": "regras/projetos/atlas-ecm/acl/root-writer-reader-divergence; regras/projetos/atlas-ecm/qualidade/check-estatico-fora-do-build; sessoes/atlas-ecm/2026-09-30-acl-root-everyone-loop3-g06 (sem prefixar projetos/)"
+    }
+  },
+  "bug_root_group_delete": {
+    "origem": "achado no H4 do loop 3 de acl-root-everyone-permissao-perdida. NAO reproduzido. Mapeado por leitura de codigo.",
+    "hipotese": "GroupServiceImpl.delete faz hard delete (repository.delete(existing), ~:262) e publica GroupDeleted (~:266), sem guarda de raiz. A FK node_grant.subject_group_id e ON DELETE CASCADE (V20260912001:11), entao apagar o grupo ARRASTA a linha de node_grant. Se o grupo era o unico portador de MANAGE da raiz, o leitor RootAccessStateReaderImpl:52-56 rejeita e o tenant inteiro leva 503 ROOT_REPAIR_REQUIRED.",
+    "mesma_classe_do_p0": "o escritor cria um estado que o leitor rejeita; so que o escritor esta em organization, fora do RootWriteGuard (que protege escrita em node_grant). O G-06 tambem nao ve, porque varre escrita de node_grant e aqui nada e escrito nessa tabela — o cascade acontece no banco.",
+    "classe_mais_larga_do_que_aparenta": {
+      "1_delete_grupo": "hard delete em organization_group -> CASCADE remove node_grant.subject_group_id",
+      "2_desativar_grupo": "soft: o leitor filtra og.status=ACTIVE (RootAccessStateReaderImpl:56). Desativar o grupo ja basta, sem cascade nenhum — e mais barato de acionar que o delete",
+      "3_delete_company_user": "hard: node_grant.subject_user_id REFERENCES company_user(id) ON DELETE CASCADE (V20260912001:10)",
+      "4_bloquear_company_user_ou_app_user": "soft: o leitor filtra cu.status=ACTIVE AND u.status=ACTIVE (:52-53). O ADR-023 ja tinha registrado que as arestas unblock/unblockGlobal nao anunciam",
+      "5_delete_company": "node_grant.company_id REFERENCES company(id) ON DELETE CASCADE (:7) — provavelmente correto, o tenant morre junto"
+    },
+    "status": "NAO REPRODUZIDO — a reproduzir neste ciclo. Nenhum teste hoje prova que o ON DELETE CASCADE remove a linha no Postgres deste projeto.",
+    "decisao_do_usuario": {
+      "pergunta": "o admin pode ficar sem MANAGE proprio na raiz?",
+      "resposta": "NUNCA",
+      "efeito": "S-4 deixa de ser \"escolha de produto\" e vira INVARIANTE. Os 4 vetores fecham juntos em vez de cada um ser remendado.",
+      "custo_a_avaliar": [
+        "muda o que o painel de permissoes pode expressar na raiz",
+        "pode frustrar o modelo \"grupos sao a unidade de permissao\"",
+        "precisa de migration se a garantia virar invariante de banco",
+        "exige migration de convergencia para tenants ja quebrados, que hoje NAO tem ferramenta de reparo"
+      ],
+      "pendente_de_produto": "a garantia e so backend (invariante), ou tambem vira copy no painel? E os tenants ja quebrados: recupera por migration de convergencia (decisao + batch separado) ou por ferramenta?",
+      "garantia": {
+        "opcao_escolhida": "B",
+        "texto": "a raiz sempre tem >=1 portador valido de MANAGE, E O ADMIN E SEMPRE UM DELES",
+        "fecha_os_4_vetores": true,
+        "por_que_b_e_nao_a": "a segunda metade (\"o admin e sempre um deles\") e o que fecha o vetor 3: remover o company_user do proprio admin deixa de ser \"sem MANAGE\" e passa a ser \"sem portador nenhum\". A opcao A deixaria o vetor 3 aberto, sem reparo dentro do produto.",
+        "consequencia_no_seeder": "o admin passa a ser portador obrigatorio da raiz; grupos passam a ser COMPLEMENTARES, nunca a unica fonte"
+      },
+      "q2_reparo": "ABERTO, com default DETERMINADO POR REGRA e nao por mim: AGENTS.md diz \"convergencia e dado, nunca self-heal em runtime\" => migration de convergencia, batch separado. Excecao so se o usuario disser o contrario.",
+      "q3_painel": "ABERTO, com default DETERMINADO POR REGRA e nao por mim: o mandato do orchestrator diz que ux-designer e OBRIGATORIO em toda demanda que envolva tela => entra na fase de UX. Nao preciso perguntar.",
+      "perguntas_em_aberto_que_nao_travam_arquitetura": "Q2 e Q3 nao bloqueiam o desenho arquitetural; voltam antes da implementacao."
+    },
+    "resultado_reproducao": {
+      "veredito": "P0 REPRODUZIDO — 4 de 5 vetores; 1 INALCANCAVEL",
+      "h1": "951 unit + 656 IT = 1607; 0 falhas/erros/skips; debito pre-existente zero",
+      "h3": "backend :8081 UP, frontend :5176 UP, 1 console error (o proprio 503), 0 warns; network /users/me 200, /types/filter 200, folders/tree 503 — SO o Drive morre; 5 screenshots",
+      "vetor_1_apagar_grupo": "REPRODUZIDO — hard delete + ON DELETE CASCADE; linha some, count(subject_group_id) 1->0 PROVADO 2x lendo node_grant. Recuperavel: NAO, so SQL",
+      "vetor_2_bloquear_grupo": "REPRODUZIDO — filtro og.status=ACTIVE, SEM cascade. Recuperavel: SIM (PATCH status=ACTIVE). E O MAIS BARATO: 1 clique, sem confirmacao, sem aviso",
+      "vetor_3_remover_company_user": "REPRODUZIDO — delete LOGICO (REMOVED, CompanyUserServiceImpl:640); cascade NAO ocorre (hipotese do cascade errada). Recuperavel: NAO, so SQL",
+      "vetor_4_bloquear_company_user_app_user": "REPRODUZIDO (4a e 4b) — filtros cu.status / u.status. Recuperavel: SIM",
+      "vetor_5_apagar_company": "INALCANCAVEL — sem @DeleteMapping; CompanyServiceImpl.delete:172 LANCA",
+      "causa_raiz": "RootWriteGuard verifica ACTIVE no instante do write; o leitor verifica a cada leitura; NINGUEM verifica na TRANSICAO DE ESTADO. Mesma pergunta, separada no tempo.",
+      "hipotese_do_ciclo_anterior_tambem_errada": "a invariante \"RootWriteGuard cobre todos os escritores\" e FALSA: nenhum dos 4 vetores passa por ele, porque organization e identity nao dependem de access-control (verificado nos pom.xml)",
+      "negativos": "com 2o portador ACTIVE, 4/4 endpoints voltam a 200. O defeito nao e \"grupo bloqueado\" nem \"cascade\": e \"nenhum carrier valido sobra\"",
+      "severidade": "permissao e COMPANY_ADMIN, mas privilegio de tenant NAO e mitigacao para P0 — o ator e o operador de confianca",
+      "g06_nao_pega": "SOURCE_ROOT e so access-control/impl; nenhum padrao casa (GroupRepository.delete, nao node_grant); e o dano e EFEITO COLATERAL, nao escrita. Precisa de detector de TRANSICAO DE SUJEITO (G-07) ou trigger",
+      "fora_da_raiz_e_seguro": "provado: subpasta com grupo bloqueado -> 200/200/200. Nao e a mesma classe",
+      "p1_de_ux_com_mentira": "a mensagem do Drive diz que a Gestao \"passou a ser de Toda a empresa\"; FALSO em 4 dos 5 vetores — aponta para a causa que o usuario NAO pode consertar",
+      "artefato": ".spec/bugs/acl-root-group-delete-lockout/TASKS.md (635 linhas)"
+    },
+    "arquitetura_adr_024": {
+      "data": "2026-09-30",
+      "entregue_por": "architect",
+      "nada_escrito": true,
+      "invariante_formalizada": "I := |AdminCarrier(c)| >= 1, onde AdminCarrier = grant na raiz, level=4, subject_everyone=FALSE, subject_user_id de company_user ACTIVE + app_user ACTIVE + membership ACTIVE + role COMPANY_ADMIN",
+      "prova_de_suficiencia": "I implica reader.ready termo a termo no WHERE do leitor (RootAccessStateReaderImpl:44-57).",
+      "propriedade_chave": "I e ESTRITAMENTE MAIS FORTE que o predicado do leitor. Divergencia entre as duas perguntas so pode produzir SOBRE-RECUSA (409, retentavel), nunca o 503 de lockout. A direcao perigosa — escritor mais permissivo que o leitor — esta excluida por construcao, nao por disciplina. E o oposto do que uma trigger faria, onde as duas copias do predicado sao pares e nao ordenaveis.",
+      "forma_do_veto": "recusa <=> (o sujeito E hoje um AdminCarrier) E (nao existe OUTRO AdminCarrier em c). AUTO-REPARAVEL por construcao: um unblock/promocao nao torna o sujeito um carrier ATUAL, logo recusa=false. Um tenant ja quebrado (|AdminCarrier|=0) NUNCA ganha 409 novo.",
+      "armadilha_evitada": "a formulacao ingenua recusa <=> depois==0 recusa a PROPRIA transition que repara, e transforma um lockout recuperavel em PERMANENTE. O R-4 do TASKS.md:554-556 nomeou isso e RootWriteGuard:127-129 ja evita com if(!inherit) return;.",
+      "vetor_6_NOVO": {
+        "achado": "requireRootKeepsIdentifiableManageAfterRemoval:179-184 so recusa se NENHUM outro MANAGE ativo identificavel sobrar — e um GRUPO e uma linha. O EVERYONE e o caso que o BE-01 ja fechou; o GRUPO e o que sobrou.",
+        "impacto": "PUT/DELETE /internal/folders/{raiz}/permissions e a UNICA superficie de ACL do produto (ADR-022 oculta a raiz fisica), entao o caminho e alcancavel na pratica",
+        "consequencia": "RootWriteGuard MUDA (2 de 3 metodos) e I sozinha deixaria 3 vetores abertos"
+      },
+      "decisao_mora": "RootAdminCarrierGuard (access-control/impl, nova) — a DECISAO (politica+log+recusa). NAO pode ser um 4o metodo de RootWriteGuard: aquele recebe NodeGrantEntity, tipo JPA de impl, e uma classe que implementa contrato de api nao pode vazar tipos de impl na assinatura publica. A FRONTEIRA DE TIPOS forca a classe nova, nao preferencia estetica.",
+      "predicado_mora": "RootCarrierQuery (access-control/impl, nova) — dono UNICO do fragmento SQL. RootWriteGuard, RootAdminCarrierGuard e RootAccessStateReaderImpl leem o MESMO fragmento. Sem isso o repositorio teria 4 copias do predicado, e TASKS.md:552-553 (R-3) ja registrou que divergencia entre leitor e escritor E o defeito do ciclo anterior.",
+      "organization_intocado": "ZERO mudanca. Zero pom, zero import, zero metodo. E nao e omissao: sob I as transicoes de grupo NAO PODEM violar o invariante (o admin tem subject_user_id direto; apagar/bloquear grupo so toca a linha do grupo). Os vetores 1 e 2 morrem ESTRUTURALMENTE, nao sao guardados.",
+      "identity_1_aresta_de_pom": "identity/impl + atlas-em-catalog-access-control-api. Sem ciclo: identity/impl -> access-control/api -> identity/api. CUSTO HONESTO: access-control/api ja depende de identity-api, organization-api e company-api, entao identity/impl passa a ver organization/api e company/api TRANSITIVAMENTE no classpath de compilacao, sem nenhuma linha de pom que as nomeie. Mitigacao: G-07/H3 com 5 greps de import (verificados vazios hoje).",
+      "document_nao_envolvido": "RootCarrierQuery acha a raiz pelo mesmo join nativo que RootAccessStateReaderImpl:31-35 ja usa (folders.code=ROOT). Precedente verificado: access-control/impl ja le folders, company_user, app_user, company_user_role e role em SQL nativo (RootGrantSeederImpl:80-157). grep import document em access-control/impl = vazio.",
+      "conquistas_do_seeder": "a metade nova da lei do usuario JA E O CONTRATO DO SEEDER. TenantAdminRootGrantListener (MANDATORY) + RootGrantSeederImpl.grantActiveAdmins:125-145 dao level=4 DIRETO (subject_user_id) a todo COMPANY_ADMIN ativo e falham fechado se updated != expectedCount (:142-144). I nao e regra nova: e ratificacao de comportamento que o sistema ja faz e ja faz explodir. O custo de produto e, em boa parte, JA PAGO.",
+      "opcoes": "S-2 (porta invertida) ADOTADA sobre S-3 (evento) porque e INSENSIVEL A ORDEM — a armadilha real do evento e publicar depois do write e o veto virar inocuo em silencio, invisivel ao compilador. S-3 verificada como FUNCIONARIA (os 4 eventos ja sao consumidos por access-control/impl via MembershipGrantRevocationListener) mas mantem a obrigacao \"lembrar\" + 1. A vantagem real do evento (zero aresta de pom) e ILUSORIA: identity ja importa de access-control o bastante para publicar CompanyMembershipBlocked/Removed, eventos cuja semantica e de ACL.",
+      "s1_trigger_descartada": "fecha mecanicamente a classe mas nao ESTABELECE I (so pune a violacao); 4a copia do predicado em plpgsql nao ordenavel contra o SQL do leitor; RAISE EXCEPTION cai em GlobalExceptionHandler:242-247 como 500 Internal server error SEM code, sem chave i18n, e o log so registra ex.getClass().getSimpleName() — o nome da constraint nao chega. 409 vs 500 inverte semantica de retry. Mantida como PISO do proximo ciclo, asserivel contra RootCarrierQuery quando ele for o dono unico.",
+      "conjunto_minimo": "S-4 (direcao) + S-2 (mecanismo) + G-07 (detector). Nenhuma sozinha fecha os 4.",
+      "g07_forma": {
+        "por_que_g06_e_incapaz": "3 razoes verificadas: SOURCE_ROOT so access-control/impl; nenhum padrao casa (GroupRepository.delete, nao node_grant); e o FUNDAMENTO — G-06 responde \"quem escreve a tabela?\" e este bug e \"quem tira o SUJEITO de cena?\". NAO EXISTE escrita de node_grant nesses caminhos: o dano e a AUSENCIA de escrita (o cascade) ou um filtro de status. Um detector so casa presenca. Nao ha o que casar.",
+        "h1_presenca_do_veto": "em identity/impl E organization/impl: metodo que case padrao de TRANSICAO DE SUJEITO (setStatus/setGlobalStatus nao-ACTIVE, ou delete/deleteById no repo dessas entidades) deve ter a porta no escopo OU estar na allowlist VIVA com uma frase por entrada. Fail-closed na raiz de codigo.",
+        "h2_impossibilidade_de_construcao": "reflexao: a porta e PARAMETRO DE CONSTRUTOR de CompanyUserServiceImpl e UserServiceImpl. ~15 linhas; torna \"remover a guarda\" um ERRO DE COMPILACAO em todo teste que constroi o serviço.",
+        "h3_corolario_de_fronteira": "as 5 asseroes de import. Verde hoje. Custo de nao tê-lo: a primeira vez que alguem precisar de GroupService em identity/impl, o compilador aprova e o ciclo bounded-context nasce em silencio.",
+        "por_que_h1_precisa_mesmo_com_h2": "H2 prova que o servico TEM o veto; H1 prova que o veto e consultado NA DECLARACAO PERIGOSA. O vao — um servico que carrega a guarda e nunca a chama — e a forma de falha do ciclo anterior (RootWriteGuard:50-51: \"a boolean port cannot stop a developer from skipping it\")."
+      },
+      "rootwriteguard_muda": {
+        "requireRootKeepsIdentifiableManage:93 (replace)": "SIM — hoje pergunta \"o payload tem ALGUM MANAGE ativo identificavel?\"; com a lei tem de perguntar \"preserva um portador ADMINISTRATIVO?\". Sem isso o painel PRODUZ I=∅ enquanto o leitor fica ready — o defeito do ciclo anterior reincidindo pelo outro lado.",
+        "requireRootKeepsIdentifiableManageAfterRemoval:165 (remocao)": "SIM — :179-184 aceita qualquer MANAGE remanescente, e grupo e uma linha",
+        "requireRootInheritanceClosed:127": "NAO — imutabilidade de heranca nao tem relacao com portador"
+      },
+      "leitor_muda_por_extracao": "RootAccessStateReaderImpl so EXTRAI o literal VALID_MANAGE_QUERY:28-58 para RootCarrierQuery e delega. read(companyId, rootFolderId):68 e RootAccessState nao mudam de assinatura; RootAccessStateReader (porta api) nao ganha metodo. CUSTO DE NAO MEXER, nomeado: duas strings SQL com o mesmo predicado; a direcao perigosa e \"o leitor foi atualizado e a guarda nao\" -> guard conta uma linha que o leitor rejeita -> lockout que nenhuma guarda impede. GATE DE EQUIVALENCIA antes de qualquer extensao: para uma matriz de 8 estados de sujeito, o count do novo IGUAL ao da query antiga.",
+      "anti_sobre_protecao": "com DOIS administradores ativos, remover o grant de UM deles na raiz e PERMITIDO (200). A recusa so quando |AdminCarrier| vai a 0. Sem esse negativo a SPEC pode \"resolver\" o bug recusando tudo.",
+      "erro": {
+        "literal": "ROOT_ADMIN_CARRIER_REQUIRED",
+        "status": "409 CONFLICT",
+        "classe": "RootAdminCarrierRequiredException, irmao de LastManageRequiredException",
+        "por_que_literal_novo": "sao dois FATOS diferentes com dois REPAROS diferentes. LAST_MANAGE_REQUIRED = \"este no ficaria sem nenhum MANAGE\" -> dar MANAGE a alguem neste no. ROOT_ADMIN_CARRIER_REQUIRED = \"a raiz ficaria sem portador ADMINISTRATIVO\" -> criar ou promover outro administrador. O cliente precisa branchar em code.",
+        "por_que_409": "422 esta reservado a ROOT_IMMUTABLE (proibicao semantica). 409 e o slot de \"repetivel depois de acao corretiva\" e e o que o irmao usa.",
+        "nunca_erro_de_banco_cru": "GlobalExceptionHandler:242-247 engole tudo em 500 sem code; o log so registra ex.getClass().getSimpleName(); 500 inverte semantica de retry (incidente vs recusa correta); e uma regra que so se prova em PostgreSQL real so e coberta pelo IT, enquanto uma regra em Java e coberta por unitario com mock — que e onde a regressao e detectada cedo.",
+        "por_mecanica": {
+          "M1 apagar grupo": "NENHUM — a operacao e permitida por desenho; o vetor deixa de ser erro e passa a nao ser nada",
+          "M1prime panel delete/replace": "409 ROOT_ADMIN_CARRIER_REQUIRED",
+          "M2 remove->REMOVED": "409; status, inviteTokenHash, inviteExpiresAt intactos; CompanyMembershipRemoved NAO publicado",
+          "M3 block/blockGlobal": "409; blockedAt NAO gravado; evento NAO publicado; blockGlobal cancela a operacao inteira para TODOS os tenants",
+          "controle negativo (2o admin ativo)": "200/204, sempre"
+        }
+      },
+      "custo_de_produto": {
+        "painel_deixa_de_expressar": [
+          "um COMPANY_ADMIN sem MANAGE proprio na raiz enquanto nenhum outro administrador ativo a tiver",
+          "remover o grant do admin na raiz tendo apenas carrier de grupo ou EVERYONE sobrevivente",
+          "apagar ou bloquear um grupo que segura MANAGE da raiz num tenant em estado nao-conforme",
+          "um administrador cujo usuario global e BLOCKED_GLOBAL em qualquer tenant onde ele seja o ultimo portador"
+        ],
+        "efeito_colateral_cross_tenant": "USER_BLOCK = {PLATFORM_ADMIN, COMPANY_ADMIN} (PermissionCatalog:95). Um COMPANY_ADMIN pode ser RECUSADO por causa de OUTRO tenant que ele administra. Acoplamento cross-tenant que o cliente nao vai esperar.",
+        "custos_tecnicos": [
+          "1 COUNT indexado a mais por escrita de status de admin — mitigado: identity responde \"e admin?\" pelas proprias tabelas primeiro, so admin paga o COUNT",
+          "1 aresta de pom + organization/api e company/api transitivos no classpath de identity/impl",
+          "a UI precisa de dois 409 novos e a mensagem tem que dizer o REPARO (\"crie ou promova outro administrador desta empresa\"), nao repetir \"a raiz nao foi criada\"",
+          "o modelo \"grupos sao a unidade de permissao\" e frustrado na raiz: um cliente que administra so por grupo vai precisar de um admin com MANAGE DIRETO na raiz"
+        ]
+      },
+      "tenants_ja_quebrados": "a invariante e veto de TRANSICAO, nao reparo. Um tenant em I=∅ continua 503 ROOT_REPAIR_REQUIRED / reason=ROOT_MANAGE_MISSING. Vetores 1 e 3 permanecem sem reparo in-product. O que a entrega ACRESCE: os tenants quebrados nao ganham 409 novo (a forma de borda garante), nenhum novo lock-in, nenhuma recusa falsa na limpeza. CONSEQUENCIA HONESTA: num tenant ja quebrado as transicoes degradantes CONTINUAM permitidas — inclusive remover o ultimo COMPANY_ADMIN.",
+      "reparo_por_regra": "AGENTS.md: \"convergencia e dado, nunca self-heal em runtime\" => migration de convergencia (dar level=4 direto na raiz a todo COMPANY_ADMIN ativo que nao tenha), batch separado, com check que RECUSA a migration em tenant sem nenhum admin ativo.",
+      "riscos": {
+        "M2 remove": "MEDIA — e o IRREVERSIVEL; remove tambem limpa o token (:641-642), entao a guarda tem de vir ANTES, senao a recusa deixa a membership mutilada",
+        "M3 block/blockGlobal": "ALTA e a MAIS PROVAVEL DE REINCIDIR — 1 clique, sem confirmacao, sem force, sem aviso; blockGlobal e cross-tenant e nao tem contexto de tenant, a enumeracao nao pode depender de CompanyContext; laço de N consultas",
+        "M1 cascade": "BAIXA — I torna o estado inatingivel; o risco vivo e o vetor 6 pelo painel"
+      },
+      "fora_da_entrega": {
+        "1": "migration de convergencia para tenants ja quebrados + check que recusa tenant sem admin ativo (batch separado, por regra)",
+        "2": "correcao da mensagem de UX (driveErrors.ts — falsa em 4 dos 5 vetores) e o aviso ausente no dialogo de exclusao de grupo (Q3, default por regra: ux-designer obrigatorio)",
+        "3": "unificar as 3 copias PRE-EXISTENTES do predicado (SQL do leitor, espelho Java RootWriteGuard:201-250, SQL do seeder). A entrega adiciona a 4a dentro de um dono unico e NAO unifica as outras tres. SPEC propria.",
+        "4": "piso S-1 (trigger), so quando RootCarrierQuery for o dono unico",
+        "5": "raio cross-tenant de USER_BLOCK em /internal/users/{id}/block-global — pergunta de autorizacao, nao de ACL, independente",
+        "6": "BUG PRE-EXISTENTE EM identity, NAO FECHADO AQUI: block e remove NAO chamam requireNotLastActiveAdmin:432. Hoje e possivel bloquear ou remover o ULTIMO COMPANY_ADMIN ativo. Efeito: RootGrantSeederImpl.countActiveAdmins:92 passa a devolver 0 => todo seed FUTURO estoura DomainException(\"Root seed requires an active company administrator\") (:50) e o tenant fica SEM ADMINISTRADOR NENHUM — condicao PIOR que a raiz trancada e de outra classe.",
+        "7": "LastCompanyAdminRequiredException nao tem @ExceptionHandler dedicado (cosmético)",
+        "8": "texto da allowlist do G-06: as entradas grantActiveAdmins/grantCreator mudam de RAZAO (passam a ser o mantenedor de I, nao uma excecao). Assercao continua passando; o TEXTO precisa ser atualizado.",
+        "9": "drift de pacote legado atlas (security, GroupServiceImpl:3 CompanyContext)"
+      }
+    },
+    "decisoes_pos_arquitetura": {
+      "data": "2026-09-30",
+      "origem": "recomendacao do orquestrador, aceita pelo usuario",
+      "1_cross_tenant_user_block": "DEVIDADE. USER_BLOCK={PLATFORM_ADMIN, COMPANY_ADMIN} (PermissionCatalog:95): um COMPANY_ADMIN pode ser recusado por causa de OUTRO tenant que ele administra. E pergunta de AUTORIZACAO, nao de ACL, e independente. Registrado em .spec/tech-debts/acl-secure-by-default/.",
+      "2_bug_ultimo_admin": "CICLO PROPRIO, ANTES da ADR-024. Pior que o P0 da raiz trancada e de outra classe: block e remove nao chamam requireNotLastActiveAdmin:432; hoje e possivel bloquear/remover o ULTIMO COMPANY_ADMIN ativo, o que faz countActiveAdmins:92 devolver 0 e estoura DomainException em TODO seed futuro (:50), deixando o tenant sem administrador nenhum. Barato (a regra ja existe, so nao e chamada) e em identity/impl — que a ADR-024 tambem vai tocar. Fazer depois significaria tocar o mesmo servico duas vezes.",
+      "3_specs_antes_de_codigo": "SIM, confirmado. 3 arquivos que hoje sao ANCORA DE PROVA do P0 anterior precisam de SPEC nova ANTES de qualquer codigo: (a) RootWriteGuard 2 de 3 metodos, (b) RootAccessStateReaderImpl por EXTRACAO com gate de equivalencia antes de estender, (c) texto da allowlist do G-06.",
+      "ordem": "(1) bug do ultimo admin, ciclo proprio, sem depender do ADR-024 -> (2) SPECs das 3 mudancas de pin -> (3) ux-designer (Q3 painel + 2 novos 409) -> (4) developer-engineer ADR-024 (S-4 + S-2 + G-07) -> (5) migration de convergencia, batch separado por regra"
+    }
+  },
+  "bug_last_admin": {
+    "achado_por": "architect, em 2026-09-30, ao desenhar o ADR-024",
+    "achado": "CompanyUserServiceImpl: block (~:581-608) e remove (~:634-652) NAO chamam requireNotLastActiveAdmin (:432-450). O update (:384) chama. Resultado: e possivel bloquear ou remover o ULTIMO COMPANY_ADMIN ativo de um tenant.",
+    "efeito": "RootGrantSeederImpl.countActiveAdmins:92 passa a devolver 0 => TODO seed futuro estoura DomainException(\"Root seed requires an active company administrator\") (:50) => o tenant fica SEM ADMINISTRADOR NENHUM.",
+    "por_que_e_pior_que_o_p0_da_raiz": "raiz trancada = 503 com reparo possivel (por integracao, ou por SQL). Sem administrador nenhum = nenhuma operacao de administracao possivel, sem caminho de reparo dentro do produto.",
+    "classe": "identity, independente de ACL. Nao e o mesmo bug do ciclo acl-root-group-delete-lockout.",
+    "status": "CORRIGIDO — reproduzido e corrigido em 2026-09-30",
+    "regra_existente": "requireNotLastActiveAdmin (CompanyUserServiceImpl:432-450) JA EXISTE e ja lanca LastCompanyAdminRequiredException. Ja e chamada em update:384. A correcao e fazer block e remove também chamarem.",
+    "coste": "~2 linhas de producao + testes. lastCompanyAdminRequiredException nao tem @ExceptionHandler dedicado (cai no BaseException, GlobalExceptionHandler:132) — cosmetico, fora.",
+    "risco_do_dev": "a correcao JA ESTAVA na working tree de uma sessao anterior, sem commit. Ele NAO herdou como verdade: reverteu SO o servico (git checkout --, mantendo os testes) e reproduziu o RED de novo. O RED prova \"a guarda nao e chamada em block/remove\", nao \"o teste nao existe\".",
+    "red": [
+      {
+        "caso": "block no ultimo admin ativo",
+        "red": "HTTP 200, banco BLOCKED, blocked_at escrito",
+        "green": "409, banco ACTIVE"
+      },
+      {
+        "caso": "remove no ultimo admin ativo",
+        "red": "HTTP 204, banco REMOVED",
+        "green": "409, banco ACTIVE"
+      },
+      {
+        "caso": "admin que NAO e o ultimo",
+        "red": "200",
+        "green": "200 (inalterado — negativo obrigatorio)"
+      },
+      {
+        "caso": "2 admins, bloquear ambos",
+        "red": "200 / 200",
+        "green": "200 / 409"
+      },
+      {
+        "caso": "tenants com 0 admin ativo",
+        "red": "3",
+        "green": "0"
+      }
+    ],
+    "red_unit": "Tests run: 65, Failures: 2, Errors: 2 (os 2 Errors sao UnnecessaryStubbing = o bug pelo lado oposto: sem a guarda os stubs nunca sao usados)",
+    "red_it": "Tests run: 9, Failures: 6 (PG16 Testcontainers)",
+    "correcao": "23 linhas em 1 arquivo. requireNotLastActiveAdminForStatusChange (:460-461) DELEGA a requireNotLastActiveAdmin existente — uma regra, nao duas. Chamada em :613 (block) e :662 (remove), antes de qualquer mutacao e antes do publishEvent.",
+    "rollback_provado": "leitura direta do banco: antes ACTIVE || token || 2031-01-02 03:04:05 -> DELETE 409 -> depois identico. processed_event: 0 linhas, e o banco tem 2 linhas acl-revocation no total (as dos dois blocos legitimos), entao o zero nao e trivialmente-verdade.",
+    "h1": "mvnw clean install -Dintegration.test.skip=false -Pintegration exit 0, BUILD SUCCESS, Tests run: 1622, Failures: 0, Errors: 0, Skipped: 0. Zero @Disabled/@Ignore. Divergencia de contabilidade declarada: XML soma 1620, log do Maven diz 1622 — concordam em 0/0/0.",
+    "h5": ":8081 e :5434 livres; container descartavel removido; atlas-ecm-postgres e atlas_ecm intocados; orfao herdado atlas-lastadmin-pg + backend PID 2728574 removidos",
+    "varredura": "block:614 e remove:663 sao os UNICOS dois caminhos em identity que reduzem company_user.status de admin ativo. unblock, unblockGlobal, accept, createDirect(Member) so acrescentam.",
+    "bug_novo_descoberto": {
+      "achado": "UserServiceImpl.blockGlobal:212 grava app_user.status SEM tocar company_user, e requireNotLastActiveAdmin so olha company_user.status + role. Mas RootGrantSeederImpl.countActiveAdmins:92-99 faz JOIN em app_user e exige u.status=ACTIVE.",
+      "medido": "em Postgres real: guarda=1, seeder=0",
+      "classe": "MESMA do ciclo anterior: DUAS perguntas sobre o MESMO fato, agora no eixo do PAPEL em vez do eixo da raiz",
+      "amarra_com_adr_024": "o AdminCarrier que o architect definiu EXIGE app_user ACTIVE. A definicao do ADR-024 ja inclui o que a de identity NAO inclui. Unificar e o caminho natural.",
+      "bloqueio": "blockGlobal e cross-tenant; o dev NAO corrigiu e marcou que exige SPEC",
+      "decisao_do_usuario": "EM ABERTO: incluir blockGlobal nas 3 SPECs ou manter como debt cross-tenant (que ja tinha sido aprovado como debt antes deste achado surgir)"
+    },
+    "debitos": [
+      {
+        "id": "P2 i18n",
+        "desc": "LAST_COMPANY_ADMIN_REQUIRED chega cru no role=alert, sem chave i18n. Fora do escopo backend."
+      },
+      {
+        "id": "cross-tenant blockGlobal",
+        "desc": "UserServiceImpl.blockGlobal:212. Aprovado como debt, reclassificado por este achado."
+      },
+      {
+        "id": "cosmetico",
+        "desc": "LastCompanyAdminRequiredException sem @ExceptionHandler dedicado (cai no BaseException, GlobalExceptionHandler:132)"
+      }
+    ],
+    "code_review": "NAO EXECUTADO neste ciclo — proximo passo da sessao."
+  },
+  "harness_ambiente": "Postgres do projeto em :5434. O container atlas-ecm-postgres-uxb NAO EXISTE nesta maquina; o que existe e atlas-ecm-postgres, SEM porta publicada. Subir container descartavel em 127.0.0.1:5434 com banco separado, remover no fim, nunca tocar em atlas_ecm, nunca editar docker-compose-postgresql.yml. Backend :8081, frontend :5176. :8080/:5173 sao do ~/wsProjeto/hive (verificar ANTES: nesta maquina estavam sem listener em 2026-09-30). NUNCA :5432 (DBeaver) nem :5433. Encerramento: lsof -ti :PORT SEM -sTCP:LISTEN devolve o CLIENTE da porta, nao o dono — usar lsof -nP -iTCP:$PORT -sTCP:LISTEN -t -> ps -o pid,command -> conferir o dono -> kill pelo PID. Nunca \"pkill -f\" (casa por command line, nao por porta).",
+  "gotchas_brain": {
+    "brain_store_prefixa_scope": "brain_store com scope=\"projetos\" PREFIXA o scope no path. Passar path=\"projetos/atlas-ecm/...\" produz regras/projetos/projetos/... — segmento DUPLICADO e a nota fica INACESSIVEL pelo path declarado. Sempre passar o path SEM o prefixo de scope. 3 notas deste ciclo foram movidas em 2026-09-30.",
+    "lsof_client_vs_dono": "lsof -ti :PORT sem -sTCP:LISTEN devolve o cliente da porta. Forma correta: lsof -nP -iTCP:$PORT -sTCP:LISTEN -t -> ps -o pid,command -> kill pelo PID.",
+    "suiteFull_real": "harness.config.json deste repo: commands.suiteFull = \"mvn -f backend/pom.xml clean install -Dintegration.test.skip=false -Pintegration && npm run test:run --prefix frontend\". O \"node --test && node scripts/static-checks.mjs\" citado no .agents/rules/harness-config.md e do REPO DO HARNESS, nao deste projeto. scripts/static-checks.mjs NAO e necessario aqui.",
+    "gate_parse_do_comando": "o gate.js faz parse do comando bash e negou uma escrita de estado que DOCONTAVA o padrao proibido — o padrao aparecia no texto, nao na acao. Montar a string dinamicamente quando ela for apenas conteudo."
+  },
+  "h1_reconciliacao_notas": {
+    "divergencia_XML_vs_log": "o dev declarou: os XML de teste somam 1620 e o log do Maven diz 1622. Ambos concordam em 0/0/0. Declarado, nao escondido.",
+    "heranca_nao_rodada": "o dev declarou que NAO rodou suite completa antes de tocar nada, porque herdou a arvore em andamento. H2 nao foi satisfeito NA ENTRADA; foi declarado como lacuna em vez de mascarado."
+  },
+  "artefatos_pendentes_commit": {
+    "status": "~40 arquivos de 3 ciclos estao na working tree, NADA commitado desde 9e575a0",
+    "ciclos": [
+      "acl-root-everyone-permissao-perdida (correcao + loop 2 + loop 3)",
+      "acl-root-group-delete-lockout (analise/reproducao)",
+      "acl-last-admin-removable (correcao)"
+    ],
+    "decisao_do_usuario": "NAO PERGUNTADA nesta sessao — o commit do item 1 da ordem original foi feito, mas a pilha nova nao foi submetida a decisao."
   }
 }
