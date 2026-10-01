@@ -1,0 +1,82 @@
+
+=============== STEP 0 — health ===============
+{"groups":["liveness","readiness"],"status":"UP"}
+
+=============== SCENARIO (a) block() no ÚLTIMO COMPANY_ADMIN ativo ===============
+POST /internal/registrations -> 201
+companyId=ed180e78-a0c7-4b57-9c86-b781c13e5092 companyUserId=ae90ef45-2290-4847-86cb-da3c00391433
+--- banco ANTES do block (leitura direta) ---
+ae90ef45-2290-4847-86cb-da3c00391433|ACTIVE|||
+--- POST /internal/company-users/ae90ef45-2290-4847-86cb-da3c00391433/block ---
+HTTP=200
+{"companyId":"ed180e78-a0c7-4b57-9c86-b781c13e5092","createdAt":"2026-09-30T22:29:49.563364","email":"admin-block@example.invalid","id":"ae90ef45-2290-4847-86cb-da3c00391433","mustChangePassword":false,"name":"Admin tenantblock","status":"BLOCKED","userId":"97f7bd46-13e9-4c56-b1a5-66cdef824005"}
+--- banco DEPOIS do block (leitura direta) ---
+ae90ef45-2290-4847-86cb-da3c00391433|BLOCKED|2026-10-01 01:29:49.751708+00||
+
+=============== SCENARIO (b) remove() no ÚLTIMO COMPANY_ADMIN ativo ===============
+POST /internal/registrations -> 201
+companyId=00379800-50c8-42e6-b31d-09bccec364d8 companyUserId=8952a37e-1f99-40ce-9c00-64e9c8f9da2b
+--- banco ANTES do remove (leitura direta) ---
+8952a37e-1f99-40ce-9c00-64e9c8f9da2b|ACTIVE|||
+--- DELETE /internal/company-users/8952a37e-1f99-40ce-9c00-64e9c8f9da2b ---
+HTTP=204
+
+--- banco DEPOIS do remove (leitura direta) ---
+8952a37e-1f99-40ce-9c00-64e9c8f9da2b|REMOVED|||
+
+=============== SCENARIO (c) NEGATIVO obrigatório: block/remove em admin que NÃO é o último ===============
+POST /internal/registrations -> 201
+companyId=2d09170e-36cb-4048-a8e9-41ef65c59f45 admin1=9e54b6cf-ec0a-4690-bca3-c5b22c0d1214
+--- cria segundo COMPANY_ADMIN (createDirectMember) ---
+HTTP=201
+{"companyId":"2d09170e-36cb-4048-a8e9-41ef65c59f45","createdAt":"2026-09-30T22:29:50.387781204","email":"admin-two-b@example.invalid","id":"7c639a04-b700-4074-85df-8ed89270e0d8","mustChangePassword":true,"name":"Admin Dois","status":"ACTIVE","userId":"fbd60d25-8e22-4989-a4c7-07c6a1941c19"}
+admin2=7c639a04-b700-4074-85df-8ed89270e0d8
+--- block do admin2 (NAO é o último) => deve PASSAR 200 ---
+HTTP=200
+{"companyId":"2d09170e-36cb-4048-a8e9-41ef65c59f45","createdAt":"2026-09-30T22:29:50.387781","email":"admin-two-b@example.invalid","id":"7c639a04-b700-4074-85df-8ed89270e0d8","mustChangePassword":true,"name":"Admin Dois","status":"BLOCKED","userId":"fbd60d25-8e22-4989-a4c7-07c6a1941c19"}
+9e54b6cf-ec0a-4690-bca3-c5b22c0d1214|ACTIVE
+7c639a04-b700-4074-85df-8ed89270e0d8|BLOCKED
+
+=============== SCENARIO (d) dois admins ativos: bloquear um (200) e depois o outro (deve RECUSAR) ===============
+(espera 65s: CompanyCreateRateLimiter = 3/user/min, a chave do ator anônimo é a mesma)
+criar admin2 HTTP=201
+admin1=3cdd5f19-c1c0-4022-af2f-92425461c757 admin2=6854e4dd-be32-45d6-acad-6bc1b40d3012
+--- passo 1: block admin2 (não é o último) => 200 esperado ---
+HTTP=200
+--- passo 2: block admin1 (AGORA É o último) => 409 esperado ---
+HTTP=200
+{"companyId":"b1f23891-0383-4d86-a284-5195755dbe14","createdAt":"2026-09-30T22:30:55.667816","email":"admin-step@example.invalid","id":"3cdd5f19-c1c0-4022-af2f-92425461c757","mustChangePassword":false,"name":"Admin tenantstep","status":"BLOCKED","userId":"526f27ab-4e90-48ec-affe-ffa35fb09adc"}
+3cdd5f19-c1c0-4022-af2f-92425461c757|BLOCKED
+6854e4dd-be32-45d6-acad-6bc1b40d3012|BLOCKED
+
+=============== SCENARIO (e) EFEITO: tenant sem admin ativo ===============
+--- contagem de COMPANY_ADMIN ativo por tenant (leitura direta) ---
+Atlas Demo Ltda|d365f9b9-e40f-4c36-8110-666ed091203f|1
+Atlas Platform|ad46dd48-c81f-4d1f-8599-70192cded1ba|1
+Tenant Block Ultimo||0
+Tenant Dois Admins|2d09170e-36cb-4048-a8e9-41ef65c59f45|1
+Tenant Dois Passos||0
+Tenant Remove Ultimo||0
+CO_A=ed180e78-a0c7-4b57-9c86-b781c13e5092 (block)  CO_B=00379800-50c8-42e6-b31d-09bccec364d8 (remove)  => esperado 0 admins ativos em ambos
+
+=============== SCENARIO (e-1) TENTATIVA DE RECUPERACAO pelo proprio tenant (HTTP real) ===============
+--- admin bloqueado (CO_A) tenta criar um substituto ---
+HTTP=201
+{"companyId":"ed180e78-a0c7-4b57-9c86-b781c13e5092","createdAt":"2026-09-30T22:30:56.737265161","email":"substituto-block@example.invalid","id":"bcbb60f3-9fae-4e45-b8d6-6c0c01e7f720","mustChangePassword":true,"name":"Substituto","status":"ACTIVE","userId":"f850c7b0-62fa-4aba-aa0b-e80bf02248db"}
+--- admin removido (CO_B) tenta criar um substituto ---
+HTTP=201
+{"companyId":"00379800-50c8-42e6-b31d-09bccec364d8","createdAt":"2026-09-30T22:30:56.917354668","email":"substituto-remove@example.invalid","id":"95c306f6-7708-406b-8be0-eca0e189354e","mustChangePassword":true,"name":"Substituto","status":"ACTIVE","userId":"7277cf42-ee3d-4bf5-9aaa-7faf844d604f"}
+--- admin bloqueado tenta se desbloquear ---
+HTTP=200
+{"companyId":"ed180e78-a0c7-4b57-9c86-b781c13e5092","createdAt":"2026-09-30T22:29:49.563364","email":"admin-block@example.invalid","id":"ae90ef45-2290-4847-86cb-da3c00391433","mustChangePassword":false,"name":"Admin tenantblock","status":"ACTIVE","userId":"97f7bd46-13e9-4c56-b1a5-66cdef824005"}
+
+=============== RESUMO ===============
+salvo em /tmp/opencode/lastadmin/ids.env
+
+=============== SCENARIO (e-2) RE-LOGIN do admin bloqueado / removido (o token velho e' a unicasaidra) ===============
+--- login do admin bloqueado (CO_A) ---
+HTTP=200
+{"accessToken":"eyJraWQiOiJ2MSIsImFsZyI6IlJTMjU2IiwidHlwIjoiSldUIn0.eyJpc3MiOiJhdGxhcy1lY20iLCJhdWQiOiJhdGxhcy1lY20tYXBpIiwic3ViIjoiOTdmN2JkNDYtMTNlOS00YzU2LWIxYTUtNjZjZGVmODI0MDA1IiwianRpIjoiZjc4NWVkZGYtZTE0OC00ZmQ5LTg0YmUtMTFiOGY5NTY5ZjU4IiwiaWF0IjoxNzkwODE4MjU3LCJleHAiOjE3OTA4MTkxNTcsImNvbXBhbnlfaWQiOiJlZDE4MGU3OC1hMGM3LTRiNTctOWM4Ni1iNzgxYzEzZTUwOTIiLCJjb21wYW55X3VzZXJfaWQiOiJhZTkwZWY0NS0yMjkwLTQ4NDctODZjYi1kYTNjMDAzOTE0MzMiLCJtY3AiOmZhbHNlLCJyb2xlcyI6WyJDT01QQU5ZX0FETUlOIl19.Boq9lwENCF7qnt5oEEPMGvPSWPWYFu8EjgY4mF--lal86nFybVvzU9BONEwFLHrhcS8cFUid07forBuvSUaFZoae0LLR3WUPb0XM5d4UEwdcwGqUaJnMmwxn7b8U8pWE_dx54j027t346FU4Khbia81X_Ep89EbTuLKUxQ-KdCoimbtuLq6bdGdOqO65AjPn3GgjEzMaTYtiEH5GmArMrwEtsQSRds6crOYsundRmmuTUO_K2Vl8bOTdnVw35hoEOXSS0L-yLBV4UMxE3pUuyIoI6dDzaXgw7w1QCQV5NQ01PXvZNPVuVe9Vo-C3d8w716pjMCDaHYcYRpb7Rpa7ug","companyId":"ed180e78-a0c7-4b57-9c86-b781c13e5092","expiresIn":900,"roles":["COMPANY_ADMIN"],"tokenType":"Bearer","userId":"97f7bd46-13e9-4c56-b1a5-66cdef824005"}
+--- login do admin removido (CO_B) ---
+HTTP=403
+{"message":"No active membership for user","status":403}

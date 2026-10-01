@@ -321,6 +321,141 @@ class CompanyUserServiceImplTest {
         return role;
     }
 
+    // ── acl-last-admin-removable: block/remove must honour the last-active-admin rule ──
+    //
+    // The rule existed only on the role-rewrite path (`update`). `block` and `remove` change
+    // `company_user.status` instead, had no `newRoles` to hand the rule, and so were never
+    // routed through it - which let a tenant be left with ZERO active COMPANY_ADMIN and made
+    // every later `RootGrantSeeder` call fail closed with
+    // "Root seed requires an active company administrator".
+
+    @Test
+    void whenBlockingLastActiveAdmin_thenThrow409AndLeaveEntityUntouched() {
+        UUID id = UUID.randomUUID();
+        UUID companyId = UUID.randomUUID();
+        CompanyUserEntity entity = activeEntity(id, companyId);
+        CompanyContext.set(companyId, UUID.randomUUID(), List.of("COMPANY_ADMIN"));
+        doReturn(true).when(rateLimiter).tryAcquireByIp(any());
+        doReturn(Optional.of(entity)).when(companyUserRepository).findById(id);
+        stubRoleLinksOf(id, adminRole());
+        doReturn(1L).when(companyUserRoleRepository)
+                .countActiveByCompanyAndRoleCode(companyId, "COMPANY_ADMIN", CompanyUserStatus.ACTIVE);
+
+        assertThatThrownBy(() -> service.block(id, "self block"))
+                .isInstanceOf(br.com.fusionlf.ecm.identity.api.exception.LastCompanyAdminRequiredException.class);
+
+        // the guard has to run BEFORE the first write, otherwise the refusal itself
+        // commits a half-blocked membership
+        assertThat(entity.getStatus()).isEqualTo(CompanyUserStatus.ACTIVE);
+        assertThat(entity.getBlockedAt()).isNull();
+        org.mockito.Mockito.verify(companyUserRepository, org.mockito.Mockito.never()).update(any());
+        org.mockito.Mockito.verifyNoInteractions(publisher);
+    }
+
+    @Test
+    void whenRemovingLastActiveAdmin_thenThrow409AndLeaveInviteTokenIntact() {
+        UUID id = UUID.randomUUID();
+        UUID companyId = UUID.randomUUID();
+        CompanyUserEntity entity = activeEntity(id, companyId);
+        String tokenHash = "c".repeat(64);
+        entity.setInviteTokenHash(tokenHash);
+        LocalDateTime expiresAt = LocalDateTime.now().plusHours(71);
+        entity.setInviteExpiresAt(expiresAt);
+        CompanyContext.set(companyId, UUID.randomUUID(), List.of("COMPANY_ADMIN"));
+        doReturn(Optional.of(entity)).when(companyUserRepository).findById(id);
+        stubRoleLinksOf(id, adminRole());
+        doReturn(1L).when(companyUserRoleRepository)
+                .countActiveByCompanyAndRoleCode(companyId, "COMPANY_ADMIN", CompanyUserStatus.ACTIVE);
+
+        assertThatThrownBy(() -> service.remove(id))
+                .isInstanceOf(br.com.fusionlf.ecm.identity.api.exception.LastCompanyAdminRequiredException.class);
+
+        // `remove` clears inviteTokenHash/inviteExpiresAt; a refusal must not leave the
+        // membership mutilated (token wiped, status intact)
+        assertThat(entity.getStatus()).isEqualTo(CompanyUserStatus.ACTIVE);
+        assertThat(entity.getInviteTokenHash()).isEqualTo(tokenHash);
+        assertThat(entity.getInviteExpiresAt()).isEqualTo(expiresAt);
+        org.mockito.Mockito.verify(companyUserRepository, org.mockito.Mockito.never()).update(any());
+        org.mockito.Mockito.verifyNoInteractions(publisher);
+    }
+
+    @Test
+    void whenBlockingAdminThatIsNotTheLast_thenAllow() {
+        UUID id = UUID.randomUUID();
+        UUID companyId = UUID.randomUUID();
+        CompanyUserEntity entity = activeEntity(id, companyId);
+        CompanyContext.set(companyId, UUID.randomUUID(), List.of("COMPANY_ADMIN"));
+        doReturn(true).when(rateLimiter).tryAcquireByIp(any());
+        doReturn(Optional.of(entity)).when(companyUserRepository).findById(id);
+        doReturn(entity).when(companyUserRepository).update(any());
+        stubRoleLinksOf(id, adminRole());
+        doReturn(2L).when(companyUserRoleRepository)
+                .countActiveByCompanyAndRoleCode(companyId, "COMPANY_ADMIN", CompanyUserStatus.ACTIVE);
+
+        var result = service.block(id, "not the last");
+
+        assertThat(result.getStatus()).isEqualTo(CompanyUserStatus.BLOCKED);
+        org.mockito.ArgumentCaptor<Object> captor = org.mockito.ArgumentCaptor.forClass(Object.class);
+        org.mockito.Mockito.verify(publisher).publishEvent(captor.capture());
+        assertThat(captor.getValue()).isInstanceOf(
+                br.com.fusionlf.ecm.identity.api.events.CompanyMembershipBlocked.class);
+    }
+
+    @Test
+    void whenRemovingAdminThatIsNotTheLast_thenAllow() {
+        UUID id = UUID.randomUUID();
+        UUID companyId = UUID.randomUUID();
+        CompanyUserEntity entity = activeEntity(id, companyId);
+        CompanyContext.set(companyId, UUID.randomUUID(), List.of("COMPANY_ADMIN"));
+        doReturn(Optional.of(entity)).when(companyUserRepository).findById(id);
+        doReturn(entity).when(companyUserRepository).update(any());
+        stubRoleLinksOf(id, adminRole());
+        doReturn(2L).when(companyUserRoleRepository)
+                .countActiveByCompanyAndRoleCode(companyId, "COMPANY_ADMIN", CompanyUserStatus.ACTIVE);
+
+        service.remove(id);
+
+        assertThat(entity.getStatus()).isEqualTo(CompanyUserStatus.REMOVED);
+        org.mockito.ArgumentCaptor<Object> captor = org.mockito.ArgumentCaptor.forClass(Object.class);
+        org.mockito.Mockito.verify(publisher).publishEvent(captor.capture());
+        assertThat(captor.getValue()).isInstanceOf(
+                br.com.fusionlf.ecm.identity.api.events.CompanyMembershipRemoved.class);
+    }
+
+    @Test
+    void whenBlockingNonAdmin_thenSkipAdminRuleEntirely() {
+        UUID id = UUID.randomUUID();
+        UUID companyId = UUID.randomUUID();
+        CompanyUserEntity entity = activeEntity(id, companyId);
+        CompanyContext.set(companyId, UUID.randomUUID(), List.of("COMPANY_ADMIN"));
+        doReturn(true).when(rateLimiter).tryAcquireByIp(any());
+        doReturn(Optional.of(entity)).when(companyUserRepository).findById(id);
+        doReturn(entity).when(companyUserRepository).update(any());
+
+        var result = service.block(id, "member");
+
+        assertThat(result.getStatus()).isEqualTo(CompanyUserStatus.BLOCKED);
+        org.mockito.Mockito.verify(companyUserRoleRepository, org.mockito.Mockito.never())
+                .countActiveByCompanyAndRoleCode(any(), any(), any());
+    }
+
+    @Test
+    void whenRemovingPendingInviteOfCompanyAdmin_thenSkipAdminRuleEntirely() {
+        UUID id = UUID.randomUUID();
+        UUID companyId = UUID.randomUUID();
+        CompanyUserEntity entity = pendingEntity(id, "d".repeat(64));
+        entity.setCompanyId(companyId);
+        CompanyContext.set(companyId, UUID.randomUUID(), List.of("COMPANY_ADMIN"));
+        doReturn(Optional.of(entity)).when(companyUserRepository).findById(id);
+        doReturn(entity).when(companyUserRepository).update(any());
+
+        service.remove(id);
+
+        assertThat(entity.getStatus()).isEqualTo(CompanyUserStatus.REMOVED);
+        org.mockito.Mockito.verify(companyUserRoleRepository, org.mockito.Mockito.never())
+                .countActiveByCompanyAndRoleCode(any(), any(), any());
+    }
+
     @Test
     void whenCreateDirect_thenReturnActiveWithRoleLink() {
         UUID companyId = UUID.randomUUID();

@@ -449,6 +449,18 @@ public class CompanyUserServiceImpl implements CompanyUserService {
         return true;
     }
 
+    /**
+     * The status-changing half of {@link #requireNotLastActiveAdmin}: {@code block} and
+     * {@code remove} never grant a role, so a membership that leaves {@code ACTIVE} keeps no
+     * {@code COMPANY_ADMIN} either - the very same question the demotion path asks, with the
+     * same answer. Delegating instead of re-counting is what keeps this <b>one</b> rule in the
+     * class; the empty role list is not a shortcut, it is the accurate answer to "which roles
+     * does this membership hold once its status is no longer {@code ACTIVE}".
+     */
+    private void requireNotLastActiveAdminForStatusChange(CompanyUserEntity entity) {
+        requireNotLastActiveAdmin(entity, List.of());
+    }
+
     private boolean hasRoleCode(UUID companyUserId, String code) {
         List<UUID> roleIds = companyUserRoleRepository.findByCompanyUserId(companyUserId).stream()
                 .map(CompanyUserRoleEntity::getRoleId)
@@ -593,6 +605,12 @@ public class CompanyUserServiceImpl implements CompanyUserService {
             if (entity.getStatus() != CompanyUserStatus.ACTIVE) {
                 throw new DomainException("Only ACTIVE can be blocked");
             }
+            // acl-last-admin-removable: the last-active-admin rule used to live only on the
+            // role-rewrite path, so blocking the tenant's only ACTIVE COMPANY_ADMIN stripped the
+            // tenant of every administrator and made every later root seed fail closed. The guard
+            // is the FIRST thing that can refuse, i.e. strictly before the first mutation of the
+            // entity and before the event - a refusal must never commit a half-blocked membership.
+            requireNotLastActiveAdminForStatusChange(entity);
             entity.setStatus(CompanyUserStatus.BLOCKED);
             entity.setBlockedAt(LocalDateTime.now());
             CompanyUserEntity saved = companyUserRepository.update(entity);
@@ -637,6 +655,11 @@ public class CompanyUserServiceImpl implements CompanyUserService {
             if (entity.getStatus() == CompanyUserStatus.REMOVED) {
                 throw new DomainException("Removed membership cannot be removed again");
             }
+            // acl-last-admin-removable: same rule as `block`, and here the ordering matters
+            // twice over, because `remove` also wipes inviteTokenHash/inviteExpiresAt. Running
+            // the guard after those two writes would commit a membership with the invite
+            // destroyed and the status still ACTIVE.
+            requireNotLastActiveAdminForStatusChange(entity);
             entity.setStatus(CompanyUserStatus.REMOVED);
             entity.setInviteTokenHash(null);
             entity.setInviteExpiresAt(null);

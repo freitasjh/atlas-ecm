@@ -1,0 +1,82 @@
+
+=============== STEP 0 — health ===============
+{"groups":["liveness","readiness"],"status":"UP"}
+
+=============== SCENARIO (a) block() no ÚLTIMO COMPANY_ADMIN ativo ===============
+POST /internal/registrations -> 201
+companyId=f518da74-1534-4d28-8cd2-b391ec9cb373 companyUserId=3f99a764-6872-4f4d-a693-35757e64ee65
+--- banco ANTES do block (leitura direta) ---
+3f99a764-6872-4f4d-a693-35757e64ee65|ACTIVE|||
+--- POST /internal/company-users/3f99a764-6872-4f4d-a693-35757e64ee65/block ---
+HTTP=409
+{"message":"LAST_COMPANY_ADMIN_REQUIRED","status":409}
+--- banco DEPOIS do block (leitura direta) ---
+3f99a764-6872-4f4d-a693-35757e64ee65|ACTIVE|||
+
+=============== SCENARIO (b) remove() no ÚLTIMO COMPANY_ADMIN ativo ===============
+POST /internal/registrations -> 201
+companyId=b884cb3d-3ff1-42f1-a30d-95c6239d65a6 companyUserId=a663a0a2-4cab-4759-bfe9-74fd67524f14
+--- banco ANTES do remove (leitura direta) ---
+a663a0a2-4cab-4759-bfe9-74fd67524f14|ACTIVE|||
+--- DELETE /internal/company-users/a663a0a2-4cab-4759-bfe9-74fd67524f14 ---
+HTTP=409
+{"message":"LAST_COMPANY_ADMIN_REQUIRED","status":409}
+--- banco DEPOIS do remove (leitura direta) ---
+a663a0a2-4cab-4759-bfe9-74fd67524f14|ACTIVE|||
+
+=============== SCENARIO (c) NEGATIVO obrigatório: block/remove em admin que NÃO é o último ===============
+POST /internal/registrations -> 201
+companyId=858bb673-ecfb-47e8-8e2f-afe9554dfbd8 admin1=26dab765-722a-4dcc-a4bc-4f81edb100c9
+--- cria segundo COMPANY_ADMIN (createDirectMember) ---
+HTTP=201
+{"companyId":"858bb673-ecfb-47e8-8e2f-afe9554dfbd8","createdAt":"2026-09-30T22:03:54.0490383","email":"admin-two-b@example.invalid","id":"fd6ef2c0-a5bd-4cdf-9062-c15a50bbe735","mustChangePassword":true,"name":"Admin Dois","status":"ACTIVE","userId":"6f6db5b0-2d8d-4d7b-9a66-99581865d1cf"}
+admin2=fd6ef2c0-a5bd-4cdf-9062-c15a50bbe735
+--- block do admin2 (NAO é o último) => deve PASSAR 200 ---
+HTTP=200
+{"companyId":"858bb673-ecfb-47e8-8e2f-afe9554dfbd8","createdAt":"2026-09-30T22:03:54.049038","email":"admin-two-b@example.invalid","id":"fd6ef2c0-a5bd-4cdf-9062-c15a50bbe735","mustChangePassword":true,"name":"Admin Dois","status":"BLOCKED","userId":"6f6db5b0-2d8d-4d7b-9a66-99581865d1cf"}
+26dab765-722a-4dcc-a4bc-4f81edb100c9|ACTIVE
+fd6ef2c0-a5bd-4cdf-9062-c15a50bbe735|BLOCKED
+
+=============== SCENARIO (d) dois admins ativos: bloquear um (200) e depois o outro (deve RECUSAR) ===============
+(espera 65s: CompanyCreateRateLimiter = 3/user/min, a chave do ator anônimo é a mesma)
+criar admin2 HTTP=201
+admin1=fdca7c30-dab0-445a-9060-781e5aec4ded admin2=fce62bab-a882-4849-b9b7-5fa117ffd2a6
+--- passo 1: block admin2 (não é o último) => 200 esperado ---
+HTTP=200
+--- passo 2: block admin1 (AGORA É o último) => 409 esperado ---
+HTTP=409
+{"message":"LAST_COMPANY_ADMIN_REQUIRED","status":409}
+fdca7c30-dab0-445a-9060-781e5aec4ded|ACTIVE
+fce62bab-a882-4849-b9b7-5fa117ffd2a6|BLOCKED
+
+=============== SCENARIO (e) EFEITO: tenant sem admin ativo ===============
+--- contagem de COMPANY_ADMIN ativo por tenant (leitura direta) ---
+Atlas Demo Ltda|28434679-3f9d-419c-b904-6d59751fccdd|1
+Atlas Platform|6562bb83-f871-493a-8c26-cb9bf5b07e19|1
+Tenant Block Ultimo|f518da74-1534-4d28-8cd2-b391ec9cb373|1
+Tenant Dois Admins|858bb673-ecfb-47e8-8e2f-afe9554dfbd8|1
+Tenant Dois Passos|685e2b9e-7173-4ecd-a168-49182945e989|1
+Tenant Remove Ultimo|b884cb3d-3ff1-42f1-a30d-95c6239d65a6|1
+CO_A=f518da74-1534-4d28-8cd2-b391ec9cb373 (block)  CO_B=b884cb3d-3ff1-42f1-a30d-95c6239d65a6 (remove)  => esperado 0 admins ativos em ambos
+
+=============== SCENARIO (e-1) TENTATIVA DE RECUPERACAO pelo proprio tenant (HTTP real) ===============
+--- admin bloqueado (CO_A) tenta criar um substituto ---
+HTTP=201
+{"companyId":"f518da74-1534-4d28-8cd2-b391ec9cb373","createdAt":"2026-09-30T22:05:00.326966255","email":"substituto-block@example.invalid","id":"3a8f016e-2571-4f13-a605-44845b1eba7c","mustChangePassword":true,"name":"Substituto","status":"ACTIVE","userId":"38f677a4-73d9-43bc-ad05-acb47feef2aa"}
+--- admin removido (CO_B) tenta criar um substituto ---
+HTTP=201
+{"companyId":"b884cb3d-3ff1-42f1-a30d-95c6239d65a6","createdAt":"2026-09-30T22:05:00.46041391","email":"substituto-remove@example.invalid","id":"d93cb533-1c1d-47c4-a77b-ea5c81e099af","mustChangePassword":true,"name":"Substituto","status":"ACTIVE","userId":"92585558-6ef7-4927-99bc-2638f7718b23"}
+--- admin bloqueado tenta se desbloquear ---
+HTTP=400
+{"message":"Only BLOCKED can be unblocked","status":400}
+
+=============== RESUMO ===============
+salvo em /tmp/opencode/lastadmin/ids.env
+
+=============== SCENARIO (e-2) RE-LOGIN do admin bloqueado / removido (o token velho e' a unicasaidra) ===============
+--- login do admin bloqueado (CO_A) ---
+HTTP=200
+{"accessToken":"eyJraWQiOiJ2MSIsImFsZyI6IlJTMjU2IiwidHlwIjoiSldUIn0.eyJpc3MiOiJhdGxhcy1lY20iLCJhdWQiOiJhdGxhcy1lY20tYXBpIiwic3ViIjoiYTk2N2Y5MGMtYjQ4NS00MzZlLWE5YTEtNzNmN2QzNTRjMDhjIiwianRpIjoiNWQ4ZmNlZmUtMzY0My00YzRlLTlmMDMtYmFiYmViMjIyYzlmIiwiaWF0IjoxNzkwODE2NzAwLCJleHAiOjE3OTA4MTc2MDAsImNvbXBhbnlfaWQiOiJmNTE4ZGE3NC0xNTM0LTRkMjgtOGNkMi1iMzkxZWM5Y2IzNzMiLCJjb21wYW55X3VzZXJfaWQiOiIzZjk5YTc2NC02ODcyLTRmNGQtYTY5My0zNTc1N2U2NGVlNjUiLCJtY3AiOmZhbHNlLCJyb2xlcyI6WyJDT01QQU5ZX0FETUlOIl19.LeYwiLOdroOZkvyLhpRTYJeuQgto32eej51oWVteA3a6zjmDQapLnZ4o_ovOwBdJEBZWxxSmCZrPKMxLfyOwy-zz4x_Gqwe1N0ryR9u7KuVnpI0XeXaXiN9y4vKbydQpxFdlf9j5R2Gmmj2AtYpdwRlCvpHzkQ3lvBM8_Nn0gPPV3XHUzPOEUgIYTUI3jZ8zO4qgZhGt8ooJcf-F-Q49dXYJpRWJTC40NGud2zHwaBQb-3No4UYUTgKgxyMkHjgHXo2Z9j5hqBuYovS40gP7RF3Ko6fp53UrEWnrzgLV1mLj30q7GtkSr-C4sNPw_vT03uZi1Bx-pQT7Kn-ht21CeQ","companyId":"f518da74-1534-4d28-8cd2-b391ec9cb373","expiresIn":900,"roles":["COMPANY_ADMIN"],"tokenType":"Bearer","userId":"a967f90c-b485-436e-a9a1-73f7d354c08c"}
+--- login do admin removido (CO_B) ---
+HTTP=200
+{"accessToken":"eyJraWQiOiJ2MSIsImFsZyI6IlJTMjU2IiwidHlwIjoiSldUIn0.eyJpc3MiOiJhdGxhcy1lY20iLCJhdWQiOiJhdGxhcy1lY20tYXBpIiwic3ViIjoiOTkwMTlmYTUtYWJjZC00MDdiLWI3OTUtNWViMmQ2OTlmYjdlIiwianRpIjoiZjJmM2M2OGUtMmJlYy00NTU4LTkwMjYtN2RiOTZmZTEwOTg1IiwiaWF0IjoxNzkwODE2NzAwLCJleHAiOjE3OTA4MTc2MDAsImNvbXBhbnlfaWQiOiJiODg0Y2IzZC0zZmYxLTQyZjEtYTMwZC05NWM2MjM5ZDY1YTYiLCJjb21wYW55X3VzZXJfaWQiOiJhNjYzYTBhMi00Y2FiLTQ3NTktYmZlOS03NGZkNjc1MjRmMTQiLCJtY3AiOmZhbHNlLCJyb2xlcyI6WyJDT01QQU5ZX0FETUlOIl19.ZAH0s-Hn4CfA2HLPppnZNyLLE6PzdJ1aPBawdAdYz5BvGMBsLXMjGkpl3VFTMOXKHBX43SwZ3Xr80GozDftsvK6n8ve1k_mLHnZ6ML_plU5utkhzfkuif24pj2RET0e0Fa8esV1YYikeazGoJOf_zfUW6aKR0hMgW5a0G6h_Wc7gZ6W8mSOV8FH0KQm-afUdYNAvtCmIx2jhSEFJxhLiX6f2ICcRr0-SPi4ezEWiu5YaRA-eals1qzDYe59X5_jQfRRLNPn4h4BMXMrStjXac9Ep-H5TXLzqvALc3fr2IqgmXQhb-zNr9EgoOZ3deujeP3wAyL9wNN3sWMDCID1ubA","companyId":"b884cb3d-3ff1-42f1-a30d-95c6239d65a6","expiresIn":900,"roles":["COMPANY_ADMIN"],"tokenType":"Bearer","userId":"99019fa5-abcd-407b-b795-5eb2d699fb7e"}

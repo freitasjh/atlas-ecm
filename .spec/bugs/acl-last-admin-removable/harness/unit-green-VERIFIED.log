@@ -1,0 +1,71 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------< br.com.fusionlf.atlas.ecm:atlas-ecm-identity-impl >----------
+[INFO] Building Atlas ECM Identity IMPL 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ atlas-ecm-identity-impl ---
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- flatten:1.6.0:flatten (flatten) @ atlas-ecm-identity-impl ---
+[INFO] Generating flattened POM of project br.com.fusionlf.atlas.ecm:atlas-ecm-identity-impl:jar:1.0.0-SNAPSHOT...
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ atlas-ecm-identity-impl ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ atlas-ecm-identity-impl ---
+[INFO] skip non existing resourceDirectory /home/joao/fusionlf/wsProjeto/atlas-ecm/backend/identity/impl/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ atlas-ecm-identity-impl ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ atlas-ecm-identity-impl ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running br.com.fusionlf.ecm.identity.impl.service.CompanyUserServiceImplTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (/home/joao/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.11/byte-buddy-agent-1.18.11.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+22:15:49.371 [main] INFO br.com.fusionlf.ecm.identity.impl.service.CompanyUserServiceImpl -- Invite accepted companyUserId=2a3f055a-5ae6-4f50-83f4-8776a269653c
+22:15:49.490 [main] INFO br.com.fusionlf.ecm.identity.impl.service.CompanyUserServiceImpl -- CompanyUser created directly companyId=fd6b5de9-6561-41f0-8407-34f012a3bb02 userId=26aa8810-f977-4aa6-a7e4-e464aae2e6ec
+22:15:49.533 [main] WARN br.com.fusionlf.ecm.identity.impl.service.CompanyUserServiceImpl -- CompanyUser removed id=a883ac41-17ab-430f-aee6-224d4b483c22
+22:15:49.553 [main] INFO br.com.fusionlf.ecm.identity.impl.service.CompanyUserServiceImpl -- CompanyUser created directly companyId=39506da9-8421-4596-bd52-4badfdebcc0f userId=e1e2106f-5b8a-42ef-8ef4-5a3701cbe718
+22:15:49.566 [main] WARN br.com.fusionlf.ecm.identity.impl.service.CompanyUserServiceImpl -- CompanyUser removed id=85bc101e-9da4-4973-b9b3-fe3e2b96bb77
+22:15:49.601 [main] WARN br.com.fusionlf.ecm.identity.impl.service.CompanyUserServiceImpl -- CompanyUser removed id=d60a0eec-db1a-48e9-b251-2e5efd6daa06
+22:15:49.617 [main] INFO br.com.fusionlf.ecm.identity.impl.service.CompanyUserServiceImpl -- CompanyUser invited companyId=b9f0c06d-6b83-4511-9010-43d6dde45d5c userId=e7011e0e-35d8-448b-bdba-3151686f1ac4
+22:15:49.626 [main] INFO br.com.fusionlf.ecm.identity.impl.service.CompanyUserServiceImpl -- CompanyUser unblocked id=e413ffdc-263f-49b9-8b28-e73cb9321a37
+22:15:49.686 [main] INFO br.com.fusionlf.ecm.identity.impl.service.CompanyUserServiceImpl -- CompanyUser created directly companyId=3c03716f-d47f-444e-be8b-2caecb9e4b09 userId=568ba682-6011-4da7-8780-8ab961f86414
+22:15:49.709 [main] INFO br.com.fusionlf.ecm.identity.impl.service.CompanyUserServiceImpl -- CompanyUser invited companyId=56e23b9c-2cd8-4596-88c1-fd712e938bd6 userId=dea99d39-8698-4683-95d6-60461cf92860
+22:15:49.807 [main] INFO br.com.fusionlf.ecm.identity.impl.service.CompanyUserServiceImpl -- Invite accepted companyUserId=207a70d3-c754-41cc-a21e-9024e2ee09a0
+22:15:49.820 [main] WARN br.com.fusionlf.ecm.identity.impl.service.CompanyUserServiceImpl -- CompanyUser blocked id=3f5d31cc-8ab7-4f0e-939e-83d8fd53d84e reason=violation
+22:15:49.932 [main] INFO br.com.fusionlf.ecm.identity.impl.service.CompanyUserServiceImpl -- CompanyUser created directly companyId=acc5c0d8-c009-4864-ac7e-27e9f977b3c1 userId=32940fcb-07ea-4a17-991f-c8871da67798
+22:15:49.958 [main] INFO br.com.fusionlf.ecm.identity.impl.service.CompanyUserServiceImpl -- CompanyUser created directly companyId=27d73bd5-5eed-4c7e-acdb-03712286f149 userId=71455445-bf0c-43b5-9bc1-1b1bc32b7856
+22:15:49.985 [main] WARN br.com.fusionlf.ecm.identity.impl.service.CompanyUserServiceImpl -- CompanyUser blocked id=c3087350-ffd2-4b98-a3c5-11963a1d0604 reason=not the last
+22:15:49.997 [main] ERROR br.com.fusionlf.ecm.identity.impl.service.CompanyUserServiceImpl -- Invite accept failed: user not found userId=863d1574-28a4-4db1-9801-0e9bf4f3570a companyUserId=7cfcef31-9831-4805-bdea-0e1399725fc3
+22:15:50.029 [main] INFO br.com.fusionlf.ecm.identity.impl.service.CompanyUserServiceImpl -- CompanyUser created directly companyId=5e26eaaa-8364-4809-a6fa-412058bfd042 userId=79ec1ad7-fe68-40f8-96f8-f313a70181d7
+22:15:50.047 [main] WARN br.com.fusionlf.ecm.identity.impl.service.CompanyUserServiceImpl -- PLATFORM role granted code=PLATFORM_ADMIN companyUserId=c8852caf-9c2e-48f0-8768-472ca21e9620 grantedBy=null
+22:15:50.053 [main] WARN br.com.fusionlf.ecm.identity.impl.service.CompanyUserServiceImpl -- CompanyUser blocked id=f0ef999c-3841-4425-83e0-4ff78ec43923 reason=violation of policy by user
+22:15:50.098 [main] INFO br.com.fusionlf.ecm.identity.impl.service.CompanyUserServiceImpl -- CompanyUser unblocked id=ec3cc395-cc4b-4584-89b8-270ac03759f5
+22:15:50.112 [main] INFO br.com.fusionlf.ecm.identity.impl.service.CompanyUserServiceImpl -- Invite accepted companyUserId=7a1d9175-0e9d-4223-a40d-261a74c53b71
+22:15:50.124 [main] WARN br.com.fusionlf.ecm.identity.impl.service.CompanyUserServiceImpl -- CompanyUser blocked id=3320b8a3-3828-46f8-9c00-76cf65ab6870 reason=member
+22:15:50.178 [main] INFO br.com.fusionlf.ecm.identity.impl.service.CompanyUserServiceImpl -- CompanyUser created directly companyId=297d4df8-8d8c-4178-a6a6-a7904923c834 userId=fa0b8ddb-762e-40ac-80bd-603aaee2145d
+[INFO] Tests run: 65, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.930 s -- in br.com.fusionlf.ecm.identity.impl.service.CompanyUserServiceImplTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 65, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  7.176 s
+[INFO] Finished at: 2026-09-30T22:15:50-03:00
+[INFO] ------------------------------------------------------------------------
