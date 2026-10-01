@@ -766,7 +766,7 @@
     },
     "plan_tasks": "PLAN 190l + TASKS 269l, 5 fases, 28 microtasks"
   },
-  "next_phase": "developer-engineer: USER_BLOCK_GLOBAL -> {PLATFORM_ADMIN} + testes (TDD). Depois: SPEC 1 da camada de recovery (coluna + CHECK + choke point), porta com bandeira, cascata, sinal, convergencia.",
+  "next_phase": "A-1 (P0): PUT /internal/users/{id} deixa um COMPANY_ADMIN renomear usuario de outro tenant — UserController:83-93 -> UserServiceImpl.update:167 resolve por findById sem filtro de company. Mesma familia, mesma causa (a matriz L1 so testa \"papel SEM o codigo\"). Depois: A-2 (P1) e A-3 (P2), entao a cascata.",
   "previous_phase": "Planning",
   "type": "bugfix",
   "discovery_ecm_mvp_beta": {
@@ -4030,6 +4030,50 @@
     "escopo_da_correcao": "apenas o CATALOGO e o uso dele nos dois endpoints (block-global e unblock-global). NAO mexer na cascata, nao criar a coluna, nao criar a porta de recovery, nao tocar em RootWriteGuard/RootAccessStateReaderImpl/node_grant.",
     "decisao_do_arquiteto": "o architect NAO consultou o PO porque isso nao e decisao de produto, e furo. A correcao de USER_BLOCK e batch proprio com SPEC proprio, no caminho critico da cascata.",
     "pergunta_em_aberto": "unblock-global tambem deve ser restrito a PLATFORM_ADMIN? Ou seja: um COMPANY_ADMIN que ja fez o estrago deve poder desfaz-lo? O PO nao foi consultado sobre isso — e decisao de produto.",
-    "por_que_bloqueia_a_cascata": "o raio de estrago muda de ordem de grandeza quando a cascata existe. Sem cascade, o bloqueio global deixa o Membership do usuario inativa em N tenants, e cada tenant ainda tem outros admins. Com cascade, o mesmo ato zera o portador de raiz de N tenants de uma vez."
+    "por_que_bloqueia_a_cascata": "o raio de estrago muda de ordem de grandeza quando a cascata existe. Sem cascade, o bloqueio global deixa o Membership do usuario inativa em N tenants, e cada tenant ainda tem outros admins. Com cascade, o mesmo ato zera o portador de raiz de N tenants de uma vez.",
+    "status": "CORRIGIDO 2026-10-01 — brecha fechada e provada nas duas direcoes",
+    "red_provado": [
+      "COMPANY_ADMIN(X) POST /internal/users/{victim}/block-global -> HTTP 204, DB global_status=BLOCKED_GLOBAL (banco mudou)",
+      "COMPANY_ADMIN(X) POST /internal/users/{victim}/unblock-global -> HTTP 204, DB global_status=ACTIVE (banco mudou)",
+      "Token do COMPANY_ADMIN emitido pelo PROPRIO PRODUTO via POST /internal/auth/login publico (bcrypt real, role load real). Veredito lido direto de app_user.status. Dois tenants disjuntos; a vitima so tem membership no tenant Y (0 memberships de COMPANY_ADMIN no tenant X).",
+      "Status e 204, nao 200. RED de teste: 6 falhas unit + 4 IT, todas expected:<403> but was:<204>. Os outros 6 casos IT JA PASSAVAM antes do fix — sao os controles, nao zeros triviais."
+    ],
+    "green": "UMA linha acrescentada (catalog.put(\"USER_BLOCK_GLOBAL\", adminOnly)), duas anotacoes trocadas. NENHUM \"-\" em nenhuma linha de catalog.put — USER_BLOCK continua com `all` para o par tenant-scoped de company-users. Mesmo script, mesmo ambiente: 403 + status/updated_at intocados + zero eventos para COMPANY_ADMIN; 204 + mudanca no banco para PLATFORM_ADMIN nos dois endpoints; USER_BLOCK tenant-scoped continua 200 para COMPANY_ADMIN com o banco mudando.",
+    "h1": "exit 0, BUILD SUCCESS, 1651 testes / 0 falhas / 0 erros / 0 skips. @Disabled/@Ignore = 0, assumeTrue = 0.",
+    "h3": "Chrome DevTools, Network 403,403,204,204. Console so browser-nativo (favicon 401 + os 403 intencionais). NAO EXISTE TELA para estes endpoints — declarado, nao fingido como medido.",
+    "h5": "8081 free, 5434 free; container removido; atlas_ecm nunca conectado; encerramento por porta; brain gravado",
+    "correcao_da_premissa_do_orchestrator": "Os endpoints SAO @TenantScoped (nivel de classe, UserController.java:38). O que falta e que TenantContextInterceptor so exige um company_id resolvido — nunca verifica que o ALVO pertence a aquele tenant. Veredito inalterado; causa mecanica corrigida. O orquestrador afirmou que nao eram TenantScoped e estava errado.",
+    "metodologia_que_evitou_uma_prova_falsa": [
+      "Mockito verify(never()) PASSARIA com um servico vulneravel: UserServiceImpl implements UserService, sem superclasse, sem subclasse, sem decorator, e a recusa acontece NO INTERCEPTOR e nao no servico. A prova correta e por banco: updated_at identico e contagem de processed_event identica.",
+      "ARMADILHA: -pl bootstrap resolveu jars irmaos do repositorio local e o GREEN do dev era STALE. Sem ./mvnw install dos modulos tocados, a rodada verde era mentira."
+    ],
+    "h4_achados": [
+      {
+        "id": "A-1",
+        "sev": "P0",
+        "endpoint": "PUT /internal/users/{id}",
+        "medido": "200, DB name=Victim Admin -> HIJACKED-BY-TENANT-X. UserController:83-93 -> UserServiceImpl.update:167 resolve por findById SEM filtro de company. Um COMPANY_ADMIN(X) renomeia um usuario que so pertence ao tenant Y.",
+        "escopo": "fora do escopo desta batch (catalogo + dois endpoints); registrado com arquivo:linha"
+      },
+      {
+        "id": "A-2",
+        "sev": "P1",
+        "endpoint": "GET /internal/users/{id} e /filter",
+        "medido": "200, DTO completo; o filter pagina a tabela global inteira"
+      },
+      {
+        "id": "A-3",
+        "sev": "P2",
+        "endpoint": "POST /internal/users",
+        "medido": "201, cria linha global sem tenant"
+      }
+    ],
+    "causa_raiz_dos_tres": "A matriz L1 so testa \"papel SEM o codigo -> 403\". COMPANY_ADMIN TEM USER_WRITE e USER_READ (o conjunto `all`), entao os tres passam. Sobreviveram porque o teste nunca cobriu \"papel COM o codigo mas de escopo errado\". O dev adicionou USER_BLOCK_GLOBAL a essa matriz para que o codigo nao enveleca.",
+    "libera": "a cascata pode entrar — nao resta caminho HTTP para um ator de tenant produzir app_user.status <> ACTIVE, que era o que zeraria o portador de raiz em N tenants.",
+    "continua_bloqueado": [
+      "A-1 (P0), A-2 (P1), A-3 (P2)",
+      "a cascata em si",
+      "a decisao do usuario sobre unblock-global: reverter aquela uma linha quebraria os dois testes escritos para segura-la"
+    ]
   }
 }
