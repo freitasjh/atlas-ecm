@@ -4249,7 +4249,15 @@
       "resposta": "SIM — aprovado pelo usuario em 2026-10-01",
       "forma": "recusa via codigo novo USER_CREATE_GLOBAL = {PLATFORM_ADMIN}, igual ao USER_BLOCK_GLOBAL, porque linha sem membership e global por natureza. USER_WRITE ficou INTACTO — e o que preserva o rename tenant-scoped e a escrita de username.",
       "capacidade_perdida": "e a UNICA estreita do batch. A alternativa tenant-scoped (POST /internal/company-users) responde 201, entao nao se perde capacidade real de tenant.",
-      "medicao": "o dev mediu nas duas direcoes e PAROU para perguntar, como devia — decisao de produto"
+      "medicao": "o dev mediu nas duas direcoes e PAROU para perguntar, como devia — decisao de produto",
+      "capacidade_perdida_CORRIGIDA": {
+        "declaracao_errada": "UNICA estreita de capacidade do batch. ESTAVA ERRADA.",
+        "correcao": "PLATFORM_SUPPORT tambem foi estreitado em GET /internal/users/{id} e GET /internal/users/filter. Ele esta no conjunto read (PermissionCatalog:87), logo tem USER_READ, mas nao e platform scope, entao isPlatformScope() e falso (GlobalRowScope:62) e cai na posse. Antes desta batch findById NAO TINHA GUARDA NENHUMA — PLATFORM_SUPPORT lia qualquer app_user a 200. Agora recebe 404 sem membership propria.",
+        "julgamento": "provavelmente CORRETO por design — USER_BLOCK_GLOBAL ja reservava alcance global so a plataforma. E a leitura correta de \"PLATFORM_ADMIN e o operador da row global\".",
+        "decisao_do_usuario": "NAO SE ALTERA. O reviewer foi explicito: nao reabra POST /internal/users, corrija a DECLARACAO. O usuario aprovou POST /internal/users; o estreitamento de PLATFORM_SUPPORT nao foi autorizado por ninguem, mas e consequencia inevitavel de fechar A-2 — nao ha como selar a leitura cross-tenant e deixar PLATFORM_SUPPORT lendo qualquer app_user.",
+        "pendencia": "declarar em REPORT.md e workflow-state (feito) E adicionar teste que pinese o comportamento de PLATFORM_SUPPORT nos dois sentidos (delegado ao developer-engineer). Zero teste existia para ele.",
+        "por_que_importa": "a premissa \"perdemos so uma capacidade\" sustentava a irrevocabilidade da decisao. Se ela aparecer errada no proximo ciclo, a decisao foi tomada sobre premissa falsa. A cascata vai trabalhar sobre ela."
+      }
     },
     "global_row_scope_mover_pacote": {
       "pergunta": "GlobalRowScope nasceu em br.com.fusionlf.atlas.ecm.impl.scope (pacote legado, debito TD-ACL-P3-04). Mover agora ou registrar na fila?",
