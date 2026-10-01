@@ -64,6 +64,7 @@ public class NodeGrantServiceImpl implements NodeGrantService {
     private final NodeInheritanceReader inheritanceReader;
     private final DomainEventPublisher eventPublisher;
     private final PermissionApplicationService applicationService;
+    private final RootWriteGuard rootWriteGuard;
 
     public NodeGrantServiceImpl(NodeGrantRepository repository,
                                 AclManageGuard manageGuard,
@@ -71,7 +72,8 @@ public class NodeGrantServiceImpl implements NodeGrantService {
                                 AclGate permissionService,
                                 NodeInheritanceReader inheritanceReader,
                                 DomainEventPublisher eventPublisher,
-                                PermissionApplicationService applicationService) {
+                                PermissionApplicationService applicationService,
+                                RootWriteGuard rootWriteGuard) {
         this.repository = Objects.requireNonNull(repository, "repository must not be null");
         this.manageGuard = Objects.requireNonNull(manageGuard, "manageGuard must not be null");
         this.viewFactory = Objects.requireNonNull(viewFactory, "viewFactory must not be null");
@@ -79,6 +81,7 @@ public class NodeGrantServiceImpl implements NodeGrantService {
         this.inheritanceReader = Objects.requireNonNull(inheritanceReader, "inheritanceReader must not be null");
         this.eventPublisher = Objects.requireNonNull(eventPublisher, "eventPublisher must not be null");
         this.applicationService = Objects.requireNonNull(applicationService, "applicationService must not be null");
+        this.rootWriteGuard = Objects.requireNonNull(rootWriteGuard, "rootWriteGuard must not be null");
     }
 
     @Override
@@ -131,6 +134,12 @@ public class NodeGrantServiceImpl implements NodeGrantService {
             NodeSubject subject = manageGuard.subjectOf(companyId, actor);
             repository.acquireWriteLock(companyId, type, resourceId);
             manageGuard.requireManage(subject, type, resourceId);
+            // BE-02 (ADR-023): after requireManage, so 403 keeps dominating and the root's own state
+            // is never disclosed to a caller that could not have changed it; and before the node's
+            // grants are read, because the root has no own-grant question to answer. Reopening the
+            // root's inheritance used to answer 200 and then lock every content endpoint of the
+            // tenant - the same P0, reached with no EVERYONE involved, over a different aggregate.
+            rootWriteGuard.requireRootInheritanceClosed(companyId, type, resourceId, inherit);
             List<NodeGrantEntity> own = repository.findByResource(companyId, type, resourceId);
             if (!inherit) {
                 if (own.isEmpty()) {

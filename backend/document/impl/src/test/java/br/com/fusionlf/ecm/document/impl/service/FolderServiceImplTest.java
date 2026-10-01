@@ -444,6 +444,57 @@ class FolderServiceImplTest {
         verify(repository, org.mockito.Mockito.never()).update(any(FolderEntity.class));
     }
 
+    /**
+     * {@code ROOT_STATE_UNAVAILABLE} on the path that really produces it. The reader is not an ACL
+     * component that knows about roots: it answers {@code 503} when the query cannot run, with a
+     * plain {@code BaseException}. Left alone that reached the client anonymous, and a client that
+     * cannot name the family offers a RETRY on a deterministic GET. So the cause is re-stated here,
+     * where the root is known - with the message and the status this endpoint has always answered
+     * for this reason, because a broken tenant in production and the support grep depend on them.
+     *
+     * <p>Two assertions that cannot be satisfied by the same code: a bare rethrow would keep the
+     * cause and lose the reason, and a hand-built exception would keep the reason and lose the
+     * cause. The wire form of both is in {@code RootRepairReasonRealPathIT}.</p>
+     */
+    @Test
+    @DisplayName("readiness reader that really throws -> ROOT_STATE_UNAVAILABLE, cause kept, literals kept")
+    void whenReadinessReaderThrows_thenRootStateUnavailableWithTheOriginalCause() {
+        FolderEntity root = FolderFake.fakeRootEntity();
+        root.setCompanyId(companyId);
+        root.setInheritPermissions(false);
+        doReturn(Optional.of(root)).when(repository).findRootByCompany(companyId);
+        RuntimeException failure = new IllegalStateException("connection is closed");
+        doThrow(failure).when(rootAccessStateReader).read(companyId, root.getId());
+
+        assertThatThrownBy(() -> service.tree(2, null))
+                .isInstanceOfSatisfying(
+                        br.com.fusionlf.ecm.commons.api.exceptions.RootRepairRequiredException.class,
+                        error -> {
+                            assertThat(error.getReason()).isEqualTo(
+                                    br.com.fusionlf.ecm.commons.api.exceptions.RootRepairRequiredException.Reason
+                                            .ROOT_STATE_UNAVAILABLE);
+                            assertThat(error.getHttpStatus().value()).isEqualTo(503);
+                            assertThat(error.getMessage()).isEqualTo("ROOT_REPAIR_REQUIRED: root access state "
+                                    + "is unavailable; authorized human repair and audit are required");
+                            assertThat(error.getCause()).isSameAs(failure);
+                        });
+    }
+
+    /**
+     * The port is mandatory, so a null reader is a wiring error and says so at construction instead
+     * of turning into an unreachable {@code ROOT_STATE_UNAVAILABLE} branch — the reason that cause
+     * now has exactly one real producer, the {@link #whenReadinessReaderThrows_thenRootStateUnavailableWithTheOriginalCause()}
+     * above.
+     */
+    @Test
+    @DisplayName("a missing readiness reader is a wiring error, not a lazy 503")
+    void whenReadinessReaderIsMissing_thenConstructionFails() {
+        assertThatThrownBy(() -> new FolderServiceImpl(repository, documentRepository, publisher, tenantStatus,
+                rootGrantSeeder, null, permissionService, grantService, acl, true, 2000))
+                .isInstanceOf(NullPointerException.class)
+                .hasMessage("rootAccessStateReader must not be null");
+    }
+
 
     @Test
     @DisplayName("when ACL enforcement disabled -> list fails closed")

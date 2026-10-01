@@ -58,7 +58,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
@@ -96,6 +98,8 @@ class PermissionApplicationServiceImplTest {
     private GroupService groupService;
     @Mock
     private GrantRevisionAdvancer revisionAdvancer;
+    @Mock
+    private RootWriteGuard rootWriteGuard;
 
     @InjectMocks
     private PermissionApplicationServiceImpl service;
@@ -1006,6 +1010,146 @@ class PermissionApplicationServiceImplTest {
         }
     }
 
+    /**
+     * BE-01 wiring ({@code acl-root-everyone-permissao-perdida}, ADR-023).
+     *
+     * <p>The root guard has to be the FIRST instruction of {@code requireLastManage}, before the
+     * {@code if (inherit) return;} early exit. The test pins that position by stubbing the node as
+     * <b>inheriting</b>: with the guard placed next to {@code keepsManage} the early exit would
+     * swallow it and the replace would succeed, so this test would go green on the defect.</p>
+     */
+    @Nested
+    @DisplayName("BE-01: the tenant-root write guard runs before the inheritance early exit")
+    class RootWriteGuardWiring {
+
+        @Test
+        @DisplayName("whenTheRootGuardRefuses_then409EvenOnAnInheritingNodeAndWithZeroMutation")
+        void whenTheRootGuardRefuses_then409EvenOnAnInheritingNode() {
+            stubSubject();
+            stubCurrentGrants();
+            stubFreeKey();
+            // The node INHERITS: without the guard running FIRST this replace would hit the
+            // `if (inherit) return;` early exit below and succeed - which is exactly the second
+            // half of the inheritance vector. The stub is deliberately lenient: its whole job is to
+            // be present and then NOT be asked, and Mockito would otherwise report the absence of
+            // the call as a defect instead of as the proof it is.
+            lenient().doReturn(true).when(inheritanceReader)
+                    .inheritPermissions(COMPANY_ID, ResourceType.FOLDER, RESOURCE_ID);
+            doThrow(new LastManageRequiredException()).when(rootWriteGuard)
+                    .requireRootKeepsIdentifiableManage(any(), anyList());
+
+            assertThatThrownBy(() -> service.replaceAll(canonical(KEY, everyoneManageGrant())))
+                    .isInstanceOf(LastManageRequiredException.class)
+                    .satisfies(error -> assertThat(((LastManageRequiredException) error).getHttpStatus().value())
+                            .isEqualTo(409));
+
+            verify(rootWriteGuard).requireRootKeepsIdentifiableManage(any(), anyList());
+            verify(grantRepository, never()).deleteByResource(any(), any(), any());
+            verify(grantRepository, never()).save(any());
+            verify(auditService, never()).recordWithMutation(any(), anyList(), any());
+        }
+
+        @Test
+        @DisplayName("whenTheRootGuardPasses_thenTheReplaceFollowsTheOrdinaryPipeline")
+        void whenTheRootGuardPasses_thenTheReplaceGoesThrough() {
+            stubSubject();
+            stubCurrentGrants();
+            stubFreeKey();
+            stubInherits();
+            stubActor();
+            runMutation();
+
+            assertThat(service.replaceAll(canonical(KEY, everyoneManageGrant())).replayed()).isFalse();
+
+            verify(rootWriteGuard).requireRootKeepsIdentifiableManage(any(), anyList());
+            verify(grantRepository).save(any(NodeGrantEntity.class));
+        }
+
+        @Test
+        @DisplayName("whenTheReplaceIsRefusedEarlier_thenTheRootGuardIsNeverAsked")
+        void whenTheReplaceIsRefusedEarlier_thenTheRootGuardIsNeverAsked() {
+            // 403 dominates: a caller without MANAGE learns nothing about the root rule, and the
+            // root's own state is not disclosed to a caller that could not have changed it.
+            stubSubject();
+            doThrow(new NodeAccessDeniedException()).when(manageGuard)
+                    .requireManage(any(), any(ResourceType.class), any());
+
+            assertThatThrownBy(() -> service.replaceAll(canonical(KEY, everyoneManageGrant())))
+                    .isInstanceOf(NodeAccessDeniedException.class);
+
+            verifyNoInteractions(rootWriteGuard);
+        }
+    }
+
+    @Nested
+    @DisplayName("P4: the tenant-root write guard also runs on the removal pipeline, before the row count")
+    class RootWriteGuardOnRemoval {
+
+        @Test
+        @DisplayName("whenTheRootGuardRefusesTheRemoval_then409WithoutAnyMutation")
+        void whenTheRootGuardRefusesTheRemoval_then409WithoutAnyMutation() {
+            stubSubject();
+            UUID grantId = UUID.randomUUID();
+            NodeGrantEntity target = userGrant(SUBJECT_ID, PermissionLevel.MANAGE);
+            target.setId(grantId);
+            doReturn(Optional.of(target)).when(grantRepository).findByIdAndCompany(COMPANY_ID, grantId);
+            doReturn(Optional.empty()).when(auditOperationRepository)
+                    .findByCompanyIdAndIdempotencyKey(COMPANY_ID, deleteKeyOf(grantId));
+            // No sibling set is stubbed on purpose: the guard is a mock that refuses without reading
+            // anything, so the stub would be dead weight. The state that makes the defect real -
+            // EVERYONE MANAGE beside the target, which the row count below would have accepted - is
+            // a DATABASE fact and is proved end to end by
+            // `RootEveryoneLockoutIT.whenRootDeleteLeavesEveryoneAsOnlyManage_then409...`.
+            doThrow(new LastManageRequiredException()).when(rootWriteGuard)
+                    .requireRootKeepsIdentifiableManageAfterRemoval(any(), any(), any());
+
+            assertThatThrownBy(() -> service.deleteGrant(deleteCommand(grantId)))
+                    .isInstanceOf(LastManageRequiredException.class)
+                    .satisfies(error -> assertThat(((LastManageRequiredException) error).getHttpStatus().value())
+                            .isEqualTo(409));
+
+            verify(rootWriteGuard).requireRootKeepsIdentifiableManageAfterRemoval(any(), eq(target), any());
+            verify(grantRepository, never()).deleteById(any());
+            verifyNoInteractions(auditService, rejectionRecorder);
+            // The ORDER, not just the presence: the root rule is asked before the closed-node count,
+            // and the count is not even reached - `inheritPermissions` is what decides whether the
+            // count runs, so its absence from the interactions IS the proof the refusal came first.
+            verify(inheritanceReader, never()).inheritPermissions(any(), any(ResourceType.class), any());
+        }
+
+        @Test
+        @DisplayName("whenTheRootGuardPasses_thenTheOrdinaryRemovalPipelineRuns")
+        void whenTheRootGuardPasses_thenTheOrdinaryRemovalPipelineRuns() {
+            stubSubject();
+            UUID grantId = UUID.randomUUID();
+            NodeGrantEntity target = everyoneGrant(PermissionLevel.READ.value());
+            target.setId(grantId);
+            doReturn(Optional.of(target)).when(grantRepository).findByIdAndCompany(COMPANY_ID, grantId);
+            doReturn(Optional.empty()).when(auditOperationRepository)
+                    .findByCompanyIdAndIdempotencyKey(COMPANY_ID, deleteKeyOf(grantId));
+            runMutation();
+
+            service.deleteGrant(deleteCommand(grantId));
+
+            verify(rootWriteGuard).requireRootKeepsIdentifiableManageAfterRemoval(any(), eq(target), any());
+            verify(grantRepository).deleteById(grantId);
+        }
+
+        @Test
+        @DisplayName("whenTheRemovalIsRefusedEarlier_thenTheRootGuardIsNeverAsked")
+        void whenTheRemovalIsRefusedEarlier_thenTheRootGuardIsNeverAsked() {
+            // 403 dominates: a caller without MANAGE learns nothing about the root's rule.
+            stubSubject();
+            doThrow(new NodeAccessDeniedException()).when(manageGuard)
+                    .requireManage(any(), any(ResourceType.class), any());
+
+            assertThatThrownBy(() -> service.deleteGrant(deleteCommand(UUID.randomUUID())))
+                    .isInstanceOf(NodeAccessDeniedException.class);
+
+            verifyNoInteractions(rootWriteGuard);
+        }
+    }
+
     private void stubSubject() {
         doReturn(new NodeSubject(COMPANY_ID, ACTOR_ID, List.of())).when(manageGuard)
                 .subjectOf(COMPANY_ID, ACTOR_ID);
@@ -1107,6 +1251,10 @@ class PermissionApplicationServiceImplTest {
         entity.setSubjectEveryone(true);
         entity.setLevel(level);
         return entity;
+    }
+
+    private GrantCommand everyoneManageGrant() {
+        return GrantCommand.of(SubjectRef.everyone(), AclCapabilities.upTo(PermissionLevel.MANAGE));
     }
 
     private GrantCommand manageUserGrant() {

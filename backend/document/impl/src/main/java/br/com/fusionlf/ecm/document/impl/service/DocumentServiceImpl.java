@@ -12,6 +12,7 @@ import br.com.fusionlf.ecm.accesscontrol.api.service.NodeGrantService;
 import br.com.fusionlf.ecm.accesscontrol.api.service.AclGate;
 import br.com.fusionlf.ecm.accesscontrol.api.service.RootAccessStateReader;
 import br.com.fusionlf.ecm.commons.api.exceptions.BaseException;
+import br.com.fusionlf.ecm.commons.api.exceptions.RootRepairRequiredException;
 import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
 import br.com.fusionlf.ecm.document.api.domain.Document;
 import br.com.fusionlf.ecm.document.api.domain.DocumentFilter;
@@ -135,7 +136,12 @@ public class DocumentServiceImpl implements DocumentService {
         this.publisher = Objects.requireNonNull(publisher, "publisher must not be null");
         this.rateLimiter = Objects.requireNonNull(rateLimiter, "rateLimiter must not be null");
         this.folderRepository = Objects.requireNonNull(folderRepository, "folderRepository must not be null");
-        this.rootAccessStateReader = rootAccessStateReader;
+        // Non-null by contract, and that is now what makes ROOT_STATE_UNAVAILABLE a REAL cause
+        // (a reader that could not answer) instead of a null check nobody can reach. `permissionService`
+        // and `acl` deliberately keep their lenient assignment: `requireAclAvailable` fails closed on
+        // their absence, which is a different and still reachable answer.
+        this.rootAccessStateReader = Objects.requireNonNull(rootAccessStateReader,
+                "rootAccessStateReader must not be null");
         this.permissionService = permissionService;
         this.grantService = grantService;
         this.acl = acl;
@@ -377,24 +383,49 @@ public class DocumentServiceImpl implements DocumentService {
      */
     private FolderEntity requireReadableRootEntity(UUID companyId) {
         FolderEntity root = folderRepository.findRootByCompany(companyId)
-                .orElseThrow(() -> rootRepairRequired("root is missing"));
+                .orElseThrow(() -> rootRepairRequired("root is missing", RootRepairRequiredException.Reason.ROOT_MISSING));
         if (root.isInheritPermissions()) {
-            throw rootRepairRequired("root inheritance must be closed");
+            throw rootRepairRequired("root inheritance must be closed", RootRepairRequiredException.Reason.ROOT_INHERITANCE_OPEN);
         }
         requireAclAvailable();
-        if (rootAccessStateReader == null) {
-            throw rootRepairRequired("root access state is unavailable");
+        return requireRootReady(companyId, root);
+    }
+
+    /**
+     * The same readiness read as {@code FolderServiceImpl}, and the same mapping of its failure into
+     * the root family: a reader that could not answer answers a plain {@code 503} with no root
+     * vocabulary, which without this {@code catch} reaches the client anonymous — indistinguishable
+     * from "the database is down", and therefore from a failure whose recovery would be a RETRY on a
+     * deterministic GET. {@code message} and {@code status} stay the literals this endpoint has
+     * always answered for {@code ROOT_STATE_UNAVAILABLE}; the cause travels in the log and in the
+     * stack trace, never in the body a client parses.
+     */
+    private FolderEntity requireRootReady(UUID companyId, FolderEntity root) {
+        RootAccessState state;
+        try {
+            state = rootAccessStateReader.read(companyId, root.getId());
+        } catch (RuntimeException failure) {
+            log.error("root_access_state_unavailable companyId={} rootId={} reason=ROOT_STATE_UNAVAILABLE",
+                    companyId, root.getId());
+            throw new RootRepairRequiredException("root access state is unavailable",
+                    RootRepairRequiredException.Reason.ROOT_STATE_UNAVAILABLE, failure);
         }
-        RootAccessState state = rootAccessStateReader.read(companyId, root.getId());
         if (state == null || !state.isReady()) {
-            throw rootRepairRequired("root has no valid MANAGE grant");
+            throw rootRepairRequired("root has no valid MANAGE grant", RootRepairRequiredException.Reason.ROOT_MANAGE_MISSING);
         }
         return root;
     }
 
-    private BaseException rootRepairRequired(String reason) {
-        return new BaseException("ROOT_REPAIR_REQUIRED: " + reason
-                + "; authorized human repair and audit are required", HttpStatus.SERVICE_UNAVAILABLE);
+    /**
+     * The tenant-root lockout, in the same stable shape the folder service publishes: the literals
+     * {@code message} and {@code status} are unchanged, and the machine {@code reason} travels
+     * beside them. Duplicated as a one-line private helper rather than shared, because the two
+     * services are two aggregates and the shared part of this contract - the code, the reason enum
+     * and the message assembly - already lives in {@link RootRepairRequiredException}. Sharing THAT
+     * is the anti-duplication; sharing a private thrower across services would only couple them.
+     */
+    private BaseException rootRepairRequired(String humanReason, RootRepairRequiredException.Reason reason) {
+        return new RootRepairRequiredException(humanReason, reason);
     }
 
     DocumentEntity loadActive(UUID id, UUID companyId) {

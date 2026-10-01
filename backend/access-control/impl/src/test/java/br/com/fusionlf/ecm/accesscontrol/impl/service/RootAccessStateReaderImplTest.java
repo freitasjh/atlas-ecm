@@ -61,6 +61,41 @@ class RootAccessStateReaderImplTest {
         assertThat(state.isReady()).isFalse();
     }
 
+    /**
+     * The pin of the reader side of the P0 {@code acl-root-everyone-permissao-perdida} invariant.
+     *
+     * <p>This predicate is the WHOLE reason a tenant dies: it is the only thing that says
+     * "EVERYONE never counts as a valid MANAGE on the root", and the writer now refuses to produce
+     * the state it rejects. Relaxing it silently makes {@code ROOT_REPAIR_REQUIRED} decorative and
+     * reopens full public self-exposure of the tenant, so the two fragments are asserted whole -
+     * a single missing {@code FALSE}, a dropped {@code = 'ACTIVE'} or a widened OR branch turns
+     * this red even though the query would still return a number.</p>
+     *
+     * <p>Do not "simplify" this predicate to make the test shorter. The full end-to-end proof that
+     * a root with only an {@code EVERYONE} MANAGE answers 503 lives in
+     * {@code RootEveryoneLockoutIT}; this is the unit-level lock on the sentence that produces it.</p>
+     */
+    @Test
+    void whenReadPredicateIsInspected_thenEveryoneAndInactiveSubjectsNeverCount() {
+        doReturn(query).when(entityManager).createNativeQuery(anyString());
+        doReturn(query).when(query).setParameter(anyString(), org.mockito.ArgumentMatchers.any());
+        doReturn(1L).when(query).getSingleResult();
+
+        new RootAccessStateReaderImpl(entityManager).read(companyId, rootFolderId);
+
+        ArgumentCaptor<String> sql = ArgumentCaptor.forClass(String.class);
+        verify(entityManager).createNativeQuery(sql.capture());
+        assertThat(sql.getValue())
+                .as("EVERYONE is never a valid MANAGE carrier on the root")
+                .contains("AND g.subject_everyone = FALSE")
+                .contains("g.subject_user_id IS NOT NULL", "g.subject_group_id IS NULL",
+                        "cu.status = 'ACTIVE'", "u.status = 'ACTIVE'",
+                        "g.subject_user_id IS NULL", "g.subject_group_id IS NOT NULL",
+                        "og.status = 'ACTIVE'")
+                .contains("f.code = 'ROOT'")
+                .contains("g.level = 4");
+    }
+
     @Test
     void whenReadFails_thenFailClosed() {
         doReturn(query).when(entityManager).createNativeQuery(anyString());

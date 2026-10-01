@@ -13,6 +13,7 @@ import br.com.fusionlf.ecm.accesscontrol.api.domain.SubjectRef;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.SubjectType;
 import br.com.fusionlf.ecm.accesscontrol.api.exception.InheritanceRequiresOwnGrantException;
 import br.com.fusionlf.ecm.accesscontrol.api.exception.NodeAccessDeniedException;
+import br.com.fusionlf.ecm.accesscontrol.api.exception.RootImmutableInheritanceException;
 import br.com.fusionlf.ecm.accesscontrol.api.service.AclGate;
 import br.com.fusionlf.ecm.accesscontrol.api.service.NodeGrantService;
 import br.com.fusionlf.ecm.accesscontrol.api.service.NodeInheritanceReader;
@@ -37,9 +38,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -70,11 +73,13 @@ class NodeGrantServiceImplTest {
     private AclGrantViewFactory viewFactory;
     @Mock
     private PermissionApplicationService applicationService;
+    @Mock
+    private RootWriteGuard rootWriteGuard;
 
     private NodeGrantService service() {
         AclManageGuard guard = new AclManageGuard(repository, permissionService, inheritanceReader, membershipQuery);
         return new NodeGrantServiceImpl(repository, guard, viewFactory, permissionService, inheritanceReader,
-                eventPublisher, applicationService);
+                eventPublisher, applicationService, rootWriteGuard);
     }
 
     private void stubManageOk(UUID actor, UUID resourceId) {
@@ -229,6 +234,65 @@ class NodeGrantServiceImplTest {
         service().setInheritance(companyId, ResourceType.FOLDER, resourceId, false, actor);
 
         verify(inheritanceReader).setInheritPermissions(companyId, ResourceType.FOLDER, resourceId, false);
+    }
+
+    /**
+     * BE-02 wiring ({@code acl-root-everyone-permissao-perdida}, ADR-023).
+     *
+     * <p>The guard sits AFTER {@code requireManage} and BEFORE the node's own grants are read. Both
+     * halves are pinned: a 403 still dominates (the root rule never leaks to a caller that could
+     * not have changed the root), and the flag is never written for a refused root.</p>
+     */
+    @Test
+    @DisplayName("whenTheRootIsReopened_then422AndTheFlagIsNeverWritten")
+    void whenTheRootIsReopened_then422AndTheFlagIsNeverWritten() {
+        UUID companyId = UUID.randomUUID();
+        UUID resourceId = UUID.randomUUID();
+        UUID actor = UUID.randomUUID();
+        stubManageOk(actor, resourceId);
+        doThrow(new RootImmutableInheritanceException())
+                .when(rootWriteGuard).requireRootInheritanceClosed(companyId, ResourceType.FOLDER, resourceId, true);
+
+        assertThatThrownBy(() -> service().setInheritance(companyId, ResourceType.FOLDER, resourceId, true, actor))
+                .isInstanceOf(RootImmutableInheritanceException.class)
+                .satisfies(error -> assertThat(((RootImmutableInheritanceException) error).getHttpStatus().value())
+                        .isEqualTo(422));
+
+        // requireManage ran first...
+        verify(permissionService).resolvePage(any(), eq(ResourceType.FOLDER), anyList(), anyMap());
+        // ...and nothing after the guard did.
+        verify(repository, never()).findByResource(any(), any(), any());
+        verify(inheritanceReader, never()).setInheritPermissions(any(), any(), any(), anyBoolean());
+    }
+
+    @Test
+    @DisplayName("whenTheRootIsReopenedWithoutManage_then403StillDominates")
+    void whenTheRootIsReopenedWithoutManage_then403StillDominates() {
+        UUID companyId = UUID.randomUUID();
+        UUID resourceId = UUID.randomUUID();
+        UUID actor = UUID.randomUUID();
+        doReturn(List.of()).when(membershipQuery).findActiveGroupIds(actor);
+        doReturn(Map.of(resourceId, new EffectivePermission(PermissionLevel.READ, false, resourceId)))
+                .when(permissionService).resolvePage(any(), eq(ResourceType.FOLDER), anyList(), anyMap());
+
+        assertThatThrownBy(() -> service().setInheritance(companyId, ResourceType.FOLDER, resourceId, true, actor))
+                .isInstanceOf(NodeAccessDeniedException.class);
+
+        verifyNoInteractions(rootWriteGuard);
+    }
+
+    @Test
+    @DisplayName("whenANonRootFolderInherits_thenTheGuardIsAskedAndTheFlagIsWritten")
+    void whenANonRootFolderInherits_thenTheGuardIsAskedAndTheFlagIsWritten() {
+        UUID companyId = UUID.randomUUID();
+        UUID resourceId = UUID.randomUUID();
+        UUID actor = UUID.randomUUID();
+        stubManageOk(actor, resourceId);
+
+        service().setInheritance(companyId, ResourceType.FOLDER, resourceId, true, actor);
+
+        verify(rootWriteGuard).requireRootInheritanceClosed(companyId, ResourceType.FOLDER, resourceId, true);
+        verify(inheritanceReader).setInheritPermissions(companyId, ResourceType.FOLDER, resourceId, true);
     }
 
     @Test

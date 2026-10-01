@@ -13,6 +13,7 @@ import br.com.fusionlf.ecm.accesscontrol.api.service.NodeGrantService;
 import br.com.fusionlf.ecm.accesscontrol.api.service.AclGate;
 import br.com.fusionlf.ecm.accesscontrol.api.service.RootAccessStateReader;
 import br.com.fusionlf.ecm.commons.api.exceptions.BaseException;
+import br.com.fusionlf.ecm.commons.api.exceptions.RootRepairRequiredException;
 import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
 import br.com.fusionlf.ecm.commons.api.exceptions.TenantSuspendedException;
 import br.com.fusionlf.ecm.document.api.domain.Document;
@@ -124,7 +125,12 @@ public class FolderServiceImpl implements FolderService {
         this.publisher = Objects.requireNonNull(publisher, "publisher must not be null");
         this.tenantStatus = Objects.requireNonNull(tenantStatus, "tenantStatus must not be null");
         this.rootGrantSeeder = Objects.requireNonNull(rootGrantSeeder, "rootGrantSeeder must not be null");
-        this.rootAccessStateReader = rootAccessStateReader;
+        // Non-null by contract, and that is now what makes ROOT_STATE_UNAVAILABLE a REAL cause
+        // (a reader that could not answer) instead of a null check nobody can reach. `permissionService`
+        // and `acl` deliberately keep their lenient assignment: `requireAclAvailable` fails closed on
+        // their absence, which is a different and still reachable answer.
+        this.rootAccessStateReader = Objects.requireNonNull(rootAccessStateReader,
+                "rootAccessStateReader must not be null");
         this.permissionService = permissionService;
         this.grantService = grantService;
         this.acl = acl;
@@ -142,7 +148,7 @@ public class FolderServiceImpl implements FolderService {
             if (root == null) {
                 rootGrantSeeder.seedRoot(companyId, CompanyContext.getCurrentCompanyUserId());
                 root = repository.findRootByCompany(companyId)
-                        .orElseThrow(() -> rootRepairRequired("root seeder did not create a root"));
+                        .orElseThrow(() -> rootRepairRequired("root seeder did not create a root", RootRepairRequiredException.Reason.ROOT_SEED_FAILED));
             }
             return mapper.toDomain(root);
         } catch (BaseException e) {
@@ -576,28 +582,65 @@ public class FolderServiceImpl implements FolderService {
 
     private FolderEntity loadRoot(UUID companyId) {
         return repository.findRootByCompany(companyId)
-                .orElseThrow(() -> rootRepairRequired("root is missing"));
+                .orElseThrow(() -> rootRepairRequired("root is missing", RootRepairRequiredException.Reason.ROOT_MISSING));
     }
 
     private FolderEntity requireReadableRoot(UUID companyId) {
         FolderEntity root = loadRoot(companyId);
         if (root.isInheritPermissions()) {
-            throw rootRepairRequired("root inheritance must be closed");
+            throw rootRepairRequired("root inheritance must be closed", RootRepairRequiredException.Reason.ROOT_INHERITANCE_OPEN);
         }
         requireAclAvailable();
-        if (rootAccessStateReader == null) {
-            throw rootRepairRequired("root access state is unavailable");
+        return requireRootReady(companyId, root);
+    }
+
+    /**
+     * The readiness read, and the mapping of its failure into the root family.
+     *
+     * <p><strong>{@code ROOT_STATE_UNAVAILABLE} is a real path, not a defensive branch.</strong>
+     * {@code RootAccessStateReaderImpl} answers {@code 503} whenever the query cannot be run — that
+     * is the only honest answer to "I could not decide" — and it does so with a plain
+     * {@code BaseException} that carries no root vocabulary, because the reader is an ACL component
+     * and cannot know it is being asked on behalf of a root. Left alone, that {@code 503} reached the
+     * client <b>anonymous</b>: no {@code code}, no {@code reason}, so "this tenant's root needs a
+     * human" was indistinguishable from "the database is down". A client that cannot name the family
+     * falls back to a sentence match, and when that misses, to a generic failure whose recovery is a
+     * RETRY — on a GET whose answer cannot change until a human repairs the root.</p>
+     *
+     * <p>So the failure is re-stated here, where the root is known, and the cause it carries is
+     * preserved for the log while {@code message} and {@code status} stay the literals this endpoint
+     * has always answered for this reason. The reader itself is untouched: it is not this service's
+     * job to teach an ACL component about roots, and the alternative — making the reader throw a
+     * root exception — would couple {@code access-control} to the document aggregate's vocabulary.
+     * Both facts are in {@code RootRepairReasonRealPathIT}.</p>
+     */
+    private FolderEntity requireRootReady(UUID companyId, FolderEntity root) {
+        RootAccessState state;
+        try {
+            state = rootAccessStateReader.read(companyId, root.getId());
+        } catch (RuntimeException failure) {
+            log.error("root_access_state_unavailable companyId={} rootId={} reason=ROOT_STATE_UNAVAILABLE",
+                    companyId, root.getId());
+            throw new RootRepairRequiredException("root access state is unavailable",
+                    RootRepairRequiredException.Reason.ROOT_STATE_UNAVAILABLE, failure);
         }
-        RootAccessState state = rootAccessStateReader.read(companyId, root.getId());
         if (state == null || !state.isReady()) {
-            throw rootRepairRequired("root has no valid MANAGE grant");
+            throw rootRepairRequired("root has no valid MANAGE grant", RootRepairRequiredException.Reason.ROOT_MANAGE_MISSING);
         }
         return root;
     }
 
-    private BaseException rootRepairRequired(String reason) {
-        return new BaseException("ROOT_REPAIR_REQUIRED: " + reason
-                + "; authorized human repair and audit are required", HttpStatus.SERVICE_UNAVAILABLE);
+    /**
+     * The tenant-root lockout, in the stable shape {@code acl-root-everyone-permissao-perdida}
+     * defined: {@code message} and {@code status} are the literals this method has always produced
+     * (a broken tenant in production and the support grep depend on them), and the machine {@code
+     * reason} travels beside them so a client can name the CAUSE instead of parsing the sentence.
+     * The reason is passed per call site on purpose: it is a fact about the root, not about this
+     * method, and folding it into a single constant here is how a second call site would end up
+     * asserting a cause it never checked.
+     */
+    private BaseException rootRepairRequired(String humanReason, RootRepairRequiredException.Reason reason) {
+        return new RootRepairRequiredException(humanReason, reason);
     }
 
     private void guardTenantWritable(UUID companyId) {

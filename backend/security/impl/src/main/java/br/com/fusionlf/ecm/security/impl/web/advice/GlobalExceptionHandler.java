@@ -5,10 +5,12 @@ import br.com.fusionlf.ecm.accesscontrol.api.exception.AclSemanticException;
 import br.com.fusionlf.ecm.accesscontrol.api.exception.GrantNotFoundException;
 import br.com.fusionlf.ecm.accesscontrol.api.exception.IdempotencyKeyReusedException;
 import br.com.fusionlf.ecm.accesscontrol.api.exception.LastManageRequiredException;
+import br.com.fusionlf.ecm.accesscontrol.api.exception.RootImmutableInheritanceException;
 import br.com.fusionlf.ecm.commons.api.exceptions.BaseException;
 import br.com.fusionlf.ecm.commons.api.exceptions.CountedConflict;
 import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
 import br.com.fusionlf.ecm.commons.api.exceptions.ObjectNotFoundException;
+import br.com.fusionlf.ecm.commons.api.exceptions.RootRepairRequiredException;
 import br.com.fusionlf.ecm.identity.api.exception.AccountLockedException;
 import br.com.fusionlf.ecm.identity.api.exception.TenantRequiredException;
 import br.com.fusionlf.ecm.identity.api.exception.TooManyRequestsException;
@@ -116,12 +118,32 @@ public class GlobalExceptionHandler {
                 .body(body(ACL_NOT_FOUND_MESSAGE, HttpStatus.NOT_FOUND.value()));
     }
 
+    /**
+     * BE-02: the root's inheritance is immutable, and the literal is the one the document aggregate
+     * already answers for a rename/move/delete of the root. Machine coded like every other ACL
+     * answer, so a client branches on the field and not on a sentence.
+     */
+    @ExceptionHandler(RootImmutableInheritanceException.class)
+    public ResponseEntity<Map<String, Object>> handleRootImmutableInheritance(
+            RootImmutableInheritanceException ex) {
+        return code(HttpStatus.UNPROCESSABLE_ENTITY, ex.getMessage());
+    }
+
     @ExceptionHandler(BaseException.class)
     public ResponseEntity<Map<String, Object>> handleBase(BaseException ex) {
         HttpStatus status = resolveStatus(ex);
         Map<String, Object> payload = body(ex.getMessage(), status.value());
         if (ex instanceof UserInactiveException inactive) {
             payload.put("code", inactive.getCode());
+        }
+        if (ex instanceof RootRepairRequiredException root) {
+            // The stable root contract: `message` and `status` above are the literals this endpoint
+            // has always returned, untouched. `code` names the family and `reason` names the cause,
+            // and only this one exception contributes them - a plain infrastructure 503 stays
+            // anonymous, because dressing every 5xx up as a root problem sends support looking at
+            // provisioning when the database is simply down.
+            payload.put("code", root.getCode());
+            payload.put("reason", root.getReason() == null ? null : root.getReason().name());
         }
         if (ex instanceof CountedConflict counted) {
             payload.put(counted.countField(), counted.countValue());

@@ -53,6 +53,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
 
 /**
  * The single application service of ACL writes (B6.1).
@@ -102,6 +104,7 @@ public class PermissionApplicationServiceImpl implements PermissionApplicationSe
     private final CompanyUserService companyUserService;
     private final GroupService groupService;
     private final GrantRevisionAdvancer revisionAdvancer;
+    private final RootWriteGuard rootWriteGuard;
 
     public PermissionApplicationServiceImpl(NodeGrantRepository grantRepository,
                                             AclAuditOperationRepository auditOperationRepository,
@@ -112,7 +115,8 @@ public class PermissionApplicationServiceImpl implements PermissionApplicationSe
                                             NodeInheritanceReader inheritanceReader,
                                             CompanyUserService companyUserService,
                                             GroupService groupService,
-                                            GrantRevisionAdvancer revisionAdvancer) {
+                                            GrantRevisionAdvancer revisionAdvancer,
+                                            RootWriteGuard rootWriteGuard) {
         this.grantRepository = Objects.requireNonNull(grantRepository, "grantRepository must not be null");
         this.auditOperationRepository = Objects.requireNonNull(auditOperationRepository,
                 "auditOperationRepository must not be null");
@@ -124,6 +128,7 @@ public class PermissionApplicationServiceImpl implements PermissionApplicationSe
         this.companyUserService = Objects.requireNonNull(companyUserService, "companyUserService must not be null");
         this.groupService = Objects.requireNonNull(groupService, "groupService must not be null");
         this.revisionAdvancer = Objects.requireNonNull(revisionAdvancer, "revisionAdvancer must not be null");
+        this.rootWriteGuard = Objects.requireNonNull(rootWriteGuard, "rootWriteGuard must not be null");
     }
 
     @Override
@@ -355,6 +360,11 @@ public class PermissionApplicationServiceImpl implements PermissionApplicationSe
     }
 
     private void requireLastManage(PermissionReplaceCommand command, List<GrantCommand> requested) {
+        // BE-01 (ADR-023): the tenant root's rule FIRST, before the `inherit` early exit below. An
+        // inheriting node legitimately skips the closed-node guard; the ROOT does not, and putting
+        // the root check next to `keepsManage` would let that early exit swallow it - the second
+        // half of the inheritance vector, which locks the whole tenant exactly like the first.
+        rootWriteGuard.requireRootKeepsIdentifiableManage(command, requested);
         boolean inherit = inheritanceReader.inheritPermissions(command.companyId(), command.resourceType(),
                 command.resourceId());
         if (inherit) {
@@ -367,14 +377,35 @@ public class PermissionApplicationServiceImpl implements PermissionApplicationSe
         }
     }
 
+    /**
+     * The closed-node guard of the DELETE pipeline, and the reason the root's own rule runs first.
+     *
+     * <p>P4: {@code requireRootKeepsIdentifiableManageAfterRemoval} is called BEFORE the "is there
+     * another MANAGE row" count below, because that count answers the wrong question for the root —
+     * {@code EVERYONE MANAGE} is a row, and it is precisely the carrier the reader rejects. Whether a
+     * removal is even the root's business is decided inside the guard (one rule, one place), so this
+     * method does not repeat its conditions; it only hands the guard a <b>memoized</b> read of the
+     * sibling set, so that on an ordinary folder the query stays exactly as rare as it was — the
+     * supplier is never forced — and on the root it is paid once for both guards.</p>
+     */
     private void requireAnotherManageOnClosedNode(PermissionDeleteCommand command, NodeGrantEntity grant) {
+        AtomicReference<List<NodeGrantEntity>> memo = new AtomicReference<>();
+        Supplier<List<NodeGrantEntity>> siblings = () -> {
+            List<NodeGrantEntity> read = memo.get();
+            if (read == null) {
+                read = grantRepository.findByResource(command.companyId(), command.resourceType(),
+                        command.resourceId());
+                memo.set(read);
+            }
+            return read;
+        };
+        rootWriteGuard.requireRootKeepsIdentifiableManageAfterRemoval(command, grant, siblings);
         if (grant.getLevel() != PermissionLevel.MANAGE.value()
                 || inheritanceReader.inheritPermissions(command.companyId(), command.resourceType(),
                 command.resourceId())) {
             return;
         }
-        boolean otherManage = grantRepository.findByResource(command.companyId(), command.resourceType(),
-                        command.resourceId()).stream()
+        boolean otherManage = siblings.get().stream()
                 .anyMatch(candidate -> !grant.getId().equals(candidate.getId())
                         && candidate.getLevel() == PermissionLevel.MANAGE.value());
         if (!otherManage) {

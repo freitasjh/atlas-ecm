@@ -5,9 +5,11 @@ import br.com.fusionlf.ecm.accesscontrol.api.exception.AclSemanticException;
 import br.com.fusionlf.ecm.accesscontrol.api.exception.GrantNotFoundException;
 import br.com.fusionlf.ecm.accesscontrol.api.exception.IdempotencyKeyReusedException;
 import br.com.fusionlf.ecm.accesscontrol.api.exception.LastManageRequiredException;
+import br.com.fusionlf.ecm.accesscontrol.api.exception.RootImmutableInheritanceException;
 import br.com.fusionlf.ecm.commons.api.exceptions.BaseException;
 import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
 import br.com.fusionlf.ecm.commons.api.exceptions.ObjectNotFoundException;
+import br.com.fusionlf.ecm.commons.api.exceptions.RootRepairRequiredException;
 import br.com.fusionlf.ecm.identity.api.exception.AccountLockedException;
 import br.com.fusionlf.ecm.identity.api.exception.TooManyRequestsException;
 import br.com.fusionlf.ecm.organization.api.exception.GroupAccessDeniedException;
@@ -180,6 +182,23 @@ class GlobalExceptionHandlerTest {
             throw new BaseException("ACL audit transaction failed on node 7f9c",
                     HttpStatus.SERVICE_UNAVAILABLE);
         }
+
+        @PostMapping("/root-repair-manage-missing")
+        public String rootRepairManageMissing() {
+            throw new RootRepairRequiredException("root has no valid MANAGE grant",
+                    RootRepairRequiredException.Reason.ROOT_MANAGE_MISSING);
+        }
+
+        @PostMapping("/root-repair-inheritance-open")
+        public String rootRepairInheritanceOpen() {
+            throw new RootRepairRequiredException("root inheritance must be closed",
+                    RootRepairRequiredException.Reason.ROOT_INHERITANCE_OPEN);
+        }
+
+        @PostMapping("/root-inheritance-immutable")
+        public String rootInheritanceImmutable() {
+            throw new RootImmutableInheritanceException();
+        }
     }
 
     @BeforeEach
@@ -299,6 +318,58 @@ class GlobalExceptionHandlerTest {
         mockMvc.perform(post("/test-errors/group-too-many"))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.memberCount").value(501));
+    }
+
+    /**
+     * The stable error contract of the root family
+     * ({@code acl-root-everyone-permissao-perdida}). The 503 keeps its message and status
+     * <b>byte-identical</b> - a broken tenant in production and the support grep depend on the
+     * sentence - and gains two machine fields beside them, so a client can branch on the CAUSE
+     * instead of parsing prose.
+     */
+    @Test
+    void whenRootRepairRequired_then503WithCodeAndReasonAndUnchangedMessage() throws Exception {
+        mockMvc.perform(post("/test-errors/root-repair-manage-missing"))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.code").value("ROOT_REPAIR_REQUIRED"))
+                .andExpect(jsonPath("$.reason").value("ROOT_MANAGE_MISSING"))
+                .andExpect(jsonPath("$.status").value(503))
+                .andExpect(jsonPath("$.message").value(
+                        "ROOT_REPAIR_REQUIRED: root has no valid MANAGE grant; "
+                                + "authorized human repair and audit are required"));
+    }
+
+    @Test
+    void whenRootRepairInheritanceOpen_then503WithItsOwnReason() throws Exception {
+        mockMvc.perform(post("/test-errors/root-repair-inheritance-open"))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.code").value("ROOT_REPAIR_REQUIRED"))
+                .andExpect(jsonPath("$.reason").value("ROOT_INHERITANCE_OPEN"))
+                .andExpect(jsonPath("$.status").value(503));
+    }
+
+    /**
+     * The negative half, and the reason the reason lives in a field: a 503 that is NOT a root
+     * repair must not borrow the family. Dressing every infrastructure failure up as a root
+     * problem is what sends support looking at provisioning when the database is simply down.
+     */
+    @Test
+    void whenGenericServiceUnavailable_thenNoRootCodeAndNoReason() throws Exception {
+        String body = mockMvc.perform(post("/test-errors/acl-unavailable"))
+                .andExpect(status().isServiceUnavailable())
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(body).contains("ACL audit transaction failed");
+        assertThat(body).doesNotContain("ROOT_REPAIR_REQUIRED");
+        assertThat(body).doesNotContain("\"reason\"");
+    }
+
+    @Test
+    void whenRootInheritanceReopened_then422RootImmutable() throws Exception {
+        mockMvc.perform(post("/test-errors/root-inheritance-immutable"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("ROOT_IMMUTABLE"))
+                .andExpect(jsonPath("$.status").value(422));
     }
 
     @Test
