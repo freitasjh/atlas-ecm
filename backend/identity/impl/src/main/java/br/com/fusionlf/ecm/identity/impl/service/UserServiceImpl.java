@@ -12,7 +12,7 @@ import br.com.fusionlf.ecm.identity.api.exception.UserNotFoundException;
 import br.com.fusionlf.ecm.identity.api.service.AuthenticationProvider;
 import br.com.fusionlf.ecm.identity.api.service.UserService;
 import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
-import br.com.fusionlf.atlas.ecm.impl.scope.GlobalRowScope;
+import br.com.fusionlf.ecm.commons.impl.scope.GlobalRowScope;
 import br.com.fusionlf.ecm.identity.impl.entity.UserEntity;
 import br.com.fusionlf.ecm.identity.impl.infra.security.RateLimiter;
 import br.com.fusionlf.ecm.identity.impl.mapper.UserDomainMapper;

@@ -1,4 +1,4 @@
-package br.com.fusionlf.atlas.ecm.impl.scope;
+package br.com.fusionlf.ecm.commons.impl.scope;
 
 import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
 import br.com.fusionlf.ecm.commons.api.exceptions.BaseException;

@@ -12,7 +12,7 @@ import br.com.fusionlf.ecm.company.api.service.CompanyService;
 import br.com.fusionlf.ecm.company.api.service.TenantRootProvisioner;
 import br.com.fusionlf.ecm.company.api.util.SlugUtils;
 import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
-import br.com.fusionlf.atlas.ecm.impl.scope.GlobalRowScope;
+import br.com.fusionlf.ecm.commons.impl.scope.GlobalRowScope;
 import br.com.fusionlf.ecm.company.impl.entity.CompanyEntity;
 import br.com.fusionlf.ecm.company.impl.mapper.CompanyDomainMapper;
 import br.com.fusionlf.ecm.company.impl.ratelimit.CompanyCreateRateLimiter;
