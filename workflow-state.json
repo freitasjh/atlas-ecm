@@ -787,7 +787,7 @@
     },
     "plan_tasks": "PLAN 190l + TASKS 269l, 5 fases, 28 microtasks"
   },
-  "next_phase": "code-reviewer de acl-global-row-scope -> atualizar TD-GLOBALROW-IDOR-FAILOPEN (mecanismo fechado, resto vivo) -> decisao do usuario sobre COMPANY_ADMIN perder POST /internal/users -> mover GlobalRowScope do pacote legado -> cascata do ciclo acl-root-admin-carrier-invariant",
+  "next_phase": "developer-engineer: mover GlobalRowScope de br.com.fusionlf.atlas.ecm.impl.scope para br.com.fusionlf.ecm.commons.impl.scope (1 arquivo + teste) -> code-reviewer de acl-global-row-scope -> cascata do ciclo acl-root-admin-carrier-invariant",
   "previous_phase": "BugReview",
   "type": "refactor",
   "discovery_ecm_mvp_beta": {
@@ -4195,5 +4195,25 @@
       "TD-GLOBALROW-IDOR-FAILOPEN: o MECANISMO foi fechado e provado, mas o arquivo de tech-debts nao foi tocado (correcto — o dev nao escreve governanca). Precisa de atualizacao minha: marcar o mecanismo fechado e deixar vivo o resto.",
       "Achado extra do dev: o classpath de RUNTIME do projeto nao sobe web nem loga (P2, Brain regras/projetos/atlas-ecm/packaging/runtime-classpath-sem-web-nem-log)."
     ]
+  },
+  "decisoes_do_usuario_2026_10_01": {
+    "company_admin_perde_post_users": {
+      "pergunta": "COMPANY_ADMIN perde POST /internal/users (201 -> 403)?",
+      "resposta": "SIM — aprovado pelo usuario em 2026-10-01",
+      "forma": "recusa via codigo novo USER_CREATE_GLOBAL = {PLATFORM_ADMIN}, igual ao USER_BLOCK_GLOBAL, porque linha sem membership e global por natureza. USER_WRITE ficou INTACTO — e o que preserva o rename tenant-scoped e a escrita de username.",
+      "capacidade_perdida": "e a UNICA estreita do batch. A alternativa tenant-scoped (POST /internal/company-users) responde 201, entao nao se perde capacidade real de tenant.",
+      "medicao": "o dev mediu nas duas direcoes e PAROU para perguntar, como devia — decisao de produto"
+    },
+    "global_row_scope_mover_pacote": {
+      "pergunta": "GlobalRowScope nasceu em br.com.fusionlf.atlas.ecm.impl.scope (pacote legado, debito TD-ACL-P3-04). Mover agora ou registrar na fila?",
+      "resposta": "SIM — mover agora, aprovado pelo usuario",
+      "motivo": "codigo novo nao deve entrar em pacote que esta na fila de renomeacao de 66+ arquivos. Mover e barato (1 arquivo de producao + o teste), sem dependencia circular.",
+      "destino": "br.com.fusionlf.ecm.commons.impl.scope",
+      "execucao": "delegada ao developer-engineer — o orquestrador nao move codigo"
+    },
+    "td_globalrow_idor_failopen": {
+      "resposta": "SIM — marcar mecanismo fechado, resto vivo",
+      "execucao": "feito pelo orquestrador em .spec/tech-debts/acl-secure-by-default/TASKS.md: a linha passa a dizer MECANISMO FECHADO em d0b910a, preserva o \"antes\" medido para historico, e declara que TD-GLOBALROW-BYSLUG-NO-GUARD continua vivo"
+    }
   }
 }
