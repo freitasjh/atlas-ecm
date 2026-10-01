@@ -91,8 +91,8 @@
     ],
     "lancamento_manual": "o revisor citou TenantRootProvisioningGateIT como precedente de check por varredura — gate de CI nomeado de um ciclo anterior. Conferir antes de citar em documento novo."
   },
-  "current_feature": "acl-root-admin-carrier-invariant",
-  "current_phase": "Planning",
+  "current_feature": "acl-block-global-tenant-boundary",
+  "current_phase": "BugFix",
   "harness_final": "B7.3-UX-A APPROVED (sub-batch A). 745 testes / 93 arquivos / 0 falhas; build limpo; harness 17/18 com o unico FAIL sendo o UX-B83-P1-01 aberto e medido (alvos 44x44 mas left=505..601 em viewport 375, inalcancaveis). O P1-09 do parecer foi REFUTADO por medicao e a recusa a corrigir as cegas evitou um stopPropagation que quebraria Esc nos outros 3 overlays; o defeito real (aria-modal duplicado por ConfirmDialog sem Teleport) foi corrigido e o bug doc reescrito. O stub Teleport que fabricava o bug foi removido. P1-05/06/07/08 + P2-05/06 corrigidos e medidos em browser real (backend + Postgres), com a captura-gate de P2-12 em 375. Proximo: sub-batch B (BaseDataTable + Drive). Brain MCP restaurado; H5.2 e H6 satisfeitos.",
   "archive_folder_management": {
     "archived_at": "2026-09-11",
@@ -766,9 +766,9 @@
     },
     "plan_tasks": "PLAN 190l + TASKS 269l, 5 fases, 28 microtasks"
   },
-  "next_phase": "BLOQUEIO NOVO a resolver antes da cascata: USER_BLOCK concede COMPANY_ADMIN e o endpoint de bloqueio global nao e @TenantScoped (PermissionCatalog:95, UserController:100-106, UserServiceImpl:198-220) — um COMPANY_ADMIN de um tenant pode bloquear globalmente uma app_user arbitraria HOJE, e a cascata amplifica isso de 1 tenant para N. Batch proprio com SPEC proprio, no caminho critico da cascata. Depois: SPEC 1 (coluna + CHECK + choke point, com auto-teste do check) -> porta (bandeira) -> cascata -> sinal ROOT_ADMIN_CARRIER_ABSENT -> convergencia.",
-  "previous_phase": "Completed",
-  "type": "refactor",
+  "next_phase": "developer-engineer: USER_BLOCK_GLOBAL -> {PLATFORM_ADMIN} + testes (TDD). Depois: SPEC 1 da camada de recovery (coluna + CHECK + choke point), porta com bandeira, cascata, sinal, convergencia.",
+  "previous_phase": "Planning",
+  "type": "bugfix",
   "discovery_ecm_mvp_beta": {
     "date": "2026-09-16",
     "agents": [
@@ -4019,5 +4019,17 @@
         "OpenAPI, politica de retencao alem do default, AGENTS.md, workflow-state.json, SPEC.md, ADR"
       ]
     }
+  },
+  "bug_block_global": {
+    "achado_por": "architect, 2026-10-01, ao desenhar a camada de recovery",
+    "severidade": "P0 de seguranca VIVO — nao e regressao, e pre-existente",
+    "achado": "USER_BLOCK e concedido a {PLATFORM_ADMIN, COMPANY_ADMIN} (PermissionCatalog.java:95, all = Set.of(PLATFORM_ADMIN, COMPANY_ADMIN) em :87). O endpoint de bloqueio global NAO e @TenantScoped (UserController.java:100-106 block-global, :112-118 unblock-global — so @HasPermission(\"USER_BLOCK\")). E UserServiceImpl.blockGlobal:198-220 nao checa papel nenhum: le CompanyContext.getCurrentUserId() APENAS para montar a chave do rate limiter.",
+    "exploracao": "HOJE um COMPANY_ADMIN do tenant X pode bloquear GLOBALMENTE uma app_user arbitraria. A mesma pessoa e membro de N tenants; bloquear globalmente deixa TODOS eles sem administrador ativo, e cada um entra em 503 ROOT_REPAIR_REQUIRED. Sem FK composta e sem checagem de tenant que impeca.",
+    "amplificacao": "a cascata de BR-7/BR-8 transforma um overreach de UM tenant em indisponibilidade de TODOS os tenants onde a pessoa era admin. E por isso que a cascata nao pode entrar antes de isto ser fechado.",
+    "correcao": "UMA LINHA NOVA em PermissionCatalog: USER_BLOCK_GLOBAL -> {PLATFORM_ADMIN}. NAO e alteracao das concessoes existentes; os catalogos atuais ficam intactos.",
+    "escopo_da_correcao": "apenas o CATALOGO e o uso dele nos dois endpoints (block-global e unblock-global). NAO mexer na cascata, nao criar a coluna, nao criar a porta de recovery, nao tocar em RootWriteGuard/RootAccessStateReaderImpl/node_grant.",
+    "decisao_do_arquiteto": "o architect NAO consultou o PO porque isso nao e decisao de produto, e furo. A correcao de USER_BLOCK e batch proprio com SPEC proprio, no caminho critico da cascata.",
+    "pergunta_em_aberto": "unblock-global tambem deve ser restrito a PLATFORM_ADMIN? Ou seja: um COMPANY_ADMIN que ja fez o estrago deve poder desfaz-lo? O PO nao foi consultado sobre isso — e decisao de produto.",
+    "por_que_bloqueia_a_cascata": "o raio de estrago muda de ordem de grandeza quando a cascata existe. Sem cascade, o bloqueio global deixa o Membership do usuario inativa em N tenants, e cada tenant ainda tem outros admins. Com cascade, o mesmo ato zera o portador de raiz de N tenants de uma vez."
   }
 }
