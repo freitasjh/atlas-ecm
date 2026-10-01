@@ -129,7 +129,7 @@ exigem 404 cross-tenant exigem 200 + mudança no banco para o caso legítimo.
 
 ### 2.1 I-3 — o helper único
 
-**Nome e local**: `br.com.fusionlf.atlas.ecm.impl.scope.GlobalRowScope`, em
+**Nome e local**: `br.com.fusionlf.ecm.commons.impl.scope.GlobalRowScope`, em
 `backend/commons/impl/src/main/java/br/com/fusionlf/atlas/ecm/impl/scope/GlobalRowScope.java`.
 `commons/impl` porque é onde `CompanyContext` mora, e os dois serviços dos dois contextos já
 dependem dele.
@@ -666,3 +666,15 @@ aceitar um convite são operações globais por natureza (hoje `POST /internal/c
 aberto para admin de tenant e `accept` levanta bloqueio global — ambos declarados, nenhum
 corrigido), porque a resposta certa para as duas é o catálogo, e o catálogo é eixo
 de **operação**, exatamente onde `USER_CREATE_GLOBAL` e `USER_BLOCK_GLOBAL` já vivem.
+
+---
+
+## ⚠️ Correção de FQCN (2026-10-01, commit `5271ee3`)
+
+`GlobalRowScope` foi criado em `br.com.fusionlf.atlas.ecm.impl.scope` — o **pacote legado**, exatamente o débito `TD-ACL-P3-04` (66+ arquivos na fila de renomeação). Por decisão do responsável técnico, foi movido para `br.com.fusionlf.ecm.commons.impl.scope`.
+
+O move é de **4 arquivos, 4 inserções, 4 remoções**: 2 linhas `package` + 2 linhas `import`. `git diff -M` com `similarity index 99%`. Nenhum símbolo renomeado, reformatado ou reimplementado. H1 **idêntico nos dois lados** (1735 = 1011 + 724, exit 0 duas vezes), com o método de contagem declarado e reconciliado com o log.
+
+**Por que importa:** codigo novo não deve entrar num pacote que será renomeado — ele carregaria o rename junto e o diff dele seria um dos 66+. **Depender de um pacote legado é diferente de morar nele**: o helper precisa de `CompanyContext`, que vive ali, mas não tinha por que ficar. Sem ciclo: o pacote novo importa o legado, nenhum legado importa o novo, e a direção pré-existente `atlas.impl.* → ecm.*` segue intacta.
+
+**Logs em `harness/`** (`h1-suite-VERIFIED.log`, `h1-unit-only-VERIFIED.log`) ainda contêm o FQCN antigo: são **evidência histórica do run anterior ao move** e foram mantidos intactos de propósito. Alterá-los destruiria a prova.

@@ -787,7 +787,7 @@
     },
     "plan_tasks": "PLAN 190l + TASKS 269l, 5 fases, 28 microtasks"
   },
-  "next_phase": "developer-engineer: mover GlobalRowScope de br.com.fusionlf.atlas.ecm.impl.scope para br.com.fusionlf.ecm.commons.impl.scope (1 arquivo + teste) -> code-reviewer de acl-global-row-scope -> cascata do ciclo acl-root-admin-carrier-invariant",
+  "next_phase": "code-reviewer de acl-global-row-scope (d0b910a + 5271ee3) -> cascata do ciclo acl-root-admin-carrier-invariant, que e o caminho principal que esta batch destrava",
   "previous_phase": "BugReview",
   "type": "refactor",
   "discovery_ecm_mvp_beta": {
@@ -4188,13 +4188,15 @@
       "achado": "GlobalRowScope foi criado em br.com.fusionlf.atlas.ecm.impl.scope — o PACOTE LEGADO, que e exatamente o debito TD-ACL-P3-04 (renomeacao de br.com.fusionlf.atlas.ecm.impl.* para br.com.fusionlf.ecm.*, 66+ arquivos, registrado em 2026-09-17).",
       "contexto": "vivos nesse pacote hoje: CompanyContext, CompanyContextFilter, CompanyContextTenantResolver, BaseEntity, AbstractRepository, TenantResourceNotFoundException, PaginatedList — alem de security/api e security/impl.",
       "juizo": "NAO e bloqueante: o helper precisa de CompanyContext e AbstractRepository, que vivem ali, e a aresta para o pacote legado ja existe. Mas e codigo NOVO entrando num pacote que esta na fila de renomeacao — vai carregar o rename junto e o diff dele sera um dos 66+.",
-      "recomendacao": "mover para br.com.fusionlf.ecm.commons.impl.scope agora e barato (1 arquivo, sem dependencia circular); ou registrar em TD-ACL-P3-04 que GlobalRowScope entra na fila. NAO deixar sem decisao — debt que nao se declara e o que o projeto vem evitando."
+      "recomendacao": "mover para br.com.fusionlf.ecm.commons.impl.scope agora e barato (1 arquivo, sem dependencia circular); ou registrar em TD-ACL-P3-04 que GlobalRowScope entra na fila. NAO deixar sem decisao — debt que nao se declara e o que o projeto vem evitando.",
+      "resolucao": "MOVIDO em 2026-10-01, commit 5271ee3. Destino br.com.fusionlf.ecm.commons.impl.scope. 4 arquivos, 4 insercoes, 4 remocoes; git diff -M com similarity index 99%. H1 identico nos dois lados: 1735 = 1011 unit + 724 IT, exit 0 duas vezes. Sem ciclo: o novo importa o legado, nenhum legado importa o novo. Logs em harness/ mantidos com o FQCN antigo de proposito — sao evidencia do run anterior ao move."
     },
     "duas_questoes_para_o_usuario": [
       "COMPANY_ADMIN perde POST /internal/users (201 -> 403). UNICA estreita de capacidade do batch, medida nas duas direcoes; a alternativa tenant-scoped (POST /internal/company-users) responde 201.",
       "TD-GLOBALROW-IDOR-FAILOPEN: o MECANISMO foi fechado e provado, mas o arquivo de tech-debts nao foi tocado (correcto — o dev nao escreve governanca). Precisa de atualizacao minha: marcar o mecanismo fechado e deixar vivo o resto.",
       "Achado extra do dev: o classpath de RUNTIME do projeto nao sobe web nem loga (P2, Brain regras/projetos/atlas-ecm/packaging/runtime-classpath-sem-web-nem-log)."
-    ]
+    ],
+    "fqcns_substituidos_no_estado": "br.com.fusionlf.atlas.ecm.impl.scope -> br.com.fusionlf.ecm.commons.impl.scope (ocorrencias neste arquivo atualizadas; logs em .spec/bugs/acl-global-row-scope/harness/ preservados como evidencia historica)"
   },
   "decisoes_do_usuario_2026_10_01": {
     "company_admin_perde_post_users": {
