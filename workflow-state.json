@@ -112,8 +112,8 @@
     ],
     "proxima_batch_recomendada": "acl-global-row-scope-own-batch: A-2 + A-3 + unificar as TRES grafias de guarda de escopo em um unico helper anti-oracle fail-closed. E o que transforma a lista executavel KNOWN_OPEN_GLOBAL_ROW_HOLES de /internal/users/** em cobertura dos dois contextos."
   },
-  "current_feature": "acl-block-global-tenant-boundary",
-  "current_phase": "BugReview",
+  "current_feature": "acl-global-row-scope",
+  "current_phase": "BugFix",
   "harness_final": "B7.3-UX-A APPROVED (sub-batch A). 745 testes / 93 arquivos / 0 falhas; build limpo; harness 17/18 com o unico FAIL sendo o UX-B83-P1-01 aberto e medido (alvos 44x44 mas left=505..601 em viewport 375, inalcancaveis). O P1-09 do parecer foi REFUTADO por medicao e a recusa a corrigir as cegas evitou um stopPropagation que quebraria Esc nos outros 3 overlays; o defeito real (aria-modal duplicado por ConfirmDialog sem Teleport) foi corrigido e o bug doc reescrito. O stub Teleport que fabricava o bug foi removido. P1-05/06/07/08 + P2-05/06 corrigidos e medidos em browser real (backend + Postgres), com a captura-gate de P2-12 em 375. Proximo: sub-batch B (BaseDataTable + Drive). Brain MCP restaurado; H5.2 e H6 satisfeitos.",
   "archive_folder_management": {
     "archived_at": "2026-09-11",
@@ -787,9 +787,9 @@
     },
     "plan_tasks": "PLAN 190l + TASKS 269l, 5 fases, 28 microtasks"
   },
-  "next_phase": "(1) corrigir o numero de H1 no registro (1647 -> 1675/1677) e registrar que nada foi perdido; (2) levar os 3 achados de company/accept para .spec/tech-debts/ (checkIdor fail-open, findBySlug sem guard, accept reativa bloqueio global); (3) A-2 e A-3 em batch propria, com A-2 como PRE-REQUISITO DE PROPRIEDADE do anti-oracle e nao como melhoria de backlog; (4) alinhar o registro de proveniencia (commit d73fa95 duplicado, nome do log sem -VERIFIED); (5) depois: a cascata do ciclo acl-root-admin-carrier-invariant, que continua bloqueada ate aqui.",
-  "previous_phase": "Planning",
-  "type": "bugfix",
+  "next_phase": "developer-engineer: acl-global-row-scope (A-2, A-3, helper anti-oracle unico, lista executavel) -> code-reviewer -> cascata do ciclo acl-root-admin-carrier-invariant",
+  "previous_phase": "BugReview",
+  "type": "refactor",
   "discovery_ecm_mvp_beta": {
     "date": "2026-09-16",
     "agents": [
@@ -4137,5 +4137,35 @@
       "decisao": "NAO reescrever historico (sem amend, sem rebase, sem pedido). A correcao e aditiva: nota de proveniencia no estado + o REPORT passa a citar a divergencia."
     },
     "item_3_pendente": "A-2 (P1, leitura cross-tenant com PII em 2 endpoints) + A-3 (P2, criacao de app_user sem membership) em batch PROPRIA, com A-2 como PRE-REQUISITO DE PROPRIEDADE do anti-oracle e nao como melhoria de backlog. A batch recomendada pelo review e acl-global-row-scope-own-batch: A-2 + A-3 + unificar as tres grafias de guarda de escopo em um helper anti-oracle fail-closed, e estender KNOWN_OPEN_GLOBAL_ROW_HOLES para o contexto company."
+  },
+  "bug_global_row_scope": {
+    "origem": "code review de 2026-10-01 das duas correcoes de seguranca cross-tenant",
+    "escopo": [
+      "A-2 (P1): GET /internal/users/{id} e GET /internal/users/filter respondem 200 com DTO completo para qualquer id; o filter pagina a tabela global inteira. Vazamento de PII cross-tenant. E ANULA o anti-oracle de ef057b2 em nivel de SISTEMA — o do update e real e correto para aquele endpoint, mas o par de sondas byte-identico nao impede nada enquanto a leitura responde 200. Por isso A-2 e PRE-REQUISITO DE PROPRIEDADE do anti-oracle, nao melhoria de backlog.",
+      "A-3 (P2): POST /internal/users cria linha global sem tenant.",
+      "unificar as TRES grafias de guarda de escopo num unico helper anti-oracle fail-closed",
+      "estender a lista executavel KNOWN_OPEN_GLOBAL_ROW_HOLES (hoje so cobre /internal/users/**) para o contexto company"
+    ],
+    "as_tres_grafias": {
+      "1_codigo_no_catalogo": "PermissionCatalog:101 — nega a OPERACAO inteira (USER_BLOCK_GLOBAL, USER_WRITE_GLOBAL)",
+      "2_posse_no_servico": "UserServiceImpl:239-248 — decide a LINHA; falha FECHADA, 404 sem id, byte-comparado",
+      "3_idor_no_servico": "CompanyServiceImpl:297-305 — falha ABERTA com companyId nulo e 403 COM id",
+      "veredito_do_reviewer": "as duas protecoes novas sao complementares e a escolha de forma em cada caso esta tecnicamente correta (D-1 nao podia ser por posse: blockGlobal e operacao global por natureza; D-2 nao podia ser por codigo sem estreitar capability legitima). O defeito e a INCOERENCIA: nao e a mesma fragilidade de \"todo chamador precisa lembrar\" — e a SUA CONTINUACAO EXATA, agora com tres standards em vez de um.",
+      "sem_codigo_que_diga": "um endpoint novo precisa saber qual das tres usar, e nada no codigo o diz"
+    },
+    "divida_pelo_mesmo_eixo": [
+      "TD-GLOBALROW-IDOR-FAILOPEN (P1)",
+      "TD-GLOBALROW-BYSLUG-NO-GUARD (P1)",
+      "TD-GLOBALROW-ACCEPT-LIFTS-BLOCK (P2)",
+      "TD-GLOBALROW-TWO-ANTIORACLE-LITERALS (P3)"
+    ],
+    "endpoints_do_controller_users": "POST /internal/users: A-3 | GET /internal/users/{id}: A-2 | PUT /internal/users/{id}: fechado | block-global: fechado | unblock-global: fechado | GET /internal/users/filter: A-2. 3 de 6 sem nenhuma das protecoes, e a lista executavel declara exatamente esses 3.",
+    "criterio_de_sucesso": "grep pela guarda anti-oracle devolve EXATAMENTE UMA implementacao; um endpoint novo nao precisa escolher; e fechar A-2 ou A-3 encolhe a lista executavel, obrigando a remocao da entrada.",
+    "nao_entra_nesta_batch": [
+      "a cascata do ciclo acl-root-admin-carrier-invariant",
+      "a porta de recovery",
+      "a coluna suspension_source",
+      "o ADR-024"
+    ]
   }
 }
