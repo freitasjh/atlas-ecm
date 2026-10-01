@@ -766,7 +766,7 @@
     },
     "plan_tasks": "PLAN 190l + TASKS 269l, 5 fases, 28 microtasks"
   },
-  "next_phase": "PROXIMA: (1) 3 SPECs antes de qualquer codigo — RootWriteGuard 2 de 3 metodos, RootAccessStateReaderImpl por EXTRACAO com gate de equivalencia, texto da allowlist do G-06; a SPEC deve absorver as TRES definicoes de \"admin ativo\" (nao duas) e o blockGlobal; (2) ux-designer (Q3: o que a invariante muda no painel + os 2 novos 409 ROOT_ADMIN_CARRIER_REQUIRED); (3) developer-engineer ADR-024 (S-4 + S-2 + G-07); (4) migration de convergencia para tenants ja quebrados, batch separado por regra AGENTS.md",
+  "next_phase": "PRECONDICAO: IT provando que PLATFORM_ADMIN nomeia admin sem admin ativo no tenant (se nao funcionar, a decisao de degradar por suspensao e inviavel e volta ao PO). Depois: SPEC A (unificar leitura em 1 leitor) + IT de equivalencia de 12 estados -> SPEC B (fechar produtor) -> ux-designer -> developer-engineer ADR-024 -> migration de convergencia",
   "previous_phase": "Completed",
   "type": "refactor",
   "discovery_ecm_mvp_beta": {
@@ -3695,7 +3695,98 @@
     "impacto_medido": "blockGlobal:212 grava app_user.status=BLOCKED_GLOBAL sem tocar company_user. A guarda de identity nao ve; o seeder devolve 0; todo seed futuro estoura DomainException(\"Root seed requires an active company administrator\"). O unico buraco na varredura de 9 sitios de escrita de status.",
     "consequencia_de_produto": "a garantia do ADR-024 (I := |AdminCarrier(c)| >= 1, onde AdminCarrier exige app_user ACTIVE) adota a definicao do SEEDER. Se a de identity continuar so olhando company_user, a divergencia permanente entre os dois e exatamente a classe de bug fechada duas vezes neste projeto.",
     "decisao_do_usuario": "2026-10-01: \"Chama o architect e o PO para discutirem sobre o assunto\" — architect desenha a unificacao e as opcoes que ela obriga; PO ratifica a semantica de produto.",
-    "ordem": "architect (desenho + opcoes) -> PO (ratifica a semantica) -> SPEC -> developer-engineer",
-    "bloqueio_para_o_ADR_024": "a SPEC do RootWriteGuard nao pode ser escrita antes de saber qual e a definicao unica. Este e o caminho critico."
+    "ordem": "SPEC A (unificar leitura, 9 pontos -> 1 leitor) -> IT de equivalencia de 12 estados -> SPEC B (fechar produtor: cascata + migration batch) -> ADR-024",
+    "bloqueio_para_o_ADR_024": "a SPEC do RootWriteGuard nao pode ser escrita antes de saber qual e a definicao unica. Este e o caminho critico.",
+    "correcoes_do_architect": [
+      [
+        "9 -> 13 sitios",
+        "o enunciado dizia 9 sitios de escrita de status em identity; sao 13 (setGlobalStatus x5, company_user.setStatus x7, +1 mapper). blockGlobal:212 continua sendo o UNICO produtor divergente."
+      ],
+      [
+        "4 -> 9 repeticoes",
+        "o enunciado dizia 4 lugares repetindo o par de status; sao 9 (8 SQL + 1 Java)."
+      ],
+      [
+        "3 -> 2 semanticas",
+        "nao sao 3 definicoes: sao 2 SEMANTICAS replicadas 9 vezes. A minoritaria e a que DECIDE bloqueio."
+      ],
+      [
+        "AclMembershipStatusProvider nao e 3a definicao",
+        "repete a CONJUNCAO (S1), ou seja concorda com o seeder e discorda da guarda de identidade. Isso a torna o caso MAIS PERIGOSO: e o portao de TODO acesso (AclGateImpl:156), entao a divergencia aparece em CADA request, nao so no seeding."
+      ],
+      [
+        "PK nao resolve",
+        "PRIMARY KEY (company_user_id, role_id) garante um link por role, matando uma divergencia de aritmetica (COUNT(*) vs COUNT(DISTINCT cu.id)). Mas nao diz nada sobre app_user, que esta FORA da tabela do link. A pergunta que diverge e \"o usuario global esta bloqueado?\""
+      ],
+      [
+        "UserDomainMapper.updateEntity:64",
+        "porta latente: escreve globalStatus sem filtro e NAO tem call site de producao (so teste). Inerte hoje, mas e o 2o produtor em potencia."
+      ],
+      [
+        "scripts/static-checks.mjs NAO EXISTE",
+        "o architect confirmou independentemente que o scripts/ citado no harness-config.md nao esta no repo. Divergencia docs<>codigo; AGENTS.md manda confiar no codigo."
+      ]
+    ],
+    "arquitetura": {
+      "divergencia_em_dados_validos": "SIM. CHECK de app_user permite BLOCKED_GLOBAL, CHECK de company_user permite ACTIVE, e nao existe CHECK/trigger/FK que ligue os dois. Caso minimo legal: 1 admin, company_user=ACTIVE + app_user=BLOCKED_GLOBAL => identidade conta 1, seeder conta 0.",
+      "matriz_de_12_estados": "o gate de equivalencia precisa de >=2 memberships. Casos 2 (BLOCKED_GLOBAL), 3 (INVITED) e 7 (SUSPENDED) sao a divergencia INTENCIONAL — o gate deve FIXAR que diferem, nao exigir igualdade. Os outros 8 (1,4,5,6,8,9,11,12) tem que concordar, para provar que a migracao nao quebrou nada.",
+      "ordem_da_migracao": "#1 (guarda de identidade, countActiveByCompanyAndRoleCode) PRIMEIRO — senao a porta muda antes da fonte existir. #3/#4 (AclMembershipStatusProvider e RootWriteGuard) depois. #5 RootAccessStateReaderImpl FORA do escopo: e trava do 4c68a0e, exige SPEC nova e gate de equivalencia proprio. #6/#7 (seeder, RootFolderWriter) por ultimo.",
+      "raio_do_1o_consumidor": "countActiveByCompanyAndRoleCode tem 1 call site (CompanyUserServiceImpl:445). O raio de mudar a definicao ali e 1.",
+      "alternativa_recomendada": "A — unificar em S1 (a do seeder). Ganha porque 8 de 10 pontos nao mudam de semantica, o seeder (que decide) nao muda, e o AdminCarrier do ADR-024 ja exige app_user ACTIVE.",
+      "alternativa_B_proibida": "adotar S2 reabriria o 4c68a0e (RootAccessStateReaderImpl + AclGateImpl exigem S1). Exige autorizacao explicita e reabre decisao fechada pelo usuario.",
+      "alternativa_C": "manter as duas e documentar: zero mudanca, mas NAO e unificacao, e o ADR-024 herdaria a divergencia de forma permanente. Util como passo 0.",
+      "alternativa_D": "fechar o produtor em vez de unificar a leitura: mata na origem, mas nao unifica as 9 copias e nao cobre produtor futuro. Ciclo separado.",
+      "etapa_que_falha_sem_ninguem_perceber": "trocar #1 (a guarda de identidade): muda um SUCESSO em RECUSA sem quebrar teste algum. O IT de equivalencia prova que a contagem esta certa, nao que a decisao agrada ao PO. Precisa de caso nominal no relatorio, nao so de contagem.",
+      "detector_de_reincidencia_duas_metades": "LEITURA: forbid-pattern estatico que falha se status = ACTIVE aparecer fora do dono declarado ou de uma allowlist nomeada. O 9 vira 2. PRODUTOR: gate por varredura no padrao do TenantRootProvisioningGateIT, que NOMEIA o tenant e o usuario afetados (dump bounded, contagem exata). Sem o gate de dados, a unificacao e um merge que parece resolvido e o proximo blockGlobal reabre a divergencia — que e o que aconteceu duas vezes.",
+      "precedente_de_gate": "TenantRootProvisioningGateIT ja faz \"falha nomeando a empresa sem raiz\". O novo gate precisa nomear o tenant E o usuario."
+    },
+    "decisao_do_po": {
+      "definicao_ratificada": "Administrador ativo = company_user.status=ACTIVE E app_user.status=ACTIVE E possui COMPANY_ADMIN no tenant. S1. O minoritario vira NAO-administrador, nao \"administrador mais fraco\".",
+      "1_bloqueio_global": {
+        "decisao": "BLOCKED_GLOBAL impede ser administrador. Sim, em TODOS os tenants. Sem excecao, sem override.",
+        "custo": "1 recusa nova: update que remove COMPANY_ADMIN do ultimo admin S1-ativo passa de 200 a 409 LAST_COMPANY_ADMIN_REQUIRED. Quem sofre: quem tem sessao VALIDA emitida ANTES do bloqueio global (BLOCKED_GLOBAL bloqueia login, nao token emitido). Logo o 409 e majoritariamente rede de protecao para sessao velha, nao parede na frente de alguem logado. Barato de absorver.",
+        "rejeitado": "nao reabrir o RootAccessStateReaderImpl"
+      },
+      "2_blockGlobal": {
+        "decisao": "DEGRADAR por SUSPENSE, com restauracao por proveniencia. O bloqueio NUNCA e recusado. Sem veto, sem override.",
+        "alcance": "as memberships do usuario em TODOS os tenants onde ele e admin ativo passam a SUSPENDED, preservando o role link e o grant de raiz.",
+        "rejeitado_expulsar": "daria a um admin de UM tenant poder de veto sobre acao de seguranca GLOBAL. Pior: atacante que e ultimo admin em 1 tenant mantem identidade comprometida viva para os N tenants. E furo de seguranca, nao preferencia.",
+        "rejeitado_reonboarding": "bloqueio por falso positivo destroi o acesso de alguem que talvez seja desbloqueada em 5 minutos. Custo desproporcional.",
+        "rejeitado_remover_role_link": "perde \"quem era\" e transforma desbloqueio em re-nomeacao. Com SUSPENDED e recuperavel pelo unblockGlobal sem novo seed, sem regrant, sem migration.",
+        "custo_blackout": "o carrier de MANAGE na raiz e EXATAMENTE o conjunto de admins S1-ativos (o seeder nao semeia nenhuma linha EVERYONE). Bloquear o ultimo admin TIRA o ultimo portador valido e o tenant entra em ROOT_REPAIR_REQUIRED (503) ate um PLATFORM_ADMIN nomear novo admin, o que dispara o regrant via TenantAdminRootGrantListener. E BLACKOUT ADMINISTRATIVO, nao rebaixamento.",
+        "precondicao_bloqueante": "a nomeacao de admin por PLATFORM_ADMIN funciona SEM admin ativo no tenant? Precisa ser provado por IT ANTES de codar. Se nao funcionar, esta decisao e INVIAVEL e volta ao PO — nao vira bug em producao."
+      },
+      "3_cascata": {
+        "decisao": "SIM, propaga na ORIGEM, nao na leitura. app_user.status <> ACTIVE implica NENHUMA membership desse usuario pode estar ACTIVE, em nenhum tenant, nunca.",
+        "alcance": "TODAS as memberships, nao so as de admin. Cascatear so a de admin recria DUAS respostas ao mesmo fato — exatamente o que estamos enterrando.",
+        "valor_alvo": "SUSPENDED (existe no CHECK de company_user, V20260903002:57). BLOCKED fica reservado para bloqueio LOCAL do tenant. REMOVED e destrutivo e nao reversivel pelo unblockGlobal.",
+        "consequencia": "uma acao de plataforma passa a escrever estado visivel de tenant. Exige atomicidade e evento de auditoria identificando origem (IDENTITY_GLOBAL_BLOCK) e tenant afetado.",
+        "migration": "memberships ACTIVE cujo app_user=BLOCKED_GLOBAL, idempotente, transacao por CHUNK DE EMPRESA (nunca a tabela inteira), resumivel por cursor id > last_id, dois modos (dry-run com relatorio LIDO antes de aplicar, depois apply).",
+        "honestidade": "suspender a membership de admin que deixa o tenant sem admin S1-ativo nao e outage novo: o tenant JA esta assim — o admin bloqueado globalmente ja nao autentica e a raiz ja esta ROOT_REPAIR_REQUIRED. A migration FORMALIZA uma indisponibilidade que ja existe. Sem isso a batch se_editora para nao quebrar ninguem e a divergencia sobrevive."
+      },
+      "4_escopo": "LEITURA E PRODUTOR, em DUAS SPECs nesta ordem. SPEC A: unificar a leitura (8 pontos S1 + 1 ponto S2 passam a fazer a mesma pergunta por um leitor). SPEC B: fechar o produtor (blockGlobal em cascata + batch). DECLARADO: se parasse na SPEC A, o buraco fica ABERTO para ser reaberto — o produtor continuaria gravando BLOCKED_GLOBAL sem tocar company_user. Unificacao de leitura sem fechamento de produtor e remendo com prazo de validade curto. Ordem invertida tambem nao serve.",
+      "5_suspended": "SUSPENDED nunca e administrador ativo, em nenhum dos 8+1 pontos. Sem excecao por provisoriedade: um estado provisorio que conta como ativo e o mesmo mecanismo que produziu a divergencia. CONSEQUENCIA ACEITA: a decisao do item 3 da o primeiro produtor de SUSPENDED, entao ele precisa de nome explicito e teste que o pina.",
+      "6_invited": "INVITED no app_user NAO conta. Um INVITED nunca autenticou, nunca provou posse do canal, nunca AIAOU MFA. A pergunta e sobre capacidade de agir AGORA. CONSEQUENCIA: \"tenant pronto\" passa a exigir administrador ACEITO. Quem e afetado: quem convida (autenticado, chega a tela) precisa ver \"aguardando aceite\" como estado legivel, nao como sucesso.",
+      "7_recusa_nova": "APROVADA como esta, sem alivio cross-tenant. Rejeita a nuance \"permitir quando ha outro admin em outro tenant\": obriga a decisao do meu tenant a LER a membership de outro tenant — quebra de isolamento, e a mesma classe de \"uma pergunta, duas respostas\" agora entre tenants. Nuance aprovada: a recusa dispara SO quando o update remove COMPANY_ADMIN do ultimo admin S1-ativo; editar nome/email/perfil continua 200. Sem flag de override — override e a recusa com nome mais bonito.",
+      "8_granularidade": {
+        "409": "acao do usuario que removeria o ultimo admin → LAST_COMPANY_ADMIN_REQUIRED, mesma familia das irmas. RECUPERAVEL: o usuario nomeia outro admin e repete.",
+        "503": "estado ja invalido: seed/enforcement achou tenant sem admin S1-ativo → erro nomeado de violacao de invariante (ROOT_ADMIN_CARRIER_VIOLATION, familia ROOT_REPAIR_REQUIRED). NAO recuperavel pela acao do usuario.",
+        "split": "409 unico para os dois casos ensina a UI a mostrar \"tente de novo\" num estado que nao passa por tentar de novo.",
+        "domain_exception": "o DomainException generico do seeder (\"Root seed requires an active creator\", \"could not grant every active administrator\") vira erro nomeado"
+      },
+      "9_adiados": [
+        "revogacao de token em blockGlobal — nao existe jti/denylist; sessao emitida antes do bloqueio continua viva. SPEC de seguranca propria. E o que torna a recusa do item 7 quase inofensiva hoje; se for consertado, o 409 vira rede secundaria.",
+        "UserDomainMapper.updateEntity — porta latente sem call site, pode ser o 2o produtor da mesma pergunta. SPEC propria.",
+        "outros produtores do conjunto de admins — varredura obrigatoria antes da SPEC B",
+        "UX dos estados \"aguardando aceite\" e \"tenant sem admin ativo\"; o contexto de notification NAO EXISTE",
+        "console de plataforma + runbook + SLA para tenants em ROOT_REPAIR_REQUIRED",
+        "semantica de SUSPENDED como produtor LOCAL do tenant (quem pode suspender, quem restaura, precedencia entre local e global)",
+        "recuperacao via EVERYONE MANAGE na raiz como ponte — a decisao fechada diz que EVERYONE nunca pode ser unico portador; semear aqui seria usar como unico portador POR ACIDENTE. NAO DECIDIDO. Se surgir, volta ao PO.",
+        "batch da migration com granularidade maior que por empresa",
+        "plano de query dos 9 pontos compartilhados"
+      ],
+      "10_criterio": "\"Administrador ativo\" e uma unica pergunta, feita por um unico leitor, cujo nome e o proprio criterio — e ninguem reescreve essa pergunta no proprio call site. Se alguem discordar da definicao, a discordancia e contra a SPEC: corrigir a SPEC, mudar o leitor E o teste. Introduzir uma segunda definicao e o defeito, nao a melhoria."
+    },
+    "proximo_gate": "PRECONDICAO BLOQUEANTE do PO: provar por IT que a nomeacao de admin por PLATFORM_ADMIN funciona SEM admin ativo no tenant. Se nao funcionar, a decisao do item 2 (degradar por suspensao) e INVIAVEL e volta ao PO. Nao codar a cascata antes de provar isso."
   }
 }
