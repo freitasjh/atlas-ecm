@@ -113,7 +113,7 @@
     "proxima_batch_recomendada": "acl-global-row-scope-own-batch: A-2 + A-3 + unificar as TRES grafias de guarda de escopo em um unico helper anti-oracle fail-closed. E o que transforma a lista executavel KNOWN_OPEN_GLOBAL_ROW_HOLES de /internal/users/** em cobertura dos dois contextos."
   },
   "current_feature": "acl-global-row-scope",
-  "current_phase": "Testing",
+  "current_phase": "BugReview",
   "harness_final": "B7.3-UX-A APPROVED (sub-batch A). 745 testes / 93 arquivos / 0 falhas; build limpo; harness 17/18 com o unico FAIL sendo o UX-B83-P1-01 aberto e medido (alvos 44x44 mas left=505..601 em viewport 375, inalcancaveis). O P1-09 do parecer foi REFUTADO por medicao e a recusa a corrigir as cegas evitou um stopPropagation que quebraria Esc nos outros 3 overlays; o defeito real (aria-modal duplicado por ConfirmDialog sem Teleport) foi corrigido e o bug doc reescrito. O stub Teleport que fabricava o bug foi removido. P1-05/06/07/08 + P2-05/06 corrigidos e medidos em browser real (backend + Postgres), com a captura-gate de P2-12 em 375. Proximo: sub-batch B (BaseDataTable + Drive). Brain MCP restaurado; H5.2 e H6 satisfeitos.",
   "archive_folder_management": {
     "archived_at": "2026-09-11",
@@ -661,7 +661,7 @@
     "status": "passed"
   },
   "last_update": "2026-10-01",
-  "code_review_status": "passed",
+  "code_review_status": "failed",
   "harness_status": "passed (suite verde; H3 parcial declarada pelo dev)",
   "ratification_2026_09_16": {
     "date": "2026-09-16",
@@ -787,7 +787,7 @@
     },
     "plan_tasks": "PLAN 190l + TASKS 269l, 5 fases, 28 microtasks"
   },
-  "next_phase": "code-reviewer de acl-global-row-scope (d0b910a + 5271ee3) -> cascata do ciclo acl-root-admin-carrier-invariant, que e o caminho principal que esta batch destrava",
+  "next_phase": "developer-engineer: corrigir a sonda decorativa de by-slug (scope-y-a3 -> scope-y) + declarar e pinar o estreitamento de PLATFORM_SUPPORT -> orchestrator atualiza TASKS.md:199-200 -> code-reviewer -> cascata de acl-root-admin-carrier-invariant",
   "previous_phase": "BugReview",
   "type": "refactor",
   "discovery_ecm_mvp_beta": {
@@ -4196,7 +4196,52 @@
       "TD-GLOBALROW-IDOR-FAILOPEN: o MECANISMO foi fechado e provado, mas o arquivo de tech-debts nao foi tocado (correcto — o dev nao escreve governanca). Precisa de atualizacao minha: marcar o mecanismo fechado e deixar vivo o resto.",
       "Achado extra do dev: o classpath de RUNTIME do projeto nao sobe web nem loga (P2, Brain regras/projetos/atlas-ecm/packaging/runtime-classpath-sem-web-nem-log)."
     ],
-    "fqcns_substituidos_no_estado": "br.com.fusionlf.atlas.ecm.impl.scope -> br.com.fusionlf.ecm.commons.impl.scope (ocorrencias neste arquivo atualizadas; logs em .spec/bugs/acl-global-row-scope/harness/ preservados como evidencia historica)"
+    "fqcns_substituidos_no_estado": "br.com.fusionlf.atlas.ecm.impl.scope -> br.com.fusionlf.ecm.commons.impl.scope (ocorrencias neste arquivo atualizadas; logs em .spec/bugs/acl-global-row-scope/harness/ preservados como evidencia historica)",
+    "code_review": {
+      "data": "2026-10-01",
+      "verdict": "DEVOLVIDO",
+      "contagem": {
+        "critico": 1,
+        "atencao": 5,
+        "sugestao": 6
+      },
+      "unificacao_real": "SIM. grep confirma: isPlatformAdmin() tem 1 chamada (GlobalRowScope:62), checkIdor tem ZERO ocorrencias em src/main (so prosa de teste), GlobalRowScope tem 2 consumidores. findAll de company parou de ser \"if (current != null)\". RESSALVA: vale para app_user + company. company_user tem OUTRO eixo (tem company_id) e mantem loadWithTenantCheck + checkTenantAccess, cujo par NAO e byte-identico (ausencia echoes o id em :684, recusa nao em :735) — divergencia pre-existente de TD-GLOBALROW-TWO-ANTIORACLE-LITERALS, fora do eixo, mas mesma classe.",
+      "critico_1_sonda_decorativa": "L1EnforcementIT.java:398 — a sonda de by-slug pede o slug \"scope-y-a3\", que o seed (:431,433) NUNCA cria. As duas sondas caem no caminho AUSENTE (CompanyServiceImpl:235 orElseThrow) e nunca alcancam a guarda (:236). As duas respostas sao 404 e diferem so porque o literal echoes o slug DIFERENTE. (distinguishable=true) -> OPEN, por ACASO. Consequencia que reprova a entrada: apague a guarda de :236 e a sonda CONTINUA reportando OPEN — e cega para a guarda que esta batch adicionou. Uma entrada que nao fica vermelha com a correcao desligada nao e executavel. Correcao de UM TOKEN: \"scope-y\", que e o slug que scopePath() ja usa em :505, a 107 linhas de distancia no mesmo arquivo.",
+      "unica_entrada_honesta": "POST /internal/companies (L1EnforcementIT:363-387) e honesta e nao decorativa: COMPANY_WRITE=all, CompanyController:44 nao e @TenantScoped, create nao tem guarda -> 201 real + linha no banco. Se alguem adicionar guarda la, a sonda vira CLOSED e forca a remocao.",
+      "varredura_bidirecional": "L1EnforcementIT:591-606 afirma live ⊆ declared E declared ⊆ live. Endpoint novo sem classificacao quebra o build; entrada que nao casa com rota viva tambem. E a afirmacao mais forte que a lista podia fazer, e e verdadeira.",
+      "atencao_1_plataforma_support": {
+        "achado": "PLATFORM_SUPPORT TAMBEM foi estreitado, e ninguem declarou. PLATFORM_SUPPORT esta em read (PermissionCatalog:87), logo tem USER_READ. Nao e PLATFORM_ADMIN, entao isPlatformScope() e falso (GlobalRowScope:62) e cai na posse. Antes desta batch findById NAO TINHA GUARDA NENHUMA — PLATFORM_SUPPORT lia qualquer app_user a 200. Agora recebe 404 sem membership propria. O mesmo vale para GET /users/filter.",
+        "julgamento_do_reviewer": "provavelmente CORRETO por design — USER_BLOCK_GLOBAL ja reservava alcance global so a plataforma (GlobalRowScopeIT:269 registra). E a leitura correta de \"PLATFORM_ADMIN e o operador da row global\".",
+        "custo": "a afirmacao \"perdemos SO uma capacidade\" e o que sustenta a irrevocabilidade da decisao que o usuario JA TOMOU. Se ela estiver errada e aparecer no proximo ciclo, a decisao foi tomada sobre premissa FALSA. O reviewer foi explicito: \"NAO reabra POST /internal/users — corrija a DECLARACAO.\"",
+        "onde_me_errei": "workflow-state.json afirma \"UNICA estreita de capacidade do batch\" em decisoes_do_usuario_2026_10_01.company_admin_perde_post_users.capacidade_perdida e em duas_questoes_para_o_usuario[0]. E FALSO. O usuario aprovou sobre essa premissa."
+      },
+      "atencao_2_javadoc_sobreafirma": "GlobalRowScope:43-45 afirma \"no id is ever interpolated\" como propriedade da classe. O que a classe GARANTE e que os dois brancos compartilham UM supplier (:73,:100,:103) — estrutural. O que ela NAO garante: que o supplier seja livre de id. () -> new UserNotFoundException(\"User not found: \" + id) compila e ecoa. GlobalRowScopeTest:164-172 testa a tubulacao com o supplier do TESTE, que nao ecoa — ou seja, testa a tubulacao, nao a propriedade. Contra-exemplo vivo na propria batch: findBySlug usa COMPANY_NOT_FOUND (:236) mas a ausencia usa \"Company not found by slug: \" + slug (:235). Dois literais no mesmo endpoint.",
+      "atencao_3_metade_unitaria_das_mutacoes_sem_artefato": "os tres logs de mutacao contem APENAS o modulo bootstrap. As contagens unitarias declaradas no REPORT.md 4.1-4.3 nao estao em nenhum log versionado — grep so encontra h1-suite-VERIFIED.log e h1-unit-only-VERIFIED.log, que sao os runs VERDES. As metades IT das tres mutacoes tem artefato; as unitarias sao declaradas.",
+      "atencao_4_varredura_nao_cobre_company_user": "globalRowEndpointPatterns (:610-613) cobre UserController, MeController e CompanyController. CompanyUserController NAO esta na lista — e PUT /internal/company-users/{id} escreve app_user.name (CompanyUserServiceImpl:373) e accept escreve app_user.global_status (:202). A semantica esta correta (a membership E o escopo), mas a frase \"toda row global tem de escolher\" (:271-272) nao e mecanicamente imposta nesse controller.",
+      "atencao_5_tech_debts_presetado": "TASKS.md:199 termina com \"AINDA VIVO: TD-GLOBALROW-BYSLUG-NO-GUARD abaixo (o findBySlug segue sem guarda)\" — FALSO, a guarda existe em CompanyServiceImpl:236. E TASKS.md:200 ainda afirma \"findBySlug nao tem checkIdor\" e \"by-slug e o buraco remanescente\" — estado PRE-BATCH. O buraco by-slug que existia (qualquer COMPANY_MEMBER lia a company de outro tenant por slug, P1 com PII) foi FECHADO por esta batch, e nenhum dos quatro itens declarados (I-1..I-4) o menciona como fechamento. A lista executavel (:390-395) esta CORRETA — declara by-slug OPEN pelo motivo certo (dois literais, nao guarda ausente). E o arquivo de debito que mente.",
+      "verificado_e_correto": [
+        "403 de POST /internal/users NAO vaza oraculo e 404 seria PIOR: o corpo e uniforme e generico ({\"message\":\"Forbidden: authentication required\",\"status\":403}), nao ecoa codigo nem id, e e byte-identico ao 403 que qualquer papel recebe em qualquer codigo que nao tenha. Nao ha row para oracular num POST. 404 quebraria o contrato uniforme dos 27 casos da matriz L1 (403 = papel sem o codigo, sem excecao) e o cliente perderia \"nao posso\" vs \"nao existe\". Precedente: COMPANY_ADMIN em block-global ja recebe 403 via USER_BLOCK_GLOBAL.",
+        "ScopeProbe e booleano puro (:108-111) — nao tem canal para a resposta, nao pode injetar id nem mudar status. A abstracao anti-oracle deste lado e solida.",
+        "Status divergente: nao, dado um unico supplier — o status vem do supplier e ambos os arms compartilham.",
+        "/filter escopado: EXISTS em vez de join (:132-134, sem duplicacao), mesma string de predicate na count (:145-149) entao total = linhas de onde a pagina e desenhada, ORDER BY u.id ASC sempre anexado como tiebreaker (:177-186), sort allowlisted (SORTABLE_PROPERTIES :26-27, propriedade desconhecida e DESCARTADA nunca concatenada, direcao vem de enum), paginacao com teto 100 no servico (:316) e no controller (:129). O total NAO vaza existencia: para ator de tenant o predicado e a membership no PROPRIO tenant.",
+        "Mutacoes cobrem as 3 grafias: M1 guarda desligada (GlobalRowScopeIT 4 falhas, incluindo totalElements 3->5 e 200 em vez de 404), M2 fail-open de volta (whenNoTenantContext_thenRefusedInsteadOfAccepted -> 200), M3 USER_CREATE_GLOBAL -> all (GlobalRowScopeIT 1 + L1EnforcementIT[8] -> 400). M1 virou total de 4 para 5 — a MEDICAO do furo, nao a memoria dele.",
+        "13/13 endpoints classificados, nenhum sem guarda.",
+        "H1 reconciliada pelo reviewer por TRES metodos: soma dos atributos de todo TEST-*.xml = 1735; soma das 19 linhas Results: do h1-suite-VERIFIED.log = 1735; soma das 17 linhas do h1-unit-only-VERIFIED.log = 1011. Os tres concordam. A discrepancia de 2 testes em AclPerformanceIT (classes aninhadas) e visivel e declarada.",
+        "Os dois declares fora do escopo sao honestos: TD-GLOBALROW-IDOR-FAILOPEN (checkIdor nao existe mais, TASKS.md:199 marca MECANISMO FECHADO, GlobalRowScopeIT:343-357 prova 404 nos dois tenants com token sem company_id) e o P2 do classpath de runtime (dependencies/pom.xml:51-55 declara spring-boot-starter-tomcat como provided e nenhum modulo o redeclara; nenhum logback em nenhum pom; spring-boot-starter e provided em :33-37, redeclarado sem escopo em commons/api, commons/impl, identity/api, herdando provided)."
+      ],
+      "p2_classpath_bloqueia_h3_da_cascata": "o classpath de RUNTIME do projeto nao sobe web nem loga. Isso vai travar o H3 real do ciclo acl-root-admin-carrier-invariant. O contorno do harness (boot-harness.sh, com 6 jars manuais e o porquue no arquivo) funciona, mas a cascata vai querer um boot de verdade. Nao e defeito desta batch; e ORDEM DE TRABALHO.",
+      "must_fix": [
+        "L1EnforcementIT.java:398 — \"scope-y-a3\" -> \"scope-y\" (o slug que o seed cria em :433 e que scopePath() ja usa em :505). Sem isso a entrada e decorativa: passa OPEN com a guarda de CompanyServiceImpl:236 REMOVIDA.",
+        "TASKS.md:199-200 — TD-GLOBALROW-BYSLUG-NO-GUARD descreve estado pre-batch; a guarda existe em CompanyServiceImpl:236 e o P1 de leitura cross-tenant foi FECHADO nesta batch. Ajustar para mecanismo fechado, resta o literal duplo, com L1EnforcementIT:390-395 como fonte da verdade do residual.",
+        "Declarar o estreitamento de PLATFORM_SUPPORT em GET /users/{id} e GET /users/filter, com teste que pinese o comportamento nos dois sentidos — sem reabrir POST /internal/users."
+      ],
+      "opcionais": [
+        "globalRowEndpointPatterns incluindo CompanyUserController",
+        "CompanyUserServiceImpl:684/:735 alinhando os literais de company_user (par id-echo vs sem-id, mesma classe de TD-GLOBALROW-TWO-ANTIORACLE-LITERALS)"
+      ],
+      "o_que_libera_para_a_cascata": "Com 1 e 2 fechados, a lista volta a ser a afirmacao executavel de \"quais endpoints de row global existem e qual mecanismo fecha cada um\", e a cascata pode acrescentar endpoints a GLOBAL_SCOPE_CASES com a confianca de que a varredura vai FALHAR se alguem esqueceu de escolher. E o valor que esta batch entrega a cascata — e exatamente o que o item 1 destroe.",
+      "liberacao_condicional": "o reviewer NAO liberaria o item 3 em silencio: a cascata vai trabalhar sobre a premissa \"o unico estreitamento de capacidade foi o que voce autorizou\". Se for levada a serio e for falsa, o proximo batch toma decisao sobre ela."
+    }
   },
   "decisoes_do_usuario_2026_10_01": {
     "company_admin_perde_post_users": {
