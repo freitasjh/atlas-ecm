@@ -91,8 +91,8 @@
     ],
     "lancamento_manual": "o revisor citou TenantRootProvisioningGateIT como precedente de check por varredura — gate de CI nomeado de um ciclo anterior. Conferir antes de citar em documento novo."
   },
-  "current_feature": "acl-last-admin-removable",
-  "current_phase": "Completed",
+  "current_feature": "acl-root-admin-carrier-invariant",
+  "current_phase": "Planning",
   "harness_final": "B7.3-UX-A APPROVED (sub-batch A). 745 testes / 93 arquivos / 0 falhas; build limpo; harness 17/18 com o unico FAIL sendo o UX-B83-P1-01 aberto e medido (alvos 44x44 mas left=505..601 em viewport 375, inalcancaveis). O P1-09 do parecer foi REFUTADO por medicao e a recusa a corrigir as cegas evitou um stopPropagation que quebraria Esc nos outros 3 overlays; o defeito real (aria-modal duplicado por ConfirmDialog sem Teleport) foi corrigido e o bug doc reescrito. O stub Teleport que fabricava o bug foi removido. P1-05/06/07/08 + P2-05/06 corrigidos e medidos em browser real (backend + Postgres), com a captura-gate de P2-12 em 375. Proximo: sub-batch B (BaseDataTable + Drive). Brain MCP restaurado; H5.2 e H6 satisfeitos.",
   "archive_folder_management": {
     "archived_at": "2026-09-11",
@@ -767,8 +767,8 @@
     "plan_tasks": "PLAN 190l + TASKS 269l, 5 fases, 28 microtasks"
   },
   "next_phase": "PROXIMA: (1) 3 SPECs antes de qualquer codigo — RootWriteGuard 2 de 3 metodos, RootAccessStateReaderImpl por EXTRACAO com gate de equivalencia, texto da allowlist do G-06; a SPEC deve absorver as TRES definicoes de \"admin ativo\" (nao duas) e o blockGlobal; (2) ux-designer (Q3: o que a invariante muda no painel + os 2 novos 409 ROOT_ADMIN_CARRIER_REQUIRED); (3) developer-engineer ADR-024 (S-4 + S-2 + G-07); (4) migration de convergencia para tenants ja quebrados, batch separado por regra AGENTS.md",
-  "previous_phase": "Testing",
-  "type": "bugfix",
+  "previous_phase": "Completed",
+  "type": "refactor",
   "discovery_ecm_mvp_beta": {
     "date": "2026-09-16",
     "agents": [
@@ -3685,5 +3685,17 @@
       "acl-last-admin-removable (correcao)"
     ],
     "decisao_do_usuario": "NAO PERGUNTADA nesta sessao — o commit do item 1 da ordem original foi feito, mas a pilha nova nao foi submetida a decisao."
+  },
+  "unificar_admin_ativo": {
+    "assunto": "\"administrador ativo\" tem TRES definicoes no codigo, e a mais estrita nao e a do seeder. O code-review de 2026-10-01 elevou de DUAS para TRES e discovery que muda o tamanho da SPEC.",
+    "definicao_1_o_seeder": "RootGrantSeederImpl.countActiveAdmins:92-99 — COUNT(DISTINCT cu.id) com JOIN app_user u ON u.id=cu.user_id, JOIN company_user_role, JOIN role r, exigindo cu.company_id, cu.status=ACTIVE AND u.status=ACTIVE AND r.code=ADMIN. ESTA E A MAIS ESTRITA e a que decide se o seed estoura.",
+    "definicao_2_a_guarda_de_identidade": "requireNotLastActiveAdmin (CompanyUserServiceImpl:432-450) via isActiveMembership — olha company_user.status + role links. NAO olha app_user. Medido em PG real: guarda=1, seeder=0 quando o admin tem app_user BLOCKED_GLOBAL.",
+    "definicao_3_o_root_write_guard": "RootWriteGuard:236-244 isActiveMembership — exige cu.status=ACTIVE E u.globalStatus==ACTIVE (conjuncao). MAIS ESTRITA que a do seeder no sentido de exigir as duas, mas expressa em codigo Java, nao SQL.",
+    "copias_do_par_active": "quatro lugares repetem o par de filtro: RootAccessStateReaderImpl:52-53, AclMembershipStatusProvider:25-26, RootFolderWriter:49-50, RootWriteGuard:236-244",
+    "impacto_medido": "blockGlobal:212 grava app_user.status=BLOCKED_GLOBAL sem tocar company_user. A guarda de identity nao ve; o seeder devolve 0; todo seed futuro estoura DomainException(\"Root seed requires an active company administrator\"). O unico buraco na varredura de 9 sitios de escrita de status.",
+    "consequencia_de_produto": "a garantia do ADR-024 (I := |AdminCarrier(c)| >= 1, onde AdminCarrier exige app_user ACTIVE) adota a definicao do SEEDER. Se a de identity continuar so olhando company_user, a divergencia permanente entre os dois e exatamente a classe de bug fechada duas vezes neste projeto.",
+    "decisao_do_usuario": "2026-10-01: \"Chama o architect e o PO para discutirem sobre o assunto\" — architect desenha a unificacao e as opcoes que ela obriga; PO ratifica a semantica de produto.",
+    "ordem": "architect (desenho + opcoes) -> PO (ratifica a semantica) -> SPEC -> developer-engineer",
+    "bloqueio_para_o_ADR_024": "a SPEC do RootWriteGuard nao pode ser escrita antes de saber qual e a definicao unica. Este e o caminho critico."
   }
 }
