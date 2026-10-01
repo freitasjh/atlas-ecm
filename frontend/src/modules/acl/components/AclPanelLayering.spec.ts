@@ -331,4 +331,167 @@ describe('ACL panel layering (B7.3-UX-A · P1-09 / P1-05)', () => {
       expect(q('acl-panel')).not.toBeNull()
     })
   })
+
+  /**
+   * FE-02 (`acl-root-everyone-permissao-perdida`) — the submit gate is a THIRD overlay.
+   *
+   * `hasOpenOverlay` is the flag that keeps the panel from claiming modality while a child owns the
+   * screen. A new modal child that is not added to it is a SILENT a11y failure: two
+   * `aria-modal="true"` in the DOM, no visual symptom, no test failing. This is the test the UX
+   * parecer asked for by name, because the existing ones only covered the other two overlays.
+   */
+  describe('FE-02 — the sole-EVERYONE gate is a modal layer like the other two', () => {
+    const everyoneManagePayload = {
+      resourceType: 'FOLDER',
+      resourceId: 'f1',
+      inheritPermissions: false,
+      grants: [
+        { id: 'g1', subjectType: 'EVERYONE', subjectUserId: null, subjectGroupId: null, subjectLabel: null, level: 'MANAGE' },
+        { id: 'g2', subjectType: 'USER', subjectUserId: 'u1', subjectGroupId: null, subjectLabel: 'Ana', level: 'MANAGE' },
+      ],
+      warnings: [{ code: 'EVERYONE_PUBLIC_EXPOSURE', subjectType: 'EVERYONE' }],
+    }
+
+    /**
+     * `ConfirmDialog` is the shared component all three confirmations use, so its testids are the
+     * same for each of them — which is why the gate is identified by its CONTENT and not by a
+     * bespoke id. A wrapper-level testid would have meant editing a component three other specs
+     * assert on, for no assertion the content check does not already make.
+     */
+    function gateDialog(): HTMLElement | null {
+      const dialog = q('confirm-dialog-panel')
+      return dialog?.textContent?.includes(ptBR.acl.guard.everyoneSoleManage.title) ? dialog : null
+    }
+
+    /** The fixture has to be in place BEFORE the mount: the panel reads once, on open. */
+    function mountWithEveryoneManage(): VueWrapper {
+      vi.mocked(http.get).mockResolvedValue({ data: everyoneManagePayload } as never)
+      return mountPanel()
+    }
+
+    async function openGate(wrapper: VueWrapper): Promise<void> {
+      await tick(wrapper)
+      // Lower Ana from MANAGE to DELETE: EVERYONE becomes the only MANAGE, which is the payload the
+      // gate is for. The case the modal cannot see on its own — it only knows the row being edited.
+      q('acl-edit-g2')?.click()
+      await tick(wrapper)
+      await q('grant-level-MANAGE')?.click()
+      await tick(wrapper)
+      q('grant-save')?.click()
+      await tick(wrapper)
+      await tick(wrapper)
+    }
+
+    it('keeps the PANEL out of the modal layer while the gate is open, and exactly the two expected modals', async () => {
+      const wrapper = mountWithEveryoneManage()
+      await tick(wrapper)
+      await openGate(wrapper)
+
+      expect(gateDialog()).not.toBeNull()
+      expect(gateDialog()?.textContent).toContain(ptBR.acl.guard.everyoneSoleManage.title)
+
+      // What `hasOpenOverlay` actually protects: the PANEL must not be a modal layer while a child
+      // owns the screen. Two `aria-modal="true"` elements here are the gate and the grant form
+      // underneath it, which stays open on purpose (the draft is the user's) — a documented stack,
+      // not a second claim by the panel. A regression that dropped the flag's new term would put
+      // `acl-panel` in this list and fail the assertion right below.
+      const modals = Array.from(document.body.querySelectorAll('[aria-modal="true"]'))
+      expect(modals.map((el) => el.getAttribute('data-testid')).sort())
+        .toEqual(['confirm-dialog-panel', 'modal-panel'])
+      // The panel's own dialog element is the one `hasOpenOverlay` drives.
+      expect(q('acl-body')?.getAttribute('aria-modal')).toBe('false')
+      expect(modals.some((el) => el.getAttribute('data-testid') === 'acl-body')).toBe(false)
+      await tick(wrapper)
+      expect(q('acl-panel')).not.toBeNull()
+    })
+
+    it('describes the dialog and never announces through a second sink', async () => {
+      const wrapper = mountWithEveryoneManage()
+      await tick(wrapper)
+      await openGate(wrapper)
+
+      const dialog = gateDialog()
+      expect(dialog?.getAttribute('role')).toBe('dialog')
+      expect(dialog?.getAttribute('aria-modal')).toBe('true')
+      expect(dialog?.getAttribute('aria-labelledby')).toBeTruthy()
+      expect(dialog?.getAttribute('aria-describedby')).toBeTruthy()
+      // DEC-A11Y-05: the dialog IS a destination, so it must not ADD one. The single sink on screen
+      // is the grant form's, which the panel steps aside for — the same handover the form's own
+      // layering test asserts, now with a second dialog on top of it.
+      const sinks = Array.from(document.body.querySelectorAll('[aria-live]:not([aria-live="off"]), [role="alert"]'))
+      expect(sinks).toHaveLength(1)
+      expect(sinks[0]?.getAttribute('data-testid')).toBe('grant-modal-live')
+      await tick(wrapper)
+    })
+
+    it('closes the gate on Escape without closing the panel and without sending the write', async () => {
+      const wrapper = mountWithEveryoneManage()
+      await tick(wrapper)
+      await openGate(wrapper)
+      expect(gateDialog()).not.toBeNull()
+
+      pressEscapeFromInside('confirm-dialog-panel')
+      await tick(wrapper)
+
+      expect(gateDialog()).toBeNull()
+      expect(q('acl-panel')).not.toBeNull()
+      expect(wrapper.emitted('close')).toBeUndefined()
+      expect(vi.mocked(http.put)).not.toHaveBeenCalled()
+    })
+
+    /**
+     * The a11y tree is not the paint order. `GrantFormModal`'s `Modal` teleports to `body` and
+     * `ConfirmDialog` renders inline inside the panel, so with the same `z-50` the still-open form
+     * paints OVER the gate: the dialog is announced, its checkbox toggles, and its confirm button is
+     * covered by the form's own "Salvar" — a gate the user cannot use, discovered only by hitting
+     * the button and getting someone else's. H3 found this in a real browser at 375x800.
+     */
+    it('paints the gate ABOVE the still-open grant form, so its confirm is really clickable', async () => {
+      const wrapper = mountWithEveryoneManage()
+      await tick(wrapper)
+      await openGate(wrapper)
+
+      // The a11y tree is not the paint order, and `happy-dom` has no layout engine, so this asserts
+      // the two things that actually decide it. `div.acl-panel` is a fixed `z-50` element and so owns
+      // a stacking context: a z-index on any child of it is resolved INSIDE that context and can
+      // never lift the child above a sibling of the panel. The grant form is such a sibling
+      // (`Modal.vue` teleports to `body`), so the gate has to be in the same context as the form.
+      // Raising the layer alone was tried first and did not work — measured in a browser at 375x800.
+      const layerOf = (el: Element | null | undefined): number => {
+        const cls = el?.getAttribute('class') ?? ''
+        const match = cls.match(/z-\[(\d+)\]|z-(\d+)/)
+        return match ? Number(match[1] ?? match[2]) : 0
+      }
+      const gate = gateDialog()
+      const gateOverlay = gate?.closest('div.fixed')
+      const formOverlay = q('modal-backdrop')
+
+      expect(gate).not.toBeNull()
+      expect(formOverlay).not.toBeNull()
+      expect(gateOverlay?.parentElement, 'o portão precisa ser teleportado para body, como o formulário')
+        .toBe(document.body)
+      expect(formOverlay?.parentElement).toBe(document.body)
+      expect(layerOf(gateOverlay), 'e precisa de uma camada acima da do formulário')
+        .toBeGreaterThan(layerOf(formOverlay))
+    })
+
+    it('sends the write exactly once after an explicit confirmation', async () => {
+      const wrapper = mountWithEveryoneManage()
+      await tick(wrapper)
+      await openGate(wrapper)
+
+      const acknowledge = gateDialog()?.querySelector('input[name="acknowledge"]') as HTMLInputElement | null
+      expect(acknowledge).not.toBeNull()
+      // The checkbox is not a stamp: the confirm button stays disabled until it is ticked.
+      expect((q('confirm-dialog-button') as HTMLButtonElement | null)?.disabled).toBe(true)
+      acknowledge!.click()
+      await tick(wrapper)
+      q('confirm-dialog-button')?.click()
+      await tick(wrapper)
+      await tick(wrapper)
+
+      expect(vi.mocked(http.put)).toHaveBeenCalledTimes(1)
+      expect(gateDialog()).toBeNull()
+    })
+  })
 })

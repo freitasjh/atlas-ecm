@@ -15,24 +15,28 @@ import {
 export class DocumentApiError extends Error {
   readonly status: number
   readonly code?: string
+  /** FE-01: the machine cause, kept so `driveFailure` can name the root cause. See FolderApiError. */
+  readonly reason?: string
 
-  constructor(status: number, message: string, code?: string) {
+  constructor(status: number, message: string, code?: string, reason?: string) {
     super(message)
     this.name = 'DocumentApiError'
     this.status = status
     this.code = code
+    this.reason = reason
   }
 }
 
 interface ErrorResponse {
   status?: number
   headers?: Record<string, unknown>
-  data?: { message?: string; code?: string } | null
+  data?: { message?: string; code?: string; reason?: string } | null
 }
 
 function toError(error: unknown): DocumentApiError {
   const response = (error as { response?: ErrorResponse }).response
-  return new DocumentApiError(response?.status ?? 0, (response?.data?.message ?? 'request-failed') as string, response?.data?.code)
+  return new DocumentApiError(response?.status ?? 0, (response?.data?.message ?? 'request-failed') as string,
+    response?.data?.code, response?.data?.reason)
 }
 
 function cleanParams<T extends object>(params: T): Record<string, string | number> {

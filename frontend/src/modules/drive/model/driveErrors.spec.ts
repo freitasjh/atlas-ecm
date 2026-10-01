@@ -1,21 +1,109 @@
 import { describe, expect, it } from 'vitest'
 import ptBR from '@/i18n/messages/pt-BR'
 import enUS from '@/i18n/messages/en-US'
-import { driveFailure, isRootRepairRequired } from '@/modules/drive/model/driveErrors'
+import { driveFailure, isRootRepairRequired, rootRepairReason } from '@/modules/drive/model/driveErrors'
 import { RECOVERY_BY_ERROR_KEY, isEscalationErrorKey, isRetryableErrorKey, recoveryForErrorKey } from '@/lib/errorRecovery'
 
-function httpFailure(status: number, message: string, code?: string) {
-  return { response: { status, data: { message, code } } }
+/**
+ * FE-01 — the stable error contract of the root family
+ * (`acl-root-everyone-permissao-perdida`).
+ *
+ * The backend now publishes `code` + `reason` beside an **unchanged** `message`. That is what
+ * closes the real fragility of this file: before, the only way to tell the five causes apart was a
+ * substring of an English sentence written for logs, and a unit test asserting the substring would
+ * keep passing after the sentence changed — which is a test that cannot fail.
+ */
+
+/** The wire shape: `code` and `reason` are siblings of `message`, never nested inside it. */
+function httpFailure(status: number, message: string, code?: string, reason?: string) {
+  return { response: { status, data: { message, status, code, reason } } }
 }
 
+const ROOT_REPAIR_KEYS = [
+  'browse.errors.rootMissing',
+  'browse.errors.rootInheritanceOpen',
+  'browse.errors.rootManageMissing',
+  'browse.errors.rootStateUnavailable',
+  'browse.errors.rootSeedFailed',
+  'browse.errors.rootRepairUnknown',
+]
+
 describe('driveFailure', () => {
-  it('names the provisioning failure instead of the HTTP symptom', () => {
-    const failure = driveFailure(httpFailure(503, 'ROOT_REPAIR_REQUIRED: root is missing; authorized human repair and audit are required'))
-    expect(failure.key).toBe('browse.errors.rootRepair')
+  /**
+   * The five declared pairs, written as PAIRS. Asserting the reason alone would not prove the
+   * family was detected, and asserting the code alone would not prove the cause was picked; the
+   * contract is the two together, so the test is the two together.
+   */
+  it.each([
+    ['ROOT_MISSING', 'root is missing', 'browse.errors.rootMissing'],
+    ['ROOT_INHERITANCE_OPEN', 'root inheritance must be closed', 'browse.errors.rootInheritanceOpen'],
+    ['ROOT_MANAGE_MISSING', 'root has no valid MANAGE grant', 'browse.errors.rootManageMissing'],
+    ['ROOT_STATE_UNAVAILABLE', 'root access state is unavailable', 'browse.errors.rootStateUnavailable'],
+    ['ROOT_SEED_FAILED', 'root seeder did not create a root', 'browse.errors.rootSeedFailed'],
+  ])('maps the %s pair to its own key', (reason, phrase, key) => {
+    const error = httpFailure(503, `ROOT_REPAIR_REQUIRED: ${phrase}; authorized human repair and audit are required`, 'ROOT_REPAIR_REQUIRED', reason)
+    expect(rootRepairReason(error)).toBe(reason)
+    expect(driveFailure(error).key).toBe(key)
   })
 
-  it('reads the provisioning token from a code field too', () => {
-    expect(driveFailure(httpFailure(503, 'anything', 'ROOT_REPAIR_REQUIRED')).key).toBe('browse.errors.rootRepair')
+  it('reads the family from code by equality, not from a phrase in the message', () => {
+    expect(driveFailure(httpFailure(503, 'a sentence with no token at all', 'ROOT_REPAIR_REQUIRED', 'ROOT_MISSING')).key)
+      .toBe('browse.errors.rootMissing')
+  })
+
+  it('falls back to rootRepairUnknown when the reason is absent', () => {
+    expect(rootRepairReason(httpFailure(503, 'ROOT_REPAIR_REQUIRED: root is missing', 'ROOT_REPAIR_REQUIRED'))).toBeNull()
+    expect(driveFailure(httpFailure(503, 'ROOT_REPAIR_REQUIRED: root is missing', 'ROOT_REPAIR_REQUIRED')).key)
+      .toBe('browse.errors.rootRepairUnknown')
+  })
+
+  it('falls back to rootRepairUnknown when the reason is outside the enum', () => {
+    const error = httpFailure(503, 'ROOT_REPAIR_REQUIRED: something new', 'ROOT_REPAIR_REQUIRED', 'ROOT_SOMETHING_ELSE')
+    expect(rootRepairReason(error)).toBeNull()
+    expect(driveFailure(error).key).toBe('browse.errors.rootRepairUnknown')
+  })
+
+  /**
+   * (c) A rewritten message must not move the key. The backend is free to reword the sentence for
+   * humans; the machine contract is the `reason`.
+   */
+  it('keeps the key when the reason is present and the message was rewritten', () => {
+    const error = httpFailure(503, 'algo完全不同 happened', 'ROOT_REPAIR_REQUIRED', 'ROOT_MANAGE_MISSING')
+    expect(driveFailure(error).key).toBe('browse.errors.rootManageMissing')
+  })
+
+  /**
+   * (d) The independence proof, and the one that kills a hybrid implementation that still reads the
+   * phrase: a `reason` of one cause sitting beside the SENTENCE of another must answer the reason.
+   */
+  it('never picks the cause from the sentence when the reason says otherwise', () => {
+    const error = httpFailure(503, 'ROOT_REPAIR_REQUIRED: root is missing', 'ROOT_REPAIR_REQUIRED', 'ROOT_MANAGE_MISSING')
+    expect(rootRepairReason(error)).toBe('ROOT_MANAGE_MISSING')
+    expect(driveFailure(error).key).toBe('browse.errors.rootManageMissing')
+    expect(driveFailure(error).key).not.toBe('browse.errors.rootMissing')
+  })
+
+  /**
+   * (e) The legacy branch: no `code` at all, only the token inside the message. The substring still
+   * detects the FAMILY (a pre-contract payload, a pod behind the load balancer still on the old
+   * build) and can never detect the cause, so the answer is the honest unknown.
+   */
+  it('detects the family from the message alone and answers the unknown cause', () => {
+    const error = { response: { status: 503, data: { message: 'ROOT_REPAIR_REQUIRED: root is missing; x' } } }
+    expect(isRootRepairRequired(error)).toBe(true)
+    expect(rootRepairReason(error)).toBeNull()
+    expect(driveFailure(error).key).toBe('browse.errors.rootRepairUnknown')
+  })
+
+  /**
+   * (f) A `reason` from another family must not be borrowed. `code` is read first and it decides:
+   * a `ROOT_REPAIR_REQUIRED` reason on a foreign code is not a root failure at all.
+   */
+  it('does not enter the root family on another family code', () => {
+    const error = httpFailure(409, 'Idempotency conflict', 'IDEMPOTENCY_CONFLICT', 'ROOT_MANAGE_MISSING')
+    expect(isRootRepairRequired(error)).toBe(false)
+    expect(rootRepairReason(error)).toBeNull()
+    expect(driveFailure(error).key).not.toBe('browse.errors.rootManageMissing')
   })
 
   it('treats a bare 503 as transient', () => {
@@ -49,8 +137,11 @@ describe('recovery table', () => {
     expect(isRetryableErrorKey('acl.errors.stateNotLoaded')).toBe(false)
   })
 
-  it('escalates a provisioning failure and nothing else', () => {
-    expect(isEscalationErrorKey('browse.errors.rootRepair')).toBe(true)
+  it('escalates every root-repair cause and nothing else', () => {
+    for (const key of ROOT_REPAIR_KEYS) {
+      expect(isEscalationErrorKey(key), key).toBe(true)
+      expect(isRetryableErrorKey(key), `${key} must not be retryable`).toBe(false)
+    }
     expect(isEscalationErrorKey('drive.loadError')).toBe(false)
     expect(recoveryForErrorKey('acl.errors.forbidden')).toBe('orient')
   })
@@ -75,22 +166,6 @@ describe('recovery table', () => {
     }
   })
 
-  /**
-   * Derived, not enumerated (UX-B83-🟡-4).
-   *
-   * This list used to be written out by hand, five keys long, while the ACL side above reads
-   * `ptBR.acl.errors` and therefore notices a new message the moment it is added. A new
-   * `browse.errors.*` — or a new `drive.*` the listing can render — passed silently, and a key the
-   * table does not know is exactly what `recoveryForErrorKey` returns `null` for: a listing that
-   * guesses. Reading the messages the Drive can actually show closes that gap for good, at the cost of
-   * a test that fails when a message is added without a decision — which is the point.
-   *
-   * `ptBR.drive` and `ptBR.browse` also hold ordinary labels (`title`, `columns.*`, `kinds.*`) and
-   * recovery button labels (`browse.recovery.*`), which are not failure messages and must not demand a
-   * recovery of their own. The rule is the one the Drive already follows by convention — a failure
-   * message under `drive` ends in `Error`, and the ones under `browse` live in `browse.errors` — so a
-   * new message added in the right place is picked up without this list being touched.
-   */
   it('covers every Drive listing message it can produce', () => {
     const driveErrorKeys = Object.keys(ptBR.drive as Record<string, unknown>)
       .filter((key) => key.endsWith('Error'))
@@ -98,7 +173,7 @@ describe('recovery table', () => {
     const browseErrorKeys = Object.keys(ptBR.browse.errors as Record<string, string>).map((key) => `browse.errors.${key}`)
     const keys = [...driveErrorKeys, ...browseErrorKeys]
     expect(keys).toContain('drive.loadError')
-    expect(keys).toContain('browse.errors.rootRepair')
+    for (const key of ROOT_REPAIR_KEYS) expect(keys).toContain(key)
     for (const key of keys) expect(RECOVERY_BY_ERROR_KEY[key], key).toBeDefined()
   })
 
@@ -112,14 +187,8 @@ describe('recovery table', () => {
     }
   })
 
-  /**
-   * `en-US` is unreachable in the running app (UX-B83-P2-11: there is no locale switcher), so the
-   * narrow layout has never been rendered in English. What can be checked without one is the part
-   * that decides whether a longer string breaks a card: no fixed width, no truncation. Both are
-   * asserted in `BaseDataTableCompact.spec.ts`; here the copy itself is paired.
-   */
-  it('pairs every new listing message in both locales, with no empty string', () => {
-    const keys = ['rootRepair', 'noAccess', 'createBlocked']
+  it('pairs every listing message in both locales, with no empty string', () => {
+    const keys = ['rootMissing', 'rootInheritanceOpen', 'rootManageMissing', 'rootStateUnavailable', 'rootSeedFailed', 'rootRepairUnknown', 'noAccess', 'createBlocked']
     for (const key of keys) {
       const pt = (ptBR.browse.errors as Record<string, string>)[key]
       const en = (enUS.browse.errors as Record<string, string>)[key]
@@ -127,15 +196,36 @@ describe('recovery table', () => {
       expect(en, `browse.errors.${key} en-US`).toBeTruthy()
       expect(en, `browse.errors.${key} en-US não pode ser a chave`).not.toBe(`browse.errors.${key}`)
     }
-    for (const key of ['escalate', 'escalateHint']) {
-      expect((ptBR.browse.recovery as Record<string, string>)[key], key).toBeTruthy()
-      expect((enUS.browse.recovery as Record<string, string>)[key], key).toBeTruthy()
+    for (const key of ['escalate', 'escalateHint', 'howToFix', 'rootRecheck', 'rootMissingHint', 'rootInheritanceOpenHint', 'rootManageMissingHint', 'rootStateUnavailableHint', 'rootSeedFailedHint', 'rootUnknownHint']) {
+      expect((ptBR.browse.recovery as Record<string, string>)[key], `pt-BR ${key}`).toBeTruthy()
+      expect((enUS.browse.recovery as Record<string, string>)[key], `en-US ${key}`).toBeTruthy()
     }
     expect(Object.keys(ptBR.browse.errors as object).sort()).toEqual(Object.keys(enUS.browse.errors as object).sort())
     expect(Object.keys(ptBR.browse.recovery as object).sort()).toEqual(Object.keys(enUS.browse.recovery as object).sort())
-    // The anti-oracle copy has to exist in both, and it has to be one sentence covering both statuses.
+    // The retired key must be gone: two keys for one family, with different truths, is the same
+    // trap one level down.
+    expect(Object.keys(ptBR.browse.errors as object)).not.toContain('rootRepair')
+    expect(Object.keys(enUS.browse.errors as object)).not.toContain('rootRepair')
     expect(ptBR.acl.errors.noAccess).toBeTruthy()
     expect(enUS.acl.errors.noAccess).toBeTruthy()
     expect(ptBR.acl.errors.noAccess).not.toBe(enUS.acl.errors.noAccess)
+  })
+
+  it('states the four root-repair hints as steps, and never as "check with the administrator"', () => {
+    // `browse.recovery.escalate` is still used by the ACL panel, where it is true. For the five root
+    // causes it was wrong, which is why each cause has its own hint.
+    expect((ptBR.browse.recovery as Record<string, string>).rootManageMissingHint).not.toBe(
+      (ptBR.browse.recovery as Record<string, string>).escalate,
+    )
+    expect((ptBR.browse.recovery as Record<string, string>).rootMissingHint).toBeTruthy()
+  })
+
+  it('pairs the FE-02 gate copy in both locales', () => {
+    for (const key of ['title', 'message', 'acknowledge', 'confirm']) {
+      const pt = (ptBR.acl.guard.everyoneSoleManage as Record<string, string>)[key]
+      const en = (enUS.acl.guard.everyoneSoleManage as Record<string, string>)[key]
+      expect(pt, `acl.guard.everyoneSoleManage.${key} pt-BR`).toBeTruthy()
+      expect(en, `acl.guard.everyoneSoleManage.${key} en-US`).toBeTruthy()
+    }
   })
 })

@@ -752,9 +752,23 @@ export default {
     resultsLabel: '{count} item(s)',
     // UX-B83-P1-02/P1-03/P1-04. The states are exclusive: a failed load never also shows the empty
     // state, never leaves "New folder" enabled, and never offers a retry that cannot resolve.
+    // FE-01 (acl-root-everyone-permissao-perdida): one key per CAUSE. The single key it replaces
+    // claimed the root "was never created", which was false for four of the five - and for the
+    // fifth it pointed the user at an administrator when the user was the one who had just changed
+    // the permission. `rootRepairUnknown` is the UNKNOWN cause, not a sixth declared cause.
     errors: {
-      rootRepair:
-        'The root folder of this company was never created, so the Drive cannot open. This does not depend on you and repeating the request will not fix it.',
+      rootMissing:
+        "This company's root folder does not exist, so the Drive cannot open. Your files are still stored, and this failure does not depend on you.",
+      rootInheritanceOpen:
+        "This company's root folder went back to inheriting permissions from an item above it. If the last permission change was yours, it is the cause. Your files are still stored.",
+      rootManageMissing:
+        "The only Management permission on this company's root folder now belongs to the whole company, and the root needs a person or a group with Management. If the last permission change was yours, it is the cause. Your files are still stored.",
+      rootStateUnavailable:
+        "The company's permission service is not returning the root's state, so the Drive cannot open. Your files are still stored.",
+      rootSeedFailed:
+        "Provisioning this company tried to create the root folder and could not, so the Drive cannot open. Your files are still stored.",
+      rootRepairUnknown:
+        "The permission state of this company's root folder is not valid and the Drive cannot open. Your files are still stored.",
       noAccess: 'Item unavailable. It may not exist or you may not have access to it. Go back to the Drive or ask an administrator for access.',
       createBlocked: 'Creating becomes available once the Drive loads. Resolve the error above to continue.',
     },
@@ -762,6 +776,24 @@ export default {
       escalate: 'Check with the company administrator',
       escalateHint:
         'Tell the company administrator that the root folder is missing. They have to create it; until then the Drive stays unavailable.',
+      // Neutral label, used ONLY by the root keys: "check with the administrator" is true in the ACL
+      // panel and false here.
+      howToFix: 'How to fix it',
+      rootMissingHint:
+        "This company's provisioning has to be redone by the platform team. Nothing you do resolves it, and reloading only repeats the failure.",
+      rootSeedFailedHint:
+        'The same platform engineer has to run provisioning again. Reloading the screen changes nothing.',
+      rootStateUnavailableHint:
+        'The platform team has to find out why the permission service is not answering for this company. Nothing you do resolves it.',
+      rootInheritanceOpenHint:
+        "Someone has to close permission inheritance on this company's root folder. If the last change was yours, it is the cause. The screen still does not show the root folder's permissions, so this is done through the integration.",
+      rootManageMissingHint:
+        "Someone has to grant Management of this company's root folder to a person or a group, replacing the whole-company permission. If the last change was yours, it is the cause. The screen still does not show the root folder's permissions, so this is done through the integration.",
+      rootUnknownHint:
+        'The platform team has to check the permission state of this company. Quote the code ROOT_REPAIR_REQUIRED when you open the ticket.',
+      // A re-read after an event outside the app, NOT a "try again": the GET is deterministic until
+      // the repair happens, and retry stays forbidden on these six keys.
+      rootRecheck: 'Refresh the Drive',
     },
   },
   acl: {
@@ -775,6 +807,18 @@ export default {
       readOnlyHint: 'You can see the permissions, but you cannot change, remove or break inheritance.',
       backToDrive: 'Back to the Drive',
       backToDriveHint: 'Closes the panel and returns you to where you were. The item may not exist or may not be yours.',
+    },
+    // FE-02 (acl-root-everyone-permissao-perdida): the submit gate. The copy is CONDITIONAL about the
+    // root on purpose - the panel does not know whether the resource is the root, and asserting the
+    // lockout without that would be a lie for every resource reachable today.
+    guard: {
+      everyoneSoleManage: {
+        title: "The only Management permission on this item will belong to the whole company",
+        message:
+          'Nobody keeps Management in their own name: anyone in the company will be able to manage this item, and nobody will be able to correct that setting afterwards. If this item is the company\'s root folder, the whole Drive will stop opening until someone with Management for a person or a group restores it.',
+        acknowledge: 'I understand the whole company will be the only manager of this item',
+        confirm: 'Save anyway',
+      },
     },
     inheritance: {
       title: 'Permission inheritance',

@@ -869,6 +869,206 @@ interface FakeGrant {
  * is re-derived from whatever EVERYONE grants are left, exactly as the real endpoint does. The
  * panel must not be able to satisfy a warning without the server.
  */
+/**
+ * FE-02 (`acl-root-everyone-permissao-perdida`) — the panel's submit gate.
+ *
+ * The dangerous payload is the RESULT of the merge, not the row being edited: a root that already
+ * carries `EVERYONE MANAGE` plus an admin `MANAGE`, where the user lowers the admin to READ, leaves
+ * `EVERYONE` as the only carrier and the whole tenant stops reading. `GrantFormModal` cannot see
+ * that, so `saveGrants` — the single path to the machine — is where the gate lives.
+ */
+describe('useAclPanel - FE-02 gate on EVERYONE as the sole MANAGE', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.restoreAllMocks()
+    localStorage.clear()
+    useToast().clear()
+  })
+
+  const everyoneManage: AclGrantInput = { subjectType: 'EVERYONE', subjectUserId: null, subjectGroupId: null, permissions: ['READ', 'WRITE', 'DELETE', 'MANAGE'] }
+  const adminManage: AclGrantInput = { subjectType: 'USER', subjectUserId: 'u1', subjectGroupId: null, permissions: ['READ', 'WRITE', 'DELETE', 'MANAGE'] }
+
+  function loadedWith(grants: AclGrantInput[]) {
+    const get = vi.spyOn(http, 'get').mockResolvedValue({
+      data: {
+        resourceType: 'FOLDER',
+        resourceId: 'f1',
+        inheritPermissions: false,
+        grants: grants.map((input, index) => ({
+          id: `g${index}`,
+          subjectType: input.subjectType,
+          subjectUserId: input.subjectUserId ?? null,
+          subjectGroupId: input.subjectGroupId ?? null,
+          subjectLabel: null,
+          level: input.permissions[input.permissions.length - 1],
+        })),
+        warnings: grants.some((input) => input.subjectType === 'EVERYONE')
+          ? [{ code: 'EVERYONE_PUBLIC_EXPOSURE', subjectType: 'EVERYONE' }]
+          : [],
+      },
+    } as never)
+    const put = vi.spyOn(http, 'put').mockResolvedValue({
+      data: { resourceType: 'FOLDER', resourceId: 'f1', inheritPermissions: false, grants: [], warnings: [] },
+    } as never)
+    return { get, put }
+  }
+
+  it('does not call service.replace when EVERYONE would be the only MANAGE', async () => {
+    const { put } = loadedWith([everyoneManage])
+    const { panel } = mountPanel()
+    await panel.load()
+
+    const ok = await panel.saveGrants([everyoneManage])
+
+    expect(ok).toBe(false)
+    expect(put).not.toHaveBeenCalled()
+    expect(panel.pendingSoleEveryone.value).not.toBeNull()
+  })
+
+  it('confirms once, sends, and clears the pending gate', async () => {
+    const { put } = loadedWith([everyoneManage])
+    const { panel } = mountPanel()
+    await panel.load()
+
+    expect(await panel.saveGrants([everyoneManage])).toBe(false)
+    const confirmed = await panel.confirmSoleEveryoneManage()
+
+    expect(confirmed).toBe(true)
+    expect(put).toHaveBeenCalledTimes(1)
+    expect(panel.pendingSoleEveryone.value).toBeNull()
+  })
+
+  it('cancelling keeps the write from happening', async () => {
+    const { put } = loadedWith([everyoneManage])
+    const { panel } = mountPanel()
+    await panel.load()
+
+    expect(await panel.saveGrants([everyoneManage])).toBe(false)
+    panel.cancelSoleEveryoneManage()
+
+    expect(panel.pendingSoleEveryone.value).toBeNull()
+    expect(put).not.toHaveBeenCalled()
+  })
+
+  /**
+   * The security-relevant one. A confirmation that survived a change of payload would let a
+   * DIFFERENT, more dangerous payload through on the strength of an answer about another one - a
+   * silent security failure, and one `clearWriteRefusal` already exists to prevent.
+   */
+  it('changing the payload after confirming reopens the gate', async () => {
+    const { put } = loadedWith([everyoneManage, adminManage])
+    const { panel } = mountPanel()
+    await panel.load()
+
+    // Lower the admin to READ: EVERYONE becomes the only MANAGE.
+    const adminRead: AclGrantInput = { subjectType: 'USER', subjectUserId: 'u1', subjectGroupId: null, permissions: ['READ'] }
+    const dangerous = [everyoneManage, adminRead]
+
+    expect(await panel.saveGrants(dangerous)).toBe(false)
+    expect(panel.pendingSoleEveryone.value).not.toBeNull()
+    expect(put).not.toHaveBeenCalled()
+
+    // Asking a second time without answering does not send it either: the gate stays armed.
+    expect(await panel.saveGrants(dangerous)).toBe(false)
+    expect(panel.pendingSoleEveryone.value).not.toBeNull()
+    expect(put).not.toHaveBeenCalled()
+
+    // Answer once, and only that exact payload goes out.
+    expect(await panel.confirmSoleEveryoneManage()).toBe(true)
+    expect(put).toHaveBeenCalledTimes(1)
+    expect(panel.pendingSoleEveryone.value).toBeNull()
+
+    // A dangerous payload AFTER the confirmation reopens the gate. A confirmation that survived the
+    // payload would let a worse one through on the strength of an answer about an earlier one - a
+    // silent security failure, and exactly what `clearWriteRefusal` exists to prevent.
+    expect(await panel.saveGrants(dangerous)).toBe(false)
+    expect(panel.pendingSoleEveryone.value).not.toBeNull()
+    expect(put).toHaveBeenCalledTimes(1)
+  })
+
+  /**
+   * The other half of the security property, and the half nothing exercised.
+   *
+   * The test above re-opens the gate by asking for a dangerous payload AGAIN, which re-arms it as a
+   * side effect of `saveGrants` — it passes even if `clearWriteRefusal` stopped withdrawing the
+   * pending entirely. That is the direction that matters in production: `GrantFormModal` calls
+   * `clearWriteRefusal` on every change of subject or level, so a confirmation that outlived a change
+   * of the payload would authorise a DIFFERENT write than the one the user answered — silently, with
+   * no refusal left on screen to notice.
+   *
+   * So this calls the method itself and asserts the withdrawal, and then asserts the gate is armed
+   * again for a payload that is dangerous AFTER the change. Nothing here passes if the method stops
+   * zeroing `pendingSoleEveryone`.
+   */
+  it('clearWriteRefusal really withdraws the pending, and the next dangerous payload is gated again', async () => {
+    const { put } = loadedWith([everyoneManage, adminManage])
+    const { panel } = mountPanel()
+    await panel.load()
+
+    const dangerous: AclGrantInput[] = [
+      everyoneManage,
+      { subjectType: 'USER', subjectUserId: 'u1', subjectGroupId: null, permissions: ['READ'] },
+    ]
+    expect(await panel.saveGrants(dangerous)).toBe(false)
+    expect(panel.pendingSoleEveryone.value).not.toBeNull()
+
+    // What the form does the moment the user changes the subject or the level.
+    panel.clearWriteRefusal()
+
+    expect(panel.pendingSoleEveryone.value)
+      .toBeNull() // the confirmation belonged to the payload the user just corrected
+    expect(panel.error.value).toBeNull()
+    expect(panel.formError.value).toBeNull()
+    expect(put).not.toHaveBeenCalled()
+
+    // And the gate is not disarmed: whatever the user does next, a dangerous payload is asked about
+    // again instead of riding on the answer that was just withdrawn.
+    expect(await panel.saveGrants(dangerous)).toBe(false)
+    expect(panel.pendingSoleEveryone.value).not.toBeNull()
+    expect(put).not.toHaveBeenCalled()
+  })
+
+  it('a dangerous payload replaces the pending one, so the answer always matches what is sent', async () => {
+    const { put } = loadedWith([everyoneManage])
+    const { panel } = mountPanel()
+    await panel.load()
+
+    const sole: AclGrantInput[] = [everyoneManage]
+    const withReader: AclGrantInput[] = [
+      everyoneManage,
+      { subjectType: 'USER', subjectUserId: 'u2', subjectGroupId: null, permissions: ['READ'] },
+    ]
+    expect(await panel.saveGrants(sole)).toBe(false)
+    expect(panel.pendingSoleEveryone.value).toEqual(sole)
+
+    expect(await panel.saveGrants(withReader)).toBe(false)
+    expect(panel.pendingSoleEveryone.value).toEqual(withReader)
+    expect(put).not.toHaveBeenCalled()
+  })
+
+  it('a payload with an identifiable MANAGE is never gated', async () => {
+    const { put } = loadedWith([everyoneManage, adminManage])
+    const { panel } = mountPanel()
+    await panel.load()
+
+    const ok = await panel.saveGrants([everyoneManage, adminManage])
+
+    expect(ok).toBe(true)
+    expect(put).toHaveBeenCalledTimes(1)
+    expect(panel.pendingSoleEveryone.value).toBeNull()
+  })
+
+  it('an EVERYONE grant without MANAGE is never gated', async () => {
+    const everyoneRead: AclGrantInput = { subjectType: 'EVERYONE', subjectUserId: null, subjectGroupId: null, permissions: ['READ'] }
+    const { put } = loadedWith([everyoneRead])
+    const { panel } = mountPanel()
+    await panel.load()
+
+    expect(await panel.saveGrants([everyoneRead])).toBe(true)
+    expect(put).toHaveBeenCalledTimes(1)
+  })
+})
+
 function fakeAclBackend(initialGrants: FakeGrant[]) {
   const state = { grants: [...initialGrants] }
   const payload = () => ({

@@ -209,6 +209,39 @@ export function hasEveryonePublicExposure(warnings: readonly AclWarning[]): bool
   return warnings.some((warning) => warning.code === EVERYONE_PUBLIC_EXPOSURE)
 }
 
+/**
+ * FE-02 (`acl-root-everyone-permissao-perdida`) — `true` when EVERYONE would be the ONLY holder of
+ * MANAGE in the payload the panel is about to send.
+ *
+ * <p>Why the result and not the row: the dangerous case is the MERGE. A root can already carry
+ * `EVERYONE MANAGE` beside an admin's `MANAGE`; the user opens the admin's row, lowers it to Read,
+ * and the aggregate leaves EVERYONE as the only carrier — which locks every content endpoint of the
+ * tenant, for everybody, including whoever pressed save. `GrantFormModal` only ever sees the one row
+ * being edited, so it cannot see this. That is why the predicate takes the whole payload.</p>
+ *
+ * <p>Pure, and in the model rather than in a component: `saveGrants` is the single path to the
+ * machine, and an invariant that lived in a component would be bypassed by the first new caller.</p>
+ *
+ * <p>`GROUP` counts as identifiable, exactly as the backend's readiness query counts an active
+ * `subject_group_id`. An empty payload is `false` — it carries no EVERYONE at all, and refusing it
+ * here would duplicate (and pre-empt) the closed-node guard that already owns that case.</p>
+ */
+export function soleManagerIsEveryone(inputs: readonly AclGrantInput[]): boolean {
+  let everyoneManages = false
+  for (const input of inputs) {
+    if (!toCumulativePermissions(input.permissions ?? []).includes('MANAGE')) continue
+    if (input.subjectType === 'EVERYONE') {
+      everyoneManages = true
+      continue
+    }
+    // A USER or a GROUP carrying MANAGE: the payload keeps an identifiable carrier, so the
+    // EVERYONE exposure is severe but not a lockout. The panel still warns, via the server-side
+    // EVERYONE_PUBLIC_EXPOSURE banner.
+    return false
+  }
+  return everyoneManages
+}
+
 /** Identity of a subject in a replace payload: type plus the id that type is addressed by. */
 export function subjectKey(input: Pick<AclGrantInput, 'subjectType' | 'subjectUserId' | 'subjectGroupId'>): string {
   if (input.subjectType === 'USER') return `USER:${input.subjectUserId ?? ''}`

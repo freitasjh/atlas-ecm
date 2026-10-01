@@ -9,6 +9,7 @@ import Badge from '@/components/ui/Badge.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import { ROW_ACTION_TARGET_SIZE, useRowActionRevealClass } from '@/components/ui/dataTableCompact'
 import { recoveryForErrorKey } from '@/lib/errorRecovery'
+import { rootRepairHintKey } from '@/modules/drive/model/driveErrors'
 import FolderBreadcrumb from '@/modules/folders/components/FolderBreadcrumb.vue'
 import FolderFormModal from '@/modules/folders/components/FolderFormModal.vue'
 import FolderDeleteModal from '@/modules/folders/components/FolderDeleteModal.vue'
@@ -76,6 +77,14 @@ const reasonId = 'drive-new-folder-reason'
 const uploadReasonId = 'drive-upload-reason'
 const escalateId = 'drive-escalate-hint'
 const searchEscalateId = 'drive-search-escalate-hint'
+/**
+ * FE-01: the step is per CAUSE, not per banner. The five root causes have five different repairs,
+ * and `browse.recovery.escalate` ("check with the company administrator") was wrong for four of
+ * them: the administrator has no action on a provisioning failure, and for the self-caused one the
+ * administrator is most likely the user reading the screen.
+ */
+const listHintKey = computed(() => rootRepairHintKey(drive.listError.value))
+const searchHintKey = computed(() => rootRepairHintKey(drive.searchError.value))
 /**
  * Below 768 the listing is a card per row and there is no hover to reveal an action, so the reveal
  * has to be unconditional. `opacity-0` still hit-tests: a hidden trigger measures and clicks, which
@@ -258,7 +267,7 @@ function openPermissions(row: Record<string, unknown>): void {
           class="underline focus-visible:outline-pulse"
           @click="escalateOpen = !escalateOpen"
         >
-          {{ t('browse.recovery.escalate') }}
+          {{ t('browse.recovery.howToFix') }}
         </button>
       </div>
       <p
@@ -268,7 +277,18 @@ function openPermissions(row: Record<string, unknown>): void {
         role="note"
         class="mt-1.5 text-zinc-700 dark:text-zinc-300"
       >
-        {{ t('browse.recovery.escalateHint') }}
+        {{ t(listHintKey) }}
+        <!-- A RE-READ after the human repairs the root, not a retry: the GET is deterministic until
+             then, which is why none of these six keys is `retry`. `min-h-11` is the 44px touch
+             target, and it is a real button rather than an underline so it is reachable on mobile. -->
+        <button
+          type="button"
+          data-testid="drive-escalate-recheck"
+          class="mt-1.5 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 font-medium text-pulse underline focus-visible:outline-pulse"
+          @click="drive.reload()"
+        >
+          {{ t('browse.recovery.rootRecheck') }}
+        </button>
       </p>
     </div>
     <!-- P1-03: the reason lives next to the control it explains, and is a note: the alert above is
@@ -318,7 +338,7 @@ function openPermissions(row: Record<string, unknown>): void {
           class="underline focus-visible:outline-pulse"
           @click="searchEscalateOpen = !searchEscalateOpen"
         >
-          {{ t('browse.recovery.escalate') }}
+          {{ t('browse.recovery.howToFix') }}
         </button>
       </div>
       <p
@@ -328,7 +348,20 @@ function openPermissions(row: Record<string, unknown>): void {
         role="note"
         class="mt-1.5 text-zinc-700 dark:text-zinc-300"
       >
-        {{ t('browse.recovery.escalateHint') }}
+        {{ t(searchHintKey) }}
+        <!-- The SEARCH is what failed here, so the re-read repeats the SEARCH. It used to call
+             `drive.reload()`, which re-read the listing: on a repaired tenant the listing comes
+             back fine, this banner does not move, and the user is told to press a button that does
+             not touch the failure in front of them. The listing banner's twin is correct as it
+             stands, because there the listing IS the failed request. -->
+        <button
+          type="button"
+          data-testid="drive-search-escalate-recheck"
+          class="mt-1.5 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 font-medium text-pulse underline focus-visible:outline-pulse"
+          @click="searchGlobal()"
+        >
+          {{ t('browse.recovery.rootRecheck') }}
+        </button>
       </p>
     </div>
     <p v-if="actions.actionError.value" role="alert" class="rounded-xl border border-red-300 bg-red-50 p-2.5 text-[13px] text-red-700 dark:border-red-800 dark:bg-red-950">{{ t(actions.actionError.value) }}</p>

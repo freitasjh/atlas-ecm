@@ -84,12 +84,39 @@ const { onKeydown } = useFocusTrap(() => panelBody.value, toRef(props, 'open'), 
 })
 
 /**
- * P1-09: a panel that owns a modal child must not claim to be modal while that child is up, or the
- * DOM holds two `aria-modal="true"` layers at once and a screen reader is told there are two. The
+ * P1-09: a panel that owns a modal child must not claim to be modal while that child is up. The
  * overlays already close on their own Escape because `Modal.vue` teleports to `body`, which keeps
- * the nested keydown out of this container; this flag is what makes the modality itself singular.
+ * the nested keydown out of this container.
+ *
+ * <p><strong>What this flag actually guarantees</strong> — and it is NOT that the DOM holds a single
+ * `aria-modal`. It guarantees that the PANEL steps aside: `acl-body` answers `aria-modal="false"`
+ * whenever any overlay owns the screen, so the a11y tree has exactly one layer <em>this
+ * component</em> claims to be. An earlier version of this comment claimed the new term kept two
+ * `aria-modal="true"` out of the DOM; that was false, and
+ * `AclPanelLayering.spec.ts:398-400` says so in the only way that counts — it asserts the opposite,
+ * naming the gate and the grant form as two `aria-modal="true"` elements.</p>
+ *
+ * <p><strong>P1-09 stays violated, by design, and that is a decision, not an oversight.</strong> Two
+ * `aria-modal="true"` exist while the gate is up: the gate, and the grant form underneath it. The
+ * form stays open on purpose — its draft is the user's, and the gate exists because of that draft,
+ * so closing it would discard the very edit that led to the confirmation. Making the DOM carry one
+ * would mean closing the form to open the gate, and the user would lose their work to answer a
+ * question about it. The alternative (hide the form from the tree while the gate is up, and restore
+ * it after) makes the screen reader read a dialog that is not there and would drop the field values
+ * on some implementations. Neither is a fix; both cost more than the warning they remove. Recorded
+ * here so the next reader does not "fix" the layer into data loss.</p>
+ *
+ * FE-02 adds a THIRD overlay (the sole-EVERYONE gate). Adding a modal child that is NOT in this
+ * term would be a silent a11y failure: the panel would keep claiming modality over the screen, with
+ * no visual symptom and no test failing.
  */
-const hasOpenOverlay = computed(() => showForm.value || pendingBreak.value || pendingRemove.value !== null)
+const hasOpenOverlay = computed(
+  () =>
+    showForm.value ||
+    pendingBreak.value ||
+    pendingRemove.value !== null ||
+    panel.pendingSoleEveryone.value !== null,
+)
 
 /**
  * P1-05: while the grant form is open it owns the refusal, whichever layer decided it. A refusal
@@ -269,6 +296,18 @@ async function onSaveForm(input: AclGrantInput): Promise<void> {
   }
   const ok = await panel.saveGrants(next)
   if (ok) {
+    showForm.value = false
+    editing.value = null
+  }
+}
+
+/**
+ * The user acknowledged the gate. `confirmSoleEveryoneManage` re-checks the payload it holds and
+ * sends that exact one; the form is closed only on success, so a refused write leaves the draft and
+ * the reason where the user can act on them.
+ */
+async function onConfirmSoleEveryone(): Promise<void> {
+  if (await panel.confirmSoleEveryoneManage()) {
     showForm.value = false
     editing.value = null
   }
@@ -600,6 +639,35 @@ function close(): void {
       @close="pendingBreak = false"
       @confirm="onConfirmBreak"
     />
+
+    <!-- FE-02. `danger` because this is a decision about blocking a send, which is what the amber
+         EVERYONE_PUBLIC_EXPOSURE banner is NOT: the banner describes the state, this one decides
+         about the payload, and two reds side by side would split one meaning in two colours. The
+         grant form stays OPEN underneath - the draft is the user's, and closing it would throw away
+         the edit that led here. DEC-A11Y-05: the dialog IS the announcement, so `announce()` is not
+         called on the way in; a second sink would say the refusal twice. -->
+    <!-- Teleported, and that is the whole point of the wrapper. `div.acl-panel` is itself a fixed
+         element with `z-50`, so it owns a stacking context: any z-index given to a child of it is
+         resolved INSIDE that context and can never lift the child above a sibling of the panel.
+         The grant form is exactly such a sibling — `Modal.vue` teleports to `body` — so an inline
+         gate is painted over by the form even with `z-[60]`, and its confirm button sits underneath
+         the form's own "Salvar". Teleporting puts the gate in the same context as the form, where
+         the layer decides. Measured in a real browser at 375x800. -->
+    <Teleport to="body">
+      <ConfirmDialog
+        v-if="effectiveCanManage"
+        :open="panel.pendingSoleEveryone.value !== null"
+        :title="t('acl.guard.everyoneSoleManage.title')"
+        :message="t('acl.guard.everyoneSoleManage.message')"
+        :checkbox-label="t('acl.guard.everyoneSoleManage.acknowledge')"
+        :confirm-label="t('acl.guard.everyoneSoleManage.confirm')"
+        :danger="true"
+        :loading="panel.isSaving.value"
+        layer-class="z-[60]"
+        @close="panel.cancelSoleEveryoneManage()"
+        @confirm="onConfirmSoleEveryone"
+      />
+    </Teleport>
 
     <ConfirmDialog
       v-if="effectiveCanManage"

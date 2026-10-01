@@ -7,6 +7,7 @@ import {
   hasExplicitGrants,
   hasRecognizedSubject,
   isAclLevel,
+  soleManagerIsEveryone,
   toCumulativePermissions,
   visibleGrants,
   type AclGrant,
@@ -92,6 +93,13 @@ export function useAclPanel(
   const everyoneWarning = computed(() => hasEveryonePublicExposure(warnings.value))
   const hasIndeterminate = computed(() => grants.value.some((grant) => !isAclLevel(grant.level)))
   const hasUnrecognizedSubject = computed(() => grants.value.some((grant) => !hasRecognizedSubject(grant)))
+  /**
+   * FE-02: the payload that would leave EVERYONE as the only MANAGE, held until the user answers.
+   * It holds the PAYLOAD and not a boolean on purpose — a confirmation has to be about one exact
+   * payload, and re-deciding it from a flag would let a later, different payload through on the
+   * strength of an answer given about an earlier one.
+   */
+  const pendingSoleEveryone = ref<AclGrantInput[] | null>(null)
   /**
    * A write needs a loaded state to build on. While the GET is in flight, or after it failed, the
    * panel does not know the current grants - replacing from an unknown list would drop every
@@ -191,6 +199,7 @@ export function useAclPanel(
     loadedOnce.value = false
     loadedId.value = null
     loadedType.value = null
+    pendingSoleEveryone.value = null
   }
 
   /**
@@ -202,6 +211,11 @@ export function useAclPanel(
   function clearWriteRefusal(): void {
     error.value = null
     formError.value = null
+    // The confirmation belongs to ONE payload, not to the session. `GrantFormModal` calls this on
+    // every change of subject or level, which is exactly the right point to withdraw it: leaving it
+    // would be a SILENT security failure, where a dangerous payload passes on the strength of an
+    // answer the user gave about a different one.
+    pendingSoleEveryone.value = null
   }
 
   async function load(options: AclLoadOptions = {}): Promise<void> {
@@ -291,6 +305,26 @@ export function useAclPanel(
   }
 
   async function saveGrants(inputs: AclGrantInput[]): Promise<boolean> {
+    // FE-02: the aggregate, not the row. See `soleManagerIsEveryone` — the modal cannot see the case
+    // where lowering one permission leaves EVERYONE as the only MANAGE. Checked BEFORE the common
+    // guards so a panel that cannot write refuses for its own reason and never raises a gate the
+    // user cannot act on.
+    if (soleManagerIsEveryone(inputs)) {
+      // Armed on EVERY attempt, never only on the first: the pending always describes the latest
+      // payload, so a confirmation can never authorise something the user has not just been shown,
+      // and a second press of "save" cannot slip the ungated payload out under an armed gate.
+      pendingSoleEveryone.value = [...inputs]
+      return false
+    }
+    return performSave(inputs)
+  }
+
+  /**
+   * Everything a replace needs once the FE-02 gate has been answered. Split out so the confirmation
+   * path cannot re-enter the gate it just passed - a "confirm then save" that goes back through the
+   * gate would re-arm it and the user could never get the write out.
+   */
+  async function performSave(inputs: AclGrantInput[]): Promise<boolean> {
     const id = resolveId()
     if (!id || isSaving.value) return false
     if (refuseWriteWithoutState()) return false
@@ -327,6 +361,25 @@ export function useAclPanel(
     } finally {
       isSaving.value = false
     }
+  }
+
+  /**
+   * The user answered the gate with the acknowledgement, and the very same payload goes through.
+   * The payload is re-checked on the way out, not trusted: between the question and the answer the
+   * form could have changed, and sending a payload nobody agreed to is the failure this gate exists
+   * to prevent.
+   */
+  async function confirmSoleEveryoneManage(): Promise<boolean> {
+    const payload = pendingSoleEveryone.value
+    if (payload === null) return false
+    pendingSoleEveryone.value = null
+    if (!soleManagerIsEveryone(payload)) return false
+    return performSave(payload)
+  }
+
+  /** Dismissing the gate is a decision, not an accident: the pending payload is dropped. */
+  function cancelSoleEveryoneManage(): void {
+    pendingSoleEveryone.value = null
   }
 
   async function toggleInheritance(inherit: boolean): Promise<boolean> {
@@ -398,6 +451,7 @@ export function useAclPanel(
     hasExplicit,
     lastManageConflict,
     everyoneWarning,
+    pendingSoleEveryone,
     hasIndeterminate,
     hasUnrecognizedSubject,
     load,
@@ -406,6 +460,8 @@ export function useAclPanel(
     clearWriteRefusal,
     refuseUnrepresentableReplace,
     saveGrants,
+    confirmSoleEveryoneManage,
+    cancelSoleEveryoneManage,
     toggleInheritance,
     removeGrant,
     toInputs,

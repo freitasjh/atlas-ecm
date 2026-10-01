@@ -56,6 +56,34 @@ function httpFailure(status: number, message: string) {
   return { response: { status, data: { message } } }
 }
 
+/**
+ * FE-01: the shape the backend publishes after the fix - `code` and `reason` as SIBLINGS of
+ * `message`, flat, with `message` and `status` untouched. If the envelope were ever nested, these
+ * tests would fall back to the unknown key and the suite would say so.
+ */
+/**
+ * The step sentence inside the hint paragraph, as text. `trim()` because the interpolation sits on
+ * its own line in the template, and the leading indentation is layout, not copy — comparing it
+ * would make the test about whitespace.
+ */
+function hintSentence(wrapper: { find: (s: string) => { element: Element } }, testid: string): string {
+  return (wrapper.find(`[data-testid="${testid}"]`).element.firstChild?.textContent ?? '').trim()
+}
+
+function rootFailure(reason: string, phrase: string) {
+  return {
+    response: {
+      status: 503,
+      data: {
+        code: 'ROOT_REPAIR_REQUIRED',
+        reason,
+        message: `ROOT_REPAIR_REQUIRED: ${phrase}; authorized human repair and audit are required`,
+        status: 503,
+      },
+    },
+  }
+}
+
 /** Only the listing request: the mount also fetches the document-type list, which is not the call under test. */
 function treeCalls(): number {
   return vi.mocked(http.get).mock.calls.filter((call) => call[0] === ROOT).length
@@ -168,23 +196,106 @@ describe('Drive listing states (UX-B83-P1-02, P1-03, P1-04)', () => {
     expect(cta.attributes('aria-describedby')).toBeUndefined()
   })
 
-  it('P1-04 — a provisioning failure offers escalation and never a retry', async () => {
-    mockListingWith(httpFailure(503, 'ROOT_REPAIR_REQUIRED: root is missing'))
+  it('P1-04 — a root failure offers the step, a re-read and never a retry', async () => {
+    mockListingWith(rootFailure('ROOT_MISSING', 'root is missing'))
     const wrapper = mountDrive()
     await flush(wrapper)
     const t = buildI18n().global.t as (key: string) => string
-    expect(wrapper.find('[data-testid="drive-error"]').text()).toContain(t('browse.errors.rootRepair'))
+    // FE-01: one key per cause. The old single message claimed the root "was never created", which
+    // is false for four of the five causes - and for the fifth it sent the user to an administrator
+    // when the user IS the one who changed the permissions a moment earlier.
+    expect(wrapper.find('[data-testid="drive-error"]').text()).toContain(t('browse.errors.rootMissing'))
+    expect(wrapper.find('[data-testid="drive-error"]').text()).not.toContain(t('browse.errors.rootManageMissing'))
     expect(wrapper.find('[data-testid="drive-retry"]').exists()).toBe(false)
     const escalate = wrapper.find('[data-testid="drive-escalate"]')
     expect(escalate.exists()).toBe(true)
-    // The escalation says who to talk to; it is not a button that repeats the same GET.
-    expect(escalate.text()).toBe(t('browse.recovery.escalate'))
+    // The label is neutral, so the same button is honest for all five causes.
+    expect(escalate.text()).toBe(t('browse.recovery.howToFix'))
     await escalate.trigger('click')
     await flush(wrapper)
-    expect(wrapper.find('[data-testid="drive-escalate-hint"]').text()).toContain(t('browse.recovery.escalateHint'))
-    // Escalating must not repeat the request: the whole point of this recovery is that retrying
-    // cannot create the missing root. Counted per URL, because the mount also fetches the type list.
+    // The hint paragraph also holds the re-read button, so the sentence itself is the first text
+    // node: exact copy, not "contains", or a mistranslated string would still pass.
+    const hint = wrapper.find('[data-testid="drive-escalate-hint"]')
+    expect(hintSentence(wrapper, 'drive-escalate-hint')).toBe(t('browse.recovery.rootMissingHint'))
+    // The hint is a STEP, not a repetition of the alert: it is a note and never a second sink.
+    expect(hint.attributes('role')).toBe('note')
+    expect(hint.attributes('aria-live')).toBeUndefined()
+    // Disclosing the step must not repeat the request.
     expect(treeCalls()).toBe(1)
+    // …and the alert that announced the failure carries no aria-live beside its role.
+    const banner = wrapper.find('[data-testid="drive-error"]')
+    expect(banner.attributes('role')).toBe('alert')
+    expect(banner.attributes('aria-live')).toBeUndefined()
+  })
+
+  it.each([
+    ['ROOT_MISSING', 'root is missing', 'browse.errors.rootMissing', 'browse.recovery.rootMissingHint'],
+    ['ROOT_INHERITANCE_OPEN', 'root inheritance must be closed', 'browse.errors.rootInheritanceOpen', 'browse.recovery.rootInheritanceOpenHint'],
+    ['ROOT_MANAGE_MISSING', 'root has no valid MANAGE grant', 'browse.errors.rootManageMissing', 'browse.recovery.rootManageMissingHint'],
+    ['ROOT_STATE_UNAVAILABLE', 'root access state is unavailable', 'browse.errors.rootStateUnavailable', 'browse.recovery.rootStateUnavailableHint'],
+    ['ROOT_SEED_FAILED', 'root seeder did not create a root', 'browse.errors.rootSeedFailed', 'browse.recovery.rootSeedFailedHint'],
+  ])('FE-01 — %s shows its own message and its own step', async (reason, phrase, key, hintKey) => {
+    mockListingWith(rootFailure(reason, phrase))
+    const wrapper = mountDrive()
+    await flush(wrapper)
+    const t = buildI18n().global.t as (key: string) => string
+    const banner = wrapper.find('[data-testid="drive-error"]')
+    expect(banner.text()).toContain(t(key))
+    await wrapper.find('[data-testid="drive-escalate"]').trigger('click')
+    await flush(wrapper)
+    expect(hintSentence(wrapper, 'drive-escalate-hint')).toBe(t(hintKey))
+    expect(treeCalls()).toBe(1)
+  })
+
+  it('FE-01 — the self-caused cause names the change, not the administrator', async () => {
+    mockListingWith(rootFailure('ROOT_MANAGE_MISSING', 'root has no valid MANAGE grant'))
+    const wrapper = mountDrive()
+    await flush(wrapper)
+    const t = buildI18n().global.t as (key: string) => string
+    await wrapper.find('[data-testid="drive-escalate"]').trigger('click')
+    await flush(wrapper)
+    const hint = hintSentence(wrapper, 'drive-escalate-hint')
+    expect(hint).toBe(t('browse.recovery.rootManageMissingHint'))
+    // The old copy told the user to "check with the company administrator" - who, in the case this
+    // key exists for, is the user who just changed the permission.
+    expect(hint).not.toBe(t('browse.recovery.escalate'))
+  })
+
+  it('FE-01 — a reason the backend has not declared falls back to the honest unknown', async () => {
+    mockListingWith(rootFailure('ROOT_SOMETHING_NEW', 'root is missing'))
+    const wrapper = mountDrive()
+    await flush(wrapper)
+    const t = buildI18n().global.t as (key: string) => string
+    expect(wrapper.find('[data-testid="drive-error"]').text()).toContain(t('browse.errors.rootRepairUnknown'))
+    await wrapper.find('[data-testid="drive-escalate"]').trigger('click')
+    await flush(wrapper)
+    expect(hintSentence(wrapper, 'drive-escalate-hint')).toBe(t('browse.recovery.rootUnknownHint'))
+  })
+
+  it('FE-01 — the re-read button re-reads once and is never labelled "try again"', async () => {
+    mockListingWith(rootFailure('ROOT_MANAGE_MISSING', 'root has no valid MANAGE grant'))
+    const wrapper = mountDrive()
+    await flush(wrapper)
+    const t = buildI18n().global.t as (key: string) => string
+    await wrapper.find('[data-testid="drive-escalate"]').trigger('click')
+    await flush(wrapper)
+
+    const recheck = wrapper.find('[data-testid="drive-escalate-recheck"]')
+    expect(recheck.exists()).toBe(true)
+    expect(recheck.text()).toBe(t('browse.recovery.rootRecheck'))
+    expect(recheck.text()).not.toBe(t('common.actions.retry'))
+    // A touch target, not a word.
+    expect(recheck.classes().join(' ')).toContain('min-h-11')
+    expect(recheck.classes().join(' ')).toContain('focus-visible:')
+
+    // It re-reads the listing - which is a re-read after an event outside the app, not a retry that
+    // could have fixed anything on its own. One call, exactly.
+    expect(treeCalls()).toBe(1)
+    await recheck.trigger('click')
+    await flush(wrapper)
+    expect(treeCalls()).toBe(2)
+    // Still broken, so the same honest message is back: the button is fail-safe, not a promise.
+    expect(wrapper.find('[data-testid="drive-error"]').text()).toContain(t('browse.errors.rootManageMissing'))
   })
 
   it('P1-04 — a transient failure offers a retry and no escalation', async () => {
@@ -354,7 +465,7 @@ describe('Drive: the global search error is not the listing error (C1)', () => {
   it.each([
     ['403', 403, 'no sem acesso a este recurso', 'browse.errors.noAccess'],
     ['404', 404, 'pasta inexistente', 'browse.errors.noAccess'],
-    ['ROOT_REPAIR_REQUIRED', 503, 'ROOT_REPAIR_REQUIRED: root is missing', 'browse.errors.rootRepair'],
+    ['ROOT_REPAIR_REQUIRED', 503, 'ROOT_REPAIR_REQUIRED: root is missing', 'browse.errors.rootRepairUnknown'],
   ])(
     '🟡-1 — a search refused with %s reports its own key and offers NO retry',
     async (_label, status, message, expectedKey) => {
@@ -406,8 +517,8 @@ describe('Drive: the global search error is not the listing error (C1)', () => {
    * The fix is the table that already existed, so the tests pin the three states rather than the
    * specific key: whatever the code is, an `escalate` offers the disclosure and no retry.
    */
-  it('🟡-4 — a provisioning failure on the SEARCH path escalates, and never offers a retry', async () => {
-    mockSearchWith(httpFailure(503, 'ROOT_REPAIR_REQUIRED: root is missing; authorized human repair required'))
+  it('🟡-4 — a root failure on the SEARCH path escalates, and never offers a retry', async () => {
+    mockSearchWith(rootFailure('ROOT_MANAGE_MISSING', 'root has no valid MANAGE grant'))
     const wrapper = mountDrive()
     await flush(wrapper)
     const t = buildI18n().global.t as (key: string) => string
@@ -417,7 +528,7 @@ describe('Drive: the global search error is not the listing error (C1)', () => {
 
     const banner = wrapper.find('[data-testid="drive-search-error"]')
     expect(banner.exists()).toBe(true)
-    expect(banner.text()).toContain(t('browse.errors.rootRepair'))
+    expect(banner.text()).toContain(t('browse.errors.rootManageMissing'))
     // No retry: repeating the same GET cannot create a missing root folder.
     expect(wrapper.find('[data-testid="drive-search-retry"]').exists()).toBe(false)
     // …and the human is the recovery, exactly as on the listing.
@@ -427,11 +538,17 @@ describe('Drive: the global search error is not the listing error (C1)', () => {
     expect(escalate.attributes('aria-controls')).toBe('drive-search-escalate-hint')
     // The guidance is disclosed on demand, not dumped.
     expect(wrapper.find('[data-testid="drive-search-escalate-hint"]').exists()).toBe(false)
+    expect(escalate.text()).toBe(t('browse.recovery.howToFix'))
     await escalate.trigger('click')
     await flush(wrapper)
     const hint = wrapper.find('[data-testid="drive-search-escalate-hint"]')
     expect(hint.exists()).toBe(true)
-    expect(hint.text()).toBe(t('browse.recovery.escalateHint'))
+    expect(hintSentence(wrapper, 'drive-search-escalate-hint'))
+      .toBe(t('browse.recovery.rootManageMissingHint'))
+    expect(hint.attributes('role')).toBe('note')
+    expect(hint.attributes('aria-live')).toBeUndefined()
+    expect(wrapper.find('[data-testid="drive-search-escalate-hint"]').attributes('id'))
+      .toBe('drive-search-escalate-hint')
   })
 
   it('🟡-4 — a transient SEARCH failure still offers the retry and NOT the escalation', async () => {
@@ -478,6 +595,45 @@ describe('Drive: the global search error is not the listing error (C1)', () => {
     await flush(wrapper)
     expect(wrapper.find('[data-testid="drive-search-error"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="drive-search-escalate"]').exists()).toBe(false)
+  })
+
+  /**
+   * The re-read button of the SEARCH banner must act on the SEARCH.
+   *
+   * It was wired to `drive.reload()`, which re-reads the Drive listing — a GET that is not the one
+   * that failed. On a tenant whose root has been repaired, the listing comes back fine, the search
+   * banner stays exactly as it was, and the user is told to press a button that demonstrably does
+   * not do anything about the failure in front of them. The listing banner's twin is right, because
+   * there the listing IS what failed.
+   */
+  it('re-reads the SEARCH, not the listing', async () => {
+    mockSearchWith(rootFailure('ROOT_MANAGE_MISSING', 'root has no valid MANAGE grant'))
+    const wrapper = mountDrive()
+    await flush(wrapper)
+    await runSearch(wrapper, 'contrato')
+    await flush(wrapper)
+
+    await wrapper.find('[data-testid="drive-search-escalate"]').trigger('click')
+    await flush(wrapper)
+    const recheck = wrapper.find('[data-testid="drive-search-escalate-recheck"]')
+    expect(recheck.exists()).toBe(true)
+
+    const searchCalls = (): number => vi.mocked(http.get).mock.calls.filter((call) => call[0] === FILTER).length
+    const before = searchCalls()
+    const treeBefore = treeCalls()
+
+    await recheck.trigger('click')
+    await flush(wrapper)
+
+    // The failing request is the one repeated: the search.
+    expect(searchCalls(), 'a releitura da busca repetiu a busca').toBe(before + 1)
+    // And it is the ONLY thing it repeats. Reloading the listing here would be a request whose
+    // answer says nothing about the failure the user is looking at.
+    expect(treeCalls(), 'a releitura da busca recarregou a listagem').toBe(treeBefore)
+
+    // Still broken: the same honest message, so the button is fail-safe and not a promise.
+    expect(wrapper.find('[data-testid="drive-search-error"]').text())
+      .toContain(buildI18n().global.t('browse.errors.rootManageMissing'))
   })
 
   it('C1 — a global search that fails and then works leaves no error behind', async () => {

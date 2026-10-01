@@ -751,9 +751,28 @@ export default {
     resultsLabel: '{count} item(ns)',
     // UX-B83-P1-02/P1-03/P1-04. The states are exclusive: a failed load never also shows the empty
     // state, never leaves "Nova pasta" enabled, and never offers a retry that cannot resolve.
+    // FE-01 (acl-root-everyone-permissao-perdida): uma chave por CAUSA, nunca uma mensagem para as
+    // cinco. A chave antiga ("a pasta raiz não foi criada") era factualmente falsa em quatro delas
+    // — a raiz existia, estava fechada, e o que faltava era uma Gestão de pessoa ou grupo, ou seja,
+    // uma alteração de permissão que o próprio usuário tinha acabado de fazer. A culpa também é
+    // nomeada por chave: 'ambiente' para provisioning, 'auto-causado' para rootManageMissing, onde
+    // dizer "verifique com o administrador" manda o usuário a si mesmo.
     errors: {
-      rootRepair:
-        'A pasta raiz desta empresa não foi criada, então o Drive não pode ser aberto. Isto não depende de você e não se resolve repetindo a ação.',
+      rootMissing:
+        'A pasta raiz desta empresa não existe, então o Drive não abre. Seus arquivos continuam guardados e esta falha não depende de você.',
+      rootInheritanceOpen:
+        'A pasta raiz desta empresa voltou a herdar permissões de um item acima dela. Se a última alteração de permissões foi feita por você, ela é a causa. Seus arquivos continuam guardados.',
+      rootManageMissing:
+        'A única permissão de Gestão da pasta raiz desta empresa passou a ser de Toda a empresa, e a raiz precisa de uma pessoa ou grupo com Gestão. Se a última alteração de permissões foi feita por você, ela é a causa. Seus arquivos continuam guardados.',
+      rootStateUnavailable:
+        'O serviço de permissões da empresa não está devolvendo o estado da raiz, então o Drive não abre. Seus arquivos continuam guardados.',
+      rootSeedFailed:
+        'O provisionamento desta empresa tentou criar a pasta raiz e não conseguiu, então o Drive não abre. Seus arquivos continuam guardados.',
+      // A chave da causa DESCONHECIDA, não uma sétima causa inventada: é para onde um `reason` fora
+      // do contrato cai, e para onde um payload antigo sem `reason` cai. Honesta de propósito —
+      // afirma o fato verificável e não inventa uma causa que o sistema não informou.
+      rootRepairUnknown:
+        'O estado das permissões da pasta raiz desta empresa não é válido e o Drive não abre. Seus arquivos continuam guardados.',
       noAccess: 'Item indisponível. Ele pode não existir ou você não ter acesso a ele. Volte ao Drive ou peça acesso a um administrador.',
       createBlocked: 'A criação fica disponível quando o Drive carregar. Resolva o erro acima para continuar.',
     },
@@ -761,6 +780,25 @@ export default {
       escalate: 'Verificar com o administrador da empresa',
       escalateHint:
         'Avise o administrador da empresa que a pasta raiz não existe. Ele precisa criar a pasta raiz; até lá, o Drive continua indisponível.',
+      // Rótulo neutro, usado SÓ nas chaves de raiz. 'Verificar com o administrador' é verdadeiro no
+      // painel de ACL e falso aqui: para rootMissing/rootSeedFailed o administrador não tem ação, e
+      // para rootManageMissing ele é provavelmente quem está lendo a tela.
+      howToFix: 'Como resolver',
+      rootMissingHint:
+        'O provisionamento desta empresa precisa ser refeito pela equipe da plataforma. Nenhuma ação sua resolve isso, e recarregar a tela só repete a falha.',
+      rootSeedFailedHint:
+        'A mesma pessoa da plataforma precisa reexecutar o provisionamento. Recarregar a tela não muda nada.',
+      rootStateUnavailableHint:
+        'A equipe da plataforma precisa verificar por que o serviço de permissões não está respondendo para esta empresa. Nenhuma ação sua resolve.',
+      rootInheritanceOpenHint:
+        'Alguém precisa fechar a herança de permissões da pasta raiz desta empresa. Se a última alteração foi sua, ela é a causa. Hoje a tela ainda não mostra as permissões da pasta raiz, então este ajuste é feito pela integração.',
+      rootManageMissingHint:
+        'Alguém precisa conceder Gestão da pasta raiz a uma pessoa ou a um grupo, substituindo a permissão de Toda a empresa. Se a última alteração foi sua, ela é a causa. Hoje a tela ainda não mostra as permissões da pasta raiz, então este ajuste é feito pela integração.',
+      rootUnknownHint:
+        'A equipe da plataforma precisa verificar o estado das permissões desta empresa. Informe o código ROOT_REPAIR_REQUIRED ao abrir um chamado.',
+      // Releitura depois de um evento externo, NÃO "Tentar novamente": o GET é determinístico
+      // enquanto o reparo não acontece, e retry continua proibido nestas seis chaves.
+      rootRecheck: 'Atualizar o Drive',
     },
   },
   acl: {
@@ -774,6 +812,18 @@ export default {
       readOnlyHint: 'Você vê as permissões, mas não altera, remove nem interrompe a herança.',
       backToDrive: 'Voltar ao Drive',
       backToDriveHint: 'Fecha o painel e volta para onde você estava. O item pode não existir ou não ser seu.',
+    },
+    // FE-02 (acl-root-everyone-permissao-perdida): o portão do submit. A causa 3 é a única
+    // auto-causada, por isso a frase é condicional — o painel NÃO sabe se o recurso é a raiz, e
+    // afirmar o lockout sem condicional seria mentira em 100% dos recursos alcançáveis hoje.
+    guard: {
+      everyoneSoleManage: {
+        title: 'A única permissão de Gestão deste item passa a ser de Toda a empresa',
+        message:
+          'Ninguém passa a ter Gestão em nome próprio: qualquer pessoa da empresa poderá gerenciar este item, e ninguém poderá corrigir essa configuração depois. Se este item for a pasta raiz da empresa, o Drive inteiro deixará de abrir até alguém com Gestão de pessoa ou grupo restaurá-la.',
+        acknowledge: 'Entendo que Toda a empresa ficará como único gestor deste item',
+        confirm: 'Salvar mesmo assim',
+      },
     },
     inheritance: {
       title: 'Herança de permissões',

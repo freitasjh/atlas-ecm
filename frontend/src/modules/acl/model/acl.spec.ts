@@ -13,6 +13,7 @@ import {
   normalizeAclGrant,
   normalizeAclState,
   normalizeAclWarning,
+  soleManagerIsEveryone,
   subjectKey,
   toCumulativePermissions,
   visibleGrants,
@@ -199,5 +200,61 @@ describe('acl model - duplicate subjects', () => {
     expect(dedupeGrantInputs([ana, anaEscalated, bia])).toEqual([ana, bia])
     expect(dedupeGrantInputs([anaEscalated, ana])).toEqual([anaEscalated])
     expect(dedupeGrantInputs([])).toEqual([])
+  })
+})
+
+/**
+ * FE-02 (`acl-root-everyone-permissao-perdida`) — the pure predicate behind the panel's gate.
+ *
+ * The bug was that `EVERYONE` may carry `MANAGE` on the tenant root as long as it is not the ONLY
+ * carrier; the panel could assemble exactly that payload because nothing in the form looked at the
+ * RESULT of the merge. So the predicate lives in the model, is pure, and is tested here directly —
+ * an invariant that only existed inside a component would break on the first new caller.
+ */
+describe('acl model - soleManagerIsEveryone', () => {
+  const anaManage: AclGrantInput = { subjectType: 'USER', subjectUserId: 'u1', subjectGroupId: null, permissions: ['READ', 'WRITE', 'DELETE', 'MANAGE'] }
+  const biaManage: AclGrantInput = { subjectType: 'USER', subjectUserId: 'u2', subjectGroupId: null, permissions: ['READ', 'WRITE', 'DELETE', 'MANAGE'] }
+  const anaRead: AclGrantInput = { subjectType: 'USER', subjectUserId: 'u1', subjectGroupId: null, permissions: ['READ'] }
+  const groupManage: AclGrantInput = { subjectType: 'GROUP', subjectGroupId: 'gr1', subjectUserId: null, permissions: ['READ', 'WRITE', 'DELETE', 'MANAGE'] }
+  const everyoneRead: AclGrantInput = { subjectType: 'EVERYONE', subjectUserId: null, subjectGroupId: null, permissions: ['READ'] }
+  const everyoneManage: AclGrantInput = { subjectType: 'EVERYONE', subjectUserId: null, subjectGroupId: null, permissions: ['READ', 'WRITE', 'DELETE', 'MANAGE'] }
+
+  it('is true only when EVERYONE is the sole MANAGE carrier', () => {
+    expect(soleManagerIsEveryone([everyoneManage])).toBe(true)
+    expect(soleManagerIsEveryone([everyoneManage, anaRead])).toBe(true)
+    // A second identifiable MANAGE is what makes EVERYONE *not* the only carrier - the exact
+    // condition BE-01c accepts, and the reason the rule is "never the ONLY one" and not "never".
+    expect(soleManagerIsEveryone([everyoneManage, biaManage])).toBe(false)
+  })
+
+  it('is false when an identifiable subject also carries MANAGE', () => {
+    expect(soleManagerIsEveryone([everyoneManage, anaManage])).toBe(false)
+    expect(soleManagerIsEveryone([everyoneManage, groupManage])).toBe(false)
+  })
+
+  it('is false when EVERYONE does not carry MANAGE at all', () => {
+    expect(soleManagerIsEveryone([everyoneRead])).toBe(false)
+    expect(soleManagerIsEveryone([everyoneRead, anaManage])).toBe(false)
+    expect(soleManagerIsEveryone([anaManage])).toBe(false)
+  })
+
+  it('is false for an empty payload, which carries no EVERYONE at all', () => {
+    expect(soleManagerIsEveryone([])).toBe(false)
+  })
+
+  /**
+   * `MANAGE` is cumulative, so a level list that only names `READ` still has to be read through
+   * `toCumulativePermissions` — a payload can never smuggle MANAGE past the predicate by listing
+   * the levels out of order or by naming a subset.
+   */
+  it('reads the level through the cumulative expansion', () => {
+    expect(soleManagerIsEveryone([{ ...everyoneManage, permissions: ['MANAGE'] }])).toBe(true)
+    expect(soleManagerIsEveryone([{ ...everyoneManage, permissions: [] }])).toBe(false)
+    expect(soleManagerIsEveryone([{ ...everyoneRead, permissions: ['READ'] }])).toBe(false)
+  })
+
+  it('treats a GROUP as an identifiable subject, exactly as the backend does', () => {
+    expect(soleManagerIsEveryone([everyoneManage, groupManage])).toBe(false)
+    expect(soleManagerIsEveryone([groupManage])).toBe(false)
   })
 })

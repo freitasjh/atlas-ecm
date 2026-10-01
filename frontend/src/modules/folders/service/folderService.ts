@@ -15,23 +15,35 @@ import { normalizeDocumentPage } from '@/modules/documents/model/document'
 export class FolderApiError extends Error {
   readonly status: number
   readonly code?: string
+  /**
+   * FE-01 (`acl-root-everyone-permissao-perdida`): the machine CAUSE, carried alongside `code`.
+   *
+   * <p>This wrapper flattens the axios error into three fields, and until now it flattened away
+   * `reason` — so the family was detected (through `code`) while the cause was already lost, and
+   * every one of the five root causes rendered as the honest-but-useless unknown. The contract is
+   * only real if the field survives the whole way to the mapper, and this class is the last place
+   * it can be dropped: a flattened field cannot be recovered further up.</p>
+   */
+  readonly reason?: string
 
-  constructor(status: number, message: string, code?: string) {
+  constructor(status: number, message: string, code?: string, reason?: string) {
     super(message)
     this.name = 'FolderApiError'
     this.status = status
     this.code = code
+    this.reason = reason
   }
 }
 
 interface ErrorResponse {
   status?: number
-  data?: { message?: string; code?: string } | null
+  data?: { message?: string; code?: string; reason?: string } | null
 }
 
 function toError(error: unknown): FolderApiError {
   const response = (error as { response?: ErrorResponse }).response
-  return new FolderApiError(response?.status ?? 0, (response?.data?.message ?? 'request-failed') as string, response?.data?.code)
+  return new FolderApiError(response?.status ?? 0, (response?.data?.message ?? 'request-failed') as string,
+    response?.data?.code, response?.data?.reason)
 }
 
 function cleanParams<T extends object>(params: T): Record<string, string | number> {

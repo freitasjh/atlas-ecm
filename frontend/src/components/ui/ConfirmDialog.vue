@@ -13,8 +13,21 @@ const props = withDefaults(
     checkboxLabel?: string
     danger?: boolean
     loading?: boolean
+    /**
+     * The overlay's stacking layer. `z-50` is the default and matches `Modal.vue`, so the dialogs
+     * that are never stacked over the grant form keep behaving exactly as before.
+     *
+     * <p>The one that IS stacked over it — the FE-02 sole-EVERYONE gate, which opens while the grant
+     * form stays open — has to be given a higher layer. `GrantFormModal`'s `Modal` teleports to
+     * `body` and this dialog renders inline inside the panel, so at equal `z-index` the teleported
+     * form paints <em>over</em> the gate: the a11y tree announces the gate, the checkbox toggles, and
+     * the confirm button sits underneath the form's own "Salvar". A gate nobody can confirm is
+     * decoration, and it fails silently. Found in H3 at 375x800; the fix is a layer, not a
+     * reorder.</p>
+     */
+    layerClass?: string
   }>(),
-  { confirmLabel: '', checkboxLabel: '', danger: false, loading: false },
+  { confirmLabel: '', checkboxLabel: '', danger: false, loading: false, layerClass: 'z-50' },
 )
 
 const emit = defineEmits<{ (e: 'close'): void; (e: 'confirm', acknowledged: boolean): void }>()
@@ -44,7 +57,7 @@ function confirm(): void {
 </script>
 
 <template>
-  <div v-if="open" class="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4 sm:items-center" @click.self="emit('close')" @keydown="onKeydown">
+  <div v-if="open" :class="['fixed inset-0 flex items-end justify-center bg-black/40 p-4 sm:items-center', layerClass]" @click.self="emit('close')" @keydown="onKeydown">
     <div
       role="dialog"
       aria-modal="true"

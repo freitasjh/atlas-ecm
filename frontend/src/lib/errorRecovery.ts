@@ -26,7 +26,17 @@ export const RECOVERY_BY_ERROR_KEY: Readonly<Record<string, RecoveryAction>> = {
   // still answer, so `retry` is right — but rendering the listing's "could not load the Drive" here
   // claimed the folder below had failed too, which is the same conflation the two refs removed.
   'drive.searchError': 'retry',
-  'browse.errors.rootRepair': 'escalate',
+  // FE-01: the six root keys replace one. All six escalate and NONE retries, and that is not a
+  // formality: the listing is a deterministic GET, so a retry repeats a request that cannot succeed
+  // until a human repairs the root. What they DO differ on is the step - the screen shows the one
+  // that names the cause, via `rootRepairHintKey`, not a generic "check with the administrator",
+  // which is false for the provisioning causes and points at the user for the self-caused one.
+  'browse.errors.rootMissing': 'escalate',
+  'browse.errors.rootInheritanceOpen': 'escalate',
+  'browse.errors.rootManageMissing': 'escalate',
+  'browse.errors.rootStateUnavailable': 'escalate',
+  'browse.errors.rootSeedFailed': 'escalate',
+  'browse.errors.rootRepairUnknown': 'escalate',
   'browse.errors.noAccess': 'orient',
   'browse.errors.createBlocked': 'orient',
 
