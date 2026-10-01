@@ -1,0 +1,88 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------< br.com.fusionlf.atlas.ecm:atlas-ecm-bootstrap >------------
+[INFO] Building Atlas ECM Bootstrap 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] >>> spring-boot:4.1.1:run (default-cli) > test-compile @ atlas-ecm-bootstrap >>>
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ atlas-ecm-bootstrap ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- flatten:1.6.0:flatten (flatten) @ atlas-ecm-bootstrap ---
+[INFO] Generating flattened POM of project br.com.fusionlf.atlas.ecm:atlas-ecm-bootstrap:jar:1.0.0-SNAPSHOT...
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ atlas-ecm-bootstrap ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ atlas-ecm-bootstrap ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ atlas-ecm-bootstrap ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] <<< spring-boot:4.1.1:run (default-cli) < test-compile @ atlas-ecm-bootstrap <<<
+[INFO] 
+[INFO] 
+[INFO] --- spring-boot:4.1.1:run (default-cli) @ atlas-ecm-bootstrap ---
+[INFO] Attaching agents: []
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-10-01T13:08:18.209-03:00  INFO 3156528 --- [atlas-ecm] [           main] b.com.fusionlf.ecm.AtlasEcmApplication   : Starting AtlasEcmApplication using Java 25.0.2 with PID 3156528 (/home/joao/fusionlf/wsProjeto/atlas-ecm/backend/bootstrap/target/classes started by joao in /home/joao/fusionlf/wsProjeto/atlas-ecm/backend/bootstrap)
+2026-10-01T13:08:18.214-03:00  INFO 3156528 --- [atlas-ecm] [           main] b.com.fusionlf.ecm.AtlasEcmApplication   : No active profile set, falling back to 1 default profile: "default"
+2026-10-01T13:08:19.642-03:00  INFO 3156528 --- [atlas-ecm] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-10-01T13:08:19.708-03:00  INFO 3156528 --- [atlas-ecm] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 50 ms. Found 0 JPA repository interfaces.
+2026-10-01T13:08:20.635-03:00  INFO 3156528 --- [atlas-ecm] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8081 (http)
+2026-10-01T13:08:20.660-03:00  INFO 3156528 --- [atlas-ecm] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-10-01T13:08:20.661-03:00  INFO 3156528 --- [atlas-ecm] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-10-01T13:08:20.721-03:00  INFO 3156528 --- [atlas-ecm] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 2443 ms
+2026-10-01T13:08:21.852-03:00  INFO 3156528 --- [atlas-ecm] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-10-01T13:08:22.019-03:00  INFO 3156528 --- [atlas-ecm] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@3722f39d
+2026-10-01T13:08:22.021-03:00  INFO 3156528 --- [atlas-ecm] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-10-01T13:08:22.049-03:00  INFO 3156528 --- [atlas-ecm] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:5434/atlas_repro (PostgreSQL 16.9)
+2026-10-01T13:08:22.158-03:00  INFO 3156528 --- [atlas-ecm] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 27 migrations (execution time 00:00.046s)
+2026-10-01T13:08:22.182-03:00  INFO 3156528 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 20260928001
+2026-10-01T13:08:22.188-03:00  INFO 3156528 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-01T13:08:22.323-03:00  INFO 3156528 --- [atlas-ecm] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-10-01T13:08:22.377-03:00  INFO 3156528 --- [atlas-ecm] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.5.Final
+2026-10-01T13:08:22.781-03:00  INFO 3156528 --- [atlas-ecm] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-10-01T13:08:22.886-03:00  INFO 3156528 --- [atlas-ecm] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://127.0.0.1:5434/atlas_repro]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 16.9
+	Default catalog/schema: atlas_repro/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-10-01T13:08:24.282-03:00  INFO 3156528 --- [atlas-ecm] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-10-01T13:08:24.294-03:00  INFO 3156528 --- [atlas-ecm] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-10-01T13:08:25.383-03:00  WARN 3156528 --- [atlas-ecm] [           main] .s.a.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 9f4c888c-b730-4a5c-a3e9-6dc38db99fcc
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-10-01T13:08:25.390-03:00  INFO 3156528 --- [atlas-ecm] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-10-01T13:08:26.376-03:00  INFO 3156528 --- [atlas-ecm] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-10-01T13:08:26.489-03:00  INFO 3156528 --- [atlas-ecm] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8081 (http) with context path '/'
+2026-10-01T13:08:26.509-03:00  INFO 3156528 --- [atlas-ecm] [           main] b.com.fusionlf.ecm.AtlasEcmApplication   : Started AtlasEcmApplication in 8.751 seconds (process running for 9.138)
+2026-10-01T13:08:26.817-03:00  INFO 3156528 --- [atlas-ecm] [nio-8081-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-10-01T13:08:26.818-03:00  INFO 3156528 --- [atlas-ecm] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-10-01T13:08:26.824-03:00  INFO 3156528 --- [atlas-ecm] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 6 ms
+2026-10-01T13:10:45.998-03:00  INFO 3156528 --- [atlas-ecm] [nio-8081-exec-6] b.c.f.e.i.impl.service.AuthServiceImpl   : Login success userId=a1000000-0000-4000-8000-000000000011 companyId=a1000000-0000-4000-8000-000000000001
+2026-10-01T13:10:46.161-03:00  INFO 3156528 --- [atlas-ecm] [nio-8081-exec-8] b.c.f.e.i.impl.service.AuthServiceImpl   : Login success userId=a1000000-0000-4000-8000-000000000012 companyId=a1000000-0000-4000-8000-000000000002
+2026-10-01T13:10:46.383-03:00  INFO 3156528 --- [atlas-ecm] [nio-8081-exec-9] b.c.f.e.i.impl.service.AuthServiceImpl   : Login success userId=a1000000-0000-4000-8000-000000000011 companyId=a1000000-0000-4000-8000-000000000001

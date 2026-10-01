@@ -1,5 +1,6 @@
 package br.com.fusionlf.ecm.identity.impl.service;
 
+import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
 import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
 import br.com.fusionlf.ecm.commons.api.vo.Email;
 import br.com.fusionlf.ecm.identity.api.domain.User;
@@ -9,13 +10,16 @@ import br.com.fusionlf.ecm.identity.api.exception.UserNotFoundException;
 import br.com.fusionlf.ecm.identity.api.service.AuthenticationProvider;
 import br.com.fusionlf.ecm.identity.impl.entity.UserEntity;
 import br.com.fusionlf.ecm.identity.impl.infra.security.RateLimiter;
+import br.com.fusionlf.ecm.identity.impl.repository.CompanyUserRepository;
 import br.com.fusionlf.ecm.identity.impl.repository.UserRepository;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -36,6 +40,13 @@ class UserServiceImplTest {
 
     @Mock
     private RateLimiter rateLimiter;
+
+    /**
+     * acl-user-update-cross-tenant: {@code update} now proves the target is inside the caller's
+     * tenant before writing, so the constructor grew this collaborator.
+     */
+    @Mock
+    private CompanyUserRepository companyUserRepository;
 
     @InjectMocks
     private UserServiceImpl service;
@@ -117,13 +128,22 @@ class UserServiceImplTest {
     @Test
     void whenUpdate_thenReturnSuccess() {
         UUID id = UUID.randomUUID();
+        UUID tenant = UUID.randomUUID();
+        // the caller is a COMPANY_ADMIN of `tenant` and the target belongs to it
+        CompanyContext.set(tenant, UUID.randomUUID(), List.of("COMPANY_ADMIN"));
         doReturn(Optional.of(fakeEntity(id))).when(repository).findById(id);
+        doReturn(true).when(companyUserRepository).existsByCompanyIdAndUserId(tenant, id);
         doReturn(fakeEntity(id)).when(repository).update(any(UserEntity.class));
 
         User result = service.update(id, "New Name", "newuser");
 
         assertThat(result).isNotNull();
         verify(repository).update(any(UserEntity.class));
+    }
+
+    @AfterEach
+    void clearContext() {
+        CompanyContext.clear();
     }
 
     @Test

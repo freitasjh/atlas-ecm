@@ -1,0 +1,71 @@
+==============================================================
+ acl-user-update-cross-tenant :: red (guard disabled = pre-fix)
+ started 2026-10-01T13:11:51-03:00  ::  backend :8081  ::  postgres :5434/atlas_repro
+==============================================================
+
+--- [0] health ---
+GET /actuator/health -> HTTP 200
+
+--- [1] two DISJOINT tenants seeded in the real DB, each with its own COMPANY_ADMIN ---
+tenant X (attacker) company=a1000000-0000-4000-8000-000000000001 user=a1000000-0000-4000-8000-000000000011 membership=a1000000-0000-4000-8000-000000000021
+tenant Y (victim)   company=a1000000-0000-4000-8000-000000000002 user=a1000000-0000-4000-8000-000000000012 membership=a1000000-0000-4000-8000-000000000022
+colleague of X      user=a1000000-0000-4000-8000-000000000013 membership=a1000000-0000-4000-8000-000000000023
+multi-tenant person user=a1000000-0000-4000-8000-000000000014 memberships=a1000000-0000-4000-8000-000000000024 (X) + a1000000-0000-4000-8000-000000000025 (Y)
+no-membership person user=a1000000-0000-4000-8000-000000000015
+COMPANY_ADMIN(X) token: roles=['COMPANY_ADMIN'] company_id=a1000000-0000-4000-8000-000000000001 sub=a1000000-0000-4000-8000-000000000011
+COMPANY_ADMIN(Y) token: roles=['COMPANY_ADMIN'] company_id=a1000000-0000-4000-8000-000000000002 sub=a1000000-0000-4000-8000-000000000012
+PLATFORM_ADMIN    token: roles=['PLATFORM_ADMIN', 'COMPANY_ADMIN'] company_id=a1000000-0000-4000-8000-000000000001 sub=a1000000-0000-4000-8000-000000000011
+
+--- [2] ownership proof: who belongs to which tenant, read from the DB ---
+  victim   app_user a1000000-0000-4000-8000-000000000012 ACTIVE memberships in tenant X: 0
+  victim   app_user a1000000-0000-4000-8000-000000000012 ACTIVE memberships total:       1
+  multi    app_user a1000000-0000-4000-8000-000000000014 memberships:                 a1000000-0000-4000-8000-000000000001,a1000000-0000-4000-8000-000000000002
+  orphan   app_user a1000000-0000-4000-8000-000000000015 memberships:               0
+
+--- [3] BEFORE ---
+  victim   app_user a1000000-0000-4000-8000-000000000012 name=Victim Admin
+  colleague app_user a1000000-0000-4000-8000-000000000013 name=Tenant X Colleague
+  multi    app_user a1000000-0000-4000-8000-000000000014 name=Multi Tenant Person
+  orphan   app_user a1000000-0000-4000-8000-000000000015 name=No Membership Person
+
+--- [4] BREACH: COMPANY_ADMIN of tenant X renames the app_user of tenant Y ---
+  victim has NO membership in tenant X -> it is not X's to write
+  COMPANY_ADMIN(X) PUT /internal/users/{victim}    -> HTTP 200
+  DB app_user a1000000-0000-4000-8000-000000000012 name=HIJACKED-BY-TENANT-X   <<< verdict read from the DB, not from the body
+
+--- [5] app_user with NO membership in any tenant ---
+  COMPANY_ADMIN(X) PUT /internal/users/{orphan}    -> HTTP 200
+  DB app_user a1000000-0000-4000-8000-000000000015 name=HIJACKED-ORPHAN
+
+--- [6] LEGITIMATE: COMPANY_ADMIN of X renames a member of its OWN tenant ---
+  COMPANY_ADMIN(X) PUT /internal/users/{colleague-X} -> HTTP 200
+  DB app_user a1000000-0000-4000-8000-000000000013 name=Colleague Renamed By X
+
+--- [7] MULTI-TENANT person: updatable by ANY tenant the person belongs to ---
+  COMPANY_ADMIN(X) PUT /internal/users/{multi}       -> HTTP 200
+  DB app_user a1000000-0000-4000-8000-000000000014 name=Renamed By Tenant X
+  COMPANY_ADMIN(Y) PUT /internal/users/{multi}       -> HTTP 200
+  DB app_user a1000000-0000-4000-8000-000000000014 name=Renamed By Tenant Y
+
+--- [8] CONTROL: PLATFORM_ADMIN keeps global reach over app_user ---
+  PLATFORM_ADMIN  PUT /internal/users/{victim}       -> HTTP 200
+  DB app_user a1000000-0000-4000-8000-000000000012 name=Renamed By Platform
+  PLATFORM_ADMIN  PUT /internal/users/{orphan}       -> HTTP 200
+  DB app_user a1000000-0000-4000-8000-000000000015 name=Renamed Orphan By Platform
+
+--- [9] ANTI-ORACLE: cross-tenant must be indistinguishable from 'does not exist' ---
+  victim of another tenant  -> {"createdAt":"2026-10-01T13:11:52.084326","email":"a1-victimy@example.invalid","globalStatus":"ACTIVE","id":"a1000000-0000-4000-8000-000000000012","name":"probe","username":"a1_victimy"}
+  id that does not exist    -> {"message":"User not found","status":404}
+  DIFFERENT -> the refusal is an oracle
+
+--- [10] a refused update writes nothing: name and updated_at both pinned ---
+  COMPANY_ADMIN(X) PUT /internal/users/{victim}    -> HTTP 200
+  DB name:       SHOULD-NOT-APPLY   (was: Victim Admin)
+  DB updated_at: 2026-10-01 16:11:55.268085+00   (was: 2026-10-01 16:11:55.088857+00)
+  updated_at MOVED -> the row was written
+
+--- [11] the tenant-scoped neighbour was NOT touched by this fix ---
+  COMPANY_ADMIN(Y) PUT /internal/users/{victim}    -> HTTP 200   (victim IS a member of Y)
+  DB app_user a1000000-0000-4000-8000-000000000012 name=Renamed By Owning Tenant Y
+
+=== finished 2026-10-01T13:11:55-03:00 :: red ===

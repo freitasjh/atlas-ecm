@@ -15,6 +15,7 @@ import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
 import br.com.fusionlf.ecm.identity.impl.entity.UserEntity;
 import br.com.fusionlf.ecm.identity.impl.infra.security.RateLimiter;
 import br.com.fusionlf.ecm.identity.impl.mapper.UserDomainMapper;
+import br.com.fusionlf.ecm.identity.impl.repository.CompanyUserRepository;
 import br.com.fusionlf.ecm.identity.impl.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,12 +40,17 @@ public class UserServiceImpl implements UserService {
     private static final int MAX_PAGE_SIZE = 100;
 
     private final UserRepository repository;
+    private final CompanyUserRepository companyUserRepository;
     private final AuthenticationProvider authenticationProvider;
     private final RateLimiter rateLimiter;
     private final UserDomainMapper mapper;
 
-    public UserServiceImpl(UserRepository repository, AuthenticationProvider authenticationProvider, RateLimiter rateLimiter) {
+    public UserServiceImpl(UserRepository repository,
+                           CompanyUserRepository companyUserRepository,
+                           AuthenticationProvider authenticationProvider,
+                           RateLimiter rateLimiter) {
         this.repository = repository;
+        this.companyUserRepository = companyUserRepository;
         this.authenticationProvider = authenticationProvider;
         this.rateLimiter = rateLimiter;
         this.mapper = UserDomainMapper.of();
@@ -172,8 +178,18 @@ public class UserServiceImpl implements UserService {
 
             Optional<UserEntity> userSaved = repository.findById(id);
             if (userSaved.isEmpty()) {
-                throw new UserNotFoundException("User not found: " + id);
+                throw new UserNotFoundException("User not found");
             }
+
+            // acl-user-update-cross-tenant: `app_user` is a GLOBAL row (it has no tenant_id;
+            // the tenancy lives in `company_user`), so the `findById` above resolves rows that
+            // belong to ANY tenant. Without this guard a COMPANY_ADMIN of tenant X renamed an
+            // app_user whose only membership was in tenant Y — measured at HTTP 200 with the row
+            // changed in the database. The check runs AFTER the existence check and raises the
+            // very same 404 with the very same body, so the refusal cannot be used as an
+            // oracle to find out whether an id exists in another tenant. It is strictly before
+            // the first mutation, so a refused rename writes nothing at all.
+            requireTargetWithinCallerTenant(id);
 
             UserEntity userBeforeUpdate = userSaved.get();
             if (name != null) {
@@ -191,6 +207,45 @@ public class UserServiceImpl implements UserService {
         } catch (Exception e) {
             throw new DomainException("Failed to update user: " + e.getMessage(), e);
         }
+    }
+
+    /**
+     * Possession guard for a write on the <b>global</b> {@code app_user} row (bug
+     * {@code acl-user-update-cross-tenant}).
+     *
+     * <p>The refusal is deliberately the <b>same exception class and the same body</b> the
+     * "no such id" path raises, so a tenant administrator cannot tell "this id belongs to another
+     * tenant" from "this id does not exist" — the anti-oracle rule of ADR-015, applied to a
+     * resource that a tenant can name but not read. Neither body echoes the id back: the caller
+     * already knows which id it asked for, and an echoed id is what would let a tenant compare
+     * two probes and learn that one of them exists. It is raised before the caller mutates the
+     * entity, so nothing is written.</p>
+     *
+     * <p>The membership is what is checked, not the role: a person with a membership in several
+     * tenants is in scope for <b>each</b> of them, which is the case an over-strict reading
+     * (single-membership) would break. A target with no membership at all is in scope for nobody
+     * but the platform, and never for a tenant administrator.</p>
+     *
+     * <p>{@code PLATFORM_ADMIN} keeps global reach. It is the operator of a global row —
+     * {@code USER_BLOCK_GLOBAL} already reserves exactly that to the platform, and this guard
+     * removes no capability from it. Without an exemption the platform would lose the only path
+     * it has to fix a user who belongs to no tenant at all, which {@code PUT
+     * /internal/company-users/{id}} cannot serve because it needs a membership id.</p>
+     *
+     * <p>A caller with no resolved tenant is refused: fail closed, never open. {@code update} has
+     * a single entry point, {@code UserController}, which is {@code @TenantScoped} at the class
+     * level, so this branch is unreachable over HTTP.</p>
+     */
+    private void requireTargetWithinCallerTenant(UUID userId) {
+        if (CompanyContext.isPlatformAdmin()) {
+            return;
+        }
+        UUID currentCompanyId = CompanyContext.getCurrentCompanyId();
+        if (currentCompanyId != null
+                && companyUserRepository.existsByCompanyIdAndUserId(currentCompanyId, userId)) {
+            return;
+        }
+        throw new UserNotFoundException("User not found");
     }
 
     @Override
