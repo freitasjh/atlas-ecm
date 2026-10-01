@@ -35,42 +35,64 @@
     "bug_last_admin_tasks": ".spec/bugs/acl-last-admin-removable/TASKS.md"
   },
   "code_review": {
-    "last_invoked_at": "2026-09-29",
-    "last_status": "failed",
-    "scope": "acl-root-everyone-permissao-perdida BugFix (BE-01, BE-02, ACTIVE, contrato code+reason, FE-01, FE-02) — 37 arquivos, tudo contra HEAD 9e575a0",
-    "verdict": "DEVOLVIDO / CHANGES_REQUIRED",
-    "critical_issues": 1,
-    "attention_issues": 6,
-    "p3_issues": 3,
-    "critical_detail": "PermissionApplicationServiceImpl:378-391 requireAnotherManageOnClosedNode conta QUALQUER outra linha level=MANAGE, sem exigir sujeito identificavel/ativo e SEM passar por RootWriteGuard. DELETE /internal/folders/{rootId}/grants/{grantId} (NodePermissionController:99-118 -> PermissionEndpointSupport:85-91) chega la sem nenhuma exclusao de raiz; a raiz tem inherit=false, entao o early-return de 380-382 nao se aplica. Custo: com EVERYONE MANAGE + admin MANAGE na raiz, o admin apaga o proprio grant -> EVERYONE fica como unico portador -> 503 para o tenant inteiro. E o P0 ORIGINAL: mesmo agregado, mesma blast radius. O id da raiz e publico em FolderServiceImpl:311-323.",
-    "honesty_note": "O developer-engineer classificou este vetor como \"nao reproduzido por este endpoint ... o guarda passa por construcao\". O code-reviewer refutou: o endpoint existe, a raiz e alcancavel, a precondicao foi CRIADA por esta batch (RootEveryoneLockoutIT.java:142-160 persiste EVERYONE MANAGE de proposito) e o TASKS.md:475-477 ja mandava cobrir. O invariante declarado \"writer nunca produz o estado que o reader rejeita\" e FALSO.",
-    "must_fix": [
-      "deleteGrant: aplicar a politica de raiz ANTES de requireAnotherManageOnClosedNode, para P4 nao deixar EVERYONE como unico MANAGE na raiz",
-      "RootEveryoneLockoutIT: caso do caminho DELETE, afferindo 409, NENHUMA linha subject_everyone no banco, e 4 endpoints de conteudo em 200",
-      "ROOT_STATE_UNAVAILABLE: quando o reader REALMENTE lanca 503 (RootAccessStateReaderImpl:88-92), sai BaseException anonima sem code/reason; FolderServiceImpl:117,128 e o unico construtor sem requireNonNull nesse campo. O cliente cai em drive.loadError -> retry num GET deterministico — exatamente o buraco que o veto D1 do ux-designer fechou",
-      "Teste exigido pelo ux para clearWriteRefusal retirando pendingSoleEveryone (useAclPanel.spec.ts:958 diz provar isso mas nunca chama clearWriteRefusal)",
-      "AclPanel.vue:92-93 afirma que o novo termo de hasOpenOverlay impede dois aria-modal; o proprio AclPanelLayering.spec.ts:398-400 espera os dois. Afirmacao falsa no arquivo"
+    "last_invoked_at": "2026-10-01",
+    "last_status": "passed",
+    "scope": "acl-last-admin-removable (9387529) — 2 arquivos, 158 linhas",
+    "verdict": "APROVADO — 0 critico, 5 atencao, 8 sugestao",
+    "prova_dos_dois_caminhos": "block:613 e remove:662 — a guarda e a PRIMEIRA instrucao antes de qualquer escrita (block:614 setStatus, remove:663 setStatus) e antes do evento (block:620, remove:669). Antes da guarda so ha leitura: loadWithTenantCheck, precondicao de estado, rate limiter. Nenhuma delas escreve.",
+    "prova_de_teste": "LastActiveAdminIT:59 block -> 409 + statusOf=ACTIVE + blockedAtOf=null + activeAdminCount=1; :80 remove -> 409 + ACTIVE + count=1. RED em it-red-VERIFIED.log:508-513: as 6 falhas sao Status expected:<409> but was:<200>/<204>, exatamente nos 6 testes que dependem da guarda, e os 3 que nao dependem passaram no RED. Teste que nao exercita o caminho nao falha no RED.",
+    "rollback_real": "prova em DOIS niveis. O IT le o banco diretamente (:288-306 statusOf/blockedAtOf/inviteTokenHashOf/inviteExpiresAtOf, :308 activeAdminCount, :320 revocationEventCount) — nunca pelo corpo da resposta. O caso mais dificil e o remove: :96-113 prova que recusa SEM apagar invite_token_hash/invite_expires_at (2031-01-02 03:04:05 intacto). O unitario adiciona o nivel que o IT nao tem: verify(never()).update() + verifyNoInteractions(publisher) — isso prova que a recusa ocorre ANTES da mutacao, nao que o rollback conserta depois.",
+    "recusa_indevida": "NAO. 4 unitarios + 2 ITs: quandoBlockingAdminThatIsNotTheLast_thenAllow, whenRemovingAdminThatIsNotTheLast_thenAllow, quandoBlockingNonAdmin_thenSkipAdminRuleEntirely, quandoRemovingPendingInviteOfCompanyAdmin_thenSkipAdminRuleEntirely. LastActiveAdminIT:143/:163 com 2 admins passa; :180 prova o par (1o passa, 2o recusa).",
+    "delegacao_custo": "requireNotLastAdminForStatusChange (:460-461) delega com List.of(). NAO e atalho: requireNotLastAdmin:439-443 computa keepsAdmin a partir de newRoles; uma membership que sai de ACTIVE nao administra nada como ativa, entao lista vazia forca a contagem por countActiveByCompanyAndRoleCode:444. Uma implementacao propria teria reimplementado a contagem — duas regras, dois lugares para divergir. Custo: +2 queries por block/remove (findByCompanyUserId:465 + findByIds:473), e SO quando a entidade e ACTIVE e tem o role (early return :433-438). block ja e rate-limited a 10/min.",
+    "achados": [
+      {
+        "id": 1,
+        "sev": "ATENCAO",
+        "local": "UserServiceImpl.java:212",
+        "desc": "blockGlobal continua produzindo o estado sem reparo. Grava app_user.status=BLOCKED_GLOBAL sem tocar company_user, entao a guarda nao o ve — e RootGrantSeederImpl:98-99 (JOIN app_user u.status=ACTIVE) devolve 0. Nao e regressao deste diff; antes os DOIS caminhos estavam abertos, agora um esta fechado. Dvida P0 corretamente classificada."
+      },
+      {
+        "id": 2,
+        "sev": "ATENCAO",
+        "local": "RootWriteGuard.java:236-244",
+        "desc": "TERCEIRA definicao do mesmo conceito, e a mais ESTRITA (conjuncao): isActiveMembership exige cu.status=ACTIVE E u.globalStatus==ACTIVE. Quatro lugares repetem o par: RootAccessStateReaderImpl:52-53, AclMembershipStatusProvider:25-26, RootFolderWriter:49-50. O dev declarou DUAS definicoes; sao TRES+. Isso MUDA O TAMANHO DA SPEC: a opcao \"uma definicao compartilhada\" e maior do que ele mediu."
+      },
+      {
+        "id": 3,
+        "sev": "ATENCAO",
+        "local": "LastActiveAdminIT.java:322-323",
+        "desc": "revocationEventCount filtra por consumer=acl-revocation E chave idempotente exata. Se o listener mudar o CONSUMER ou a versao da chave, a query retorna 0 e o teste passa SEM PROVAR NADA — falso-verde silencioso. Assercao mais robusta: contar processed_event sem filtro de consumer para o conjunto de companies do teste."
+      },
+      {
+        "id": 4,
+        "sev": "ATENCAO",
+        "local": "LastActiveAdminIT.java:64",
+        "desc": "bearerForCompany gera um token que o servico real NUNCA emite: TestAuthHelper:75-77 -> JwtProvider:90-93 poe company_user_id = random UUID e sub = admin, onde admin e o membershipId (nao o app_user.id, que a linha 261 do IT acabou de criar). O caminho testado nao consome getCurrentCompanyUserId nem sub (a permissao vem de roles), entao o teste e VALIDO — mas o fixture descreve um token impossivel. Se block/remove passarem a usar o ator do token, o IT passa a mentir."
+      },
+      {
+        "id": 5,
+        "sev": "ATENCAO",
+        "local": "LastActiveAdminIT.java:60-61",
+        "desc": "UUIDs de company fixos e sequenciais. Colidem com o estilo do resto (AbstractIT usa prefixo b0); resetDatabase() no @BeforeEach e o que garante o isolamento. Dependencia implicita de ordem."
+      }
     ],
-    "decisoes_verificadas": {
-      "1_everyone_pode_managers_nao_sozinho": "EXATA (RootWriteGuard.java:90-112)",
-      "2_writer_exige_ativo_dos_dois_lados": "EXATA (RootWriteGuard.java:151-174 espelha literalmente o reader; 3 ITs separados)",
-      "3_reader_intocado": "EXATA (git diff sem uma linha; Test.java:64-96 fixa a sentenca inteira)",
-      "4_porta_invertida": "EXATA no escopo declarado / 🟡 no risco que o ADR ja declarava aberto (sem check estatico G-06)",
-      "5_meus_documentas_fora": "EXATA",
-      "6_fe01_instrui_nao_reabre": "EXATA"
-    },
-    "sustentado": "grep \"code = ROOT\" sem hit novo; access-control/impl sem import de document; nenhum pom.xml alterado; RootAccessStateReaderImpl 0 diff; os 4 portoes de decisao do usuario conferidos no codigo",
-    "nao_sustentado": "AclPanel.vue:92-93 (contradito pelo proprio spec); \"nao reproduzido por este endpoint\" (refutado)",
-    "nao_verificado_pelo_reviewer": "1586 testes backend / 916 frontend / 8x503->8x200 sao DECLARADOS, nao reexecutados — revisao somente-leitura, sem subir stack",
-    "evidencia_faltante": "harness/<demand>.json ausente; sem ele o Completed e deny por RF-04",
-    "itens_de_testes_faltantes": [
-      "vetor P4 (o 🔴)",
-      "ROOT_MISSING e ROOT_SEED_FAILED sem IT (so o handler unitario monta a excecao — constroi o envelope, nao o caminho)",
-      "caso \"payload so com MANAGE de membro BLOCKED, sem EVERYONE\" — hoje 409, antes 200: mudanca de comportamento nova sem linha de teste propria"
-    ]
+    "divergencia_1620_1622": "FECHADA. Julgada por tres vias: a soma dos agregados por modulo no log e 1622 exatamente; nenhuma classe de teste aparece duplicada no log (unicidade verificada — so \"subject\" repete, que e nome de classe em dois modulos); o revisor RE-SOMEU os XML em disco agora: 1622, 0/0/0. A divergencia era artefato de medicao (XML de um modulo escrito depois do corte). Nao indica teste faltando.",
+    "h2_nao_satisfeito": "NAO recuperavel, e o dev esteve certo em declarar em vez de mascarar. O que e recuperavel: h1-suite-VERIFIED.log:5966 e :6032 (BUILD SUCCESS, 1622/0/0/0) na arvore corrigida. O estado PRE-fix da sessao anterior nao tem baseline — e o dev provou que a arvore herdada NAO era a baseline dele. H2 e divida de PROCESSO (entrou em ongoing tree), nao de produto. Bloqueia o proximo dev se nao for saneado.",
+    "resposta_11_esquecimento_estrutural": "ESQUECIMENTO ESTRUTURAL, nao decisao. requireNotLastAdmin:432 e escrito em termos de \"quais papeis a membership tera DEPOIS da reescrita\" (newRoles:432, keepsAdmin:439). block/remove mudam status, nao papeis — NAO TINHAM newRoles para entregar, logo nao existia call site possivel. A regra foi escrita na forma do unico caminho que a motivou, e caminhos que nao assignam nao compilam contra ela. A ASSINATURA DA GUARDA CODIFICA A PREMISSA DO CHAMADOR.",
+    "resposta_12_varredura": "Varredura independente de 9 sitios de escrita de status. Confirma os 9 declarados e NAO achou decimo. accept:189, createDirectMember:250, createDirect:323, unblock:638, unblockGlobal:232 so acrescentam. UserDomainMapper.toEntity:64 so alcancado por create. blockGlobal:212 e o unico buraco — e em app_user, nao em company_user. A varredura do dev e LITERALMENTE VERDADEIRA E INCOMPLETA no escopo: o invariante que importa e o do seeder, que le as DUAS tabelas.",
+    "proposta_para_o_ciclo_da_spec": "um teste de varredura que grepe por setStatus(CompanyUserStatus / setGlobalStatus em identity/impl e falhe se aparecer escrita nova sem call site da guarda — a mesma tecnica que TenantRootProvisioningGateIT ja usa para a raiz. A nota no Brain cobre o DISCOVERY; o que falta e o GUARD: nada impede o 5o caminho.",
+    "decisao_do_usuario_em_aberto": "blockGlobal: divida cross-tenant ja aprovada, mas o achado 2 (TRES definicoes, nao duas) muda o tamanho da SPEC.",
+    "must_fix_before_done": [],
+    "dividas_declaradas": [
+      "LastActiveAdminIT:322 — assercao processed_event por consumer+chave pode passar sem provar (falso-verde silencioso)",
+      "LastActiveAdminIT:64 — fixture de JWT com company_user_id aleatorio e sub=membershipId, token impossivel",
+      "H2 nao satisfeito na entrada: sem baseline pre-fix (divida de PROCESSO)",
+      "RootWriteGuard:236-244 — terceira definicao de admin ativo, e a mais estrita"
+    ],
+    "lancamento_manual": "o revisor citou TenantRootProvisioningGateIT como precedente de check por varredura — gate de CI nomeado de um ciclo anterior. Conferir antes de citar em documento novo."
   },
   "current_feature": "acl-last-admin-removable",
-  "current_phase": "Testing",
+  "current_phase": "Completed",
   "harness_final": "B7.3-UX-A APPROVED (sub-batch A). 745 testes / 93 arquivos / 0 falhas; build limpo; harness 17/18 com o unico FAIL sendo o UX-B83-P1-01 aberto e medido (alvos 44x44 mas left=505..601 em viewport 375, inalcancaveis). O P1-09 do parecer foi REFUTADO por medicao e a recusa a corrigir as cegas evitou um stopPropagation que quebraria Esc nos outros 3 overlays; o defeito real (aria-modal duplicado por ConfirmDialog sem Teleport) foi corrigido e o bug doc reescrito. O stub Teleport que fabricava o bug foi removido. P1-05/06/07/08 + P2-05/06 corrigidos e medidos em browser real (backend + Postgres), com a captura-gate de P2-12 em 375. Proximo: sub-batch B (BaseDataTable + Drive). Brain MCP restaurado; H5.2 e H6 satisfeitos.",
   "archive_folder_management": {
     "archived_at": "2026-09-11",
@@ -617,8 +639,8 @@
     },
     "status": "passed"
   },
-  "last_update": "2026-09-30",
-  "code_review_status": "not_run_for_this_cycle",
+  "last_update": "2026-10-01",
+  "code_review_status": "passed",
   "harness_status": "passed (suite verde; H3 parcial declarada pelo dev)",
   "ratification_2026_09_16": {
     "date": "2026-09-16",
@@ -744,8 +766,8 @@
     },
     "plan_tasks": "PLAN 190l + TASKS 269l, 5 fases, 28 microtasks"
   },
-  "next_phase": "PROXIMA SESSAO: (1) as 3 SPECs antes de qualquer codigo — RootWriteGuard 2 de 3 metodos, RootAccessStateReaderImpl por EXTRACAO com gate de equivalencia antes de estender, texto da allowlist do G-06; (2) decidir se blockGlobal entra nas SPECs ou permanece como debt cross-tenant; (3) ux-designer (Q3: o que a invariante muda no painel + os 2 novos 409 ROOT_ADMIN_CARRIER_REQUIRED); (4) developer-engineer ADR-024 (S-4 + S-2 + G-07); (5) migration de convergencia para tenants ja quebrados, batch separado por regra AGENTS.md",
-  "previous_phase": "BugFix",
+  "next_phase": "PROXIMA: (1) 3 SPECs antes de qualquer codigo — RootWriteGuard 2 de 3 metodos, RootAccessStateReaderImpl por EXTRACAO com gate de equivalencia, texto da allowlist do G-06; a SPEC deve absorver as TRES definicoes de \"admin ativo\" (nao duas) e o blockGlobal; (2) ux-designer (Q3: o que a invariante muda no painel + os 2 novos 409 ROOT_ADMIN_CARRIER_REQUIRED); (3) developer-engineer ADR-024 (S-4 + S-2 + G-07); (4) migration de convergencia para tenants ja quebrados, batch separado por regra AGENTS.md",
+  "previous_phase": "Testing",
   "type": "bugfix",
   "discovery_ecm_mvp_beta": {
     "date": "2026-09-16",
@@ -3642,7 +3664,7 @@
         "desc": "LastCompanyAdminRequiredException sem @ExceptionHandler dedicado (cai no BaseException, GlobalExceptionHandler:132)"
       }
     ],
-    "code_review": "NAO EXECUTADO neste ciclo — proximo passo da sessao."
+    "code_review": "APPROVADO 2026-10-01 — 0 critico, 5 atencao, 8 sugestao; must_fix_before_done vazio"
   },
   "harness_ambiente": "Postgres do projeto em :5434. O container atlas-ecm-postgres-uxb NAO EXISTE nesta maquina; o que existe e atlas-ecm-postgres, SEM porta publicada. Subir container descartavel em 127.0.0.1:5434 com banco separado, remover no fim, nunca tocar em atlas_ecm, nunca editar docker-compose-postgresql.yml. Backend :8081, frontend :5176. :8080/:5173 sao do ~/wsProjeto/hive (verificar ANTES: nesta maquina estavam sem listener em 2026-09-30). NUNCA :5432 (DBeaver) nem :5433. Encerramento: lsof -ti :PORT SEM -sTCP:LISTEN devolve o CLIENTE da porta, nao o dono — usar lsof -nP -iTCP:$PORT -sTCP:LISTEN -t -> ps -o pid,command -> conferir o dono -> kill pelo PID. Nunca \"pkill -f\" (casa por command line, nao por porta).",
   "gotchas_brain": {
