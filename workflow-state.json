@@ -766,7 +766,7 @@
     },
     "plan_tasks": "PLAN 190l + TASKS 269l, 5 fases, 28 microtasks"
   },
-  "next_phase": "DEVOLVER AO PO: 2 decisoes rebotas — (1) nomeacao do substituto sem admin ativo: opcao (a) platform admin ja e membro ACTIVE, ou (b) bypass cross-tenant autorizado; (2) restauracao por proveniencia nao existe (unblockGlobal nao desfaz SUSPENDED) — precisa de coluna de proveniencia. Depois: SPEC A, SPEC B, ux, ADR-024.",
+  "next_phase": "SPEC 1 (camada de recovery: porta de break-glass com precondicao de zero admins ativos + coluna suspension_source + reinstalacao explicita + sinal distinguivel de 503) -> IT num tenant apagado SINTETICAMENTE -> ux-designer (distinguir 403 de 503 e o aviso de consequencia no bloqueio do ultimo admin) -> SPEC 2 (cascata) -> SPEC 3 (convergencia dos tenants ja apagados) -> ADR-024. TOKEN JA EMITIDO SOBREVIVENDO AO BLOQUEIO GLOBAL: pendencia de seguranca viva, explicitamente fora deste ciclo.",
   "previous_phase": "Completed",
   "type": "refactor",
   "discovery_ecm_mvp_beta": {
@@ -3814,6 +3814,76 @@
       "achado_h4_de_tela": "o 503 aparece como texto de usuario final mas NAO distingue \"root quebrado\" de \"sem permissao\". Um operador nao sabe que precisa nomear admin. Entra no escopo do ux-designer.",
       "brain": "arquitetura/projetos/atlas-ecm/acl-root-admin-carrier-invariant/gate-nominacao-admin-sem-admin-ativo e regras/projetos/atlas-ecm/acl/endpoint-existe-nao-e-recovery",
       "veredito_final": "A DECISAO DO PO (item 2, degradar por suspensao) E INVIÁVEL COMO DESCRITA. Duas decisoes voltam ao PO: (1) quem nomeia o substituto e por qual canal; (2) a restauracao por proveniencia que o PO descreveu nao existe e precisa de coluna de proveniencia ou equivalente."
+    },
+    "reabertura_do_po": {
+      "data": "2026-10-01",
+      "resultado": "DUAS DECISOES TOMADAS; cascata MANTIDA (nao ficou impossivel)",
+      "teorema_do_blackout": "Dessas tres coisas aceitas e nao reabertas — (i) BLOCKED_GLOBAL impede ser administrador ativo em todo tenant; (ii) a raiz e imutavel e o portador de MANAGE e exatamente o conjunto de admins S1-ativos, e o seeder nao semeia EVERYONE; (iii) convergencia e dado, nunca self-heal — decorre que um tenant cujo unico admin ativo tem conta BLOCKED_GLOBAL tem, OBRIGATORIAMENTE, portador inutilizavel e esta escuro ate que um humano instale outro admin. Nenhuma disposicao da cascata remove isso. O blackout NAO e defeito da cascata: e o preco da definicao de administrador ativo ratificada. O entregavel desta decisao e a PORTA, nao um redesenho.",
+      "1_porta_de_recovery": {
+        "escolha": "(c) uma unica capacidade de break-glass, nomeada pelo PROPOSITO, exclusiva de PLATFORM_ADMIN, cross-tenant por desenho, com motivo obrigatorio, auditada como acao de evento propria, com precondicao de \"o tenant tem zero COMPANY_ADMIN ativos\" — e recusando em qualquer outro caso.",
+        "por_que_a_morreu": "num tenant sem ACTIVE nao existe principal intra-tenant algum, logo nao existe caminho INTRA-tenant para criar o primeiro ACTIVE. O deadlock novo-deadlock e estrutural, nao autorizacional. invite grava PENDING_INVITE e accept exige token bruto que o sistema nao guarda em claro, sem e-mail e sem endpoint de reenvio.",
+        "por_que_b_morreu": "bypass generico em checkTenantAccess generaliza a travessia de UMA operacao para TODA escrita com escopo de tenant, agora e em todo endpoint futuro. Nao e porta de recovery: e tornar a fronteira de tenant advisory. A passagem e forcada (nao ha ator intra-tenant); o que se escolhe e a LARGURA dela.",
+        "custo_de_isolamento_nomeado": "(i) o invariante \"company_id vem do token, nunca do corpo\" perde uma excecao: nesta operacao o tenant-alvo vem do path e o token do chamador nao carrega claim para ele. (ii) \"nenhum principal escreve em tenant do qual nao e membro\" passa a ser \"nenhum principal DE TENANT escreve fora do seu tenant; o principal DE PLATAFORMA pode instalar um administrador ativo num tenant que nao tem nenhum\". (iii) teto de explosao se alguem abusar: PLATFORM_ADMIN CRIA um admin dentro de um tenant. Nao le, nao apaga, nao impersona.",
+        "o_que_impede_backdoor": "a precondicao de zero admins ativos. Num tenant que ja tem admin ativo a porta recusa. Logo ela nao serve para adicionar co-admin, nem para escalar um tenant saudavel, nem para alcancar um tenant saudavel. ESSA precondicao e TODO o valor de seguranca desta decisao; se um dia for relaxada, a porta vira o fim da fronteira.",
+        "por_que_plataforma_e_aceitavel": "a fronteira de tenant existe para impedir que um principal DE TENANT alcance dados de outro tenant. PLATFORM_ADMIN e por definicao a autoridade cross-tenant da plataforma; o risco que ele carrega nao e alcance cross-tenant, e EXERCICIO NAO REVISADO de autoridade de tenant. Por isso a mitigacao nao e \"outro principal\" — e precondicao estreita + motivo + auditoria + limite de taxa.",
+        "preserva_a_raiz": "reinstalar o ex-admin e nomear alguem novo funcionam ambos, e NENHUM dos dois abre caminho de escrita de raiz novo — o grant do ex-admin sobreviveu e o grant do novo vem pelo listener ja existente com processed_event idempotente por companyUserId. Isso mantem verdadeiro o \"a raiz e escrita por exatamente um caminho\"."
+      },
+      "2_restauracao_por_proveniencia": {
+        "escolha": "AS DUAS COISAS, nao uma. Registrar a proveniencia (coluna) E retirar o unblockGlobal como gatilho da restauracao.",
+        "divisao": "unblockGlobal passa a restaurar A CONTA APENAS. A elevacao de memberships e um caminho distinto, explicito, auditado, executado pela mesma porta do item 1.",
+        "coluna_e_obrigatoria_por_2_motivos": "(a) sem ela ninguem consegue ENUMERAR quais tenants um bloqueio apagou; (b) sem ela a reinstalacao nao distingue \"devolver o bloqueado\" de \"instalar alguem novo\".",
+        "forma": "atributo suspension_source na membership, escrito por TODA transicao para SUSPENDED. Ausencia/desconhecido = \"nao veio do bloqueio global\" — FAIL-CLOSED. A cascata escreve GLOBAL_BLOCK so quando efetivamente faz ACTIVE->SUSPENDED; uma membership ja SUSPENDED nao e marcada. A suspensao manual por admin de tenant sobrescreve o source — e aqui mora o bug do booleano ingenuo: uma membership suspensa por um HUMANO durante o episodio de bloqueio nao pode ser ressuscitada depois.",
+        "custo_das_alternativas": [
+          "coluna de proveniencia: 1 coluna (amend, nunca editar migration aplicada) + a regra \"todo escritor de SUSPENDED escreve o source\" imposta por um UNICO choke point + a IT que prova que uma suspensao manual sobrevive a um ciclo bloqueio/desbloqueio. SEM choke point, a coluna e mentira. ESCOLHIDA (parcial).",
+          "derivado sem coluna: exige o invariante global \"o unico produtor de SUSPENDED e a cascata\". Hoje e falso, e fica menos verdadeiro a cada novo motivo de suspensao. Violar isso falha PARA ABERTO — o desbloqueio ressuscita um admin que um humano suspendeu de proposito. REJEITADA: pior direcao de falha.",
+          "unblockGlobal restaura automaticamente: melhor storia de operador, mas UMA acao de nivel conta ressuscita admin + MANAGE de raiz em TODOS os tenants afetados de uma vez, sem selecao. Erro de moderador vira concessao massiva cross-tenant de privilegio. A cascata e grossa e cross-tenant; a inversa tem de ser fina e humana. REJEITADA.",
+          "SUSPENDED sem restauracao: converte sancao reversivel em perda permanente de administracao, silenciosamente. REJEITADA."
+        ]
+      },
+      "3_blackout": {
+        "duracao": "ilimitada, no ritmo de um humano, sem timeout e sem degradacao automatica. E a semantica pretendida (nao ha self-heal) e so e aceitavel porque a saida e um comando. Precisa ser um estado operacional COM NOME e aceito, nao um acidente.",
+        "severidade": "a evidencia diz que o LEITOR responde 503. Logo o blackout e APAAGAO TOTAL do tenant para TODOS os seus usuarios, nao so perda de administracao. Uma acao de moderacao sobre UMA pessoa pode derrubar UM tenant inteiro. E o que coloca a porta no topo da prioridade.",
+        "o_que_o_operador_ve": "dois sinais hoje: 403 \"No membership in company\" (correto e acionavel: peça um convite) e 503 no leitor (NAO acionavel por ator de tenant: nenhum convite resolve). Se a UI renderiza os dois como \"sem permissao\", o operador entra em laco eterno pedindo acesso que nunca vira.",
+        "distinguir_entra_no_escopo": "o 503 precisa de codigo estavel legivel por maquina e mensagem de tenant que diga \"este tenant requer intervencao da plataforma\", nao \"voce nao tem permissao\". E escopo de UX, e e o que torna o blackout DIAGNOSTICAVEL — nao e melhoria, e PRE-REQUISITO de operabilidade.",
+        "antes_do_fato": "bloquear um usuario que e o ultimo admin ativo de um tenant e acao de consequencia alta. O produto tem que dizer isso na CONFIRMACAO, nomeando os tenants afetados. Entra no escopo: o aviso de consequencia no momento da moderacao."
+      },
+      "4_cascata_mantida": {
+        "mantido": "a cascata; o bloqueio nunca e recusado; o role link e o grant de raiz preservados — este ultimo vira LOAD-BEARING, e ele que torna a reinstalacao barata e idempotente.",
+        "retirado": "a metade de restauracao. \"unblockGlobal desfaz o que o mecanismo suspendeu\" esta MORTA — era uma propriedade nao construida descrita como existente. Substituida por: desbloqueio restaura a conta; o registro diz o que foi suspenso; a reinstalacao e explicita e passa pela porta.",
+        "nao_ficou_impossivel": "a cascata nao ficou impossivel. A condicao que a inviabilizaria: se a recuperacao dependesse de membership no tenant, ou de um ciclo convite/aceite que exija token bruto ou e-mail. Ambas estao excluidas pelas restricoes, e e essa exclusao que mantem a cascata viavel. Se um desenho futuro fizer a saida depender de um canal que o operador nao tem sozinho, a cascata volta ao PO.",
+        "ordem_de_entrega": "PORTA PRIMEIRO. Ela tem valor proprio — qualquer tenant que termine sem admin ativo, por qualquer causa. Provar por IT num tenant apagado SINTETICAMENTE; DEPOIS a cascata. Assim o raio de explosao nunca fica vivo antes de a saida existir. A cascata tambem nao viola as regras da raiz: nao escreve, nao cria e nao apaga raiz, e nao e self-heal — e um comando sobre membership/role-link com gatilho de negocio."
+      },
+      "5_se_abandonada": "a substituta para eliminar o estado divergente na origem seria elimina-lo no PONTO DE DECISAO: o predicado \"e administrador ativo\" sempre conjuga o status da conta. CUSTO e por isso rejeitada: o estado contraditorio PERMANECE no banco e todo consumidor tem que lembrar a conjuncao — listagem de admins, exportacao de auditoria, relatorio, destinatarios de notificacao. Um consumidor esquecido recria a divergencia original EM SILENCIO, sem sintoma. Pior: a usabilidade da raiz imutavel passaria a depender de uma coluna mutavel de identity, uma coupling nova entre access-control e identity que a cascata nao tem. Troca-se um outage alto, limitado e recuperavel por uma dependencia de correcao silenciosa e ilimitada.",
+      "6_adiado": [
+        "caminho e payload do endpoint; se a porta pode criar um app_user global ou so nomear um ja existente",
+        "valores de enum; nomes de acao de auditoria; numeros de rate limit e canal de alerta",
+        "tela e copy; forma do aviso de pre-modo",
+        "se grupos e departamentos tambem cascateiam",
+        "O QUE ACONTECE COM JWTs JA EMITIDOS para quem se torna BLOCKED_GLOBAL — pergunta de seguranca VIVA; a cascata nao a responde: um token emitido pode sobreviver ao bloqueio. Fora deste ciclo.",
+        "reparo de dados dos tenants ja apagados (migracao de convergencia + gate — dado, nao self-heal)"
+      ],
+      "6_specs": [
+        "SPEC da camada de recovery — porta + proveniencia + reinstalacao + o sinal distinguivel de 503. PRIMEIRA a construir.",
+        "SPEC da cascata — tem decisao, nao tem mecanismo construido; referencia (1).",
+        "SPEC da convergencia dos tenants ja apagados.",
+        "O invariante compartilhado (o teorema do blackout e a precondicao da porta) vai no parent/ADR, nao duplicado nas SPECs."
+      ],
+      "7_caminhos_que_reintroduziriam_a_divergencia": [
+        "a porta instalando admin ACTIVE para conta BLOCKED_GLOBAL — a saida de recovery fabricando exatamente o estado divergente que o ciclo existe para eliminar. Precondicao: a conta indicada nao pode estar BLOCKED_GLOBAL; a ordem e desbloquear-e-depois-reinstalar.",
+        "a reinstalacao lendo o registro sem reconferir o status da conta (foi bloqueada de novo no meio do caminho) — mesma divergencia, outro caminho.",
+        "qualquer listagem, relatorio, exportacao ou notificacao que decida \"quem sao os admins\" lendo SO a membership — a divergencia reaparece na superficie do produto mesmo com o dado convergido.",
+        "a coluna de proveniencia virar uma TERCEIRA definicao de administrador (membership e admin porque o source diz GLOBAL_BLOCK e ninguem a reativou) — divergencia com outro nome.",
+        "RELAXAR a precondicao de zero admins ativos da porta. A porta instala admin em tenant saudavel e \"quem administra este tenant\" deixa de ser pergunta so do tenant — divergencia de AUTORIDADE, pior que a de status.",
+        "Nenhum dos cinco e exotico; todos vao para a SPEC como requisitos negativos explicitos e para a IT como casos negativos."
+      ],
+      "8_criterio": "Um tenant sem administrador ativo tem uma UNICA porta de recovery — a operacao nomeada de recovery de admin do tenant — e ela se recusa a menos que o tenant tenha zero COMPANY_ADMIN ativos. Verificavel em segundos: grep pela porta devolve EXATAMENTE UMA operacao; a primeira assercao dela e o teste de zero admins ativos; e nao existe segundo caminho — nem convite, nem e-mail, nem token — que consiga instalar admin ativo. Se um reviewer achar dois, o invariante ja esta quebrado.",
+      "success_metrics": [
+        "ZERO instancias de membership ACTIVE em conta BLOCKED_GLOBAL — verificado por GATE, nao por teste que so roda se alguem lembrar. Metrica definitiva.",
+        "ZERO tenants escuros por mais de 1 dia util apos o bloqueio (medido por memberships GLOBAL_BLOCK mais antigas que o SLA)",
+        "100% das moderacoes sobre ultimo-admin com motivo registrado e revisado",
+        "mediana bloco -> admin substituto < 1 hora util",
+        "ZERO relatos de confusao 403/503 em tenant escuro"
+      ]
     }
   }
 }
