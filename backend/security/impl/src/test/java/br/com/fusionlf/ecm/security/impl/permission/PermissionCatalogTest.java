@@ -8,19 +8,25 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class PermissionCatalogTest {
 
-    private static final Set<String> ALL_25 = Set.of(
+    private static final Set<String> ALL_26 = Set.of(
             "COMPANY_READ", "COMPANY_WRITE", "COMPANY_SUSPEND",
-            "USER_READ", "USER_WRITE", "USER_BLOCK", "USER_INVITE",
+            "USER_READ", "USER_WRITE", "USER_BLOCK", "USER_BLOCK_GLOBAL", "USER_INVITE",
             "GROUP_READ", "GROUP_WRITE", "GROUP_DELETE", "GROUP_BLOCK", "GROUP_MANAGE_MEMBERS",
             "FOLDER_READ", "FOLDER_WRITE", "FOLDER_MOVE", "FOLDER_DELETE",
             "DOCUMENT_READ", "DOCUMENT_WRITE", "DOCUMENT_DELETE", "DOCUMENT_PUBLISH",
             "DOCUMENT_VERSION_RESTORE",
             "TYPE_READ", "TYPE_WRITE", "TYPE_BLOCK", "TYPE_DELETE");
 
+    /**
+     * Codes reserved to the platform. {@code app_user} and {@code company} are global rows,
+     * so acting on them cannot be delegated to a tenant administrator.
+     */
+    private static final Set<String> PLATFORM_ONLY = Set.of("COMPANY_SUSPEND", "USER_BLOCK_GLOBAL");
+
     @Test
-    void whenCatalog_thenAll25CodesPresent() {
+    void whenCatalog_thenAll26CodesPresent() {
         PermissionCatalog catalog = new PermissionCatalog("A");
-        assertThat(catalog.allCodes()).containsExactlyInAnyOrderElementsOf(ALL_25);
+        assertThat(catalog.allCodes()).containsExactlyInAnyOrderElementsOf(ALL_26);
     }
 
     @Test
@@ -57,11 +63,14 @@ class PermissionCatalogTest {
     }
 
     @Test
-    void whenCompanyAdmin_thenAllCodes() {
+    void whenCompanyAdmin_thenHoldsEveryNonPlatformOnlyCode() {
         PermissionCatalog catalog = new PermissionCatalog("A");
         assertThat(catalog.allCodes()).allMatch(code ->
-                "COMPANY_SUSPEND".equals(code) || catalog.grantsRole(code, "COMPANY_ADMIN"));
-        assertThat(catalog.grantsRole("COMPANY_SUSPEND", "COMPANY_ADMIN")).isFalse();
+                PLATFORM_ONLY.contains(code) || catalog.grantsRole(code, "COMPANY_ADMIN"));
+        PLATFORM_ONLY.forEach(code ->
+                assertThat(catalog.grantsRole(code, "COMPANY_ADMIN"))
+                        .as("%s is reserved to the platform", code)
+                        .isFalse());
     }
 
     @Test

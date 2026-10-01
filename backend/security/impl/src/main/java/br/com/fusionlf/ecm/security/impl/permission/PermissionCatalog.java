@@ -93,6 +93,12 @@ public class PermissionCatalog {
         catalog.put("USER_READ", read);
         catalog.put("USER_WRITE", all);
         catalog.put("USER_BLOCK", all);
+        // app_user is a GLOBAL row (tenancy lives in company_user), so a global block reaches
+        // every tenant the person belongs to. A COMPANY_ADMIN must not hold this: granting it
+        // to `all` let a tenant admin block globally an app_user that only had a membership in
+        // another tenant. USER_BLOCK above keeps its grant for the tenant-scoped
+        // company-users block/unblock pair.
+        catalog.put("USER_BLOCK_GLOBAL", adminOnly);
         catalog.put("USER_INVITE", all);
         catalog.put("GROUP_READ", read);
         catalog.put("GROUP_WRITE", all);

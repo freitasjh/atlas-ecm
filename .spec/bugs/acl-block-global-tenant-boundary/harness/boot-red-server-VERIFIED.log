@@ -1,0 +1,161 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------< br.com.fusionlf.atlas.ecm:atlas-ecm-bootstrap >------------
+[INFO] Building Atlas ECM Bootstrap 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] >>> spring-boot:4.1.1:run (default-cli) > test-compile @ atlas-ecm-bootstrap >>>
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ atlas-ecm-bootstrap ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- flatten:1.6.0:flatten (flatten) @ atlas-ecm-bootstrap ---
+[INFO] Generating flattened POM of project br.com.fusionlf.atlas.ecm:atlas-ecm-bootstrap:jar:1.0.0-SNAPSHOT...
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ atlas-ecm-bootstrap ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ atlas-ecm-bootstrap ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ atlas-ecm-bootstrap ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] <<< spring-boot:4.1.1:run (default-cli) < test-compile @ atlas-ecm-bootstrap <<<
+[INFO] 
+[INFO] 
+[INFO] --- spring-boot:4.1.1:run (default-cli) @ atlas-ecm-bootstrap ---
+[INFO] Attaching agents: []
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-10-01T11:39:40.852-03:00  INFO 3031303 --- [atlas-ecm] [           main] b.com.fusionlf.ecm.AtlasEcmApplication   : Starting AtlasEcmApplication using Java 21.0.8 with PID 3031303 (/home/joao/fusionlf/wsProjeto/atlas-ecm/backend/bootstrap/target/classes started by joao in /home/joao/fusionlf/wsProjeto/atlas-ecm/backend/bootstrap)
+2026-10-01T11:39:40.855-03:00  INFO 3031303 --- [atlas-ecm] [           main] b.com.fusionlf.ecm.AtlasEcmApplication   : No active profile set, falling back to 1 default profile: "default"
+2026-10-01T11:39:42.277-03:00  INFO 3031303 --- [atlas-ecm] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-10-01T11:39:42.321-03:00  INFO 3031303 --- [atlas-ecm] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 34 ms. Found 0 JPA repository interfaces.
+2026-10-01T11:39:43.232-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8081 (http)
+2026-10-01T11:39:43.259-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-10-01T11:39:43.260-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-10-01T11:39:43.328-03:00  INFO 3031303 --- [atlas-ecm] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 2414 ms
+2026-10-01T11:39:44.022-03:00  INFO 3031303 --- [atlas-ecm] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-10-01T11:39:44.234-03:00  INFO 3031303 --- [atlas-ecm] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@632b5c79
+2026-10-01T11:39:44.236-03:00  INFO 3031303 --- [atlas-ecm] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-10-01T11:39:44.296-03:00  INFO 3031303 --- [atlas-ecm] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:5434/atlas_repro (PostgreSQL 16.9)
+2026-10-01T11:39:44.401-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-10-01T11:39:44.408-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 27 migrations (execution time 00:00.040s)
+2026-10-01T11:39:44.427-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-10-01T11:39:44.501-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-10-01T11:39:44.513-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260903001 - create company"
+2026-10-01T11:39:44.579-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260903002 - create identity"
+2026-10-01T11:39:44.586-03:00  WARN 3031303 --- [atlas-ecm] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: extension "pgcrypto" already exists, skipping (SQL State: 42710 - Error Code: 0)
+2026-10-01T11:39:44.652-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260905001 - add plan column"
+2026-10-01T11:39:44.670-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260905002 - add missing columns"
+2026-10-01T11:39:44.688-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260906001 - seed platform admin"
+2026-10-01T11:39:44.717-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260907001 - add must change password"
+2026-10-01T11:39:44.739-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260909001 - create organization"
+2026-10-01T11:39:44.741-03:00  WARN 3031303 --- [atlas-ecm] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: extension "pgcrypto" already exists, skipping (SQL State: 42710 - Error Code: 0)
+2026-10-01T11:39:44.772-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260910001 - add group type"
+2026-10-01T11:39:44.780-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: constraint "chk_organization_group_status" of relation "organization_group" does not exist, skipping
+2026-10-01T11:39:44.797-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260910002 - create metadata"
+2026-10-01T11:39:44.800-03:00  WARN 3031303 --- [atlas-ecm] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: extension "pgcrypto" already exists, skipping (SQL State: 42710 - Error Code: 0)
+2026-10-01T11:39:44.837-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260910003 - create document"
+2026-10-01T11:39:44.838-03:00  WARN 3031303 --- [atlas-ecm] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: extension "pgcrypto" already exists, skipping (SQL State: 42710 - Error Code: 0)
+2026-10-01T11:39:44.885-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: constraint "fk_documents_current_version" of relation "documents" does not exist, skipping
+2026-10-01T11:39:44.897-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260910004 - fix contents default"
+2026-10-01T11:39:44.915-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260910005 - create folders"
+2026-10-01T11:39:44.917-03:00  WARN 3031303 --- [atlas-ecm] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: extension "pgcrypto" already exists, skipping (SQL State: 42710 - Error Code: 0)
+2026-10-01T11:39:44.948-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260910006 - document parent"
+2026-10-01T11:39:44.971-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260911001 - seed demo tenant"
+2026-10-01T11:39:44.990-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260912001 - create access control"
+2026-10-01T11:39:45.021-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260912002 - inherit permissions"
+2026-10-01T11:39:45.035-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260912006 - backfill root grants"
+2026-10-01T11:39:45.055-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260912007 - processed event"
+2026-10-01T11:39:45.070-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260912008 - strict platform isolation demo seed"
+2026-10-01T11:39:45.088-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260924001 - acl provenance manifest"
+2026-10-01T11:39:45.111-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260924002 - create acl audit"
+2026-10-01T11:39:45.162-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260924003 - normalize doc roots"
+2026-10-01T11:39:45.182-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260924004 - acl seed reversal"
+2026-10-01T11:39:45.196-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260925001 - company user company id id unique"
+2026-10-01T11:39:45.212-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260926001 - acl resolution snapshot"
+2026-10-01T11:39:45.242-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260927001 - converge tenant roots"
+2026-10-01T11:39:45.268-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260928001 - folder personal owner"
+2026-10-01T11:39:45.270-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: constraint "folders_owner_company_user_id_fkey" of relation "folders" does not exist, skipping
+2026-10-01T11:39:45.287-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 27 migrations to schema "public", now at version v20260928001 (execution time 00:00.499s)
+2026-10-01T11:39:45.437-03:00  INFO 3031303 --- [atlas-ecm] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-10-01T11:39:45.495-03:00  INFO 3031303 --- [atlas-ecm] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.5.Final
+2026-10-01T11:39:45.969-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-10-01T11:39:46.093-03:00  INFO 3031303 --- [atlas-ecm] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://127.0.0.1:5434/atlas_repro]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 16.9
+	Default catalog/schema: atlas_repro/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-10-01T11:39:47.768-03:00  INFO 3031303 --- [atlas-ecm] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-10-01T11:39:47.780-03:00  INFO 3031303 --- [atlas-ecm] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-10-01T11:39:49.142-03:00  WARN 3031303 --- [atlas-ecm] [           main] .s.a.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 78416873-0be6-4250-a06b-d51201dd2c8d
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-10-01T11:39:49.159-03:00  INFO 3031303 --- [atlas-ecm] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-10-01T11:39:50.590-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-10-01T11:39:50.705-03:00  INFO 3031303 --- [atlas-ecm] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8081 (http) with context path '/'
+2026-10-01T11:39:50.728-03:00  INFO 3031303 --- [atlas-ecm] [           main] b.com.fusionlf.ecm.AtlasEcmApplication   : Started AtlasEcmApplication in 10.4 seconds (process running for 10.847)
+2026-10-01T11:41:14.511-03:00  INFO 3031303 --- [atlas-ecm] [nio-8081-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-10-01T11:41:14.512-03:00  INFO 3031303 --- [atlas-ecm] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-10-01T11:41:14.516-03:00  INFO 3031303 --- [atlas-ecm] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 4 ms
+2026-10-01T11:44:26.373-03:00  INFO 3031303 --- [atlas-ecm] [nio-8081-exec-2] b.c.f.e.a.i.s.TenantRootProvisionerImpl  : Tenant root provisioned companyId=5bb5ff65-f599-49d5-b605-c04d1acd731d rootId=cb96a9a9-ea21-460a-9772-9098e5f0d60d
+2026-10-01T11:44:26.373-03:00  INFO 3031303 --- [atlas-ecm] [nio-8081-exec-2] b.c.f.e.c.i.service.CompanyServiceImpl   : Company created companyId=5bb5ff65-f599-49d5-b605-c04d1acd731d rootProvisioned=true
+2026-10-01T11:44:26.503-03:00  INFO 3031303 --- [atlas-ecm] [nio-8081-exec-2] b.c.f.e.i.impl.service.UserServiceImpl   : User created id=5f9b3381-ecc4-4e31-8e11-45fa84190c4c
+2026-10-01T11:44:26.562-03:00  INFO 3031303 --- [atlas-ecm] [nio-8081-exec-2] b.c.f.e.i.i.s.CompanyUserServiceImpl     : CompanyUser created directly companyId=5bb5ff65-f599-49d5-b605-c04d1acd731d userId=5f9b3381-ecc4-4e31-8e11-45fa84190c4c
+2026-10-01T11:44:26.608-03:00  INFO 3031303 --- [atlas-ecm] [nio-8081-exec-2] b.c.f.e.a.impl.seed.RootGrantSeederImpl  : Root seed completed companyId=5bb5ff65-f599-49d5-b605-c04d1acd731d rootId=cb96a9a9-ea21-460a-9772-9098e5f0d60d activeAdminCount=1
+2026-10-01T11:44:26.609-03:00  INFO 3031303 --- [atlas-ecm] [nio-8081-exec-2] c.f.e.a.i.l.TenantAdminRootGrantListener : acl_action=TENANT_ADMIN_ASSIGNED companyId=5bb5ff65-f599-49d5-b605-c04d1acd731d companyUserId=8e49ca56-6585-4375-b119-61c836a879f5 action=root-seeded
+2026-10-01T11:44:26.621-03:00  INFO 3031303 --- [atlas-ecm] [nio-8081-exec-2] b.c.f.e.a.impl.seed.RootGrantSeederImpl  : Root seed completed companyId=5bb5ff65-f599-49d5-b605-c04d1acd731d rootId=cb96a9a9-ea21-460a-9772-9098e5f0d60d activeAdminCount=1
+2026-10-01T11:44:26.660-03:00  INFO 3031303 --- [atlas-ecm] [nio-8081-exec-2] b.c.f.e.r.impl.RegistrationServiceImpl   : Registration success companyId=5bb5ff65-f599-49d5-b605-c04d1acd731d userId=5f9b3381-ecc4-4e31-8e11-45fa84190c4c
+2026-10-01T11:44:26.749-03:00  INFO 3031303 --- [atlas-ecm] [nio-8081-exec-4] b.c.f.e.a.i.s.TenantRootProvisionerImpl  : Tenant root provisioned companyId=ce596784-0eba-4d4d-901c-59313c88f309 rootId=15cb4c9a-b4b9-41ed-b661-cf27cc9fc026
+2026-10-01T11:44:26.749-03:00  INFO 3031303 --- [atlas-ecm] [nio-8081-exec-4] b.c.f.e.c.i.service.CompanyServiceImpl   : Company created companyId=ce596784-0eba-4d4d-901c-59313c88f309 rootProvisioned=true
+2026-10-01T11:44:26.822-03:00  INFO 3031303 --- [atlas-ecm] [nio-8081-exec-4] b.c.f.e.i.impl.service.UserServiceImpl   : User created id=163a003e-4898-4552-9da4-21b7861b62b0
+2026-10-01T11:44:26.837-03:00  INFO 3031303 --- [atlas-ecm] [nio-8081-exec-4] b.c.f.e.i.i.s.CompanyUserServiceImpl     : CompanyUser created directly companyId=ce596784-0eba-4d4d-901c-59313c88f309 userId=163a003e-4898-4552-9da4-21b7861b62b0
+2026-10-01T11:44:26.869-03:00  INFO 3031303 --- [atlas-ecm] [nio-8081-exec-4] b.c.f.e.a.impl.seed.RootGrantSeederImpl  : Root seed completed companyId=ce596784-0eba-4d4d-901c-59313c88f309 rootId=15cb4c9a-b4b9-41ed-b661-cf27cc9fc026 activeAdminCount=1
+2026-10-01T11:44:26.870-03:00  INFO 3031303 --- [atlas-ecm] [nio-8081-exec-4] c.f.e.a.i.l.TenantAdminRootGrantListener : acl_action=TENANT_ADMIN_ASSIGNED companyId=ce596784-0eba-4d4d-901c-59313c88f309 companyUserId=1e5a9609-1724-48dd-8994-1714d53bd845 action=root-seeded
+2026-10-01T11:44:26.883-03:00  INFO 3031303 --- [atlas-ecm] [nio-8081-exec-4] b.c.f.e.a.impl.seed.RootGrantSeederImpl  : Root seed completed companyId=ce596784-0eba-4d4d-901c-59313c88f309 rootId=15cb4c9a-b4b9-41ed-b661-cf27cc9fc026 activeAdminCount=1
+2026-10-01T11:44:26.895-03:00  INFO 3031303 --- [atlas-ecm] [nio-8081-exec-4] b.c.f.e.r.impl.RegistrationServiceImpl   : Registration success companyId=ce596784-0eba-4d4d-901c-59313c88f309 userId=163a003e-4898-4552-9da4-21b7861b62b0
+2026-10-01T11:44:27.779-03:00  WARN 3031303 --- [atlas-ecm] [nio-8081-exec-5] b.c.f.e.i.impl.service.UserServiceImpl   : User blocked globally id=163a003e-4898-4552-9da4-21b7861b62b0 reason=repro
+2026-10-01T11:44:27.924-03:00  INFO 3031303 --- [atlas-ecm] [nio-8081-exec-7] b.c.f.e.i.impl.service.UserServiceImpl   : User unblocked globally id=163a003e-4898-4552-9da4-21b7861b62b0
+2026-10-01T11:44:28.041-03:00  WARN 3031303 --- [atlas-ecm] [nio-8081-exec-9] b.c.f.e.i.impl.service.UserServiceImpl   : User blocked globally id=163a003e-4898-4552-9da4-21b7861b62b0 reason=repro
+2026-10-01T11:44:28.152-03:00  INFO 3031303 --- [atlas-ecm] [nio-8081-exec-1] b.c.f.e.i.impl.service.UserServiceImpl   : User unblocked globally id=163a003e-4898-4552-9da4-21b7861b62b0
+2026-10-01T11:45:18.983-03:00  WARN 3031303 --- [atlas-ecm] [nio-8081-exec-6] b.c.f.e.r.impl.RegistrationServiceImpl   : Registration failed type=CompanyAlreadyExistsException
+2026-10-01T11:45:19.018-03:00  WARN 3031303 --- [atlas-ecm] [nio-8081-exec-7] b.c.f.e.r.impl.RegistrationServiceImpl   : Registration failed type=BaseException
+2026-10-01T11:49:13.535-03:00  INFO 3031303 --- [atlas-ecm] [nio-8081-exec-5] b.c.f.e.i.impl.service.AuthServiceImpl   : Login success userId=0d968a37-a1cf-4445-b3e4-120f69621ed2 companyId=bbfc4d34-64b8-40b4-a832-c22b9f40a302
+2026-10-01T11:49:13.656-03:00  INFO 3031303 --- [atlas-ecm] [nio-8081-exec-6] b.c.f.e.i.impl.service.AuthServiceImpl   : Login success userId=1c6c1eff-dfcc-4a12-aef5-1865b36947c4 companyId=838893b9-2dfd-4c52-8c05-b40c54b61217
+2026-10-01T11:49:23.408-03:00  INFO 3031303 --- [atlas-ecm] [io-8081-exec-10] b.c.f.e.i.impl.service.AuthServiceImpl   : Login success userId=ec9801cf-2be3-499d-953e-84da2881a0a9 companyId=232e504b-7d21-4e49-a8be-90548c149448
+2026-10-01T11:49:23.536-03:00  INFO 3031303 --- [atlas-ecm] [nio-8081-exec-1] b.c.f.e.i.impl.service.AuthServiceImpl   : Login success userId=7b54592b-3b1a-45d6-9cc9-710897276885 companyId=967fa498-f0d7-4f41-ba38-90dce5513956
+2026-10-01T11:49:24.073-03:00  WARN 3031303 --- [atlas-ecm] [nio-8081-exec-2] b.c.f.e.i.impl.service.UserServiceImpl   : User blocked globally id=7b54592b-3b1a-45d6-9cc9-710897276885 reason=repro
+2026-10-01T11:49:24.188-03:00  INFO 3031303 --- [atlas-ecm] [nio-8081-exec-4] b.c.f.e.i.impl.service.UserServiceImpl   : User unblocked globally id=7b54592b-3b1a-45d6-9cc9-710897276885
+2026-10-01T11:49:24.302-03:00  WARN 3031303 --- [atlas-ecm] [nio-8081-exec-6] b.c.f.e.i.impl.service.UserServiceImpl   : User blocked globally id=7b54592b-3b1a-45d6-9cc9-710897276885 reason=repro
+2026-10-01T11:49:24.456-03:00  INFO 3031303 --- [atlas-ecm] [nio-8081-exec-8] b.c.f.e.i.impl.service.UserServiceImpl   : User unblocked globally id=7b54592b-3b1a-45d6-9cc9-710897276885
+2026-10-01T11:50:11.782-03:00  INFO 3031303 --- [atlas-ecm] [nio-8081-exec-8] b.c.f.e.i.impl.service.AuthServiceImpl   : Login success userId=123ce7d2-a3a6-4ae1-8466-aa0f5cd58ba9 companyId=5b9099a1-13eb-4a52-a9e3-8d282ce2b21d
+2026-10-01T11:50:11.910-03:00  INFO 3031303 --- [atlas-ecm] [io-8081-exec-10] b.c.f.e.i.impl.service.AuthServiceImpl   : Login success userId=afe5bc38-4f1b-4aba-ad55-cadb985151ba companyId=f6958cb5-3454-4a75-bec3-1e795bfc9022
+2026-10-01T11:50:12.452-03:00  WARN 3031303 --- [atlas-ecm] [nio-8081-exec-2] b.c.f.e.i.impl.service.UserServiceImpl   : User blocked globally id=afe5bc38-4f1b-4aba-ad55-cadb985151ba reason=repro
+2026-10-01T11:50:12.565-03:00  INFO 3031303 --- [atlas-ecm] [nio-8081-exec-4] b.c.f.e.i.impl.service.UserServiceImpl   : User unblocked globally id=afe5bc38-4f1b-4aba-ad55-cadb985151ba
+2026-10-01T11:50:12.676-03:00  WARN 3031303 --- [atlas-ecm] [nio-8081-exec-6] b.c.f.e.i.impl.service.UserServiceImpl   : User blocked globally id=afe5bc38-4f1b-4aba-ad55-cadb985151ba reason=repro
+2026-10-01T11:50:12.790-03:00  INFO 3031303 --- [atlas-ecm] [nio-8081-exec-8] b.c.f.e.i.impl.service.UserServiceImpl   : User unblocked globally id=afe5bc38-4f1b-4aba-ad55-cadb985151ba
+2026-10-01T11:50:12.990-03:00  WARN 3031303 --- [atlas-ecm] [io-8081-exec-10] b.c.f.e.i.i.s.CompanyUserServiceImpl     : CompanyUser blocked id=bf12cf82-0147-47e8-b6d6-a2ff26777868 reason=repro
+2026-10-01T11:50:12.994-03:00  INFO 3031303 --- [atlas-ecm] [io-8081-exec-10] .a.i.l.MembershipGrantRevocationListener : acl_action=MEMBERSHIP_BLOCKED actorCompanyId=5b9099a1-13eb-4a52-a9e3-8d282ce2b21d actorCompanyUserId=bf12cf82-0147-47e8-b6d6-a2ff26777868 action=grants-dormant
+2026-10-01T11:50:13.154-03:00  INFO 3031303 --- [atlas-ecm] [nio-8081-exec-2] b.c.f.e.i.i.s.CompanyUserServiceImpl     : CompanyUser unblocked id=bf12cf82-0147-47e8-b6d6-a2ff26777868

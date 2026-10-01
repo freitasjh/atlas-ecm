@@ -93,7 +93,7 @@ public class UserController extends AbstractController {
     }
 
     @PostMapping("/{id}/block-global")
-    @HasPermission("USER_BLOCK")
+    @HasPermission("USER_BLOCK_GLOBAL")
     @Operation(summary = "Block user globally")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "User blocked"),
@@ -106,7 +106,7 @@ public class UserController extends AbstractController {
     }
 
     @PostMapping("/{id}/unblock-global")
-    @HasPermission("USER_BLOCK")
+    @HasPermission("USER_BLOCK_GLOBAL")
     @Operation(summary = "Unblock user globally")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "User unblocked"),

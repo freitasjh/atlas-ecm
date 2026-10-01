@@ -78,6 +78,8 @@ class L1EnforcementIT extends AbstractIT {
                 new Case("USER_READ", "GET", "/internal/users/" + id, guest),
                 new Case("USER_WRITE", "PUT", "/internal/company-users/" + id, member),
                 new Case("USER_BLOCK", "POST", "/internal/company-users/" + id + "/block", member),
+                // global block acts on app_user, a row with no tenant: a COMPANY_ADMIN lacks it
+                new Case("USER_BLOCK_GLOBAL", "POST", "/internal/users/" + id + "/block-global", "COMPANY_ADMIN"),
                 new Case("USER_INVITE", "POST", "/internal/company-users/invite", member),
                 new Case("GROUP_READ", "GET", "/internal/groups/" + id, guest),
                 new Case("GROUP_WRITE", "POST", "/internal/groups", member),

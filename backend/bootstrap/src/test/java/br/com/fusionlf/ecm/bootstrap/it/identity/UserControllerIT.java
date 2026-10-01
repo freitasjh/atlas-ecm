@@ -200,13 +200,46 @@ class UserControllerIT extends AbstractIT {
     }
 
     @Test
-    @DisplayName("POST /internal/users/{id}/block-global -> 204")
+    @DisplayName("POST /internal/users/{id}/block-global -> 204 (PLATFORM_ADMIN holds USER_BLOCK_GLOBAL)")
     void whenBlockGlobal_thenReturn204() throws Exception {
         UUID id = UUID.randomUUID();
 
         mockMvc.perform(post("/internal/users/" + id + "/block-global")
+                        .header("Authorization", bearer("PLATFORM_ADMIN"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    @DisplayName("POST /internal/users/{id}/block-global -> 403 for COMPANY_ADMIN (platform-only code)")
+    void whenBlockGlobalAsCompanyAdmin_thenForbidden() throws Exception {
+        UUID id = UUID.randomUUID();
+
+        mockMvc.perform(post("/internal/users/" + id + "/block-global")
+                        .header("Authorization", bearer("COMPANY_ADMIN"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("POST /internal/users/{id}/unblock-global -> 403 for COMPANY_ADMIN (platform-only code)")
+    void whenUnblockGlobalAsCompanyAdmin_thenForbidden() throws Exception {
+        UUID id = UUID.randomUUID();
+
+        mockMvc.perform(post("/internal/users/" + id + "/unblock-global")
+                        .header("Authorization", bearer("COMPANY_ADMIN")))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("POST /internal/users/{id}/unblock-global -> 204 (PLATFORM_ADMIN holds USER_BLOCK_GLOBAL)")
+    void whenUnblockGlobal_thenReturn204() throws Exception {
+        UUID id = UUID.randomUUID();
+
+        mockMvc.perform(post("/internal/users/" + id + "/unblock-global")
+                        .header("Authorization", bearer("PLATFORM_ADMIN")))
                 .andExpect(status().isNoContent());
     }
 }

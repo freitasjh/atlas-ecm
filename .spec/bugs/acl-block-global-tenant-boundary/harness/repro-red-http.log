@@ -1,0 +1,53 @@
+==============================================================
+ acl-block-global-tenant-boundary :: red
+ started 2026-10-01T11:50:11-03:00  ::  backend :8081  ::  postgres :5434/atlas_repro
+==============================================================
+
+--- [0] health ---
+GET /actuator/health -> HTTP 200
+
+--- [1] two DISJOINT tenants seeded in the real DB, each with its own COMPANY_ADMIN ---
+tenant X (attacker) company=5b9099a1-13eb-4a52-a9e3-8d282ce2b21d user=123ce7d2-a3a6-4ae1-8466-aa0f5cd58ba9 membership=aa905cd8-525d-4bce-affc-5c2b69806825
+tenant Y (victim)   company=f6958cb5-3454-4a75-bec3-1e795bfc9022 user=afe5bc38-4f1b-4aba-ad55-cadb985151ba membership=330bddea-918e-4dd9-968d-482064340d0c
+COMPANY_ADMIN(X) token: roles=["COMPANY_ADMIN"] company_id=5b9099a1-13eb-4a52-a9e3-8d282ce2b21d sub=123ce7d2-a3a6-4ae1-8466-aa0f5cd58ba9
+COMPANY_ADMIN(Y) token: roles=["COMPANY_ADMIN"] company_id=f6958cb5-3454-4a75-bec3-1e795bfc9022 sub=afe5bc38-4f1b-4aba-ad55-cadb985151ba
+PLATFORM_ADMIN    token: roles=["PLATFORM_ADMIN"] company_id=5b9099a1-13eb-4a52-a9e3-8d282ce2b21d sub=123ce7d2-a3a6-4ae1-8466-aa0f5cd58ba9
+
+--- [2] ownership proof: the victim app_user belongs to tenant Y ONLY ---
+  victim app_user afe5bc38-4f1b-4aba-ad55-cadb985151ba global_status=ACTIVE | ACTIVE memberships: f6958cb5-3454-4a75-bec3-1e795bfc9022
+  victim COMPANY_ADMIN memberships in tenant X: 0
+  attacker app_user has memberships in: 5b9099a1-13eb-4a52-a9e3-8d282ce2b21d
+
+--- [3] BEFORE ---
+  DB app_user afe5bc38-4f1b-4aba-ad55-cadb985151ba global_status=ACTIVE
+
+--- [4] BREACH: COMPANY_ADMIN of tenant X blocks GLOBALLY the app_user of tenant Y ---
+  COMPANY_ADMIN(X) POST /internal/users/{victim}/block-global      -> HTTP 204  body=
+  DB app_user afe5bc38-4f1b-4aba-ad55-cadb985151ba global_status=BLOCKED_GLOBAL
+
+--- [5] BREACH: COMPANY_ADMIN of tenant X unblocks GLOBALLY that same app_user ---
+  COMPANY_ADMIN(X) POST /internal/users/{victim}/unblock-global    -> HTTP 204  body=
+  DB app_user afe5bc38-4f1b-4aba-ad55-cadb985151ba global_status=ACTIVE
+
+--- [6] CONTROL: PLATFORM_ADMIN must keep working on both endpoints ---
+  PLATFORM_ADMIN  POST /internal/users/{victim}/block-global       -> HTTP 204  body=
+  DB app_user afe5bc38-4f1b-4aba-ad55-cadb985151ba global_status=BLOCKED_GLOBAL
+  PLATFORM_ADMIN  POST /internal/users/{victim}/unblock-global     -> HTTP 204  body=
+  DB app_user afe5bc38-4f1b-4aba-ad55-cadb985151ba global_status=ACTIVE
+
+--- [7] NEIGHBOURING TENANT-SCOPED OPERATION must NOT be narrowed by the new permission ---
+    (a) USER_BLOCK on company-users, IN TENANT: COMPANY_ADMIN(X) blocks its OWN colleague -> must still work
+  DB company_user bf12cf82-0147-47e8-b6d6-a2ff26777868 (tenant X colleague) status=ACTIVE
+  COMPANY_ADMIN(X) POST /internal/company-users/{own-colleague}/block -> HTTP 200  body={"companyId":"5b9099a1-13eb-4a52-a9e3-8d282ce2b21d","createdAt":"2026-10-01T11:50:11.632291","email":"colleague-1790866211@example.invalid","id":"bf12cf82-0147-
+  DB company_user bf12cf82-0147-47e8-b6d6-a2ff26777868 (tenant X colleague) status=BLOCKED
+  COMPANY_ADMIN(X) POST /internal/company-users/{own-colleague}/unblock -> HTTP 200  body={"companyId":"5b9099a1-13eb-4a52-a9e3-8d282ce2b21d","createdAt":"2026-10-01T11:50:11.632291","email":"colleague-1790866211@example.invalid","id":"bf12cf82-0147-
+  DB company_user bf12cf82-0147-47e8-b6d6-a2ff26777868 (tenant X colleague) status=ACTIVE
+    (b) USER_BLOCK on company-users, CROSS-TENANT: COMPANY_ADMIN(X) on tenant Y's membership -> 404, unchanged
+  DB company_user 330bddea-918e-4dd9-968d-482064340d0c status=ACTIVE
+  COMPANY_ADMIN(X) POST /internal/company-users/{victim-cu}/block  -> HTTP 404  body={"message":"CompanyUser not found","status":404}
+  DB company_user 330bddea-918e-4dd9-968d-482064340d0c status=ACTIVE
+
+--- [8] side effects: any new processed_event key would mean an event was published ---
+  processed_event keys: acl-root-bootstrap/8e49ca56-6585-4375-b119-61c836a879f5:tenant-admin:v1 | acl-root-bootstrap/1e5a9609-1724-48dd-8994-1714d53bd845:tenant-admin:v1 | acl-revocation/bf12cf82-0147-47e8-b6d6-a2ff26777868:membership:blocked:v1
+
+=== finished 2026-10-01T11:50:13-03:00 :: red ===
