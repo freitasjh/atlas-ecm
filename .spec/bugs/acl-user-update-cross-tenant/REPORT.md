@@ -331,13 +331,46 @@ registro executável do L1 e no Brain.
 ## H1 — Suite completa
 
 - Comando: `cd backend && ./mvnw clean install -Dintegration.test.skip=false -Pintegration`
-- **Exit code: 0** · **`[INFO] BUILD SUCCESS`** · log `harness/h1-suite.log`
+- **Exit code: 0** · **`[INFO] BUILD SUCCESS`** · log `harness/h1-suite.log` (sem o sufixo `-VERIFIED` que D-1 usa — dívida de registro)
 
 | Camada | Testes | Fail | Err | Skip |
 |---|---|---|---|---|
 | Unit (Surefire, 16 módulos) | 948 | 0 | 0 | 0 |
 | IT (Failsafe, `bootstrap`, PostgreSQL 16 Testcontainers) | 699 | 0 | 0 | 0 |
-| **TOTAL** | **1647** | **0** | **0** | **0** |
+| **TOTAL DECLARADO** | **1647** | **0** | **0** | **0** |
+
+> ### ⚠️ Correção de registro (2026-10-01, code review) — o TOTAL de 1647 **não reconcilia** com o log
+>
+> O número **1647** acima **não é reproduzível** do log `harness/h1-suite.log` (sem o sufixo `-VERIFIED` que D-1 usa — dívida de registro) por nenhum método
+> de contagem. Em Maven multi-módulo o total depende do método, e o método não estava declarado:
+>
+> | Método | D-1 (`h1-suite-VERIFIED.log`) | D-2 (`h1-suite.log`) | Delta |
+> |---|---|---|---|
+> | soma das linhas por **classe** | 1550 | **1574** | **+24** |
+> | soma das linhas por **módulo** | — | 1775 | — |
+> | **declarado no report** | 1651 | **1647** | **−4** ❌ |
+>
+> **O que é sólido e verificado duas vezes, de forma independente:** o conjunto de classes de teste
+> **não perdeu nada**. `comm -23` do conjunto de classes de teste de D-1 contra o de D-2 é
+> **VAZIO** — zero classes removidas, nada absorvido, nada reestruturado. As duas únicas diferenças
+> são **adições**:
+>
+> ```
+> br.com.fusionlf.ecm.bootstrap.it.security.GlobalUserUpdateTenantBoundaryIT
+> br.com.fusionlf.ecm.identity.impl.service.UserUpdateTenantBoundaryTest
+> ```
+>
+> 182 classes → 184 classes, **delta +24 por dois métodos independentes** (o do review, 1651→1675, e
+> o deste documento, 1550→1574 — ambos +24). `L1EnforcementIT` já existia e ganhou casos, então não
+> aparece como classe nova.
+>
+> **Conclusão: a suíte CRESCEU. Nenhuma cobertura foi perdida.** O que estava errado era o **número
+> absoluto transcrito**, e ele afirmava uma regressão que não existe — o que levou o orquestrador a
+> investigar uma regressão inexistente e o code-reviewer a gastar o achado 🟡 1 inteiro nisso.
+>
+> **Lição, que vale mais que o número:** em reactor multi-módulo, **todo número de suíte precisa do
+> método com que foi medido**. Sem o método, o número não é auditável — e um número não auditável é
+> pior que nenhum, porque afirma uma verdade que ninguém pode conferir.
 
 Casos deste bug: `UserUpdateTenantBoundaryTest` 10/0/0/0 · `GlobalUserUpdateTenantBoundaryIT`
 12/0/0/0 · `L1EnforcementIT` 37/0/0/0 · `UserServiceImplTest` 9/0/0/0.

@@ -4096,5 +4096,46 @@
       "a cascata em si",
       "a decisao do usuario sobre unblock-global: reverter aquela uma linha quebraria os dois testes escritos para segura-la"
     ]
+  },
+  "reconciliacao_de_registro": {
+    "data": "2026-10-01",
+    "item_1_h1": {
+      "erro": "o TOTAL declarado de 1647 no REPORT de acl-user-update-cross-tenant NAO reconcilia com o log por nenhum metodo",
+      "metodo_por_classe": {
+        "D-1": 1550,
+        "D-2": 1574,
+        "delta": "+24"
+      },
+      "metodo_por_modulo": {
+        "D-2": 1775
+      },
+      "declarado": {
+        "D-1": 1651,
+        "D-2": 1647,
+        "delta": "-4"
+      },
+      "veredito": "a suite CRESCEU. Nenhuma cobertura foi perdida. O que estava errado era o numero absoluto transcrito, e ele afirmava uma regressao inexistente.",
+      "prova_independente_do_orquestrador": "comm -23 do conjunto de classes de teste de D-1 contra D-2 = VAZIO. 182 classes -> 184. Zero removidas. As duas unicas diferencas sao adicoes: GlobalUserUpdateTenantBoundaryIT e UserUpdateTenantBoundaryTest. L1EnforcementIT ja existia e ganhou casos, entao nao aparece como classe nova.",
+      "delta_confirmado_por_dois_metodos": "review: 1651->1675 (+24). orquestrador: 1550->1574 (+24). Ambos +24.",
+      "corrigido_em": ".spec/bugs/acl-user-update-cross-tenant/REPORT.md — tabela de metodos + comm -23 vazio + licao",
+      "licao": "em reactor multi-modulo, todo numero de suite precisa do METODO com que foi medido. Sem o metodo o numero nao e auditavel, e um numero nao auditavel e pior que nenhum porque afirma uma verdade que ninguem pode conferir.",
+      "mesma_licao_ja_apareceu_3_vezes": "(1) 1620 vs 1622 no ciclo acl-last-admin-removable — fechada como artefato de medicao; (2) o dev do loop 2 do P0 da raizreatribuiu uma contagem; (3) aqui. E um padrao do projeto, nao um erro isolado."
+    },
+    "item_2_tech_debts": {
+      "arquivo": ".spec/tech-debts/acl-secure-by-default/TASKS.md",
+      "inseridos": [
+        "TD-GLOBALROW-IDOR-FAILOPEN (P1)",
+        "TD-GLOBALROW-BYSLUG-NO-GUARD (P1)",
+        "TD-GLOBALROW-ACCEPT-LIFTS-BLOCK (P2)",
+        "TD-GLOBALROW-TWO-ANTIORACLE-LITERALS (P3)"
+      ],
+      "regra_acrescentada": "o eixo de escopo tem hoje TRES grafias e as duas piores sao pre-existentes: codigo no catalogo (nega a operacao), posse no servico (falha fechada, 404 sem id) e checkIdor (falha ABERTA com contexto nulo, 403 COM id). Um endpoint novo precisa saber qual das tres usar, e nada no codigo o diz. O code-reviewer: \"nao e a mesma fragilidade de todo chamador precisa lembrar — e a SUA CONTINUACAO EXATA, agora com tres standards em vez de um\"."
+    },
+    "item_4_proveniencia": {
+      "problema": "d73fa95 e d4da214 tem a MESMA mensagem. d73fa95 (12:27, ancestral) continha SO workflow-state.json, mas sua mensagem descreve \"1 linha acrescentada... dois ITs... H1: 1651\". Commit duplicado com mensagem que descreve trabalho que ele nao contem — criado pelo ORQUESTRADOR quando um script python falhou por SyntaxError e o git commit rodou assim mesmo.",
+      "log_sem_sufixo": "o log H1 de D-2 chama-se h1-suite.log, sem o sufixo -VERIFIED que D-1 usa. Registrado no REPORT como divida de registro.",
+      "decisao": "NAO reescrever historico (sem amend, sem rebase, sem pedido). A correcao e aditiva: nota de proveniencia no estado + o REPORT passa a citar a divergencia."
+    },
+    "item_3_pendente": "A-2 (P1, leitura cross-tenant com PII em 2 endpoints) + A-3 (P2, criacao de app_user sem membership) em batch PROPRIA, com A-2 como PRE-REQUISITO DE PROPRIEDADE do anti-oracle e nao como melhoria de backlog. A batch recomendada pelo review e acl-global-row-scope-own-batch: A-2 + A-3 + unificar as tres grafias de guarda de escopo em um helper anti-oracle fail-closed, e estender KNOWN_OPEN_GLOBAL_ROW_HOLES para o contexto company."
   }
 }
