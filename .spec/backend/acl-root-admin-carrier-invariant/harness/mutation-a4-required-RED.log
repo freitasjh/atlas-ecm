@@ -1,0 +1,227 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------< br.com.fusionlf.atlas.ecm:atlas-ecm-bootstrap >------------
+[INFO] Building Atlas ECM Bootstrap 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ atlas-ecm-bootstrap ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- flatten:1.6.0:flatten (flatten) @ atlas-ecm-bootstrap ---
+[INFO] Generating flattened POM of project br.com.fusionlf.atlas.ecm:atlas-ecm-bootstrap:jar:1.0.0-SNAPSHOT...
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ atlas-ecm-bootstrap ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ atlas-ecm-bootstrap ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ atlas-ecm-bootstrap ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ atlas-ecm-bootstrap ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running br.com.fusionlf.ecm.bootstrap.it.TestAuthHelperTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.212 s -- in br.com.fusionlf.ecm.bootstrap.it.TestAuthHelperTest
+[INFO] Running br.com.fusionlf.ecm.bootstrap.schema.SchemaAlignmentTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.258 s -- in br.com.fusionlf.ecm.bootstrap.schema.SchemaAlignmentTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ atlas-ecm-bootstrap ---
+[INFO] 
+[INFO] --- failsafe:3.5.6:integration-test (default) @ atlas-ecm-bootstrap ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running br.com.fusionlf.ecm.bootstrap.it.identity.GlobalBlockBackfillCompanyIsolationIT
+16:57:21.211 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [br.com.fusionlf.ecm.bootstrap.it.identity.GlobalBlockBackfillCompanyIsolationIT]: GlobalBlockBackfillCompanyIsolationIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+16:57:21.520 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration br.com.fusionlf.ecm.AtlasEcmApplication for test class br.com.fusionlf.ecm.bootstrap.it.identity.GlobalBlockBackfillCompanyIsolationIT
+16:57:21.640 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [br.com.fusionlf.ecm.bootstrap.it.identity.GlobalBlockBackfillCompanyIsolationIT]: GlobalBlockBackfillCompanyIsolationIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+16:57:21.647 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration br.com.fusionlf.ecm.AtlasEcmApplication for test class br.com.fusionlf.ecm.bootstrap.it.identity.GlobalBlockBackfillCompanyIsolationIT
+16:57:21.650 [main] WARN org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- For test class [br.com.fusionlf.ecm.bootstrap.it.identity.GlobalBlockBackfillCompanyIsolationIT], the following 'default' context configuration classes were detected but are currently ignored: br.com.fusionlf.ecm.bootstrap.it.AbstractIT$AuthenticatedRequests. In Spring Framework 7.1, these classes will no longer be ignored. Please update your test configuration accordingly. For details, see: https://docs.spring.io/spring-framework/reference/testing/testcontext-framework/ctx-management/default-config.html
+16:57:21.725 [main] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+16:57:21.729 [main] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+16:57:21.759 [main] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.20.6
+16:57:21.926 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+16:57:22.362 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+16:57:22.365 [main] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+16:57:22.395 [main] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.8.1
+  API Version: 1.56
+  Operating System: Linux Mint 21.3
+  Total Memory: 31869 MB
+16:57:22.472 [main] INFO tc.testcontainers/ryuk:0.11.0 -- Creating container for image: testcontainers/ryuk:0.11.0
+16:57:22.482 [main] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.11.0, configFile: /home/joao/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /home/joao/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+16:57:22.655 [main] INFO tc.testcontainers/ryuk:0.11.0 -- Container testcontainers/ryuk:0.11.0 is starting: 9c04829b74e29a0a02786e17ad4cb1f442a3ba8770cb901ee65763b8d3ca143b
+16:57:23.014 [main] INFO tc.testcontainers/ryuk:0.11.0 -- Container testcontainers/ryuk:0.11.0 started in PT0.541679317S
+16:57:23.029 [main] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+16:57:23.030 [main] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+16:57:23.030 [main] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+16:57:23.031 [main] INFO tc.postgres:16-alpine -- Creating container for image: postgres:16-alpine
+16:57:23.069 [main] INFO tc.postgres:16-alpine -- Container postgres:16-alpine is starting: eea2595f4ecafb59e586ad1679828f5f477be550aeef9a64d7d9d94b6f522279
+16:57:24.555 [main] INFO tc.postgres:16-alpine -- Container postgres:16-alpine started in PT1.523630355S
+16:57:24.557 [main] INFO tc.postgres:16-alpine -- Container is started (JDBC URL: jdbc:postgresql://localhost:33560/test?loggerLevel=OFF)
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-10-12T16:57:25.066-03:00  INFO 1010304 --- [atlas-ecm] [           main] .i.GlobalBlockBackfillCompanyIsolationIT : Starting GlobalBlockBackfillCompanyIsolationIT using Java 25.0.2 with PID 1010304 (started by joao in /home/joao/fusionlf/wsProjeto/atlas-ecm/backend/bootstrap)
+2026-10-12T16:57:25.070-03:00  INFO 1010304 --- [atlas-ecm] [           main] .i.GlobalBlockBackfillCompanyIsolationIT : The following 1 profile is active: "it"
+2026-10-12T16:57:27.330-03:00  INFO 1010304 --- [atlas-ecm] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-10-12T16:57:27.390-03:00  INFO 1010304 --- [atlas-ecm] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 42 ms. Found 0 JPA repository interfaces.
+2026-10-12T16:57:28.925-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-10-12T16:57:28.971-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-10-12T16:57:28.974-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-10-12T16:57:29.087-03:00  INFO 1010304 --- [atlas-ecm] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 3993 ms
+2026-10-12T16:57:30.042-03:00  INFO 1010304 --- [atlas-ecm] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-10-12T16:57:30.313-03:00  INFO 1010304 --- [atlas-ecm] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-10-12T16:57:30.383-03:00  INFO 1010304 --- [atlas-ecm] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:33560/test?loggerLevel=OFF (PostgreSQL 16.9)
+2026-10-12T16:57:30.537-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-10-12T16:57:30.544-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 30 migrations (execution time 00:00.055s)
+2026-10-12T16:57:30.571-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-10-12T16:57:30.665-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-10-12T16:57:30.681-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260903001 - create company"
+2026-10-12T16:57:30.753-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260903002 - create identity"
+2026-10-12T16:57:30.763-03:00  WARN 1010304 --- [atlas-ecm] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: extension "pgcrypto" already exists, skipping (SQL State: 42710 - Error Code: 0)
+2026-10-12T16:57:30.830-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260905001 - add plan column"
+2026-10-12T16:57:30.847-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260905002 - add missing columns"
+2026-10-12T16:57:30.865-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260906001 - seed platform admin"
+2026-10-12T16:57:30.889-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260907001 - add must change password"
+2026-10-12T16:57:30.909-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260909001 - create organization"
+2026-10-12T16:57:30.912-03:00  WARN 1010304 --- [atlas-ecm] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: extension "pgcrypto" already exists, skipping (SQL State: 42710 - Error Code: 0)
+2026-10-12T16:57:30.947-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260910001 - add group type"
+2026-10-12T16:57:30.953-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: constraint "chk_organization_group_status" of relation "organization_group" does not exist, skipping
+2026-10-12T16:57:30.975-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260910002 - create metadata"
+2026-10-12T16:57:30.977-03:00  WARN 1010304 --- [atlas-ecm] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: extension "pgcrypto" already exists, skipping (SQL State: 42710 - Error Code: 0)
+2026-10-12T16:57:31.018-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260910003 - create document"
+2026-10-12T16:57:31.021-03:00  WARN 1010304 --- [atlas-ecm] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: extension "pgcrypto" already exists, skipping (SQL State: 42710 - Error Code: 0)
+2026-10-12T16:57:31.057-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: constraint "fk_documents_current_version" of relation "documents" does not exist, skipping
+2026-10-12T16:57:31.072-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260910004 - fix contents default"
+2026-10-12T16:57:31.086-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260910005 - create folders"
+2026-10-12T16:57:31.088-03:00  WARN 1010304 --- [atlas-ecm] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: extension "pgcrypto" already exists, skipping (SQL State: 42710 - Error Code: 0)
+2026-10-12T16:57:31.119-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260910006 - document parent"
+2026-10-12T16:57:31.143-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260911001 - seed demo tenant"
+2026-10-12T16:57:31.164-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260912001 - create access control"
+2026-10-12T16:57:31.201-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260912002 - inherit permissions"
+2026-10-12T16:57:31.217-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260912006 - backfill root grants"
+2026-10-12T16:57:31.241-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260912007 - processed event"
+2026-10-12T16:57:31.259-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260912008 - strict platform isolation demo seed"
+2026-10-12T16:57:31.281-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260924001 - acl provenance manifest"
+2026-10-12T16:57:31.314-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260924002 - create acl audit"
+2026-10-12T16:57:31.363-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260924003 - normalize doc roots"
+2026-10-12T16:57:31.382-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260924004 - acl seed reversal"
+2026-10-12T16:57:31.396-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260925001 - company user company id id unique"
+2026-10-12T16:57:31.411-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260926001 - acl resolution snapshot"
+2026-10-12T16:57:31.446-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260927001 - converge tenant roots"
+2026-10-12T16:57:31.473-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20260928001 - folder personal owner"
+2026-10-12T16:57:31.477-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: constraint "folders_owner_company_user_id_fkey" of relation "folders" does not exist, skipping
+2026-10-12T16:57:31.492-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20261010001 - company user suspension source"
+2026-10-12T16:57:31.507-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20261010002 - identity global block audit"
+2026-10-12T16:57:31.530-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20261012001 - company user suspension provenance check"
+2026-10-12T16:57:31.546-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 30 migrations to schema "public", now at version v20261012001 (execution time 00:00.536s)
+2026-10-12T16:57:31.741-03:00  INFO 1010304 --- [atlas-ecm] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-10-12T16:57:31.809-03:00  INFO 1010304 --- [atlas-ecm] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.5.Final
+2026-10-12T16:57:32.290-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-10-12T16:57:32.409-03:00  INFO 1010304 --- [atlas-ecm] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:33560/test?loggerLevel=OFF]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 16.9
+	Default catalog/schema: test/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-10-12T16:57:34.587-03:00  INFO 1010304 --- [atlas-ecm] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-10-12T16:57:34.610-03:00  INFO 1010304 --- [atlas-ecm] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-10-12T16:57:36.547-03:00  WARN 1010304 --- [atlas-ecm] [           main] .s.a.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: a0fba1eb-3f9f-45af-9110-5bfa1411a1c8
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-10-12T16:57:36.563-03:00  INFO 1010304 --- [atlas-ecm] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-10-12T16:57:38.147-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring TestDispatcherServlet ''
+2026-10-12T16:57:38.148-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-10-12T16:57:38.176-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 26 ms
+2026-10-12T16:57:38.348-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 36211 (http) with context path '/'
+2026-10-12T16:57:38.530-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-10-12T16:57:38.533-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-10-12T16:57:38.533-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-10-12T16:57:38.552-03:00  INFO 1010304 --- [atlas-ecm] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 195 ms
+2026-10-12T16:57:38.589-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-10-12T16:57:38.696-03:00  INFO 1010304 --- [atlas-ecm] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 41555 (http) with context path '/'
+2026-10-12T16:57:38.721-03:00  INFO 1010304 --- [atlas-ecm] [           main] .i.GlobalBlockBackfillCompanyIsolationIT : Started GlobalBlockBackfillCompanyIsolationIT in 14.105 seconds (process running for 18.873)
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (/home/joao/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.11/byte-buddy-agent-1.18.11.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+2026-10-12T16:57:40.199-03:00  INFO 1010304 --- [atlas-ecm] [           main] f.e.i.i.s.GlobalBlockBackfillServiceImpl : Global-block backfill dry-run: 2 companies, 2 memberships
+2026-10-12T16:57:40.273-03:00  INFO 1010304 --- [atlas-ecm] [           main] f.e.i.i.s.GlobalBlockBackfillServiceImpl : Global-block backfill dry-run: 2 companies, 2 memberships
+2026-10-12T16:57:40.370-03:00  WARN 1010304 --- [atlas-ecm] [           main] b.c.f.e.i.i.service.GlobalBlockCascader  : Membership suspended by global block userId=d4000000-0000-4000-8000-000000000011 companyId=d4000000-0000-4000-8000-000000000001 origin=BACKFILL
+2026-10-12T16:57:40.431-03:00  WARN 1010304 --- [atlas-ecm] [           main] b.c.f.e.i.i.service.GlobalBlockCascader  : Membership suspended by global block userId=d4000000-0000-4000-8000-000000000012 companyId=d4000000-0000-4000-8000-000000000002 origin=BACKFILL
+2026-10-12T16:57:40.454-03:00  WARN 1010304 --- [atlas-ecm] [           main] org.hibernate.orm.jdbc.error             : HHH000247: ErrorCode: 0, SQLState: P0001
+2026-10-12T16:57:40.455-03:00  WARN 1010304 --- [atlas-ecm] [           main] org.hibernate.orm.jdbc.error             : ERROR: injected failure for the designated company
+  Onde: PL/pgSQL function test_audit_fail_on_company() line 1 at RAISE
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 19.57 s <<< FAILURE! -- in br.com.fusionlf.ecm.bootstrap.it.identity.GlobalBlockBackfillCompanyIsolationIT
+[ERROR] br.com.fusionlf.ecm.bootstrap.it.identity.GlobalBlockBackfillCompanyIsolationIT.whenOneCompanyFails_thenTheOtherStaysCommittedAndTheCursorDoesNotPassTheFailure -- Time elapsed: 1.675 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+[the healthy company committed on its own boundary, unaffected by the other company's failure] 
+expected: "SUSPENDED"
+ but was: "ACTIVE"
+	at br.com.fusionlf.ecm.bootstrap.it.identity.GlobalBlockBackfillCompanyIsolationIT.whenOneCompanyFails_thenTheOtherStaysCommittedAndTheCursorDoesNotPassTheFailure(GlobalBlockBackfillCompanyIsolationIT.java:95)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   GlobalBlockBackfillCompanyIsolationIT.whenOneCompanyFails_thenTheOtherStaysCommittedAndTheCursorDoesNotPassTheFailure:95 [the healthy company committed on its own boundary, unaffected by the other company's failure] 
+expected: "SUSPENDED"
+ but was: "ACTIVE"
+[INFO] 
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- failsafe:3.5.6:integration-test (integration-tests) @ atlas-ecm-bootstrap ---
+[INFO] Skipping execution of surefire because it has already been run for this configuration
+[INFO] 
+[INFO] --- failsafe:3.5.6:verify (default) @ atlas-ecm-bootstrap ---
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  26.988 s
+[INFO] Finished at: 2026-10-12T16:57:40-03:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-failsafe-plugin:3.5.6:verify (default) on project atlas-ecm-bootstrap: There are test failures.
+[ERROR] 
+[ERROR] See /home/joao/fusionlf/wsProjeto/atlas-ecm/backend/bootstrap/target/failsafe-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

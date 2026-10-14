@@ -1,0 +1,65 @@
+# H3 :: SPEC B loop 2 (A-1) :: cascade changes auth behaviour, measured in a real browser
+
+**Date:** 2026-10-12 · **Backend:** real `AtlasEcmApplication` on :8081 (`bootstrap/target/classes`, JDK 21.0.8-zulu)
+**PostgreSQL:** disposable `postgres:16-alpine` on :5434/`atlas_specb` (container `atlas-ecm-specb-pg`)
+**Browser:** Chrome DevTools MCP (`chrome-devtools`), page `http://127.0.0.1:8081/actuator/health`
+
+Boot: `harness/h3-boot-harness.sh` → `backend UP on :8081 after 17s (health 200) pid=981266`.
+All 30 migrations applied by Flyway at boot, including `V20261012001` (the conjunctive CHECK).
+
+## Why a browser harness (A-1)
+
+This batch changes **authentication behaviour**: a `block-global` now cascades every `ACTIVE`
+membership to `SUSPENDED`, so the victim's next login is denied. The IT (`GlobalBlockCascadeIT`)
+proves the DB state; only a real browser + real backend proves the HTTP behaviour end to end
+(Network + Console). There is no product screen for `/internal/users/**` (the admin API has no
+frontend route), so the evidence is API through the browser — declared, not faked.
+
+## Verdicts (evaluate_script, same-origin fetch)
+
+| Probe | Result | Meaning |
+|---|---|---|
+| `GET /actuator/health` | 200 | backend up |
+| platform login (`h3-platform`, PLATFORM_ADMIN) | 200, token present | operator token minted by the product (bcrypt real) |
+| **victim login BEFORE block** | **200** | control: the credentials are valid |
+| `POST /internal/users/{victim}/block-global` | 204 | the cascade runs |
+| **victim login AFTER block** | **403** `{"message":"User blocked globally","status":403}` | the batch's effect on auth |
+
+## Database verdict (read straight from PostgreSQL, never from the body alone)
+
+```
+h3-platform@example.invalid | app_user=ACTIVE           | membership=ACTIVE    | source=NULL
+h3-victim@example.invalid   | app_user=BLOCKED_GLOBAL    | membership=SUSPENDED | source=GLOBAL_BLOCK
+identity_global_block_audit: action=IDENTITY_GLOBAL_BLOCK origin=RUNTIME acted_by set occurred_at=2026-10-12 19:37:08.849526+00
+information_schema: identity_global_block_audit.occurred_at = "timestamp with time zone"   (A-2)
+pg_constraint: chk_company_user_suspension_source = the CONJUNCTIVE check                  (C-2, live in the real DB)
+```
+
+## list_network_requests (7 requests, one run)
+
+```
+reqid=1 GET  /actuator/health                                    200
+reqid=2 GET  /favicon.ico                                        401   <- the browser's own automatic request
+reqid=3 GET  /actuator/health                                    200
+reqid=4 POST /internal/auth/login    (platform)                  200
+reqid=5 POST /internal/auth/login    (victim, BEFORE block)      200   <- control
+reqid=6 POST /internal/users/…-0012/block-global                 204   <- cascade
+reqid=7 POST /internal/auth/login    (victim, AFTER block)       403   <- the behaviour under test
+```
+
+Total: 7 requests. 5x 2xx, 2x 4xx (favicon 401 + the 403 under test). **Zero 5xx. Zero `/api/api/`.**
+No request outside `/actuator/` and `/internal/`.
+
+## list_console_messages
+
+```
+msgid=1 [error] Failed to load resource: the server responded with a status of 401 ()   <- favicon
+msgid=2 [error] Failed to load resource: the server responded with a status of 403 ()   <- the login under test
+```
+
+2 entries, **both the browser's own network log for the two responses above**. Zero JavaScript of
+the application, zero `[WARN]`, zero uncaught exception.
+
+## Screenshot
+
+`harness/h3-network-console-VERIFIED.png`

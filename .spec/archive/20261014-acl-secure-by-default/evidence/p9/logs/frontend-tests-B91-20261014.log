@@ -1,0 +1,855 @@
+
+> atlas-ecm-frontend@0.1.0 test:run
+> vitest --run
+
+
+ RUN  v2.1.9 /home/joao/fusionlf/wsProjeto/atlas-ecm/frontend
+
+(node:1501836) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1501899) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1501871) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1501830) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1501862) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1501829) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1501870) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1501915) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1501883) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1501823) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1501892) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1501822) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1501903) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1501853) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1501842) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/router/guards.spec.ts (22 tests) 37ms
+ ✓ src/modules/acl/model/acl.spec.ts (28 tests) 71ms
+ ✓ src/modules/acl/service/aclService.spec.ts (24 tests) 26ms
+ ✓ src/modules/drive/model/driveErrors.spec.ts (27 tests) 31ms
+(node:1502234) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1502293) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/modules/drive/composables/useDriveBrowse.spec.ts (23 tests) 85ms
+ ✓ src/components/ui/BaseDataTableCompact.spec.ts (12 tests) 295ms
+ ✓ src/modules/acl/composables/useAclPanel.spec.ts (72 tests) 602ms
+(node:1502338) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/modules/users/service/userService.spec.ts (10 tests) 22ms
+stderr | src/modules/auth/store/useAuthStore.spec.ts
+Error: connect ECONNREFUSED 127.0.0.1:3000
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2017:16) {
+  errno: -111,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 3000
+}
+
+ ✓ src/modules/auth/store/useAuthStore.spec.ts (12 tests) 174ms
+(node:1502357) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1502378) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1502398) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/modules/groups/service/groupService.spec.ts (10 tests) 53ms
+(node:1502405) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/modules/groups/components/GroupMembersDrawer.spec.ts (9 tests) 835ms
+(node:1502438) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/modules/folders/pages/FolderListView.spec.ts > FolderListView > does not navigate when selecting the already active folder (idempotent)
+[Vue Router warn]: No match found for location with path ""
+[Vue warn]: Invalid prop: type check failed for prop "folderId". Expected String with value "undefined", got Undefined  
+  at <FolderMoveDrawer key=0 open=false folder-id=undefined  ... > 
+  at <FolderListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Invalid prop: type check failed for prop "folderName". Expected String with value "undefined", got Undefined  
+  at <FolderMoveDrawer key=0 open=false folder-id=undefined  ... > 
+  at <FolderListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Invalid prop: type check failed for prop "currentParentId". Expected String | Null, got Undefined  
+  at <FolderMoveDrawer key=0 open=false folder-id=undefined  ... > 
+  at <FolderListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Invalid prop: type check failed for prop "folderId". Expected String with value "undefined", got Undefined  
+  at <FolderDeleteModal key=1 open=false folder-id=undefined  ... > 
+  at <FolderListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Invalid prop: type check failed for prop "folderName". Expected String with value "undefined", got Undefined  
+  at <FolderDeleteModal key=1 open=false folder-id=undefined  ... > 
+  at <FolderListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+ ✓ src/composables/useFocusTrap.spec.ts (6 tests) 62ms
+stderr | src/modules/folders/pages/FolderListView.spec.ts > FolderListView > navigates when selecting a different folder
+[Vue Router warn]: No match found for location with path ""
+[Vue warn]: Invalid prop: type check failed for prop "folderId". Expected String with value "undefined", got Undefined  
+  at <FolderMoveDrawer key=0 open=false folder-id=undefined  ... > 
+  at <FolderListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Invalid prop: type check failed for prop "folderName". Expected String with value "undefined", got Undefined  
+  at <FolderMoveDrawer key=0 open=false folder-id=undefined  ... > 
+  at <FolderListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Invalid prop: type check failed for prop "currentParentId". Expected String | Null, got Undefined  
+  at <FolderMoveDrawer key=0 open=false folder-id=undefined  ... > 
+  at <FolderListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Invalid prop: type check failed for prop "folderId". Expected String with value "undefined", got Undefined  
+  at <FolderDeleteModal key=1 open=false folder-id=undefined  ... > 
+  at <FolderListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Invalid prop: type check failed for prop "folderName". Expected String with value "undefined", got Undefined  
+  at <FolderDeleteModal key=1 open=false folder-id=undefined  ... > 
+  at <FolderListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/modules/users/pages/UserListView.spec.ts > UserListView > renders rows with translated status and no literals
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/folders/pages/FolderListView.spec.ts > FolderListView > navigates to drive root when breadcrumb emits null
+[Vue Router warn]: No match found for location with path ""
+[Vue warn]: Invalid prop: type check failed for prop "folderId". Expected String with value "undefined", got Undefined  
+  at <FolderMoveDrawer key=0 open=false folder-id=undefined  ... > 
+  at <FolderListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Invalid prop: type check failed for prop "folderName". Expected String with value "undefined", got Undefined  
+  at <FolderMoveDrawer key=0 open=false folder-id=undefined  ... > 
+  at <FolderListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Invalid prop: type check failed for prop "currentParentId". Expected String | Null, got Undefined  
+  at <FolderMoveDrawer key=0 open=false folder-id=undefined  ... > 
+  at <FolderListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Invalid prop: type check failed for prop "folderId". Expected String with value "undefined", got Undefined  
+  at <FolderDeleteModal key=1 open=false folder-id=undefined  ... > 
+  at <FolderListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Invalid prop: type check failed for prop "folderName". Expected String with value "undefined", got Undefined  
+  at <FolderDeleteModal key=1 open=false folder-id=undefined  ... > 
+  at <FolderListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/modules/users/pages/UserListView.spec.ts > UserListView > quick search filters client-side by name and email
+[Vue Router warn]: No match found for location with path ""
+
+(node:1502462) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/modules/folders/pages/FolderListView.spec.ts > FolderListView > shows rich empty state when folder has no documents
+[Vue Router warn]: No match found for location with path ""
+[Vue warn]: Invalid prop: type check failed for prop "folderId". Expected String with value "undefined", got Undefined  
+  at <FolderMoveDrawer key=0 open=false folder-id=undefined  ... > 
+  at <FolderListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Invalid prop: type check failed for prop "folderName". Expected String with value "undefined", got Undefined  
+  at <FolderMoveDrawer key=0 open=false folder-id=undefined  ... > 
+  at <FolderListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Invalid prop: type check failed for prop "currentParentId". Expected String | Null, got Undefined  
+  at <FolderMoveDrawer key=0 open=false folder-id=undefined  ... > 
+  at <FolderListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Invalid prop: type check failed for prop "folderId". Expected String with value "undefined", got Undefined  
+  at <FolderDeleteModal key=1 open=false folder-id=undefined  ... > 
+  at <FolderListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Invalid prop: type check failed for prop "folderName". Expected String with value "undefined", got Undefined  
+  at <FolderDeleteModal key=1 open=false folder-id=undefined  ... > 
+  at <FolderListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+ ✓ src/modules/folders/pages/FolderListView.spec.ts (11 tests) 1460ms
+stderr | src/modules/users/pages/UserListView.spec.ts > UserListView > shows fresh empty state with create CTA when page is empty and no filters
+[Vue Router warn]: No match found for location with path ""
+
+(node:1502502) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/modules/users/pages/UserListView.spec.ts > UserListView > shows load error with retry action
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/groups/pages/GroupListView.spec.ts > GroupListView > renders groups with badges and memberCount link
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/users/pages/UserListView.spec.ts > UserListView > renders lean Drive toolbar: 52px, inline search, popover filters, single md CTA
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/drive/pages/BrowseView.spec.ts > BrowseView lean redesign > whenMountEmpty_thenFreshEmptyState
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive listing states (UX-B83-P1-02, P1-03, P1-04) > P1-02 — a failed load renders no empty text and no empty icon (states are exclusive)
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/groups/pages/GroupListView.spec.ts > GroupListView > hides row actions for SYSTEM groups
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/users/pages/UserListView.spec.ts > UserListView > renders active filter tags and removes one on pill remove
+[Vue Router warn]: No match found for location with path ""
+
+(node:1502540) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/modules/groups/pages/GroupListView.spec.ts > GroupListView > quick search filters client-side
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive listing states (UX-B83-P1-02, P1-03, P1-04) > P1-02 — a transient failure also suppresses the empty state
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/drive/pages/BrowseView.spec.ts > BrowseView lean redesign > whenToolbar_thenSingle52pxRowWithInlineSearch
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/users/pages/UserListView.spec.ts > UserListView > renders table pagination with page info
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive listing states (UX-B83-P1-02, P1-03, P1-04) > P1-02 — a load that succeeded with zero rows still invites the first item
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/company/pages/CompanyListView.spec.ts > CompanyListView > renders rows with translated badges and zero literals
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/users/pages/UserListView.spec.ts > UserListView > block action calls endpoint without company selector
+[Vue Router warn]: No match found for location with path ""
+
+ ✓ src/modules/users/pages/UserListView.spec.ts (8 tests) 1451ms
+   ✓ UserListView > quick search filters client-side by name and email 475ms
+stderr | src/components/ui/dataTableCompact.spec.ts > row actions are visible in the narrow layout (UX-B83-P1-01, second half) > UserListView renders a card row with the actions revealed, in 375
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/company/pages/CompanyListView.spec.ts > CompanyListView > uses lean toolbar: section a11y, 52px header, single CTA
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive listing states (UX-B83-P1-02, P1-03, P1-04) > P1-03 — the create CTA is disabled while the parent listing failed, and says why
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/components/ui/dataTableCompact.spec.ts > row actions are visible in the narrow layout (UX-B83-P1-01, second half) > GroupListView renders a card row with the actions revealed, in 375
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/groups/pages/GroupListView.spec.ts > GroupListView > shows fresh empty state with create CTA
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/company/pages/CompanyListView.spec.ts > CompanyListView > renders compact density table with h-3.5 icons
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/components/ui/dataTableCompact.spec.ts > row actions are visible in the narrow layout (UX-B83-P1-01, second half) > TypesListView renders a card row with the actions revealed, in 375
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/layouts/roleNav.spec.ts > roles (DEC-03/DEC-06) > sidebar shows companies link only for platform admin
+[Vue Router warn]: No match found for location with path ""
+[Vue Router warn]: No match found for location with path "/users"
+[Vue Router warn]: No match found for location with path "/groups"
+[Vue Router warn]: No match found for location with path "/drive"
+[Vue Router warn]: No match found for location with path "/types"
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/layouts/roleNav.spec.ts > roles (DEC-03/DEC-06) > sidebar logout returns to login
+[Vue Router warn]: No match found for location with path "/users"
+[Vue Router warn]: No match found for location with path "/groups"
+[Vue Router warn]: No match found for location with path "/drive"
+[Vue Router warn]: No match found for location with path "/types"
+[Vue Router warn]: No match found for location with path "/types"
+[Vue Router warn]: No match found for location with path "/drive"
+[Vue Router warn]: No match found for location with path "/groups"
+[Vue Router warn]: No match found for location with path "/users"
+[Vue Router warn]: No match found for location with path "/users"
+[Vue Router warn]: No match found for location with path "/groups"
+[Vue Router warn]: No match found for location with path "/drive"
+[Vue Router warn]: No match found for location with path "/types"
+
+stderr | src/layouts/roleNav.spec.ts > roles (DEC-03/DEC-06) > sidebar hides documents list link and keeps technical detail reachable
+[Vue Router warn]: No match found for location with path "/users"
+[Vue Router warn]: No match found for location with path "/groups"
+[Vue Router warn]: No match found for location with path "/drive"
+[Vue Router warn]: No match found for location with path "/types"
+
+ ✓ src/layouts/roleNav.spec.ts (7 tests) 502ms
+ ✓ src/modules/acl/components/GrantFormModal.spec.ts (38 tests) 3085ms
+   ✓ GrantFormModal > B7.3-UX-A P1-07 — single announcement destination > exposes exactly one announcement sink, in every state of the form 394ms
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive listing states (UX-B83-P1-02, P1-03, P1-04) > P1-03 — clicking the disabled CTA emits no request at all
+[Vue Router warn]: No match found for location with path ""
+
+(node:1502562) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/modules/company/pages/CompanyListView.spec.ts > CompanyListView > quick search filters client-side
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/groups/pages/GroupListView.spec.ts > GroupListView > shows load error with retry
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/company/pages/CompanyListView.spec.ts > CompanyListView > shows fresh empty state with create CTA when page is empty and no filters
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/components/ui/dataTableCompact.spec.ts > row actions are visible in the narrow layout (UX-B83-P1-01, second half) > DocListView renders a card row with the actions revealed, in 375
+[Vue Router warn]: No match found for location with path ""
+[Vue Router warn]: No match found for location with path "/documents/d1"
+[Vue Router warn]: No match found for location with path "/documents/d1?newVersion=1"
+[Vue Router warn]: No match found for location with path "/documents/d1"
+[Vue Router warn]: No match found for location with path "/documents/d1?newVersion=1"
+
+stderr | src/components/ui/dataTableCompact.spec.ts > row actions are visible in the narrow layout (UX-B83-P1-01, second half) > CompanyListView renders a card row with the actions revealed, in 375
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive listing states (UX-B83-P1-02, P1-03, P1-04) > P1-03 — the CTA works again once the load succeeds
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/company/pages/CompanyListView.spec.ts > CompanyListView > shows filter hint instead of fresh CTA when quick search has no match
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive listing states (UX-B83-P1-02, P1-03, P1-04) > P1-04 — a root failure offers the step, a re-read and never a retry
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/groups/pages/GroupListView.spec.ts > GroupListView > block action calls PATCH status endpoint
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/components/ui/dataTableCompact.spec.ts > row actions are visible in the narrow layout (UX-B83-P1-01, second half) > BrowseView renders a card row with the actions revealed, in 375
+[Vue Router warn]: No match found for location with path ""
+
+ ✓ src/modules/folders/components/FolderMoveDrawer.spec.ts (8 tests) 690ms
+stderr | src/modules/company/pages/CompanyListView.spec.ts > CompanyListView > renders active filter tags with table pagination
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive listing states (UX-B83-P1-02, P1-03, P1-04) > FE-01 — ROOT_MISSING shows its own message and its own step
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/components/ui/dataTableCompact.spec.ts > row actions are visible in the narrow layout (UX-B83-P1-01, second half) > UserListView keeps the hover reveal in the wide layout, so nothing changed on desktop
+[Vue Router warn]: No match found for location with path ""
+
+ ✓ src/modules/acl/components/AclPanelLayering.spec.ts (17 tests) 3288ms
+   ✓ ACL panel layering (B7.3-UX-A · P1-09 / P1-05) > P1-09 — Escape closes only the topmost layer > keeps exactly one modal layer in the DOM while the grant form is open 387ms
+   ✓ ACL panel layering (B7.3-UX-A · P1-09 / P1-05) > DEC-A11Y-05 — a write in flight is still exactly one destination (A5) > keeps one destination while a save is in flight behind the grant form 305ms
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive listing states (UX-B83-P1-02, P1-03, P1-04) > FE-01 — ROOT_INHERITANCE_OPEN shows its own message and its own step
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/groups/pages/GroupListView.spec.ts > GroupListView > delete flow requires force checkbox when group has members
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/components/ui/dataTableCompact.spec.ts > row actions are visible in the narrow layout (UX-B83-P1-01, second half) > GroupListView keeps the hover reveal in the wide layout, so nothing changed on desktop
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive listing states (UX-B83-P1-02, P1-03, P1-04) > FE-01 — ROOT_MANAGE_MISSING shows its own message and its own step
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/components/ui/dataTableCompact.spec.ts > row actions are visible in the narrow layout (UX-B83-P1-01, second half) > TypesListView keeps the hover reveal in the wide layout, so nothing changed on desktop
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/company/pages/CompanyListView.spec.ts > CompanyListView > announces result count via aria-live
+[Vue Router warn]: No match found for location with path ""
+
+ ✓ src/modules/groups/components/MemberSearchCombobox.spec.ts (7 tests) 491ms
+stderr | src/modules/company/pages/CompanyListView.spec.ts > CompanyListView > suspend flow calls PATCH status endpoint after confirm
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/groups/pages/GroupListView.spec.ts > GroupListView > renders active filter tags with table pagination
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive listing states (UX-B83-P1-02, P1-03, P1-04) > FE-01 — ROOT_STATE_UNAVAILABLE shows its own message and its own step
+[Vue Router warn]: No match found for location with path ""
+
+(node:1502584) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/modules/company/pages/CompanyListView.spec.ts > CompanyListView > shows load error with retry
+[Vue Router warn]: No match found for location with path ""
+
+ ✓ src/modules/company/pages/CompanyListView.spec.ts (10 tests) 1562ms
+   ✓ CompanyListView > renders active filter tags with table pagination 314ms
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive listing states (UX-B83-P1-02, P1-03, P1-04) > FE-01 — ROOT_SEED_FAILED shows its own message and its own step
+[Vue Router warn]: No match found for location with path ""
+
+ ✓ src/modules/users/components/UserFormModal.spec.ts (7 tests) 662ms
+stderr | src/modules/groups/pages/GroupListView.spec.ts > GroupListView > uses lean Drive toolbar with compact density table
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive listing states (UX-B83-P1-02, P1-03, P1-04) > FE-01 — the self-caused cause names the change, not the administrator
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/components/ui/dataTableCompact.spec.ts > row actions are visible in the narrow layout (UX-B83-P1-01, second half) > DocListView keeps the hover reveal in the wide layout, so nothing changed on desktop
+[Vue Router warn]: No match found for location with path ""
+[Vue Router warn]: No match found for location with path "/documents/d1"
+[Vue Router warn]: No match found for location with path "/documents/d1?newVersion=1"
+[Vue Router warn]: No match found for location with path "/documents/d1"
+[Vue Router warn]: No match found for location with path "/documents/d1?newVersion=1"
+
+stderr | src/components/ui/dataTableCompact.spec.ts > row actions are visible in the narrow layout (UX-B83-P1-01, second half) > CompanyListView keeps the hover reveal in the wide layout, so nothing changed on desktop
+[Vue Router warn]: No match found for location with path ""
+
+ ✓ src/modules/groups/pages/GroupListView.spec.ts (9 tests) 2226ms
+   ✓ GroupListView > quick search filters client-side 470ms
+   ✓ GroupListView > block action calls PATCH status endpoint 330ms
+stderr | src/components/ui/dataTableCompact.spec.ts > row actions are visible in the narrow layout (UX-B83-P1-01, second half) > BrowseView keeps the hover reveal in the wide layout, so nothing changed on desktop
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive listing states (UX-B83-P1-02, P1-03, P1-04) > FE-01 — a reason the backend has not declared falls back to the honest unknown
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/components/ui/dataTableCompact.spec.ts > listing row targets carry the shared 44px floor (UX-B83-P1-06) > UserListView gives every row target >= 44x44 in the narrow layout
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/drive/pages/BrowseView.spec.ts > BrowseView lean redesign > whenNewFolder_thenModalOpens
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/components/ui/dataTableCompact.spec.ts > listing row targets carry the shared 44px floor (UX-B83-P1-06) > GroupListView gives every row target >= 44x44 in the narrow layout
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive listing states (UX-B83-P1-02, P1-03, P1-04) > FE-01 — the re-read button re-reads once and is never labelled "try again"
+[Vue Router warn]: No match found for location with path ""
+
+(node:1502611) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/components/ui/dataTableCompact.spec.ts > listing row targets carry the shared 44px floor (UX-B83-P1-06) > TypesListView gives every row target >= 44x44 in the narrow layout
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/drive/pages/BrowseView.spec.ts > BrowseView lean redesign > whenVisibleText_thenAllFromI18n
+[Vue Router warn]: No match found for location with path ""
+
+(node:1502604) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive listing states (UX-B83-P1-02, P1-03, P1-04) > P1-04 — a transient failure offers a retry and no escalation
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/components/ui/dataTableCompact.spec.ts > listing row targets carry the shared 44px floor (UX-B83-P1-06) > DocListView gives every row target >= 44x44 in the narrow layout
+[Vue Router warn]: No match found for location with path ""
+[Vue Router warn]: No match found for location with path "/documents/d1"
+[Vue Router warn]: No match found for location with path "/documents/d1?newVersion=1"
+[Vue Router warn]: No match found for location with path "/documents/d1"
+[Vue Router warn]: No match found for location with path "/documents/d1?newVersion=1"
+
+stderr | src/components/ui/dataTableCompact.spec.ts > listing row targets carry the shared 44px floor (UX-B83-P1-06) > CompanyListView gives every row target >= 44x44 in the narrow layout
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive listing states (UX-B83-P1-02, P1-03, P1-04) > P1-04 — a 403 on the listing is a no-access answer: neither retry nor escalation
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/components/ui/dataTableCompact.spec.ts > listing row targets carry the shared 44px floor (UX-B83-P1-06) > BrowseView gives every row target >= 44x44 in the narrow layout
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive listing states (UX-B83-P1-02, P1-03, P1-04) > P1-04 — a 404 on the listing is a no-access answer: neither retry nor escalation
+[Vue Router warn]: No match found for location with path ""
+
+(node:1502612) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive listing states (UX-B83-P1-02, P1-03, P1-04) > P1-10 — 403 and 404 on the listing render the same string and the same node
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/components/ui/dataTableCompact.spec.ts > listing row targets carry the shared 44px floor (UX-B83-P1-06) > UserListView keeps every row target >= 32x32 in the compact desktop table
+[Vue Router warn]: No match found for location with path ""
+
+ ✓ src/modules/auth/service/authService.spec.ts (10 tests) 52ms
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive listing states (UX-B83-P1-02, P1-03, P1-04) > P1-10 — 403 and 404 on the listing render the same string and the same node
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/components/ui/dataTableCompact.spec.ts > listing row targets carry the shared 44px floor (UX-B83-P1-06) > GroupListView keeps every row target >= 32x32 in the compact desktop table
+[Vue Router warn]: No match found for location with path ""
+
+ ✓ src/modules/users/components/MustChangePasswordModal.spec.ts (7 tests) 782ms
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive listing states (UX-B83-P1-02, P1-03, P1-04) > P1-01 — below 768 the Drive row is a card whose menu trigger is revealed without hover
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/components/ui/dataTableCompact.spec.ts > listing row targets carry the shared 44px floor (UX-B83-P1-06) > TypesListView keeps every row target >= 32x32 in the compact desktop table
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive listing states (UX-B83-P1-02, P1-03, P1-04) > P1-01 — the wide layout keeps the hover reveal, so nothing regressed there
+[Vue Router warn]: No match found for location with path ""
+
+(node:1502664) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1502691) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1502682) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive: the global search error is not the listing error (C1) > C1 — a failed global search keeps the empty state inviting and "Nova pasta" enabled
+[Vue Router warn]: No match found for location with path ""
+
+(node:1502723) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/modules/acl/components/AclPanelLevelBadge.spec.ts (5 tests) 565ms
+   ✓ access level is not a state (UX-B83-P2-02) > renders the panel levels as neutral chips with a typographic hierarchy 459ms
+stderr | src/components/ui/dataTableCompact.spec.ts > listing row targets carry the shared 44px floor (UX-B83-P1-06) > DocListView keeps every row target >= 32x32 in the compact desktop table
+[Vue Router warn]: No match found for location with path ""
+[Vue Router warn]: No match found for location with path "/documents/d1"
+[Vue Router warn]: No match found for location with path "/documents/d1?newVersion=1"
+[Vue Router warn]: No match found for location with path "/documents/d1"
+[Vue Router warn]: No match found for location with path "/documents/d1?newVersion=1"
+
+stderr | src/components/ui/dataTableCompact.spec.ts > listing row targets carry the shared 44px floor (UX-B83-P1-06) > CompanyListView keeps every row target >= 32x32 in the compact desktop table
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/components/ui/dataTableCompact.spec.ts > listing row targets carry the shared 44px floor (UX-B83-P1-06) > BrowseView keeps every row target >= 32x32 in the compact desktop table
+[Vue Router warn]: No match found for location with path ""
+
+(node:1502731) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/components/ui/dataTableCompact.spec.ts (36 tests) 3436ms
+   ✓ row actions are visible in the narrow layout (UX-B83-P1-01, second half) > DocListView keeps the hover reveal in the wide layout, so nothing changed on desktop 391ms
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive: the global search error is not the listing error (C1) > 🟡-1 — a search refused with 403 reports its own key and offers NO retry
+[Vue Router warn]: No match found for location with path ""
+
+(node:1502752) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive: the global search error is not the listing error (C1) > 🟡-1 — a search refused with 404 reports its own key and offers NO retry
+[Vue Router warn]: No match found for location with path ""
+
+ ✓ src/modules/acl/components/AclLiveRegion.spec.ts (5 tests) 250ms
+ ✓ src/i18n/i18n.spec.ts (11 tests) 121ms
+stderr | src/modules/auth/pages/LoginView.spec.ts > LoginView > submits once and shows generic 401 inline
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/auth/pages/LoginView.spec.ts > LoginView > renders companyId advanced details without literals
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/auth/pages/LoginView.spec.ts > LoginView > has no public register link (DEC-01)
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/auth/pages/LoginView.spec.ts > LoginView > renders brand side with translated features (DEC-02)
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/auth/pages/LoginView.spec.ts > LoginView > theme toggle flips dark class (DEC-02)
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/auth/pages/LoginView.spec.ts > LoginView > global admin authenticated lands directly on companies
+[Vue Router warn]: No match found for location with path ""
+
+ ✓ src/modules/auth/pages/LoginView.spec.ts (6 tests) 799ms
+   ✓ LoginView > submits once and shows generic 401 inline 358ms
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive: the global search error is not the listing error (C1) > 🟡-1 — a search refused with ROOT_REPAIR_REQUIRED reports its own key and offers NO retry
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive: the global search error is not the listing error (C1) > 🟡-1 — a transient search failure still gets the search message and the retry
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive: the global search error is not the listing error (C1) > 🟡-4 — a root failure on the SEARCH path escalates, and never offers a retry
+[Vue Router warn]: No match found for location with path ""
+
+ ✓ src/modules/folders/service/folderService.spec.ts (7 tests) 54ms
+(node:1502800) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive: the global search error is not the listing error (C1) > 🟡-4 — a transient SEARCH failure still offers the retry and NOT the escalation
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/drive/pages/BrowseView.spec.ts > BrowseView lean redesign > whenDropFiles_thenUploadModalOpens
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive: the global search error is not the listing error (C1) > 🟡-4 — a deterministic SEARCH refusal offers neither retry nor escalation, in the search banner only
+[Vue Router warn]: No match found for location with path ""
+
+(node:1502806) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1502845) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive: the global search error is not the listing error (C1) > 🟡-4 — escalating a failed search does NOT repeat the search, and a new attempt closes the disclosure
+[Vue Router warn]: No match found for location with path ""
+
+ ✓ src/modules/drive/pages/BrowseView.spec.ts (23 tests) 5505ms
+   ✓ BrowseView lean redesign > whenQuickSearch_thenFiltersRows 574ms
+   ✓ BrowseView lean redesign > whenNewFolder_thenModalOpens 371ms
+   ✓ BrowseView lean redesign > whenFiltersPopover_thenGlobalSearchInside 308ms
+stderr | src/modules/auth/pages/SelectCompanyView.spec.ts > SelectCompanyView > renders manual companyId input and history without direct http
+[Vue warn]: injection "Symbol(route location)" not found. 
+  at <SelectCompanyView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: injection "Symbol(router)" not found. 
+  at <SelectCompanyView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/modules/auth/pages/SelectCompanyView.spec.ts > SelectCompanyView > shows empty hint when no history
+[Vue warn]: injection "Symbol(route location)" not found. 
+  at <SelectCompanyView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: injection "Symbol(router)" not found. 
+  at <SelectCompanyView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/modules/auth/pages/SelectCompanyView.spec.ts > SelectCompanyView > renders server company list from availableCompanies
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/auth/pages/SelectCompanyView.spec.ts > SelectCompanyView > click on server company calls loginAs with id and redirects
+[Vue Router warn]: No match found for location with path "/dashboard"
+
+stderr | src/modules/auth/pages/SelectCompanyView.spec.ts > SelectCompanyView > global admin with token sees direct entry without manual input requirement
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/auth/pages/SelectCompanyView.spec.ts > SelectCompanyView > tenant without token sees no direct entry
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/auth/pages/SelectCompanyView.spec.ts > SelectCompanyView > direct entry navigates to companies landing
+[Vue Router warn]: No match found for location with path ""
+
+ ✓ src/modules/auth/pages/SelectCompanyView.spec.ts (7 tests) 669ms
+   ✓ SelectCompanyView > renders manual companyId input and history without direct http 332ms
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive: the global search error is not the listing error (C1) > re-reads the SEARCH, not the listing
+[Vue Router warn]: No match found for location with path ""
+
+(node:1502907) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/modules/acl/components/GrantFormModalFetch.spec.ts (5 tests) 933ms
+   ✓ GrantFormModal candidate fetch > whenOpenUser_thenListsUsersFromApi 333ms
+ ✓ src/modules/documents/components/VersionsDrawer.spec.ts (6 tests) 541ms
+(node:1502876) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1502928) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive: the global search error is not the listing error (C1) > C1 — a global search that fails and then works leaves no error behind
+[Vue Router warn]: No match found for location with path ""
+
+(node:1502932) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/modules/folders/components/FolderTreeSelect.spec.ts (6 tests) 225ms
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive: the global search error is not the listing error (C1) > C1 — a failed listing error still suppresses everything it used to
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive: the upload is closed with the listing that failed to load (C3) > C3 — a drop on a failed listing opens no upload modal and sends no POST
+[Vue Router warn]: No match found for location with path ""
+
+(node:1502990) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive: the upload is closed with the listing that failed to load (C3) > C3 — the upload CTA is disabled, with the same reason, while the listing is failed
+[Vue Router warn]: No match found for location with path ""
+
+ ✓ src/modules/documents/service/documentService.spec.ts (9 tests) 47ms
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive: the upload is closed with the listing that failed to load (C3) > C3 — clicking the upload CTA while failed emits no POST and no modal
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive: the upload is closed with the listing that failed to load (C3) > C3 — a drop on a healthy listing still opens the upload modal
+[Vue Router warn]: No match found for location with path ""
+
+ ✓ src/modules/groups/store/useGroupStore.spec.ts (7 tests) 75ms
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive: the upload is closed with the listing that failed to load (C3) > C3 — a folder that fails to open keeps the upload closed, even though the id is known
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive: the upload is closed with the listing that failed to load (C3) > C3 — a drop inside a folder that failed to open opens no modal and sends no POST
+[Vue Router warn]: No match found for location with path ""
+
+(node:1503035) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1503042) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive: the toolbar fits a 375 viewport (C2) > C2 — the toolbar wraps below md instead of pushing the last control out of the clip
+[Vue Router warn]: No match found for location with path ""
+
+ ✓ src/modules/groups/components/GroupFormModal.spec.ts (5 tests) 712ms
+ ✓ src/modules/folders/model/folder.spec.ts (8 tests) 102ms
+stderr | src/modules/drive/pages/BrowseViewListingState.spec.ts > Drive: the toolbar fits a 375 viewport (C2) > C2 — every control in the toolbar declares a 44px target below md
+[Vue Router warn]: No match found for location with path ""
+
+ ✓ src/modules/drive/pages/BrowseViewListingState.spec.ts (41 tests) 7707ms
+   ✓ Drive listing states (UX-B83-P1-02, P1-03, P1-04) > P1-02 — a failed load renders no empty text and no empty icon (states are exclusive) 313ms
+   ✓ Drive: the global search error is not the listing error (C1) > C1 — a failed global search keeps the empty state inviting and "Nova pasta" enabled 327ms
+   ✓ Drive: the global search error is not the listing error (C1) > 🟡-1 — a search refused with 403 reports its own key and offers NO retry 320ms
+   ✓ Drive: the global search error is not the listing error (C1) > 🟡-4 — escalating a failed search does NOT repeat the search, and a new attempt closes the disclosure 389ms
+   ✓ Drive: the global search error is not the listing error (C1) > re-reads the SEARCH, not the listing 323ms
+ ✓ src/modules/documents/pages/DocumentDetailView.spec.ts (5 tests) 721ms
+ ✓ src/modules/company/pages/CompanyFormView.spec.ts (4 tests) 1036ms
+   ✓ CompanyFormView > create mode renders all four sections without wizard stepper 380ms
+   ✓ CompanyFormView > create mode blocks submit on validation without http call 308ms
+ ✓ src/modules/users/store/usePasswordChangeStore.spec.ts (5 tests) 52ms
+(node:1503100) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1503102) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1503139) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/modules/auth/model/schemas.spec.ts (7 tests) 55ms
+(node:1503201) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/modules/folders/components/FolderDeleteModal.spec.ts (5 tests) 791ms
+ ✓ src/modules/auth/composables/useRegisterWizard.spec.ts (5 tests) 40ms
+stderr | src/modules/auth/pages/RegisterView.spec.ts > RegisterView wizard (TDD) > renders 4 steps with i18n labels
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/auth/pages/RegisterView.spec.ts > RegisterView wizard (TDD) > navigates steps with draft retention
+[Vue Router warn]: No match found for location with path ""
+
+stderr | src/modules/auth/pages/RegisterView.spec.ts > RegisterView wizard (TDD) > shows inline 409 document error on step 1 without losing draft
+[Vue Router warn]: No match found for location with path ""
+
+ ✓ src/modules/auth/pages/RegisterView.spec.ts (3 tests) 918ms
+   ✓ RegisterView wizard (TDD) > shows inline 409 document error on step 1 without losing draft 453ms
+ ✓ src/modules/acl/components/AclPanelAntiOracle.spec.ts (4 tests) 975ms
+   ✓ ACL anti-oracle (UX-B83-P1-10) > renders 403 and 404 as the same node, with the same string 627ms
+(node:1503237) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/modules/folders/components/FolderBreadcrumb.spec.ts (7 tests) 246ms
+(node:1503261) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1503259) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1503281) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1503287) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1503333) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/modules/acl/components/AclPanel.spec.ts (85 tests) 11591ms
+   ✓ AclPanel > renders drawer with title and path subtitle 351ms
+   ✓ AclPanel > mirrors the toasts in a polite live region and never a new global toast host 304ms
+   ✓ AclPanel > drops the inline duplicate refusal when the form is corrected 426ms
+   ✓ AclPanel > unrepresentable state keeps the form open with the reason (Y5) > refuses inline with indeterminateLevel when a level is missing 370ms
+   ✓ AclPanel > backend error codes surfaced in the panel > never claims tooMany for a 422 without a code 301ms
+   ✓ AclPanel > the announcement buffer is panel-local and reset on every open (Y-D) > never renders a global toast host and never leaks another module message 349ms
+   ✓ AclPanel > the announcement buffer is panel-local and reset on every open (Y-D) > leaves the global toast buffer untouched by every panel outcome 411ms
+(node:1503318) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/components/ui/FilterTags.spec.ts (5 tests) 407ms
+ ✓ src/composables/useMediaQuery.spec.ts (5 tests) 166ms
+(node:1503397) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1503429) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1503434) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1503462) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/components/ui/BaseDataTableExtras.spec.ts (6 tests) 276ms
+(node:1503447) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/modules/acl/composables/useGrantCandidates.spec.ts (5 tests) 68ms
+ ✓ src/modules/folders/store/useFolderStore.spec.ts (6 tests) 56ms
+ ✓ src/modules/drive/composables/useDriveActions.spec.ts (5 tests) 238ms
+ ✓ src/modules/users/store/useUserStore.spec.ts (4 tests) 81ms
+(node:1503512) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/components/ui/Modal.spec.ts (5 tests) 338ms
+(node:1503558) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1503559) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/modules/documents/pages/DocListView.spec.ts (5 tests) 944ms
+   ✓ DocListView > renders title and fetches page 373ms
+ ✓ src/modules/documents/components/DocumentFormModal.spec.ts (5 tests) 609ms
+   ✓ DocumentFormModal > renders title field with counter 353ms
+(node:1503549) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/modules/folders/components/FolderFormModal.spec.ts (4 tests) 712ms
+   ✓ FolderFormModal > renders create title and validates name client-side 334ms
+ ✓ src/lib/axios.spec.ts (7 tests) 42ms
+ ✓ src/components/ui/BaseDataTable.spec.ts (5 tests) 366ms
+ ✓ src/modules/groups/model/group.spec.ts (7 tests) 33ms
+(node:1503619) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1503611) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/modules/types/pages/TypesListView.spec.ts (4 tests) 510ms
+ ✓ src/modules/users/model/user.spec.ts (7 tests) 17ms
+stderr | src/modules/company/service/companyService.spec.ts > CompanyService > wraps failures in CompanyApiError
+Error: connect ECONNREFUSED 127.0.0.1:3000
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2017:16) {
+  errno: -111,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 3000
+}
+
+ ✓ src/modules/company/service/companyService.spec.ts (5 tests) 162ms
+(node:1503645) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1503658) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/modules/folders/components/FolderTreeView.spec.ts (4 tests) 364ms
+(node:1503665) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1503733) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1503719) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/modules/types/components/TypeFormModal.spec.ts (4 tests) 533ms
+ ✓ src/assets/styles/design-tokens.spec.ts (5 tests) 43ms
+(node:1503726) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/components/ui/ConfirmDialog.spec.ts (2 tests) 203ms
+ ✓ src/components/ui/Pagination.spec.ts (4 tests) 302ms
+(node:1503735) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/components/ui/GroupPrimitives.spec.ts (4 tests) 188ms
+(node:1503753) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1503754) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1503773) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/modules/documents/composables/uploadValidation.spec.ts (7 tests) 154ms
+ ✓ src/modules/auth/model/registerErrors.spec.ts (5 tests) 57ms
+ ✓ src/components/ui/BaseSearchFilter.spec.ts (4 tests) 128ms
+(node:1503840) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1503853) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/modules/types/service/documentTypeService.spec.ts (4 tests) 19ms
+(node:1503879) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/modules/auth/service/registrationService.spec.ts (3 tests) 50ms
+ ✓ src/modules/folders/components/FolderTreeNodeItem.spec.ts (3 tests) 215ms
+ ✓ src/lib/axiosPasswordChange.spec.ts (3 tests) 27ms
+(node:1503900) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/modules/documents/components/UploadZone.spec.ts (4 tests) 450ms
+(node:1503959) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1503954) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/components/ui/Button.spec.ts (5 tests) 236ms
+(node:1503979) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/modules/auth/store/useSessionStore.spec.ts (3 tests) 124ms
+ ✓ src/modules/documents/model/document.spec.ts (5 tests) 45ms
+(node:1503980) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1504039) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1504045) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1504103) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1504014) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/modules/company/store/useCompanyStore.spec.ts (3 tests) 81ms
+(node:1504144) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/modules/auth/service/viaCepService.spec.ts (3 tests) 44ms
+ ✓ src/modules/documents/store/useDocumentStore.spec.ts (3 tests) 52ms
+ ✓ src/modules/types/model/documentType.spec.ts (4 tests) 55ms
+(node:1504214) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/composables/useTheme.spec.ts (2 tests) 56ms
+(node:1504058) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/modules/types/store/useDocumentTypeStore.spec.ts (3 tests) 54ms
+ ✓ src/composables/useDebouncedSearch.spec.ts (4 tests) 146ms
+(node:1504184) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1504154) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/components/ui/Badge.spec.ts (3 tests) 197ms
+ ✓ src/modules/auth/model/masks.spec.ts (6 tests) 18ms
+ ✓ src/modules/auth/model/i18nKey.spec.ts (2 tests) 20ms
+(node:1504265) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1504293) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/components/ui/Card.spec.ts (4 tests) 152ms
+ ✓ src/modules/auth/pages/DashboardShell.spec.ts (1 test) 202ms
+ ✓ src/modules/users/composables/usePasswordStrength.spec.ts (4 tests) 8ms
+(node:1504296) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1504367) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/modules/auth/model/slug.spec.ts (3 tests) 4ms
+ ✓ src/composables/useToast.spec.ts (2 tests) 14ms
+ ✓ src/modules/auth/components/StepAdmin.spec.ts (1 test) 56ms
+
+ Test Files  100 passed (100)
+      Tests  918 passed (918)
+   Start at  16:30:44
+   Duration  26.01s (transform 27.39s, setup 2.88s, collect 118.74s, tests 66.03s, environment 81.75s, prepare 26.78s)
+

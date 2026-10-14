@@ -193,7 +193,8 @@ class TenantRootConvergenceMigrationIT extends AbstractIT {
     @Test
     @DisplayName("TC-06: whenConvergedTenantHasNoActiveAdministrator_thenClosedRootAndNoGrant")
     void whenConvergedTenantHasNoActiveAdministrator_thenClosedRootAndNoGrant() throws Exception {
-        jdbcTemplate.update("UPDATE company_user SET status = 'SUSPENDED' WHERE id = ?", SEEDED_MEMBERSHIP);
+        jdbcTemplate.update("UPDATE company_user SET status = 'SUSPENDED', suspension_source = 'GLOBAL_BLOCK' "
+                + "WHERE id = ?", SEEDED_MEMBERSHIP);
 
         executeConvergenceMigration();
 

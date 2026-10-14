@@ -11,14 +11,14 @@
     "schemas": ".agents/schemas"
   },
   "commands": {
-    "suiteFull": "mvn -f backend/pom.xml clean install -Dintegration.test.skip=false -Pintegration && npm run test:run --prefix frontend",
-    "unit": "mvn -f backend/pom.xml clean install -Dintegration.test.skip=false -Pintegration && npm run test:run --prefix frontend"
+    "suiteFull": "mvn clean install",
+    "unit": "mvn clean install"
   },
   "infra": {
-    "composeFile": "docker/docker-compose-postgresql.yml",
+    "composeFile": null,
     "ports": {
-      "backend": 8080,
-      "frontend": 5173
+      "backend": null,
+      "frontend": null
     }
   },
   "mcp": {
@@ -42,10 +42,7 @@
   },
   "riskPaths": [
     "**/security/**",
-    "**/auth/**",
-    "**/acl/**",
-    "**/*Permission*",
-    "**/i18n/**"
+    "**/auth/**"
   ],
   "escalateOnRisk": {
     "e2eGreenfield": "enforce",

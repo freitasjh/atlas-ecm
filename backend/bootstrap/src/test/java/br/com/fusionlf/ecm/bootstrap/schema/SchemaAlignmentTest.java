@@ -13,6 +13,7 @@ import br.com.fusionlf.ecm.document.impl.entity.DocumentVersionEntity;
 import br.com.fusionlf.ecm.document.impl.entity.FolderEntity;
 import br.com.fusionlf.ecm.identity.impl.entity.CompanyUserEntity;
 import br.com.fusionlf.ecm.identity.impl.entity.CompanyUserRoleEntity;
+import br.com.fusionlf.ecm.identity.impl.entity.IdentityGlobalBlockAuditEntity;
 import br.com.fusionlf.ecm.identity.impl.entity.RoleEntity;
 import br.com.fusionlf.ecm.identity.impl.entity.UserEntity;
 import br.com.fusionlf.ecm.metadata.impl.entity.DocumentTypeEntity;
@@ -66,6 +67,7 @@ class SchemaAlignmentTest {
             CompanyEntity.class,
             UserEntity.class,
             CompanyUserEntity.class,
+            IdentityGlobalBlockAuditEntity.class,
             CompanyUserRoleEntity.class,
             RoleEntity.class,
             GroupEntity.class,
@@ -87,7 +89,9 @@ class SchemaAlignmentTest {
     private static final Map<String, Set<String>> CRITICAL_COLUMNS = Map.ofEntries(
             Map.entry("company", Set.of("plan", "created_by", "address_json", "settings")),
             Map.entry("app_user", Set.of("created_by")),
-            Map.entry("company_user", Set.of("must_change_password")),
+            Map.entry("company_user", Set.of("must_change_password", "suspension_source")),
+            Map.entry("identity_global_block_audit", Set.of("user_id", "company_id", "action",
+                    "origin", "acted_by", "occurred_at")),
             Map.entry("company_user_role", Set.of("granted_by", "assigned_at")),
             Map.entry("organization_group", Set.of("created_by", "type")),
             Map.entry("group_member", Set.of("added_by", "added_at")),

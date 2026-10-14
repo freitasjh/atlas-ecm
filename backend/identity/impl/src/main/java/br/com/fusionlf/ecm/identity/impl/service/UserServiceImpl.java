@@ -6,6 +6,7 @@ import br.com.fusionlf.ecm.commons.api.exceptions.ObjectNotFoundException;
 import br.com.fusionlf.ecm.commons.api.vo.Email;
 import br.com.fusionlf.ecm.identity.api.domain.User;
 import br.com.fusionlf.ecm.identity.api.domain.UserStatus;
+import br.com.fusionlf.ecm.identity.api.domain.GlobalBlockOrigin;
 import br.com.fusionlf.ecm.identity.api.exception.TooManyRequestsException;
 import br.com.fusionlf.ecm.identity.api.exception.UserAlreadyExistsException;
 import br.com.fusionlf.ecm.identity.api.exception.UserNotFoundException;
@@ -14,6 +15,7 @@ import br.com.fusionlf.ecm.identity.api.service.UserService;
 import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
 import br.com.fusionlf.ecm.commons.impl.scope.GlobalRowScope;
 import br.com.fusionlf.ecm.identity.impl.entity.UserEntity;
+import br.com.fusionlf.ecm.identity.impl.entity.CompanyUserEntity;
 import br.com.fusionlf.ecm.identity.impl.infra.security.RateLimiter;
 import br.com.fusionlf.ecm.identity.impl.mapper.UserDomainMapper;
 import br.com.fusionlf.ecm.identity.impl.repository.CompanyUserRepository;
@@ -55,16 +57,19 @@ public class UserServiceImpl implements UserService {
     private final CompanyUserRepository companyUserRepository;
     private final AuthenticationProvider authenticationProvider;
     private final RateLimiter rateLimiter;
+    private final GlobalBlockCascader cascader;
     private final UserDomainMapper mapper;
 
     public UserServiceImpl(UserRepository repository,
                            CompanyUserRepository companyUserRepository,
                            AuthenticationProvider authenticationProvider,
-                           RateLimiter rateLimiter) {
+                           RateLimiter rateLimiter,
+                           GlobalBlockCascader cascader) {
         this.repository = repository;
         this.companyUserRepository = companyUserRepository;
         this.authenticationProvider = authenticationProvider;
         this.rateLimiter = rateLimiter;
+        this.cascader = cascader;
         this.mapper = UserDomainMapper.of();
     }
 
@@ -251,6 +256,18 @@ public class UserServiceImpl implements UserService {
                 USER_NOT_FOUND);
     }
 
+    /**
+     * Global block with cascade (SPEC B): the account goes {@code BLOCKED_GLOBAL} and every
+     * {@code ACTIVE} membership of the user — in <b>every</b> tenant, not just the admin ones —
+     * goes {@code SUSPENDED} with provenance {@code GLOBAL_BLOCK}, one company chunk after the
+     * other inside this same transaction, so the account and its memberships never diverge.
+     *
+     * <p>Only effective transitions write: a membership that is already {@code SUSPENDED}
+     * (or {@code BLOCKED}, {@code REMOVED}, pending) is left untouched — no remark, no audit,
+     * no event. Each transitioned membership appends one durable
+     * {@code IDENTITY_GLOBAL_BLOCK} audit row (origin {@code RUNTIME} + tenant) and publishes
+     * one event. This method never touches folders, grants or the P0 root latch.</p>
+     */
     @Override
     @Transactional
     public void blockGlobal(UUID id, String reason) throws BaseException {
@@ -269,7 +286,23 @@ public class UserServiceImpl implements UserService {
             UserEntity entity = userSaved.get();
             entity.setGlobalStatus(UserStatus.BLOCKED_GLOBAL);
             repository.update(entity);
-            log.warn("User blocked globally id={} reason={}", id, reason);
+
+            List<CompanyUserEntity> active =
+                    companyUserRepository.findActiveByUserId(id);
+            java.util.Map<UUID, List<CompanyUserEntity>> byCompany = new java.util.LinkedHashMap<>();
+            for (CompanyUserEntity membership : active) {
+                byCompany.computeIfAbsent(membership.getCompanyId(), c -> new java.util.ArrayList<>())
+                        .add(membership);
+            }
+            int suspended = 0;
+            for (List<CompanyUserEntity> chunk : byCompany.values()) {
+                for (CompanyUserEntity membership : chunk) {
+                    if (cascader.cascade(membership, GlobalBlockOrigin.RUNTIME, requester)) {
+                        suspended++;
+                    }
+                }
+            }
+            log.warn("User blocked globally id={} reason={} cascadedMemberships={}", id, reason, suspended);
         } catch (BaseException e) {
             throw e;
         } catch (Exception e) {
@@ -277,6 +310,12 @@ public class UserServiceImpl implements UserService {
         }
     }
 
+    /**
+     * Restores the account only (SPEC B): the {@code app_user} row goes back to
+     * {@code ACTIVE} and <b>no membership is touched</b> — a {@code SUSPENDED} membership stays
+     * {@code SUSPENDED} until an explicit membership-level decision re-admits it. Lifting a
+     * global block must never silently re-open every tenant the person belonged to.
+     */
     @Override
     @Transactional
     public void unblockGlobal(UUID id) throws BaseException {

@@ -133,3 +133,9 @@ Dois padrões coexistem:
 - `bootstrap` agrega todos os módulos (adicionar novo contexto lá)
 - `integration-test/` (quando criado) depende de `bootstrap`
 - Evitar ciclos; `commons` é único shared kernel
+
+
+## Leitura de sujeito com escopo (anti-oracle ACL — ADR-021)
+
+- `CompanyUserService#findByIdAndCompanyId` e `GroupService#findByIdAndCompany` usam lookup `id AND company_id`; **ausência é `Optional` vazio** (nunca exceção). Não recebem `CompanyContext` e não têm `try/catch` — ausência é resposta normal, não erro.
+- Proibido materializar o domínio completo (`CompanyUser`, com PII) só para responder "existe?": quando o consumidor só precisa do booleano, usar `existsByIdAndCompanyId` / `existsByIdAndCompany` (JPQL parametrizado, `EXISTS`/`count(1) > 0`, sem concatenação).

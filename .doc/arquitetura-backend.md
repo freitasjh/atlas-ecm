@@ -157,3 +157,8 @@ graph TD
 - **Futuro (E9+)**: impersonation com **consentimento + TTL** e trilha de auditoria (substitui o antigo "bypass sem auditoria").
 - **Furo real corrigido por este ADR/épico**: token de `atlas-platform` com `PLATFORM_ADMIN` + `findById` sem filtro de empresa permitia leitura/escrita **cross-tenant** (`document`/`organization`/`metadata`/`identity`).
 - Tasks: **BE-42..BE-45** (batch **ISO**, antes de F1∥F2 no critical path do E1). Migration nova: **`V20260912008`** (`identity/dbupdate`).
+
+
+## Delta ADR-021 — Retenção do identificador cross-tenant na auditoria ACL (2026-10-14)
+
+O anti-oracle de sujeito (`acl_audit_event`, `error_code = ACL_SUBJECT_CROSS_TENANT`) retém, de forma **declarada**, o identificador do tenant sondado, pseudonimizado (`subject_user_id` = `company_user.id`), por 7 anos, com finalidade única de rastreabilidade de eventos de segurança (OWASP A09 / LGPD art. 7º IX e art. 46). A linha não é usada para autorização, não é exposta em API e não é copiada para outra tabela. Consumidores **devem** filtrar por `outcome = 'SUCCESS'` (a mesma linha carrega `EVERYONE_EXPOSE` com `outcome = 'REJECTED'`). Reutilizar/retê-lo além disso exige ADR nova. `SubjectTenantIT` é a prova. Detalhe na SPEC §2 ADR-021.

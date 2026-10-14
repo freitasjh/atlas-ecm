@@ -1,10 +1,10 @@
 {
   "artifacts": {
-    "plan": ".spec/backend/acl-secure-by-default/PLAN.md",
-    "spec": ".spec/backend/acl-secure-by-default/SPEC.md",
-    "tasks": ".spec/bugs/acl-root-everyone-permissao-perdida/TASKS.md",
-    "verify": ".spec/archive/20260904-identity-rich-user/VERIFY.md",
-    "proposal": ".spec/backend/acl-secure-by-default/PROPOSAL.md",
+    "plan": ".spec/archive/20261014-acl-secure-by-default/PLAN.md",
+    "spec": ".spec/archive/20261014-acl-secure-by-default/SPEC.md",
+    "tasks": ".spec/archive/20261014-acl-secure-by-default/TASKS.md",
+    "verify": ".spec/archive/20261014-acl-secure-by-default/VERIFY.md",
+    "proposal": ".spec/archive/20261014-acl-secure-by-default/PROPOSAL.md",
     "contract": ".spec/frontend/auth-onboarding/CONTRACT.md",
     "bug_tasks": ".spec/bugs/acl-root-everyone-permissao-perdida/TASKS.md",
     "refactor_plan": ".spec/backend/registration-extraction/PLAN.md",
@@ -110,10 +110,18 @@
       "A-2 (P1)",
       "A-3 (P2)"
     ],
-    "proxima_batch_recomendada": "acl-global-row-scope-own-batch: A-2 + A-3 + unificar as TRES grafias de guarda de escopo em um unico helper anti-oracle fail-closed. E o que transforma a lista executavel KNOWN_OPEN_GLOBAL_ROW_HOLES de /internal/users/** em cobertura dos dois contextos."
+    "proxima_batch_recomendada": "acl-global-row-scope-own-batch: A-2 + A-3 + unificar as TRES grafias de guarda de escopo em um unico helper anti-oracle fail-closed. E o que transforma a lista executavel KNOWN_OPEN_GLOBAL_ROW_HOLES de /internal/users/** em cobertura dos dois contextos.",
+    "b92_final": {
+      "date": "2026-10-14",
+      "verdict": "APPROVED",
+      "critical": 0,
+      "attention": 2,
+      "suggestion": 3,
+      "note": "G9B PASS; 1 atencao resolvida (atribuicao/escopo), 1 justificada (perf write-path N+1)"
+    }
   },
-  "current_feature": "acl-global-row-scope",
-  "current_phase": "BugReview",
+  "current_feature": "acl-secure-by-default",
+  "current_phase": "Completed",
   "harness_final": "B7.3-UX-A APPROVED (sub-batch A). 745 testes / 93 arquivos / 0 falhas; build limpo; harness 17/18 com o unico FAIL sendo o UX-B83-P1-01 aberto e medido (alvos 44x44 mas left=505..601 em viewport 375, inalcancaveis). O P1-09 do parecer foi REFUTADO por medicao e a recusa a corrigir as cegas evitou um stopPropagation que quebraria Esc nos outros 3 overlays; o defeito real (aria-modal duplicado por ConfirmDialog sem Teleport) foi corrigido e o bug doc reescrito. O stub Teleport que fabricava o bug foi removido. P1-05/06/07/08 + P2-05/06 corrigidos e medidos em browser real (backend + Postgres), com a captura-gate de P2-12 em 375. Proximo: sub-batch B (BaseDataTable + Drive). Brain MCP restaurado; H5.2 e H6 satisfeitos.",
   "archive_folder_management": {
     "archived_at": "2026-09-11",
@@ -660,9 +668,9 @@
     },
     "status": "passed"
   },
-  "last_update": "2026-10-01",
-  "code_review_status": "passed_pending_rereview",
-  "harness_status": "passed (suite verde; H3 parcial declarada pelo dev)",
+  "last_update": "2026-10-14",
+  "code_review_status": "passed",
+  "harness_status": "passed",
   "ratification_2026_09_16": {
     "date": "2026-09-16",
     "ratified": [
@@ -746,7 +754,10 @@
     "g7b": "passed 2026-09-26 — B7.1, B7.2 e B7.3 complete/review APPROVED (B7.3 harness 55/55)",
     "g8a": "SIGNED 2026-09-26 — B8.1 matriz SEC-01..23 verde, 0 defeito pinado",
     "g8b": "SIGNED 2026-09-27 — B8.2 RNF-01..20 / SEC-24..27 verdes",
-    "g8c": "SIGNED 2026-09-27 — B8.3: H1/H3/H5 verdes; H4 com veredito emitido (ux-designer) e retracao C4.1; MT-B8.3-05 com parecer persistido; nenhum processo orfao deste projeto; 2 ressalvas honestas (en-US nunca renderizado, estado mais denso nunca capturado em 375); tenant-sem-raiz escalado para P0 de produto"
+    "g8c": "SIGNED 2026-09-27 — B8.3: H1/H3/H5 verdes; H4 com veredito emitido (ux-designer) e retracao C4.1; MT-B8.3-05 com parecer persistido; nenhum processo orfao deste projeto; 2 ressalvas honestas (en-US nunca renderizado, estado mais denso nunca capturado em 375); tenant-sem-raiz escalado para P0 de produto",
+    "g9a": "PASS 2026-10-14 — B9.1 bundle/manifest completo; ordem valida; zero placeholder; H1 1811/0/0/0",
+    "g9b": "PASS 2026-10-14 — B9.2 review final + security sign-off; 0 critico; atencao resolvida/justificada; traceability 100%",
+    "g9c": "PASS (engenharia) 2026-10-14 — B9.3 readiness assinada; D0 CONDITIONAL (8 bloqueios operacionais). Zero deploy."
   },
   "legacy_historical": {
     "scope": "Historical metadata from other features; not current acl-secure-by-default gates",
@@ -787,8 +798,8 @@
     },
     "plan_tasks": "PLAN 190l + TASKS 269l, 5 fases, 28 microtasks"
   },
-  "next_phase": "orchestrator: commit -> re-review (loop 3 de 3, opcional: so os 2 itens de codigo) -> cascata de acl-root-admin-carrier-invariant",
-  "previous_phase": "BugReview",
+  "next_phase": "D0 (operacional; aprovacao explicita separada) — feature arquivada",
+  "previous_phase": "Testing",
   "type": "refactor",
   "discovery_ecm_mvp_beta": {
     "date": "2026-09-16",
@@ -1059,8 +1070,8 @@
       "name": "acl-secure-by-default",
       "epic": "E1",
       "scope": "ACL secure-by-default, fail-closed, roots fechadas, EVERYONE auditável e rollout fail-closed.",
-      "status": "in_progress",
-      "progress": 99,
+      "status": "complete",
+      "progress": 100,
       "depends_on": [
         "ecm-acl-access-control"
       ],
@@ -1075,12 +1086,13 @@
         "E4"
       ],
       "started_at": "2026-09-23T18:34:53Z",
-      "completed_at": null,
+      "completed_at": "2026-10-14",
       "artifacts": {
-        "proposal": ".spec/backend/acl-secure-by-default/PROPOSAL.md",
-        "spec": ".spec/backend/acl-secure-by-default/SPEC.md",
-        "plan": ".spec/backend/acl-secure-by-default/PLAN.md",
-        "tasks": ".spec/backend/acl-secure-by-default/TASKS.md"
+        "proposal": ".spec/archive/20261014-acl-secure-by-default/PROPOSAL.md",
+        "spec": ".spec/archive/20261014-acl-secure-by-default/SPEC.md",
+        "plan": ".spec/archive/20261014-acl-secure-by-default/PLAN.md",
+        "tasks": ".spec/archive/20261014-acl-secure-by-default/TASKS.md",
+        "verify": ".spec/archive/20261014-acl-secure-by-default/VERIFY.md"
       },
       "governance": {
         "status": "B7.2 PASS; review APPROVED zero critical/attention with 3 green suggestions; migration V20260926001 authorized and applied (acl_grant_revision + acl_resolution_snapshot) resolving the B7.2 schema blocker; PersistentGrantRevisionAdvancer, AclResolutionSnapshotService/store and AclSnapshotCursor delivered; grantRevision server-side authoritative and absent from DTOs; no PII in snapshot payload; B7.1 remains APPROVED with ADR-020 reconciled; B6.1/B6.2/B6.3 remain APPROVED with ADR-019 reconciliation done",
@@ -2909,7 +2921,11 @@
           "dto_exposure": "grantRevision absent from all DTOs",
           "pii": "none in snapshot payload"
         }
-      }
+      },
+      "archive_path": ".spec/archive/20261014-acl-secure-by-default/",
+      "verify": "APPROVED 3/3",
+      "p9": "G9A+G9B+G9C PASS",
+      "d0": "CONDITIONAL (8 blockers, nao executado)"
     },
     {
       "name": "ecm-audit-trail",
@@ -4298,5 +4314,292 @@
       "resposta": "SIM — marcar mecanismo fechado, resto vivo",
       "execucao": "feito pelo orquestrador em .spec/tech-debts/acl-secure-by-default/TASKS.md: a linha passa a dizer MECANISMO FECHADO em d0b910a, preserva o \"antes\" medido para historico, e declara que TD-GLOBALROW-BYSLUG-NO-GUARD continua vivo"
     }
+  },
+  "verify_first_delivery": {
+    "data": "2026-10-09",
+    "artefato": ".spec/backend/acl-root-admin-carrier-invariant/VERIFY.md",
+    "completude": "pass — 6 arquivos novos, 0 alterados, 0 TODOs, 4/4 unit + 4/4 IT",
+    "corretude": "pass — BUILD SUCCESS 48/48 módulos, 1752/0/0/0 + frontend 918/918, TC-1..TC-4 verdes, zero Lombok",
+    "coerencia": "pass — porta pura em identity/api, impl em identity/impl, grant pelo RootGrantSeeder existente, SQL parametrizado, sem caminho novo de escrita em folders/node_grant",
+    "security_verify": "parcial — 12/14 + N/A justificado, 1 achado (e-mail na 409), 0 críticos; gaps são must-fix-before-expose",
+    "code_review": "APPROVED, 0 críticos",
+    "harness": "PASS",
+    "veredito": "APROVADO 3/3 — não autoriza archive do ciclo (cascata continua)"
+  },
+  "spec_a_evidence_correction": {
+    "data": "2026-10-10",
+    "erro": "headline 3544 backend repetia o defeito procedural (número sem reconciliação): medido nos XML = surefire 1025 + failsafe 747 = 1772 backend, 0 failures/errors. 1772 = 1752 (base VERIFY: 1011+735) + 20 (8 unit + 12 IT do loop). 3544 = 1772x2 exato — dupla contagem.",
+    "correcao": "total do loop = 1772 (1025 surefire + 747 failsafe); declarar 3544 como dupla contagem; comando de recomputação anexado ao registro",
+    "producao": "0 alterados / 11 novos (5 prod + 3 testes do loop + 3 da primeira entrega) — nunca diff-stat sozinho como prova",
+    "frontend_918": "carried-from-VERIFY, not re-run no loop (nenhum log frontend anexado ao loop)",
+    "veredito_final": "matriz verde PROVADA (8=8 log↔XML, 12=12 log↔XML, 0 falhas em 1772); 🔴 procedural anterior não fecha sem esta correção"
+  },
+  "spec_a_closed": {
+    "data": "2026-10-10",
+    "entregas": [
+      "leitor único ActiveAdminReader (interface + impl)",
+      "IT equivalência 12/12 verde com evidência anexada",
+      "S03 divergência pinada, não escondida",
+      "nenhum consumidor migrado",
+      "RootAccessStateReaderImpl/RootWriteGuard/commons/api intocados"
+    ],
+    "evidencia_final": "8=8 log↔XML unit, 12=12 log↔XML IT, 0 falhas em 1772 (1025 surefire + 747 failsafe = base 1752 + 20)",
+    "licoes_de_registro": [
+      "headline 3544 era 2x o medido — corrigido para 1772",
+      "diff-stat sozinho não prova \"nada em produção\" (não cobre untracked) — sempre o par 0 alterados / N novos",
+      "frontend 918 sem log do loop = carried-from-VERIFY, declarado"
+    ],
+    "code_review": "APROVADO após correção de registro (0 🔴 código, 1 🔴 procedural corrigido)"
+  },
+  "spec_b_review": {
+    "data": "2026-10-10",
+    "veredito": "CHANGES_REQUIRED",
+    "criticos": 3,
+    "atencao": [
+      "A-1 H3/harness sem evidencia versionada: o batch altera comportamento de login/autorizacao (H3.2 exige DevTools) e so ha o 403 de IT, nao harness. Declarar \"sem tela\" e aceitavel, mas sem artefato de Network/Console nao fecha.",
+      "A-2 occurred_at como LocalDateTime sobre TIMESTAMPTZ — o projeto JA corrigiu exatamente isso no b6_3 (LocalDateTime -> Instant) e o evento irmao usa Instant.",
+      "A-3 \"append-only\" e convencao de aplicacao, nao garantia de banco: sem REVOKE UPDATE/DELETE nem trigger.",
+      "A-4 sem prova negativa de atomicidade de rollback: nenhum IT prova que um chunk que falha NAO deixa a empresa meio-suspensa nem audit parcial."
+    ],
+    "sugestoes": 4,
+    "o_que_esta_correto": "cascata atomica em runtime (mesma tx, agrupamento por empresa, rollback total via RuntimeException) e no batch (REQUIRES_NEW por empresa, cursor so de empresa commitada); idempotencia (transicao so em ACTIVE->SUSPENDED, replay no-op); proveniencia sem fabricacao (backfill so transita ACTIVE cujo app_user<>ACTIVE; ja-SUSPENDED mantem NULL e nao audita; acted_by NULL sem ator inventado); unblockGlobal so-conta (setGlobalStatus, zero toque em company_user, pinado por IT e verifyNoInteractions); auditoria sem PII; SQL/JPQL 100% parametrizado; zero Lombok; migrations idempotentes e pinadas; P0 intocado.",
+    "C1_contagem": "total declarado 1707 e IRREPRODUTIVEL. Medido nos XML: surefire 1044 + failsafe 752 = 1796, 0/0/0. SPEC A era 1772 -> delta +24. Prova estrutural independente: HEAD 199 arquivos de teste / 1727 @Test -> worktree 209 / 1779; comm -23 de arquivos de teste VAZIO; 0 deletados. A SUITE CRESCEU. QUINTA reincidencia do mesmo defeito procedural.",
+    "C2_CHECK_NAO_IMPLEMENTA_A_INVARIANTE": {
+      "local": "V20261010001__company_user_suspension_source.sql:26-38",
+      "problema": "o CHECK entregue e `suspension_source IS NULL OR suspension_source = GLOBAL_BLOCK`. O desenho do architect exigia DUAS propriedades: (1) nenhuma suspensao SEM proveniencia; (2) a coluna nao pode contradizer o status — `(status=SUSPENDED AND source IS NOT NULL) OR (status<>SUSPENDED AND source IS NULL)`. O CHECK entregue ADMITE `status=SUSPENDED` com source NULL, e ADMITE `status=ACTIVE` com GLOBAL_BLOCK.",
+      "teste_ausente": "SuspensionProvenanceConstraintIT (23514 nos dois sentidos) NAO existe — so ha assercao de EXISTENCIA do constraint via pg_constraint em AclSnapshotConsistencyIT:328-361. O CHECK nunca foi visto rejeitar nada.",
+      "impacto": "o claim \"fail-closed do CHECK\" esta SUPERESTIMADO. Hoje nenhum escritor produz a contradicao, mas a garantia de banco que o SPEC invoca como fechamento NAO ESTA LA. Um reinstate futuro que devolva ACTIVE sem limpar a coluna criaria ACTIVE+GLOBAL_BLOCK e o banco aceitaria — a coluna passaria a mentir."
+    },
+    "C3_CHOKE_POINT_NAO_IMPOSSIVEL_POR_BUILD": {
+      "local": "CompanyUserSuspension.java:37-47 (unico setStatus(SUSPENDED)); SuspensionSourceChokePointTest AUSENTE",
+      "problema": "o desenho exigia varredura de build com SOURCE_ROOT=backend/**/src/main/java, allowlist viva (entrada sem reason falha; entrada que nao casa mais falha; raiz ausente falha) e CASO DE AUTO-TESTE provando que o check rejeita um setStatus(SUSPENDED) fora do choke point. Nada disso existe — o dev verificou por BUSCA uma vez.",
+      "impacto": "a integridade da proveniencia (razao de existir da coluna) fica SEM REDE DE REGRESSAO. Um saveNativeQuery/setStatus(SUSPENDED) novo passaria verde e fabricaria proveniencia em silencio — a classe de defeito que o ciclo existe para eliminar.",
+      "por_que_e_grave": "o proprio architect classificou a etapa A como a que FALHA EM SILENCIO (tudo verde, nada protegido, porque nada escreve), e as duas mitigacoes desenhadas eram exatamente o auto-teste do choke point e o CHECK do banco. O dev implementou NENHUMA das duas como desenhado e declarou ambas como feitas."
+    },
+    "reconciliacao": {
+      "metodo": "soma do atributo tests dos TEST-*.xml (surefire+failsafe)",
+      "spec_a": 1772,
+      "spec_b": 1796,
+      "delta": "+24",
+      "declarado_pelo_dev": 1707,
+      "reproduzivel": false,
+      "cobertura_perdida": false,
+      "prova_estrutural": "199->209 arquivos de teste, 1727->1779 @Test, comm -23 vazio"
+    },
+    "must_fix": [
+      "Corrigir o total H1 declarado (1707 -> 1796 = 1044 surefire + 752 failsafe, metodo XML) e versionar log BUILD SUCCESS + XML; declarar +24 vs 1772 do SPEC A e 0 classes removidas",
+      "Estreitar o CHECK para a conjuncao status<->proveniencia (SUSPENDED exige source nao-nulo; nao-SUSPENDED exige NULL) e adicionar SuspensionProvenanceConstraintIT provando 23514 nos dois sentidos",
+      "Adicionar SuspensionSourceChokePointTest (SOURCE_ROOT=backend/**/src/main/java, allowlist viva fail-closed + caso de auto-teste) provando que um setStatus(SUSPENDED) fora de CompanyUserSuspension falha o build"
+    ],
+    "observacao_do_reviewer": "o SPEC B nao existe como artefato no repo (so VERIFY da 1a entrega e o desenho do architect no workflow-state). A revisao usou o desenho como fonte de requisitos e marcou onde a divergencia depende do texto do SPEC B — o C-2 depende disso.",
+    "lacuna_de_processo": "SPEC B foi implementada sem SPEC.md/PLAN.md/TASKS.md no repo. O unico registro e o desenho no workflow-state. Isso nao impediu a revisao, mas e a causa de o reviewer precisar marcar \"divergencia depende do texto do SPEC B\"."
+  },
+  "spec_b_loop_2": {
+    "data": "2026-10-12",
+    "escopo": "6 itens fechados: C-1, C-2, C-3, A-1, A-2, A-4",
+    "C2_CHECK_conjuntivo": {
+      "migration": "V20261012001__company_user_suspension_provenance_check.sql — DROP CONSTRAINT IF EXISTS + ADD CONSTRAINT com o MESMO nome chk_company_user_suspension_source e a conjuncao: (source IS NULL OR source=GLOBAL_BLOCK) AND ((status=SUSPENDED AND source IS NOT NULL) OR (status<>SUSPENDED AND source IS NULL)). NUNCA editou a aplicada.",
+      "it": "SuspensionProvenanceConstraintIT com 5 TCs: 23514 nos DOIS sentidos + reinstate ACTIVE sem limpar + valor desconhecido; o assert NOMEIA o constraint via PSQLException.getServerErrorMessage().getConstraint(); controles consistentes admitidos.",
+      "CONSEQUENCIA_DE_PRODUCAO_ENCONTRADA": "remove de membership SUSPENDED->REMOVED passaria a violar o CHECK novo (viraria 400). O dev corrigiu na CAUSA: CompanyUserSuspension.release limpa a proveniencia. Coberto por GlobalBlockCascadeIT.whenTenantRemovesSuspendedMembership. E exatamente a classe que o review previu (\"um reinstate futuro que devolva ACTIVE sem limpar a coluna criaria ACTIVE+GLOBAL_BLOCK\"), e ele achou a instancia real dela.",
+      "red_provado": "CHECK revertido a value-only -> 3 negativos aceitos (RED), registrado em harness/"
+    },
+    "C3_choke_point": {
+      "test": "SuspensionSourceChokePointTest: scan backend/**/src/main/java, allowlist VIVA (reason minimo 120 chars; entrada sem writer falha; raiz ausente falha) + AUTO-TESTE que roda o scanner sobre arvore sintetica com setStatus(SUSPENDED) ilicito e exige RED. Padrao de NodeGrantWriteGuardArchitectureTest.",
+      "red_provado": "setStatus(SUSPENDED) injetado -> \"Expecting empty but was: [GlobalBlockCascader#mutationProbe]\""
+    },
+    "C1_contagem": "1810 = 1050 surefire + 760 failsafe, metodo XML, 0/0/0. Delta vs SPEC A (1772) = +38; vs medicao pre-loop do review (1796) = +14, exatamente os testes deste loop. Log versionado em harness/h1-suite-VERIFIED.log + harness/h1-count-VERIFIED.md.",
+    "A1_H3_com_artefato": "Backend real :8081 + Postgres descartavel + Chrome DevTools. Login vitima ANTES 200 -> block-global 204 -> login DEPOIS 403. Network 7 req (0 5xx, 0 /api/api/), Console 2 entradas (so o log de rede do browser, 0 erro de app). DB: SUSPENDED+GLOBAL_BLOCK, audit RUNTIME, occurred_at timestamptz. Artefatos h3-network-console-VERIFIED.{log,png} + h3-boot-harness.sh.",
+    "A2_Instant": "occurred_at -> Instant sobre TIMESTAMPTZ; unit (isInstanceOf(Instant.class)) + pin em information_schema. RED por mutacao: tipo revertido a LocalDateTime -> GlobalBlockCascaderTest vermelho.",
+    "A4_rollback_por_chunk": {
+      "resultado": "GlobalBlockBackfillRollbackIT: trigger falha o 2o insert; sequence.last_value=2 PROVA que dois inserts foram tentados e revertidos; membros seguem ACTIVE, sem audit; control converge sem injecao.",
+      "HONESTIDADE_DO_DEV": "as mutacoes de propagacao NAO viraram o teste — PostgreSQL aborta a tx no erro injetado, entao empresa de tx unica sempre faz rollback. Ele DECLAROU isso no REPORT e substituiu por uma prova deterministica (sequence.last_value) em vez de manter um teste que nao mede o que declara."
+    },
+    "arquivos": "Novos: V20261012001, SuspensionProvenanceConstraintIT, GlobalBlockBackfillRollbackIT, SuspensionSourceChokePointTest. Alterados: IdentityGlobalBlockAuditEntity (Instant), GlobalBlockCascader, CompanyUserSuspension (+release), CompanyUserServiceImpl.remove (clear provenance), GlobalBlockCascadeIT, CompanyUserSuspensionTest, GlobalBlockCascaderTest, AclSnapshotConsistencyIT (30 migrations), e fixtures de 4 ITs.",
+    "falha_de_isolamento_de_teste": "CompanyUserOnboardingIT falhava por NAO semear role — exposto pela NOVA ORDEM de ITs, falha so de teste. O dev corrigiu. Registrar: e um defeito real de isolamento de teste (dependencia implicita de ordem), nao um ajuste cosmetico.",
+    "h5": "lsof -> PID -> kill (dono confirmado); :8081/:5434 livres; :8080/:5173 de outro projeto NAO mortas; sem a variante proibida. brain_store em regras/projetos/atlas-ecm/acl/spec-b-check-conjuntivo-e-choke-point-por-build e sessoes/atlas-ecm/2026-10-12-acl-root-admin-carrier-invariant-loop2"
+  },
+  "spec_b_review_loop3": {
+    "data": "2026-10-12",
+    "veredito": "APPROVED",
+    "criticos": 0,
+    "atencao": 3,
+    "sugestoes": [
+      "doc drift em SuspensionSource.java (javadoc ainda aponta o CHECK para V20261010001 value-only; a conjuntiva vive em V20261012001)",
+      "doc drift em CompanyUserEntity:48-52 (diz que a coluna so e escrita com SUSPENDED, mas release zera em remove)",
+      "H5.1/B8.3 conforme: :8080/:5173 de outro projeto nao mortos, owner conferido por ps"
+    ],
+    "must_fix_before_done": [],
+    "o_que_o_reviewer_reexecutou": "re-executou o metodo de contagem sobre os XML em disco: surefire 1050 (112 XML) + failsafe 760 (88 XML) = 1810, bate exato com h1-count-VERIFIED.md e o REPORT. Log termina em BUILD SUCCESS, 0 skips. Failsafe por modulo: bootstrap 758 + metadata/web/internal 2 = 760.",
+    "varredura_dos_escritores": "9 escritores de producao de company_user.status conferidos contra o CHECK conjuntivo: invite NULL, accept NULL, createDirect NULL, createDirectMember NULL, update inalterado, block NULL, unblock NULL, nominate NULL, CompanyUserSuspension.applyGlobalBlock GLOBAL_BLOCK. O unico nao-SUSPENDED com proveniencia era remove -> corrigido via release(). NENHUM escritor residual quebra o CHECK. CompanyUserDomainMapper.toEntity/updateEntity copiam suspensionSource mas NAO tem caller de producao.",
+    "migracao_segura_contra_dado_vivo": "V20261012001 faz ADD CONSTRAINT sobre dado vivo. git log -S \"CompanyUserStatus.SUSPENDED\" = VAZIO (nenhum codigo commitado jamais escreveu SUSPENDED; o unico escritor e arquivo novo untracked) e nenhuma migration semeia SUSPENDED. ADD CONSTRAINT nao encontra linha violadora -> nao brick o boot.",
+    "reds_abertos_pelo_reviewer": [
+      "C-3: mutation-c3-illicit-writer-RED.log -> Expecting empty but was: [GlobalBlockCascader#mutationProbe] — real, arvore real",
+      "C-2: mutation-c2-value-only-check-RED.log -> 3 falhas (N1, N2, reinstate), 23594 + nome do constraint — real, Testcontainers PG",
+      "A-2: mutation-a2-localdatetime-RED.log -> GlobalBlockCascaderTest falha com LocalDateTime — real",
+      "A-4: sem mutacao de propagacao (declarado); prova deterministica por sequence.last_value=2 + controle — mede N6"
+    ],
+    "auto_teste_do_choke_point": "REAL: scanner sobre arvore sintetica com setStatus(SUSPENDED) ilicito e ungoverned().containsExactly(...). Allowlist viva (bare name falha, stale falha, raiz ausente fail-closed). 4 TCs contam no surefire.",
+    "company_user_onboarding_it": "isolamento LEGITIMO, nao mascaramento. O diff adiciona seed de role no @BeforeEach (ON CONFLICT DO NOTHING) sem tocar asserts. whenSecondCompanyAdmin_then404 dependia do SELECT id FROM role WHERE code=COMPANY_ADMIN de um IT irmao; sem o role o link nao nascia, o contador via company_user_role retornava zero e o produto CORRETAMENTE devolvia 201. Fixture incompleta, produto correto -> falha de teste corrigida na causa.",
+    "should_fix": [
+      "A-4: docstring de GlobalBlockBackfillRollbackIT promete independencia por empresa (R4) que o cenario de 1 empresa nao prova — ajustar texto OU adicionar IT de 2 empresas (A falha, B committa, cursor em A)",
+      "A-1: registrar explicitamente a excecao de harness API-only para o criterio literal de Console zero [ERROR] (ha 2 entradas: favicon 401 + o 403 sob teste; nao existe frontend no repo)",
+      "C-1: citar o artefato de SPEC A (1772) ou remover a linha de delta nao-verificavel — o numero 1810 e totalmente auditavel, o 1772 nao esta no repo"
+    ],
+    "conclusao_do_reviewer": "os quatro defeitos que a tarefa manda cacar — aceitar declaracao por artefato, nao abrir o RED, aprovar sem reconciliar contagem, aprovar sem varrer os escritores de status — NAO se materializam. Os 3 atencao sao precisao de prosa/escopo de prova, nao defeitos funcionais."
+  },
+  "spec_b_should_fix_closed": {
+    "data": "2026-10-12",
+    "A1_excecao_declarada": "REPORT.md: o criterio literal do H3 (\"Console zero [ERROR]\") recebe agora a EXCECAO EXPLICITA de harness API-only — o repo nao tem frontend (AGENTS.md: \"Sem integration-test e sem frontend ainda\"), entao o harness e API-through-browser e os 2 [error] sao logs de rede do proprio browser sobre respostas HTTP corretas (favicon 401 + o 403 sob teste). O criterio e atendido no que existe para proteger (zero erro de aplicacao); a excecao fica registrada em vez de o numero ser maquiado.",
+    "C1_delta_reconstruido": "REPORT.md: o delta \"vs 1772\" passa a declarar que e ATRIBUICAO RECONSTRUIDA, nao artefato — o total do SPEC A foi medido num run cujo log nao esta versionado. O numero auditavel e 1810/1811, re-executavel pelos XML. Registrado como DIVIDA DE REGISTRO: de agora em diante o log de cada run entra versionado junto do numero.",
+    "A4_opcao_b": "IT de 2 empresas, deterministico, RED provado DUAS vezes. GlobalBlockBackfillCompanyIsolationIT: duas empresas numa mesma chamada applyNextChunk(null, 2), com a que falha tendo id MAIOR para ser processada DEPOIS da saudavel — so nessa ordem REQUIRES_NEW e REQUIRED divergem. Trigger no banco keyed em NEW.company_id, deterministico, independe de flush. Assertivas lidas do banco: saudavel SUSPENDED+1 audit (R4); que falha ACTIVE+0 audit (N6); dryRun ainda ve 1 empresa (cursor NAO passou a falha); resume converge so a retentada sem re-auditar a ja commitada. A docstring do RollbackIT foi corrigida para dizer que prova SO N6 para UMA empresa e apontar R4 para o IT irmao.",
+    "A4_reds": [
+      "REQUIRES_NEW -> REQUIRED: expected \"SUSPENDED\" but was \"ACTIVE\" (saudavel rollback) -> mutation-a4-required-RED.log",
+      "loop de applyNextChunk engole falha e avanca cursor: Expecting code to raise a throwable -> mutation-a4-cursor-swallow-RED.log"
+    ],
+    "ARMADILHA_DE_BUILD_REGISTRADA": "bootstrap resolve identity/impl do REPOSITORIO MAVEN LOCAL. Mutar o codigo-fonte e rodar verify -pl bootstrap SEM reinstalar o upstream deixa a mutacao INVISIVEL (o 1o RED ficou green por isso). Sempre: mvn install -pl identity/impl -am -DskipTests antes do verify que prova o RED. E a MESMA classe da armadilha ja registrada antes (\"-pl bootstrap resolve jars irmaos e o GREEN era stale\"), agora com a forma exata aplicada a mutacao.",
+    "contagem": "surefire 1050/112 + failsafe 761/89 = 1811/201, 0/0/0. Delta +1 vs loop 2 = exatamente o IT novo. Producao byte-identica ao pre-mutacao (REQUIRES_NEW restaurado, loop restaurado).",
+    "erro_do_orchestrator_no_brain": "o dev gravou a nota em regras/projetos/projetos/atlas-ecm/acl/... — segmento \"projetos\" DUPLICADO pela 4a vez nesta sessao (o store prefixa o scope; path nao pode comecar com \"projetos/\"). Movido para regras/projetos/atlas-ecm/acl/a4-rollback-it-scope-vs-r4 e a duplicata deletada.",
+    "brain_path_corrigido": "regras/projetos/atlas-ecm/acl/a4-rollback-it-scope-vs-r4"
+  },
+  "spec_b_should_fix": "FECHADO — os 3 itens do should_fix do re-review resolvidos",
+  "acl_subject_anti_oracle_obr": {
+    "data": "2026-10-14",
+    "motivo": "desbloquear archive de acl-secure-by-default (ADR-021) e fechar o ciclo do bug acl-subject-anti-oracle",
+    "OBR-1": "DONE — ADR-021 mesclado na SPEC.md §2 (### ADR-021, retencao/pseudonimizacao/7anos/proibicao outcome!=SUCCESS)",
+    "OBR-2": "DONE com 1 descarte — SPEC §2 ADR-018 (anti-oracle ausencia + envelope 503 contrato) + backend-coding-standards.md + .doc/arquitetura-backend.md; security-standard.md DESCARTADO porque o arquivo foi removido da arvore de regras ativa (deletado; copia em .agents/bkp/) — ROTEAMENTO DA REGRA A09 PENDENTE",
+    "OBR-3": "DONE — TD-ACL-CAUSE-CHANNEL/TD-ACL-REJECTED-EVENTS-HOIST/TD-ACL-EXISTS-PROJECTION registrados em .spec/tech-debts/access-control/TASKS.md:37/48/49 + referenciados no VERIFY.md",
+    "OBR-4": "DONE — envelope 503 'ACL audit transaction failed' declarado contrato na SPEC §2/ADR-018 com proibicao de virar 404 anti-oracle",
+    "verify": "criado .spec/bugs/acl-subject-anti-oracle/VERIFY.md (3/3) COM CAVEAT: evidencia de suite e a registrada em 2026-09-26 (B8.1-fix); sem re-execucao fresca neste batch",
+    "archive_move": "DESBLOQUEADO pelo OBR, NAO EXECUTADO — pendente re-execucao fresca da suite (H6) e/ou aprovacao",
+    "executor": "orchestrator (governanca: SPEC.md + 2 docs de regra + VERIFY.md, via bash; ZERO codigo)"
+  },
+  "p9_authorization": {
+    "data": "2026-10-14",
+    "autorizado_por": "usuario (opcao 3)",
+    "escopo": "B9.1 bundle/manifesto -> B9.2 review final + security sign-off -> B9.3 production readiness (SEM deploy)",
+    "sub_gates": "aprovacao separada por transicao (B9.1->B9.2 e B9.2->B9.3) conforme TASKS.md P9",
+    "D0_D4": "permanecem separados; nao autorizados",
+    "status": "AUTORIZADO — execucao pendente (batch proprio, owners dev/security/qa)"
+  },
+  "p9_progress": {
+    "B9.1": {
+      "status": "DONE",
+      "gate": "G9A PASS",
+      "data": "2026-10-14",
+      "owner": "developer-engineer",
+      "evidencia": [
+        ".spec/backend/acl-secure-by-default/evidence/p9/bundle-manifest.md",
+        ".spec/backend/acl-secure-by-default/evidence/p9/version-and-order.md",
+        ".spec/backend/acl-secure-by-default/evidence/p9/logs/h1-suite-B91-20261014.log"
+      ],
+      "h1": "1811 (1050 surefire/112 XML + 761 failsafe/89 XML), 0/0/0; frontend 918/918 + build 0",
+      "git": "HEAD 35281d8; working tree DIRTY 161 entradas",
+      "declarado": "contagem de migrations real=30 (nao 25); RC inclui codigo nao-commitado dos ciclos acl-global-row-scope e acl-root-admin-carrier-invariant; access-control/ e document/ sem alteracao nao-commitada",
+      "fora_de_escopo_respeitado": "D0-D4 nao executados; flag intacta; zero migration criada/editada; SPEC/PLAN/TASKS nao alterados",
+      "brain": [
+        "regras/projetos/atlas-ecm/acl-secure-by-default/b91-bundle-manifest-2026-10-14",
+        "sessoes/atlas-ecm/2026-10-14-b91-bundle-manifest"
+      ]
+    },
+    "B9.2": {
+      "status": "DONE",
+      "gate": "G9B PASS",
+      "data": "2026-10-14",
+      "owners": [
+        "code-reviewer",
+        "security-engineer"
+      ],
+      "evidencia": [
+        ".spec/backend/acl-secure-by-default/evidence/p9/code-review.md",
+        ".spec/backend/acl-secure-by-default/evidence/p9/security-review.md"
+      ],
+      "veredito": "0 critico · 2 atencao (1 RESOLVIDO=atribuicao/fora-de-escopo · 1 JUSTIFICADO=perf write-path N+1 + follow-up) · 3 sugestao aceitos",
+      "traceability": "100% (74/74 IDs mapeados, 0 orfaos)",
+      "owasp": "A01-A10 + API1-API10 sem fail; residual: security headers na borda (R-5) + dep-check/npm audit nao rodados (R-4)",
+      "gate_discrepancia": "TASKS.md:1259 'zero critical/attention' vs contrato 'zero critico'. Interpretacao adotada: zero 🔴 + todo 🟡 resolvido OU justificado (MT-B9.2-04). Declarada.",
+      "harness": "nao re-executada (write-only 2 .md); evidencia citada do B9.1 (1811, 0/0/0)",
+      "brain": [
+        "regras/projetos/atlas-ecm/acl-secure-by-default/b92-review-signoff-2026-10-14"
+      ],
+      "residuais_governanca": [
+        "R-1 security-standard.md ausente na arvore ativa",
+        "R-2/F2 schema harness ausente",
+        "R-3/F5 backstop CI ausente",
+        "R-4 dep-check/npm audit",
+        "R-5 security headers na borda"
+      ]
+    },
+    "B9.3": {
+      "status": "DONE",
+      "gate": "G9C PASS (engenharia) / D0 CONDITIONAL",
+      "data": "2026-10-14",
+      "owner": "qa-engineer",
+      "evidencia": [
+        ".spec/backend/acl-secure-by-default/evidence/p9/production-readiness.md",
+        ".spec/backend/acl-secure-by-default/evidence/p9/rollback-compensation-plan.md"
+      ],
+      "veredito": "G9C PASS (readiness de engenharia); D0 BLOQUEADO por 8 condicoes operacionais",
+      "d0_blockers": [
+        "owner de producao",
+        "owner DBA/backup",
+        "incident channel",
+        "maintenance window",
+        "freeze ATIVADO antes do snapshot",
+        "manifest de deploy real",
+        "aprovacao formal explicita",
+        "relatorio de readiness anexado"
+      ],
+      "h1": "citado de B9.1 (1811, 0/0/0) + recontagem XML pelo qa-engineer; sem re-execucao fresca (declarado)",
+      "gate_conflito": "qa-engineer negado em .spec/.../evidence/p9/ (qa-scope-violation, gate.js:447; evidence.path='harness/') → escreveu em harness/ raiz; ORCHESTRATOR relocou para evidence/p9/ (contrato TASKS.md)",
+      "brain": [
+        "regras/projetos/atlas-ecm/acl-secure-by-default/b93-production-readiness-2026-10-14",
+        "sessoes/atlas-ecm/2026-10-14-b93-production-readiness"
+      ]
+    },
+    "status": "COMPLETE — G9A+G9B+G9C todos PASS"
+  },
+  "harness_status_note": "suite verde (B9.1: 1811/0/0/0); H3 API-only declarado; harness degradado F2/F5 aceito 2026-10-14",
+  "verify_feature": {
+    "data": "2026-10-14",
+    "artefato": ".spec/backend/acl-secure-by-default/VERIFY.md",
+    "veredito": "APPROVED 3/3 (completude com ressalva; corretude; coerencia)",
+    "completude": "PASS com ressalva — 30/30 batches completos (workflow-state); TASKS.md reconciliado (186 checkboxes P0-P9 tickados; 57 restantes = D0-D4 + §15)",
+    "corretude": "PASS — BUILD SUCCESS 1811/0/0/0 + frontend 918/918; traceability 100% (74/74)",
+    "coerencia": "PASS — ADR-012..021; sem vazamento; zero Lombok/@Autowired-field/JPQL-concat",
+    "ressalvas": [
+      "R-1 security-standard.md ausente",
+      "F2/F5 harness",
+      "D0 CONDITIONAL (8 bloqueios)",
+      "arvore suja",
+      "🟡-2 N+1 write-path"
+    ]
+  },
+  "archive_acl_secure_by_default": {
+    "archived_at": "2026-10-14",
+    "archive_path": ".spec/archive/20261014-acl-secure-by-default/",
+    "contents": [
+      "SPEC.md",
+      "PROPOSAL.md",
+      "PLAN.md",
+      "TASKS.md",
+      "VERIFY.md",
+      "evidence/p9/*",
+      "harness/*"
+    ],
+    "verify": "APPROVED 3/3 (completude com ressalva; corretude; coerencia)",
+    "p9": "G9A+G9B+G9C PASS",
+    "d0": "CONDITIONAL — 8 blockers operacionais; zero deploy",
+    "delta_specs": "§14 reconciliados na execucao; .doc/arquitetura-backend.md com ADR-020/021; OBR-1..4 do bug acl-subject-anti-oracle fechados; R-1 security-standard.md DESCARTADO pelo usuario (nao restaurado)",
+    "ressalvas": [
+      "harness F2/F5 (schema+backstop)",
+      "R-1 security-standard.md ausente (descartado)",
+      "🟡-2 N+1 write-path (justificado)",
+      "arvore de trabalho suja (ciclo acl-root-admin-carrier-invariant em andamento)"
+    ]
+  },
+  "features_management": {
+    "total": 17,
+    "completed": 6,
+    "current": null
   }
 }

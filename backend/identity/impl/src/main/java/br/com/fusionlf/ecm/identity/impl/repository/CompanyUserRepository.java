@@ -84,6 +84,86 @@ public class CompanyUserRepository extends AbstractRepository<CompanyUserEntity,
                 .getResultList();
     }
 
+    /**
+     * Every {@code ACTIVE} membership of one user, in no particular order. This is the read
+     * side of the global-block cascade (SPEC B): the writer side is the single choke point
+     * {@code CompanyUserSuspension}, reached through {@code GlobalBlockCascader}.
+     */
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public List<CompanyUserEntity> findActiveByUserId(UUID userId) {
+        if (userId == null) {
+            return List.of();
+        }
+        return entityManager.createQuery(
+                        "SELECT cu FROM CompanyUserEntity cu WHERE cu.userId = :userId AND cu.status = :status",
+                        CompanyUserEntity.class)
+                .setParameter("userId", userId)
+                .setParameter("status", CompanyUserStatus.ACTIVE)
+                .getResultList();
+    }
+
+    /**
+     * Cascade debt of one company: {@code ACTIVE} memberships whose {@code app_user} is no
+     * longer {@code ACTIVE}. One atomic unit of the convergence batch — the caller commits or
+     * rolls back the whole company, never half of it.
+     */
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public List<CompanyUserEntity> findActiveOfBlockedUsersInCompany(UUID companyId) {
+        if (companyId == null) {
+            return List.of();
+        }
+        return entityManager.createQuery(
+                        "SELECT cu FROM CompanyUserEntity cu WHERE cu.companyId = :companyId "
+                                + "AND cu.status = :membershipStatus AND EXISTS ("
+                                + "SELECT 1 FROM UserEntity u WHERE u.id = cu.userId "
+                                + "AND u.globalStatus <> :userStatus)",
+                        CompanyUserEntity.class)
+                .setParameter("companyId", companyId)
+                .setParameter("membershipStatus", CompanyUserStatus.ACTIVE)
+                .setParameter("userStatus", br.com.fusionlf.ecm.identity.api.domain.UserStatus.ACTIVE)
+                .getResultList();
+    }
+
+    /**
+     * Cursor page over the companies that still carry cascade debt, ordered by company id.
+     * A {@code null} cursor starts before the first company; the caller resumes by passing
+     * back the last id of the previous page.
+     */
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public List<UUID> findDebtCompanyIds(UUID afterCompanyId, int limit) {
+        String base = "SELECT DISTINCT cu.companyId FROM CompanyUserEntity cu "
+                + "WHERE cu.status = :membershipStatus AND EXISTS ("
+                + "SELECT 1 FROM UserEntity u WHERE u.id = cu.userId AND u.globalStatus <> :userStatus)";
+        String ordered = afterCompanyId == null
+                ? base + " ORDER BY cu.companyId"
+                : base + " AND cu.companyId > :after ORDER BY cu.companyId";
+        jakarta.persistence.TypedQuery<UUID> query = entityManager.createQuery(ordered, UUID.class)
+                .setParameter("membershipStatus", CompanyUserStatus.ACTIVE)
+                .setParameter("userStatus", br.com.fusionlf.ecm.identity.api.domain.UserStatus.ACTIVE);
+        if (afterCompanyId != null) {
+            query.setParameter("after", afterCompanyId);
+        }
+        return query.setMaxResults(limit).getResultList();
+    }
+
+    /**
+     * Debt report source for the backfill dry-run: one row per indebted company,
+     * {@code [companyId, membershipCount]}. Read-only by contract — the dry-run writes nothing.
+     */
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public List<Object[]> countDebtByCompany() {
+        return entityManager.createQuery(
+                        "SELECT cu.companyId, COUNT(cu) FROM CompanyUserEntity cu "
+                                + "WHERE cu.status = :membershipStatus AND EXISTS ("
+                                + "SELECT 1 FROM UserEntity u WHERE u.id = cu.userId "
+                                + "AND u.globalStatus <> :userStatus) "
+                                + "GROUP BY cu.companyId ORDER BY cu.companyId",
+                        Object[].class)
+                .setParameter("membershipStatus", CompanyUserStatus.ACTIVE)
+                .setParameter("userStatus", br.com.fusionlf.ecm.identity.api.domain.UserStatus.ACTIVE)
+                .getResultList();
+    }
+
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     public Optional<CompanyUserEntity> findByInviteTokenHash(String inviteTokenHash) {
         if (inviteTokenHash == null) {

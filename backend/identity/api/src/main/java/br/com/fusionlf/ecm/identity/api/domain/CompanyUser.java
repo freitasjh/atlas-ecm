@@ -14,6 +14,7 @@ public class CompanyUser extends BaseDomain {
     private UUID companyId;
     private UUID userId;
     private CompanyUserStatus status;
+    private SuspensionSource suspensionSource;
     private boolean mustChangePassword;
     private String inviteTokenHash;
     private LocalDateTime inviteExpiresAt;
@@ -46,6 +47,14 @@ public class CompanyUser extends BaseDomain {
 
     public void setStatus(CompanyUserStatus status) {
         this.status = status;
+    }
+
+    public SuspensionSource getSuspensionSource() {
+        return suspensionSource;
+    }
+
+    public void setSuspensionSource(SuspensionSource suspensionSource) {
+        this.suspensionSource = suspensionSource;
     }
 
     public boolean isMustChangePassword() {

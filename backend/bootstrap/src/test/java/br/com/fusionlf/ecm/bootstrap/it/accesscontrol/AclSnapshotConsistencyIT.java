@@ -321,20 +321,52 @@ class AclSnapshotConsistencyIT extends AbstractIT {
                 "SELECT COUNT(*) FROM pg_constraint WHERE conrelid = 'folders'::regclass "
                         + "AND conname = 'fk_folders_owner_same_tenant'", Integer.class);
 
+        Integer suspensionSource = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM flyway_schema_history WHERE version = '20261010001' AND success",
+                Integer.class);
+        Integer globalBlockAudit = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM flyway_schema_history WHERE version = '20261010002' AND success",
+                Integer.class);
+        Integer suspensionCheck = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM pg_constraint WHERE conrelid = 'company_user'::regclass "
+                        + "AND conname = 'chk_company_user_suspension_source'", Integer.class);
+        Integer auditTable = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM information_schema.tables "
+                        + "WHERE table_name = 'identity_global_block_audit'", Integer.class);
+        Integer suspensionProvenanceCheck = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM flyway_schema_history WHERE version = '20261012001' AND success",
+                Integer.class);
+
         // 23 migrations preceded B7.2 (the snapshot one is 24). The tenant root
         // convergence migration of bug acl-seed-tenant-no-root is 25, the personal
         // area owner column of feature 022 / L0 (D-B) is 26, and the ADR-023 enabler
-        // for the composite owner FK is 27 — the only versions added since. The count
+        // for the composite owner FK is 27. SPEC B adds 28 (`suspension_source` with its
+        // GLOBAL_BLOCK-only CHECK) and 29 (the `IDENTITY_GLOBAL_BLOCK` audit table). SPEC B loop 2
+        // (C-2) adds 30: the conjunctive status <-> provenance CHECK, which replaces the value-only
+        // constraint of 28 under the same name — the only versions added since. The count
         // stays exact on purpose: a silent extra or missing migration is a greenfield
         // defect (the demo tenant was born without a root precisely because no one
         // counted). The per-version assertions below exist so that a bump in the
         // number has to say WHICH migration moved, instead of only that it moved.
-        assertThat(applied).isEqualTo(27);
+        assertThat(applied).isEqualTo(30);
         assertThat(failed).isZero();
         assertThat(snapshot).isOne();
         assertThat(ownerEnabler)
                 .as("uq_company_user_company_id_id must be applied, and before V20260928001")
                 .isOne();
+        assertThat(suspensionSource)
+                .as("SPEC B provenance column migration V20261010001 must be applied")
+                .isOne();
+        assertThat(globalBlockAudit)
+                .as("SPEC B audit table migration V20261010002 must be applied")
+                .isOne();
+        assertThat(suspensionCheck)
+                .as("chk_company_user_suspension_source must exist: only GLOBAL_BLOCK is writable")
+                .isOne();
+        assertThat(suspensionProvenanceCheck)
+                .as("SPEC B C-2 migration V20261012001 (conjunctive status <-> provenance CHECK) must be applied")
+                .isOne();
+        assertThat(auditTable).isOne();
         assertThat(revisionTable).isEqualTo(2);
 
         // ADR-023: the enabler is a separate migration in `identity` on purpose, and the version

@@ -661,6 +661,11 @@ public class CompanyUserServiceImpl implements CompanyUserService {
             // destroyed and the status still ACTIVE.
             requireNotLastActiveAdminForStatusChange(entity);
             entity.setStatus(CompanyUserStatus.REMOVED);
+            // A REMOVED membership is not SUSPENDED, so it must not keep the suspension
+            // provenance: the conjunctive CHECK (V20261012001) rejects REMOVED + GLOBAL_BLOCK.
+            // Clearing it here is what lets a tenant admin remove a globally-blocked membership
+            // instead of the database refusing the update with 23514.
+            CompanyUserSuspension.release(entity);
             entity.setInviteTokenHash(null);
             entity.setInviteExpiresAt(null);
             companyUserRepository.update(entity);

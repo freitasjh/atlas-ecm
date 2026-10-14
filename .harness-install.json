@@ -1,43 +1,11 @@
 {
   "version": "1.0.0",
-  "date": "2026-09-29T18:57:16.133Z",
+  "date": "2026-10-14T18:00:41.280Z",
   "source": "harness@1.0.0",
   "target": "/home/joao/fusionlf/wsProjeto/atlas-ecm",
   "installed": [
     {
-      "path": ".opencode/plugins/__tests__/config-loader.spec.mjs",
-      "kind": "file"
-    },
-    {
-      "path": ".opencode/plugins/__tests__/dogfood.spec.mjs",
-      "kind": "file"
-    },
-    {
-      "path": ".opencode/plugins/__tests__/gate.spec.mjs",
-      "kind": "file"
-    },
-    {
-      "path": ".opencode/plugins/__tests__/report-schema.spec.mjs",
-      "kind": "file"
-    },
-    {
-      "path": ".opencode/plugins/__tests__/sdd-checks.spec.mjs",
-      "kind": "file"
-    },
-    {
-      "path": ".opencode/plugins/__tests__/seal.spec.mjs",
-      "kind": "file"
-    },
-    {
-      "path": ".opencode/plugins/gate.js",
-      "kind": "file"
-    },
-    {
-      "path": ".opencode/plugins/lib/config.mjs",
-      "kind": "file"
-    },
-    {
-      "path": ".opencode/plugins/lib/seal.mjs",
+      "path": ".agents/agents/architect/AGENT.md",
       "kind": "file"
     },
     {
@@ -49,6 +17,82 @@
       "kind": "file"
     },
     {
+      "path": ".agents/agents/codebase-analyzer/AGENT.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/agents/codebase-analyzer/gemini.yaml",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/agents/codebase-analyzer/opencode.yaml",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/agents/developer-engineer/AGENT.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/agents/orchestrator/AGENT.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/agents/orchestrator/opencode.yaml",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/agents/product-manager/AGENT.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/agents/product-manager/gemini.yaml",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/agents/product-manager/opencode.yaml",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/agents/qa-engineer/AGENT.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/agents/qa-engineer/gemini.yaml",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/agents/qa-engineer/opencode.yaml",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/agents/sdd-orquestrador/AGENT.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/agents/sdd-orquestrador/gemini.yaml",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/agents/sdd-orquestrador/opencode.yaml",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/agents/security-engineer/AGENT.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/agents/ux-designer/AGENT.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/rules/brain-context.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/rules/frontend-coding-standards.md",
+      "kind": "file"
+    },
+    {
       "path": ".agents/rules/gate-contract.md",
       "kind": "file"
     },
@@ -57,7 +101,63 @@
       "kind": "file"
     },
     {
-      "path": ".agents/schemas/harness-report.schema.json",
+      "path": ".agents/rules/sdd-workflow-standard.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/rules/workflow-rules.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/LICENSE-dart-lang-skills",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/LICENSE-flutter-skills",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/VENDOR-NOTICE.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/context-compressor/SKILL.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/dev-planner/SKILL.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/dev-planner/anti-patterns.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/dev-planner/questions-template.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/dev-planner/workflow.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/feature-status-dashboard/SKILL.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/feature-status-dashboard/references/status-template.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/frontend-design/LICENSE.txt",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/frontend-design/SKILL.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/frontend-vue-specialist/SKILL.md",
       "kind": "file"
     },
     {
@@ -69,118 +169,832 @@
       "kind": "file"
     },
     {
+      "path": ".agents/skills/java-architecture-specialist/SKILL.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/jira-microtask-breaker/SKILL.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/prompt-optimizer/SKILL.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/prompt-optimizer/references/clarifying-questions.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/prompt-optimizer/references/picco-template.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/sdd-architecture-board/SKILL.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/SKILL.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/asserts/plan-gate.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/asserts/proposal-gate.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/asserts/spec-gate.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/asserts/tasks-gate.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/asserts/traceability-gate.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/asserts/verify-gate.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/references/api.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/references/backend.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/references/cloud.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/references/database.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/references/delta-template.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/references/ecommerce.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/references/fintech.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/references/frontend.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/references/healthcare.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/references/plan-template.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/references/proposal-template.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/references/saas-multitenant.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/references/security.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/references/spec-template.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/references/task-template.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/references/trace-template.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/sdd-feedback/SKILL.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/sdd-feedback/references/summary-template.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/security-review/SKILL.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/spec-review/README.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/spec-review/SKILL.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/spec-review/assets/checklist.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/spec-review/assets/output-template.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/spec-review/assets/usage-guide.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/SKILL.md",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/_sync_all.py",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/app-interface.csv",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/charts.csv",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/colors.csv",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/design.csv",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/draft.csv",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/google-fonts.csv",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/icons.csv",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/landing.csv",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/products.csv",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/react-performance.csv",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/angular.csv",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/astro.csv",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/flutter.csv",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/html-tailwind.csv",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/jetpack-compose.csv",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/laravel.csv",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/nextjs.csv",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/nuxt-ui.csv",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/nuxtjs.csv",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/react-native.csv",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/react.csv",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/shadcn.csv",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/svelte.csv",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/swiftui.csv",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/threejs.csv",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/vue.csv",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/styles.csv",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/typography.csv",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/ui-reasoning.csv",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/ux-guidelines.csv",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/scripts/__pycache__/core.cpython-310.pyc",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/scripts/__pycache__/design_system.cpython-310.pyc",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/scripts/core.py",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/scripts/design_system.py",
+      "kind": "file"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/scripts/search.py",
+      "kind": "file"
+    },
+    {
+      "path": ".opencode/plugins/__tests__/config-loader.spec.mjs",
+      "kind": "file"
+    },
+    {
+      "path": ".opencode/plugins/__tests__/dogfood.spec.mjs",
+      "kind": "file"
+    },
+    {
+      "path": ".opencode/plugins/__tests__/gate.spec.mjs",
+      "kind": "file"
+    },
+    {
+      "path": ".opencode/plugins/__tests__/report-schema.spec.mjs",
+      "kind": "file"
+    },
+    {
+      "path": ".opencode/plugins/__tests__/sdd-checks.spec.mjs",
+      "kind": "file"
+    },
+    {
+      "path": ".opencode/plugins/__tests__/seal.spec.mjs",
+      "kind": "file"
+    },
+    {
+      "path": ".opencode/plugins/gate.js",
+      "kind": "file"
+    },
+    {
+      "path": ".opencode/plugins/harness-validator.js",
+      "kind": "file"
+    },
+    {
+      "path": ".opencode/plugins/hitl-guardrail.js",
+      "kind": "file"
+    },
+    {
+      "path": ".opencode/plugins/lib/config.mjs",
+      "kind": "file"
+    },
+    {
+      "path": ".opencode/plugins/lib/seal.mjs",
+      "kind": "file"
+    },
+    {
+      "path": "opencode.json",
+      "kind": "file"
+    },
+    {
       "path": "harness.config.json",
       "kind": "file"
     }
   ],
-  "merged": [
-    {
-      "path": ".agents/agents/developer-engineer/AGENT.md",
-      "strategy": "merge",
-      "backupRef": "/home/joao/fusionlf/wsProjeto/.harness-backup-atlas-ecm-2026-09-29T18-57-15-993Z",
-      "preMergeSha256": "677836475664a32c815ff783e7ff92eff834b22ff4bdf66ec1cc9a20f907fc3a"
-    },
-    {
-      "path": ".agents/agents/orchestrator/AGENT.md",
-      "strategy": "merge",
-      "backupRef": "/home/joao/fusionlf/wsProjeto/.harness-backup-atlas-ecm-2026-09-29T18-57-15-993Z",
-      "preMergeSha256": "03e9f7ab830feed3b545ed29822888f8cb752dec49231d963b13ebfd696f257b"
-    },
-    {
-      "path": ".agents/agents/qa-engineer/AGENT.md",
-      "strategy": "merge",
-      "backupRef": "/home/joao/fusionlf/wsProjeto/.harness-backup-atlas-ecm-2026-09-29T18-57-15-993Z",
-      "preMergeSha256": "15bc74905fa32a3c8e08113d5db390788119278c3459d03a7394a0e5747e178e"
-    },
-    {
-      "path": ".agents/agents/sdd-orquestrador/AGENT.md",
-      "strategy": "merge",
-      "backupRef": "/home/joao/fusionlf/wsProjeto/.harness-backup-atlas-ecm-2026-09-29T18-57-15-993Z",
-      "preMergeSha256": "b3a0c92ee905f82680cee2dd5f3722b23b64131d93d84365ddd2e1d0c89ebdda"
-    }
-  ],
-  "flagged": [
-    {
-      "path": ".opencode/plugins/harness-validator.js",
-      "reason": ".opencode/plugins/*: exists-different => flag (never auto-merge)"
-    },
-    {
-      "path": ".opencode/plugins/hitl-guardrail.js",
-      "reason": ".opencode/plugins/*: exists-different => flag (never auto-merge)"
-    },
-    {
-      "path": ".agents/rules/workflow-rules.md",
-      "reason": ".agents/rules/*: exists-different => flag (never auto-merge)"
-    },
-    {
-      "path": ".agents/skills/prompt-optimizer/SKILL.md",
-      "reason": ".agents/skills/*: exists-different => flag (never auto-merge)"
-    },
-    {
-      "path": ".agents/skills/prompt-optimizer/references/clarifying-questions.md",
-      "reason": ".agents/skills/*: exists-different => flag (never auto-merge)"
-    },
-    {
-      "path": ".agents/skills/security-review/SKILL.md",
-      "reason": ".agents/skills/*: exists-different => flag (never auto-merge)"
-    },
-    {
-      "path": ".agents/skills/spec-review/README.md",
-      "reason": ".agents/skills/*: exists-different => flag (never auto-merge)"
-    },
-    {
-      "path": ".agents/skills/spec-review/SKILL.md",
-      "reason": ".agents/skills/*: exists-different => flag (never auto-merge)"
-    },
-    {
-      "path": ".agents/skills/spec-review/assets/usage-guide.md",
-      "reason": ".agents/skills/*: exists-different => flag (never auto-merge)"
-    },
-    {
-      "path": "opencode.json",
-      "reason": "permission/agent conflict: human must resolve"
-    }
-  ],
-  "backupDir": "/home/joao/fusionlf/wsProjeto/.harness-backup-atlas-ecm-2026-09-29T18-57-15-993Z",
+  "merged": [],
+  "flagged": [],
+  "backupDir": "/home/joao/fusionlf/wsProjeto/.harness-backup-atlas-ecm-2026-10-14T18-00-41-180Z",
   "answers": {
     "project": "atlas-ecm",
     "stack": "java+vue",
-    "suiteCommand": "mvn -f backend/pom.xml clean install -Dintegration.test.skip=false -Pintegration && npm run test:run --prefix frontend",
-    "pluginsDir": "/home/joao/fusionlf/wsProjeto/atlas-ecm/.opencode/plugins"
+    "suiteCommand": "mvn clean install",
+    "pluginsDir": "/home/joao/fusionlf/wsProjeto/atlas-ecm"
   },
   "checks": {
-    "passed": false,
-    "failed": [
-      "flagged-open: .opencode/plugins/harness-validator.js (.opencode/plugins/*: exists-different => flag (never auto-merge)) — resolucao humana pendente (I6)",
-      "flagged-open: .opencode/plugins/hitl-guardrail.js (.opencode/plugins/*: exists-different => flag (never auto-merge)) — resolucao humana pendente (I6)",
-      "flagged-open: .agents/rules/workflow-rules.md (.agents/rules/*: exists-different => flag (never auto-merge)) — resolucao humana pendente (I6)",
-      "flagged-open: .agents/skills/prompt-optimizer/SKILL.md (.agents/skills/*: exists-different => flag (never auto-merge)) — resolucao humana pendente (I6)",
-      "flagged-open: .agents/skills/prompt-optimizer/references/clarifying-questions.md (.agents/skills/*: exists-different => flag (never auto-merge)) — resolucao humana pendente (I6)",
-      "flagged-open: .agents/skills/security-review/SKILL.md (.agents/skills/*: exists-different => flag (never auto-merge)) — resolucao humana pendente (I6)",
-      "flagged-open: .agents/skills/spec-review/README.md (.agents/skills/*: exists-different => flag (never auto-merge)) — resolucao humana pendente (I6)",
-      "flagged-open: .agents/skills/spec-review/SKILL.md (.agents/skills/*: exists-different => flag (never auto-merge)) — resolucao humana pendente (I6)",
-      "flagged-open: .agents/skills/spec-review/assets/usage-guide.md (.agents/skills/*: exists-different => flag (never auto-merge)) — resolucao humana pendente (I6)",
-      "flagged-open: opencode.json (permission/agent conflict: human must resolve) — resolucao humana pendente (I6)",
-      "literal-denied: .agents/skills/harness-installer/SKILL.md contem 'taskflow' (R3/canario)",
-      "literal-denied: .agents/skills/harness-installer/SKILL.md contem 'vuetify' (R3/canario)",
-      "literal-denied: .agents/skills/harness-installer/SKILL.md contem 'primevue' (R3/canario)",
-      "literal-denied: .agents/skills/harness-installer/SKILL.md contem 'lombok' (R3/canario)",
-      "literal-denied: .agents/skills/harness-installer/SKILL.md contem 'mapstruct' (R3/canario)",
-      "literal-denied: .agents/skills/harness-installer/SKILL.md contem 'restassured' (R3/canario)",
-      "literal-denied: .agents/agents/developer-engineer/AGENT.md contem 'taskflow' (R3/canario)",
-      "literal-denied: .agents/agents/developer-engineer/AGENT.md contem 'primevue' (R3/canario)",
-      "literal-denied: .agents/agents/developer-engineer/AGENT.md contem 'lombok' (R3/canario)",
-      "literal-denied: .agents/agents/developer-engineer/AGENT.md contem 'mapstruct' (R3/canario)",
-      "literal-denied: .agents/agents/developer-engineer/AGENT.md contem 'restassured' (R3/canario)",
-      "literal-denied: .agents/agents/orchestrator/AGENT.md contem 'taskflow' (R3/canario)",
-      "literal-denied: .agents/agents/orchestrator/AGENT.md contem 'lombok' (R3/canario)"
-    ]
+    "passed": true,
+    "failed": []
   },
   "manifestSchemaVersion": 1,
   "fileHashes": [
     {
+      "path": ".agents/agents/architect/AGENT.md",
+      "sha256": "dd78bc469415ffaa573f02013b06445dd5c015a98962558640aa2734435ef908"
+    },
+    {
+      "path": ".agents/agents/code-reviewer/AGENT.md",
+      "sha256": "1b0fbd87a793c4e11fac4a4f5809f8f9620806ef9e8fe4d76e14ed546b20efd0"
+    },
+    {
+      "path": ".agents/agents/code-reviewer/PROMPT.md",
+      "sha256": "9349d4fc5b419a29d31d5735189f99324889039ff1e6152c520baa199f2e5745"
+    },
+    {
+      "path": ".agents/agents/codebase-analyzer/AGENT.md",
+      "sha256": "50ac538781bdfed7345e78099d77e07d3e02b191d12426d60c6a85af6f3e39d0"
+    },
+    {
+      "path": ".agents/agents/codebase-analyzer/gemini.yaml",
+      "sha256": "6753d4401e7668f0cb53763bc6320be472dd1fb03b5484d6cb1810a942f34005"
+    },
+    {
+      "path": ".agents/agents/codebase-analyzer/opencode.yaml",
+      "sha256": "ad673e84a6df1a11fbbddadf1e27ee90131ccd07da9ab45bf33cb844ac489bf1"
+    },
+    {
+      "path": ".agents/agents/developer-engineer/AGENT.md",
+      "sha256": "b9068c312ebc52fa5451f2c79934aa00b6dfbb8bcca0d2c2f20e8cb43b76a131"
+    },
+    {
+      "path": ".agents/agents/orchestrator/AGENT.md",
+      "sha256": "3c6b785c0398cae3db9466d1a9034b2bc6eb7af310614b30dcf01b719db3a395"
+    },
+    {
+      "path": ".agents/agents/orchestrator/opencode.yaml",
+      "sha256": "73c522e03ce6e725a3dd9e8aa53f46e76a5fae6cac61f97200c985397d0f283c"
+    },
+    {
+      "path": ".agents/agents/product-manager/AGENT.md",
+      "sha256": "3193e677a1dc6e59c826326026290aa1982f61a68ff22d8b010c30cbf70bfd9b"
+    },
+    {
+      "path": ".agents/agents/product-manager/gemini.yaml",
+      "sha256": "a056b3468c3424b86177510cddd8a884a397cf26ef69599162554ede8fd9b4aa"
+    },
+    {
+      "path": ".agents/agents/product-manager/opencode.yaml",
+      "sha256": "57fc34b8bd377400686131149ea2c9f1bb07fadf9c3836fe7313d1961b37bfd6"
+    },
+    {
+      "path": ".agents/agents/qa-engineer/AGENT.md",
+      "sha256": "2883d2ca6ca235d7dee1f7f976ab4935b37d8f2d4834fc12ccaae8662b8fcd13"
+    },
+    {
+      "path": ".agents/agents/qa-engineer/gemini.yaml",
+      "sha256": "2090251fc7ff60b71ca85df696a0f7a66c3cabb8751918ad708ca46f60d7c6df"
+    },
+    {
+      "path": ".agents/agents/qa-engineer/opencode.yaml",
+      "sha256": "5590e14b6a1fb8f907194377bf55a8f390d92faa84cb1ca84df5c3a975639728"
+    },
+    {
+      "path": ".agents/agents/sdd-orquestrador/AGENT.md",
+      "sha256": "32214425cd386a56f4f569d074cc6ff5e872d70358da5ba88a884d4a1cbc5db7"
+    },
+    {
+      "path": ".agents/agents/sdd-orquestrador/gemini.yaml",
+      "sha256": "60c582bd3b273710418889b397c2d33b24fbdaaaec5ae78f3e4d1c73b58828e8"
+    },
+    {
+      "path": ".agents/agents/sdd-orquestrador/opencode.yaml",
+      "sha256": "5d6d766070f20e015dadd98100cc2688ce2704b8052681e3250446df91ac4d01"
+    },
+    {
+      "path": ".agents/agents/security-engineer/AGENT.md",
+      "sha256": "0a2661430045a39fd3f40576a4fe66707cf408660b22f500b24912931238f25e"
+    },
+    {
+      "path": ".agents/agents/ux-designer/AGENT.md",
+      "sha256": "677c080de82a01994120cb44e331d9a0318e5e712f62d313d05c2e4a94fd903d"
+    },
+    {
+      "path": ".agents/rules/brain-context.md",
+      "sha256": "c676faa610ee5c68e01f9738542561af8e8da295a4cb70c1dd7f0e7bd26fbeea"
+    },
+    {
+      "path": ".agents/rules/frontend-coding-standards.md",
+      "sha256": "ba5119a0a4e04b281b04d82070c32943d05fd06419eae777501d6cf9e3c08174"
+    },
+    {
+      "path": ".agents/rules/gate-contract.md",
+      "sha256": "fb61c1a33c4f7288fea8428629e972e79a7740f5d4d6993bd8751a9b004124a6"
+    },
+    {
+      "path": ".agents/rules/harness-config.md",
+      "sha256": "5ac38819e1722b4ee40e6176dc0bc953a8c06f737d085a9003ce0f5d9a5b69ea"
+    },
+    {
+      "path": ".agents/rules/sdd-workflow-standard.md",
+      "sha256": "970c7c5d816818d520fe6d7b7fd012278fb8833b1a6c6c0347c1ffb7b50e7b57"
+    },
+    {
+      "path": ".agents/rules/workflow-rules.md",
+      "sha256": "30160ee042bc315f9b987e4c9c1a499bfc695482f3de95fa1be73f644995cb0d"
+    },
+    {
+      "path": ".agents/skills/LICENSE-dart-lang-skills",
+      "sha256": "835b0ffef5681b070c8d9c6c7d67cdd018441a7ae65b1ebd772dbdd2bd40f097"
+    },
+    {
+      "path": ".agents/skills/LICENSE-flutter-skills",
+      "sha256": "5b95696b504e162bcf775060ec416005df9969a95cda6f7d4ddb57327dd74d35"
+    },
+    {
+      "path": ".agents/skills/VENDOR-NOTICE.md",
+      "sha256": "2c4c69206754ed75b4dccb72d69bb3bfeda581feabbdec5af343213838eeaf4f"
+    },
+    {
+      "path": ".agents/skills/context-compressor/SKILL.md",
+      "sha256": "48affa536d6c91a27bcf5bca67be741d8366bc7d6e44748a0d883af70bda08c4"
+    },
+    {
+      "path": ".agents/skills/dev-planner/SKILL.md",
+      "sha256": "b19ac43c4b965add058dac8dc88fd52e1c03bc6d5e9097f4966bea58198d321e"
+    },
+    {
+      "path": ".agents/skills/dev-planner/anti-patterns.md",
+      "sha256": "b7aa14866904050b0333059118a0497df560fc868e1e1394933632eb13dfce1e"
+    },
+    {
+      "path": ".agents/skills/dev-planner/questions-template.md",
+      "sha256": "1f2adbbdf7e5f620f77bc0186bd89664983fcd8b1d934328ebccdd6b7c647014"
+    },
+    {
+      "path": ".agents/skills/dev-planner/workflow.md",
+      "sha256": "931d02533319e5abd41598cce16658e622370c81b14552107b9cd5e63d8e2253"
+    },
+    {
+      "path": ".agents/skills/feature-status-dashboard/SKILL.md",
+      "sha256": "49532473326ac4440d5aa6fcd09366c6b1beeb6817f6e586fc12ba94a24399d3"
+    },
+    {
+      "path": ".agents/skills/feature-status-dashboard/references/status-template.md",
+      "sha256": "6ac39006ec36c9e6ffe2c206b97ccd5babe87ca1356e1ca07f61d2325b68a077"
+    },
+    {
+      "path": ".agents/skills/frontend-design/LICENSE.txt",
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+    },
+    {
+      "path": ".agents/skills/frontend-design/SKILL.md",
+      "sha256": "1608ea77fbb6fc30d13a97d12cfa8ebf31358d40f0dd97beed24829d6b3f45dd"
+    },
+    {
+      "path": ".agents/skills/frontend-vue-specialist/SKILL.md",
+      "sha256": "54882a0b2e256c3b689308bdbd9861c3b2c01ed0b97b8339bea179e776fb227e"
+    },
+    {
+      "path": ".agents/skills/harness-installer/SKILL.md",
+      "sha256": "1f62422a29748a13e1ce6420fd25dfd79a326550c7fc30a4bee1b1fab437c65e"
+    },
+    {
+      "path": ".agents/skills/harness-report/SKILL.md",
+      "sha256": "78ab0abcae46a0a7bd161de54e8e24738d87e47dc3f90923ea06939a9bb7d387"
+    },
+    {
+      "path": ".agents/skills/java-architecture-specialist/SKILL.md",
+      "sha256": "652464c4b3b5fefde3d7478edb2c5f18f5c973eae096dd8f1b3bf8874413ae93"
+    },
+    {
+      "path": ".agents/skills/jira-microtask-breaker/SKILL.md",
+      "sha256": "f82dbc2311e986f545f2ce4063f332910d345ba979813a639ef1a9956a467ca2"
+    },
+    {
+      "path": ".agents/skills/prompt-optimizer/SKILL.md",
+      "sha256": "0dcb5f3c107ba71aecd0bf2cb4d9dc4632547335fcc4510f753e8a7e7c09a7c7"
+    },
+    {
+      "path": ".agents/skills/prompt-optimizer/references/clarifying-questions.md",
+      "sha256": "450f213164f881d0c76aae27e1d0d1d726712399f56939a9247a6f9e760af133"
+    },
+    {
+      "path": ".agents/skills/prompt-optimizer/references/picco-template.md",
+      "sha256": "9217e3e0413a8ffa2c9c0b2f5c65ed7c336722cb84262995ba8d7d1c02899378"
+    },
+    {
+      "path": ".agents/skills/sdd-architecture-board/SKILL.md",
+      "sha256": "148ef23977069c65c8013ed3b0b533006d1a32c95bee6bdb919c39194e312fa8"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/SKILL.md",
+      "sha256": "903eef51279be12f2afd0b09fcf375e8f5209e7131165e3c1aad149787308fae"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/asserts/plan-gate.md",
+      "sha256": "1417738655f819f71fa4e1747210bb80012a5b5c2356e706c503e1d0d2134971"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/asserts/proposal-gate.md",
+      "sha256": "31f432e16a583f6670f799a1565b165dbffbf76bdaa2636701d241e18296534f"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/asserts/spec-gate.md",
+      "sha256": "0ead9b48ba4d71fd8f2db81e98316cfe25605e9b7e3d3054878ed2e5c26b0426"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/asserts/tasks-gate.md",
+      "sha256": "7aef91548865426fb867b81d1ca313c69c9bc145558181a8ed15c68bdb3aad81"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/asserts/traceability-gate.md",
+      "sha256": "004b0442bbcf6201dfceeec86977fa18d3ad6bedf14b1f941708fb4e710054f5"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/asserts/verify-gate.md",
+      "sha256": "da4a62e2ceeb1e1ab4382a5a227793763248e13aae95ad5dbb7972148fe926b4"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/references/api.md",
+      "sha256": "96e7e2e31f73de06444cf12233ea49db0e601c05935987151e7f0e0712208edd"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/references/backend.md",
+      "sha256": "b66901d63831b5190191ba9c625fee6b8334f5c7d5abc66fb8ebbbd534c8ad72"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/references/cloud.md",
+      "sha256": "69e08a0845c1d956b867b8adfd97df9f24fb30d9e52a2431cf4ff5d8aa7802b9"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/references/database.md",
+      "sha256": "ee3bb481ef4b2833fbf2bf0368921bba2577f20d68ba32574b5843e79b323014"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/references/delta-template.md",
+      "sha256": "18774ca0be944c9f4a79366e34525d828a968de709b1327e4d7308e55c136c1e"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/references/ecommerce.md",
+      "sha256": "65de040b863b4cca002185c5d54b7f8198ccb3b950be2fde72cfdf55dfd57db7"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/references/fintech.md",
+      "sha256": "75692b0cbac60bc09ef60f0b8a5dbd666b6b55216d31a068539cfdbbd3bf6679"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/references/frontend.md",
+      "sha256": "def283891e7adeb2d260986b15f5824f0810866ac7c613634d7a0e3e787fe21e"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/references/healthcare.md",
+      "sha256": "1f7db363f4dead9f7cdd1134f710d0dffca5f11c2912c11fb30762056ebd2e7f"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/references/plan-template.md",
+      "sha256": "91476b367d61ca154b7406d9694ff094ef2a02c23c3d0a9f3a134eb168f489d4"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/references/proposal-template.md",
+      "sha256": "75adee00091da3fe8e3fde27e6c63df51d6bb4d395118406eba1464823aa6fe5"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/references/saas-multitenant.md",
+      "sha256": "4077eabb8b27738437845718a8419aafa57223be7a48b54aa8cd3f3f9f518bfc"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/references/security.md",
+      "sha256": "2bf681eca1d7173a06091bf3af8b7bdb552b10b9a8f72ca830f84e4662145437"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/references/spec-template.md",
+      "sha256": "780408e04b944b99429041fb9e4496d594fcdb401f34ad3003e377a753b70b15"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/references/task-template.md",
+      "sha256": "b35156295c3764182b1e502b17c2d605054216e824c6245e1ea2b752ed9a5543"
+    },
+    {
+      "path": ".agents/skills/sdd-compiler/references/trace-template.md",
+      "sha256": "41510a882f319fdcd779d36767ceb5a6c891bef20c80dd4d6e6d2ea45be77809"
+    },
+    {
+      "path": ".agents/skills/sdd-feedback/SKILL.md",
+      "sha256": "dc5cee210a3d24e7832e38588535ea7a98ca9721767042427b284659d8464856"
+    },
+    {
+      "path": ".agents/skills/sdd-feedback/references/summary-template.md",
+      "sha256": "5c53fabc8dee4fbdfa16bfa9ad25f1b73ce0feaf0fde4dc1d2e5889681db0357"
+    },
+    {
+      "path": ".agents/skills/security-review/SKILL.md",
+      "sha256": "17b319f2017409cbcc5392163e64ad15b8a4546d0b8f344a4329d9586a1cb480"
+    },
+    {
+      "path": ".agents/skills/spec-review/README.md",
+      "sha256": "97b986ed76b875a740c382da97cf188f32bfd150cbc94f01feb59b30771e3420"
+    },
+    {
+      "path": ".agents/skills/spec-review/SKILL.md",
+      "sha256": "37564769f449379ca98bab4b9308260b780b5d1eb399e137f6ac2dee0c383e54"
+    },
+    {
+      "path": ".agents/skills/spec-review/assets/checklist.md",
+      "sha256": "9a32f0614250538bd8a4f8229a6115fb6e5e838bb41f0fd2b7d3d099000945e4"
+    },
+    {
+      "path": ".agents/skills/spec-review/assets/output-template.md",
+      "sha256": "f422a9cf34482e76c838c70cfcb572c614a325353f729e30f5211354835b5da0"
+    },
+    {
+      "path": ".agents/skills/spec-review/assets/usage-guide.md",
+      "sha256": "71f90fd4c66a7804d5722ca0f57adde1235b652aad71baecce785247445d8520"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/SKILL.md",
+      "sha256": "f571a0ab228ad3ad3ac41a51c2c3450a9edb6ac3eb65f16baf5b459d01d53689"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/_sync_all.py",
+      "sha256": "b540b3a4f87598ae29048b3cceae1fc17b39b629aee2cbe5c802ffc7b48abf6d"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/app-interface.csv",
+      "sha256": "2a17ef810dab715ce1f339861817a8fbe3ccc38142b70517301e874803e838ac"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/charts.csv",
+      "sha256": "ebb565308115f955791b0431797a89d9b3587c25d5babb9428d10712c4924817"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/colors.csv",
+      "sha256": "69ee8c1147b269599d20ca418bdd6f32563a9aa2d962fb9a9b8dec66bf7b1ba4"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/design.csv",
+      "sha256": "6f0ae42f16b3cbfa3f07050268387557859ff666e2651b1b82763f099d724b3f"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/draft.csv",
+      "sha256": "e190c796b707858a5436dc4c27f9ee9bb6618014ca73f533e423abe5ce9e4d06"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/google-fonts.csv",
+      "sha256": "2c03a3cd134d126bd9d6a7dc2a6360dc5272219ad6df3eb9315b031f806e1487"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/icons.csv",
+      "sha256": "f376c29fb4df37b4bdb366a5aa70cb211ba3dd8b435390aaa03152a64b07d2e8"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/landing.csv",
+      "sha256": "080cedbcd61ff8ec9520f33929baa76bee9589e783f83b2f8d824a466b6a46d7"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/products.csv",
+      "sha256": "9fd9e776ba847cf44c1ea78f95fe5e33b2c56bb7e186e3cfff9c49bc7fcb691b"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/react-performance.csv",
+      "sha256": "904c8afcda229629545912dde0e8ac37503757131f0169f80b016f1f58c4fd3f"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/angular.csv",
+      "sha256": "dd7cc2a2b34cd8f0508bd05b067545e7a44f7724440c432d491d92a61a8fb6c1"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/astro.csv",
+      "sha256": "ad18dae3ab6d148d37d144592df80dc1825b6c9e86d9d2d68fdda77434206a37"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/flutter.csv",
+      "sha256": "fe36d404c799781e8ba6e9a8179b45799ed5126a545528550cd2eb0f2346e8c5"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/html-tailwind.csv",
+      "sha256": "7aef38e75c53559470afcfa91580a9917ca8b7dbf8b92110389e23e93703ac52"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/jetpack-compose.csv",
+      "sha256": "6c8fd4b0391c342c12b0af15610cd5becbeccaef0bbe8dcfc01d928c3195d93e"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/laravel.csv",
+      "sha256": "50e11e60a64b30f329af25ae71f4b8bbdb43bafc1865451b74f9f540a88964d5"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/nextjs.csv",
+      "sha256": "e828ccc04843742f52f545a068e8a9ab0d2b97c0e771f7e93bf0cef74da05554"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/nuxt-ui.csv",
+      "sha256": "05d6e74501b2b6a636faed32450622759f49a5bcafad971f5f4e7eba0eb7be71"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/nuxtjs.csv",
+      "sha256": "f7a3f2d9542856d00199f85c6c023b7c284cc698e2e6e12d61afce2edacb24d6"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/react-native.csv",
+      "sha256": "a08ca77fcf6b6d9531982dce465366296013bfcf12d2938ac72ad57cf0c4f085"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/react.csv",
+      "sha256": "e5624ab41d33427d88e41d07581ce4eca59b37b36ab72a6ad43a9c8e2d0a1c72"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/shadcn.csv",
+      "sha256": "395c2e415ef6f48a474acccdc8eb2c7258a6ed751a5037ba171a2d8823e02ded"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/svelte.csv",
+      "sha256": "71af52d64f266c88070b91dbbaa900c2f8074b6baae9f35eaea6ba9cec6fd803"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/swiftui.csv",
+      "sha256": "c9c2d2510f8e66281a2514e8dd0125a6b653b9ef53a71281b5e7dfe003d5b569"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/threejs.csv",
+      "sha256": "f1c05f8f269fc4784170c837f4ff43b50042f00bbd6ba7dbef2896081a052544"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/vue.csv",
+      "sha256": "c2724915d3c11cd67263f25896cff721f787a0fdd8326002d31e9f5806dfd8f8"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/styles.csv",
+      "sha256": "9b5089dcde8999333b36878252a255cc3bacbb2fe7b836c76cc7f7aa2abb643d"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/typography.csv",
+      "sha256": "7f67f2b0f1fb7134b6db61a02c1859d1fc804034f8e27503d30b5f2857a84bea"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/ui-reasoning.csv",
+      "sha256": "41976082ecae1100da937c949215dc6694393e03f3c2a7444dd92a9edb43cb11"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/ux-guidelines.csv",
+      "sha256": "1870ee048f2a2bdd60709f8f7adf7f3b6dcad560bc005c8b2915a8ac8639820d"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/scripts/__pycache__/core.cpython-310.pyc",
+      "sha256": "115f18a6f1e5a136bfb6fe194117cae93553101eebc4b223a2526fa5e99e0e09"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/scripts/__pycache__/design_system.cpython-310.pyc",
+      "sha256": "ac99a1647114658065467baa593609f1c52e993c4f8bcc122e070d92661a147b"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/scripts/core.py",
+      "sha256": "2ffc15c23660d0821c85bef75b9424e52fb0bae218bc4c32cebdf177b0c9ebb8"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/scripts/design_system.py",
+      "sha256": "f7a21e83739c5ac6ca3738846220f6a9eb7f3c1ae7a44989c5aaa2061ca60310"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/scripts/search.py",
+      "sha256": "29c9a14ad2722751acb973f1fda76c250485c1a60db4764350e0d5bb62e7db3d"
+    },
+    {
       "path": ".opencode/plugins/__tests__/config-loader.spec.mjs",
-      "sha256": "53df4d072ca05fff2cd3f4f7dcf06e4253f79c7fbe3ca97884dc94db17ac28ef"
+      "sha256": "c37a180f0129e72b70e50dc0d6c11a33c09eeeb1edc291ec9d8ff00bfb991a9f"
     },
     {
       "path": ".opencode/plugins/__tests__/dogfood.spec.mjs",
@@ -188,7 +1002,7 @@
     },
     {
       "path": ".opencode/plugins/__tests__/gate.spec.mjs",
-      "sha256": "247b6bdf74bfd0e5e9a900de1677c71de60dcb3c2d42c7931bbf9851a2f9af8f"
+      "sha256": "ec4300fe841701b9ee7e3783c02ac54e06d3449ab0ec07b89a7b7c451bcb4a58"
     },
     {
       "path": ".opencode/plugins/__tests__/report-schema.spec.mjs",
@@ -196,7 +1010,7 @@
     },
     {
       "path": ".opencode/plugins/__tests__/sdd-checks.spec.mjs",
-      "sha256": "b0edb46e91a55ea16a02dab3f0c5fba209e21fffc7892bd3044f01485a9fe5e4"
+      "sha256": "c12566e40cb40516093042aa457f7ddc8b8656edb134fa65a116cecd165fe7c2"
     },
     {
       "path": ".opencode/plugins/__tests__/seal.spec.mjs",
@@ -204,7 +1018,15 @@
     },
     {
       "path": ".opencode/plugins/gate.js",
-      "sha256": "194fdaf6e99232597f07f15f2c5104531f86f66eaec4556941c943c4210c35dd"
+      "sha256": "ddfca0f9b1688f45c396bb7f9377a632ef2b824e18f560e9953f7647299f6736"
+    },
+    {
+      "path": ".opencode/plugins/harness-validator.js",
+      "sha256": "86667b3f03207943a9b9aea883278973152cf44bb315d4a35a5c4eedcd84ac78"
+    },
+    {
+      "path": ".opencode/plugins/hitl-guardrail.js",
+      "sha256": "84a15ff65f40573dbf2995906af082230e24c39d80da9703499a5377fbf83bba"
     },
     {
       "path": ".opencode/plugins/lib/config.mjs",
@@ -215,110 +1037,15 @@
       "sha256": "b698703d3a27249d5f92e79050854de1645dc0124f12290c9d06904a89a595a6"
     },
     {
-      "path": ".agents/agents/code-reviewer/AGENT.md",
-      "sha256": "1b0fbd87a793c4e11fac4a4f5809f8f9620806ef9e8fe4d76e14ed546b20efd0"
-    },
-    {
-      "path": ".agents/agents/code-reviewer/PROMPT.md",
-      "sha256": "4b5e4383e53d5ae56caeabc597646de10e8fdef6c96080b98fe6dd72341d17e7"
-    },
-    {
-      "path": ".agents/rules/gate-contract.md",
-      "sha256": "227493bb929a7429b75597c27d9d4f2d2ee7ba78d88be3bc9f6a316302e64564"
-    },
-    {
-      "path": ".agents/rules/harness-config.md",
-      "sha256": "2d391756d8d0ffd7d82974ac8159b8485c898d0166eb8b0ac5b91fa7b871e9eb"
-    },
-    {
-      "path": ".agents/schemas/harness-report.schema.json",
-      "sha256": "d587d6b11236d890fb595f117040d2f475aa0da85ae90b9287921f593516458a"
-    },
-    {
-      "path": ".agents/skills/harness-installer/SKILL.md",
-      "sha256": "d2342d58598d7279592220a619b30026f8e3cf7d8dc32c5510078d47c31955f4"
-    },
-    {
-      "path": ".agents/skills/harness-report/SKILL.md",
-      "sha256": "78ab0abcae46a0a7bd161de54e8e24738d87e47dc3f90923ea06939a9bb7d387"
+      "path": "opencode.json",
+      "sha256": "3f0cae7bd754001e7c5e8c506c1dc5c5a743425746431d6591b90d4013bae71e"
     },
     {
       "path": "harness.config.json",
-      "sha256": "d815c2f9a84ee10c5ed216f34bbc24db9c4299c523d604b3b5a62a0243ed1892"
-    },
-    {
-      "path": ".agents/agents/developer-engineer/AGENT.md",
-      "sha256": "eab0395ae242fcafa4396cfd1e0ffaaebf307320767f1e3cd2f7f32a8b8a626f",
-      "preMergeSha256": "677836475664a32c815ff783e7ff92eff834b22ff4bdf66ec1cc9a20f907fc3a"
-    },
-    {
-      "path": ".agents/agents/orchestrator/AGENT.md",
-      "sha256": "2b2410649ccd2007c00afed8d26b3c7053fe55734e3b2b4bdf2ddec58a2e8974",
-      "preMergeSha256": "03e9f7ab830feed3b545ed29822888f8cb752dec49231d963b13ebfd696f257b"
-    },
-    {
-      "path": ".agents/agents/qa-engineer/AGENT.md",
-      "sha256": "1c3e6a441e11192a7a464febc1799a025ced1f1f37b7fcca8ec94223cc45e470",
-      "preMergeSha256": "15bc74905fa32a3c8e08113d5db390788119278c3459d03a7394a0e5747e178e"
-    },
-    {
-      "path": ".agents/agents/sdd-orquestrador/AGENT.md",
-      "sha256": "bd558c6f72088fa1a6324bd3e5b8993b8a730fe2f476cb8ada7da689054575bf",
-      "preMergeSha256": "b3a0c92ee905f82680cee2dd5f3722b23b64131d93d84365ddd2e1d0c89ebdda"
+      "sha256": "af4c8fac513d71f8b7ecf36bf5d52053f98e014052e182b1f1d9806b4705c924"
     }
   ],
-  "flaggedResolution": [
-    {
-      "path": ".opencode/plugins/harness-validator.js",
-      "status": "open",
-      "how": ""
-    },
-    {
-      "path": ".opencode/plugins/hitl-guardrail.js",
-      "status": "open",
-      "how": ""
-    },
-    {
-      "path": ".agents/rules/workflow-rules.md",
-      "status": "open",
-      "how": ""
-    },
-    {
-      "path": ".agents/skills/prompt-optimizer/SKILL.md",
-      "status": "open",
-      "how": ""
-    },
-    {
-      "path": ".agents/skills/prompt-optimizer/references/clarifying-questions.md",
-      "status": "open",
-      "how": ""
-    },
-    {
-      "path": ".agents/skills/security-review/SKILL.md",
-      "status": "open",
-      "how": ""
-    },
-    {
-      "path": ".agents/skills/spec-review/README.md",
-      "status": "open",
-      "how": ""
-    },
-    {
-      "path": ".agents/skills/spec-review/SKILL.md",
-      "status": "open",
-      "how": ""
-    },
-    {
-      "path": ".agents/skills/spec-review/assets/usage-guide.md",
-      "status": "open",
-      "how": ""
-    },
-    {
-      "path": "opencode.json",
-      "status": "open",
-      "how": ""
-    }
-  ],
+  "flaggedResolution": [],
   "validationMarks": [
     {
       "item": "project",

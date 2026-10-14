@@ -32,6 +32,13 @@ class CompanyUserOnboardingIT extends AbstractIT {
 
     @BeforeEach
     void seedCompanies() {
+        // Self-sufficient: the invite path resolves COMPANY_ADMIN through the `role` table, and
+        // this class does not reset the database, so it must not depend on a sibling IT having
+        // seeded the roles (the dependency surfaced as a flake once the IT set grew).
+        jdbcTemplate.update("INSERT INTO role (code, type, description) VALUES "
+                + "('PLATFORM_ADMIN', 'PLATFORM', 'Platform administrator'), "
+                + "('COMPANY_ADMIN', 'COMPANY', 'Company administrator'), "
+                + "('COMPANY_MEMBER', 'COMPANY', 'Company member') ON CONFLICT (code) DO NOTHING");
         insertCompany(PLATFORM_COMPANY, "Atlas Platform Onboarding", "atlas-platform-onb", "10000000000003");
         insertCompany(CLIENT_EMPTY, "Cliente Onboarding Vazio", "atlas-client-onb-empty", "10000000000004");
         insertCompany(CLIENT_WITH_ADMIN, "Cliente Onboarding Com Admin", "atlas-client-onb-admin", "10000000000005");

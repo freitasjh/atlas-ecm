@@ -2,6 +2,7 @@ package br.com.fusionlf.ecm.identity.api.converter;
 
 import br.com.fusionlf.ecm.identity.api.domain.CompanyUser;
 import br.com.fusionlf.ecm.identity.api.domain.CompanyUserStatus;
+import br.com.fusionlf.ecm.identity.api.domain.SuspensionSource;
 
 /**
  * Manual converter CompanyUser domain ↔ persistence/filter DTOs.
@@ -25,6 +26,7 @@ public final class CompanyUserConverter {
         target.setCompanyId(source.getCompanyId());
         target.setUserId(source.getUserId());
         target.setStatus(source.getStatus());
+        target.setSuspensionSource(source.getSuspensionSource());
         target.setMustChangePassword(source.isMustChangePassword());
         target.setInviteTokenHash(source.getInviteTokenHash());
         target.setInviteExpiresAt(source.getInviteExpiresAt());
@@ -40,5 +42,12 @@ public final class CompanyUserConverter {
             return null;
         }
         return CompanyUserStatus.valueOf(status);
+    }
+
+    public SuspensionSource parseSuspensionSource(String source) {
+        if (source == null) {
+            return null;
+        }
+        return SuspensionSource.valueOf(source);
     }
 }

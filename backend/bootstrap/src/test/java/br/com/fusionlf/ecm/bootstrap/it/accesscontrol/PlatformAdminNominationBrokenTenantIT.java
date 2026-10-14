@@ -608,8 +608,8 @@ class PlatformAdminNominationBrokenTenantIT extends AbstractIT {
                 rootId, companyId, "/" + rootId + "/");
         insertUser(exAdminUserId, "ex.admin@" + tag + ".local", "Ex Admin Bloqueado",
                 null, "BLOCKED_GLOBAL");
-        jdbcTemplate.update("INSERT INTO company_user (id, company_id, user_id, status) "
-                + "VALUES (?, ?, ?, 'SUSPENDED')", exAdminMembershipId, companyId, exAdminUserId);
+        jdbcTemplate.update("INSERT INTO company_user (id, company_id, user_id, status, suspension_source) "
+                + "VALUES (?, ?, ?, 'SUSPENDED', 'GLOBAL_BLOCK')", exAdminMembershipId, companyId, exAdminUserId);
         jdbcTemplate.update("INSERT INTO company_user_role (company_user_id, role_id) "
                 + "SELECT ?, id FROM role WHERE code = 'COMPANY_ADMIN' ON CONFLICT DO NOTHING",
                 exAdminMembershipId);

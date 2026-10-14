@@ -48,6 +48,13 @@ class UserServiceImplTest {
     @Mock
     private CompanyUserRepository companyUserRepository;
 
+    /**
+     * SPEC B: {@code blockGlobal} cascades through this collaborator. The account-only test
+     * below stubs an empty debt, so the cascade is a no-op and the account write stands alone.
+     */
+    @Mock
+    private GlobalBlockCascader cascader;
+
     @InjectMocks
     private UserServiceImpl service;
 

@@ -2,6 +2,7 @@ package br.com.fusionlf.ecm.identity.impl.entity;
 
 import br.com.fusionlf.atlas.ecm.impl.entity.BaseEntity;
 import br.com.fusionlf.ecm.identity.api.domain.CompanyUserStatus;
+import br.com.fusionlf.ecm.identity.api.domain.SuspensionSource;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -43,6 +44,15 @@ public class CompanyUserEntity extends BaseEntity {
 
     @Column(name = "invited_by")
     private UUID invitedBy;
+
+    /**
+     * Provenance of a suspension (SPEC B). Written only by the single choke point
+     * {@code CompanyUserSuspension}, and only together with a {@code SUSPENDED} status;
+     * {@code null} means unknown and every reader treats unknown as denied.
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "suspension_source", length = 32)
+    private SuspensionSource suspensionSource;
 
     public CompanyUserEntity() {
     }
@@ -109,5 +119,13 @@ public class CompanyUserEntity extends BaseEntity {
 
     public void setInvitedBy(UUID invitedBy) {
         this.invitedBy = invitedBy;
+    }
+
+    public SuspensionSource getSuspensionSource() {
+        return suspensionSource;
+    }
+
+    public void setSuspensionSource(SuspensionSource suspensionSource) {
+        this.suspensionSource = suspensionSource;
     }
 }

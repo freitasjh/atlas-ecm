@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "demand": "acl-root-admin-carrier-invariant-loop2",
+  "agent": "developer-engineer",
+  "phase": "BugFix",
+  "gitSha": "35281d8ba7e72ab858f7263eb9447b4b9ec13d9a",
+  "commands": [
+    {
+      "cmd": "mvn clean install -Dintegration.test.skip=false -Pintegration",
+      "exitCode": 0,
+      "durationMs": 238000,
+      "stdoutHash": "8eddfbcc3604ec2a7d53feb38fff47adb327cf504b58106e8f485beda2c0afb5"
+    },
+    {
+      "cmd": "mvn test -pl identity/impl -am -Dtest=GlobalBlockCascaderTest,SuspensionSourceChokePointTest",
+      "exitCode": 1,
+      "durationMs": 30000,
+      "stdoutHash": "mutation-red-c3-and-a2-see-harness/mutation-c3-illicit-writer-RED.log"
+    }
+  ],
+  "counts": {
+    "unit": { "passed": 1050, "failed": 0, "skipped": 0 },
+    "it": { "passed": 760, "failed": 0, "skipped": 0 },
+    "frontend": { "passed": 918, "failed": 0, "skipped": 0 }
+  },
+  "e2e": {
+    "required": true,
+    "reason": "riskPaths includes **/acl/** and **/auth/**; the batch changes authentication behaviour (block-global cascade denies login). escalateOnRisk e2eGreenfield=enforce.",
+    "backend": "UP :8081 (health 200, pid 981266)",
+    "postgres": "disposable postgres:16-alpine :5434/atlas_specb (container atlas-ecm-specb-pg, removed)",
+    "browser": "chrome-devtools",
+    "verdicts": {
+      "victimLoginBeforeBlock": 200,
+      "blockGlobal": 204,
+      "victimLoginAfterBlock": 403
+    },
+    "network": "7 requests; 5x 2xx + 2x 4xx (favicon 401 + the 403 under test); zero 5xx; zero /api/api/",
+    "console": "2 entries, both the browser's own network log; zero application JS error; zero warning",
+    "screenshots": ["harness/h3-network-console-VERIFIED.png"],
+    "log": "harness/h3-network-console-VERIFIED.log"
+  },
+  "evaluation": {
+    "telas": "N/A — /internal/users/** has no product screen (admin API). Declared, not faked.",
+    "negocio": "cascade suspends all ACTIVE memberships with GLOBAL_BLOCK; already-SUSPENDED rows untouched; unblock restores account only; tenant remove on a suspended membership clears provenance (new)",
+    "logica": "C-2 conjunctive CHECK enforced in the real DB; A-2 occurred_at is timestamptz; A-4 company rollback atomic; choke point unique by build",
+    "perf": "N/A — no hot path changed"
+  },
+  "brainStore": [
+    "regras/projetos/atlas-ecm/acl/spec-b-check-conjuntivo-e-choke-point-por-build",
+    "sessoes/atlas-ecm/2026-10-12-acl-root-admin-carrier-invariant-loop2"
+  ],
+  "cleanup": {
+    "portsFreed": [8081, 5434],
+    "portsNotKilled": [8080, 5173],
+    "note": "8080/5173 belong to another project (~/wsProjeto/hive); owner confirmed by ps, NOT killed. Container atlas-ecm-specb-pg removed."
+  },
+  "selfReported": true
+}
