@@ -2,7 +2,7 @@
 
 > **prd-id**: `atlas-ecm-beta` (a materializar como `.spec/prd/atlas-ecm-beta/`)
 > **Dono da aprovação**: owner do produto (humano) — portão P0→P1
-> **Status**: `draft`
+> **Status**: `approved`
 > **Tipo de rota**: planejamento de produto — PRD de **programa** (não feature isolada)
 > **Mapa das 16 seções**: §1, §2, §5, §6, §7, §9 e §16 são **obrigatórias**; §3, §4, §8, §10–§15 são recomendadas.
 > **Fonte das decisões travadas**: `workflow-state.json` → bloco `roadmap_program` (confirmado em 2026-10-16) + `follow_ups` FU-ROADMAP-01..06.
@@ -14,10 +14,10 @@
 
 | # | Critério de aceite | Onde está neste arquivo | Estado |
 |---|---|---|---|
-| 1 | PRD com as 16 seções (§1, §2, §5, §6, §7, §9, §16) aprovado por `PRD-01` | §1…§16 abaixo; contrato estrutural honrado (`## <N>. <título>` em linha única, marcador `> ❓ Validação:` nas obrigatórias) | 🟠 estrutura honrada; verde **condicionado** ao portão humano (§16) e à materialização em `.spec/prd/**` — ver §14, FU-ROADMAP-04 |
+| 1 | PRD com as 16 seções (§1, §2, §5, §6, §7, §9, §16) aprovado por `PRD-01` | §1…§16 abaixo; contrato estrutural honrado (`## <N>. <título>` em linha única, marcador `> ❓ Validação:` nas obrigatórias) | 🟠 estrutura honrada + portão humano do roadmap cumprido (2026-10-16); verde de `PRD-01` **condicionado** à materialização em `.spec/prd/**` — ver §14, FU-ROADMAP-04 |
 | 2 | Toda capacidade com dependência + critério de pronto verificável + esforço + prazo com fator de confiança | §9.1 (dependência, esforço, prazo, confiança) + §9.2 (critério de pronto) | ✅ 25/25 capacidades |
 | 3 | Ondas com fronteira vendável explícita e escopo congelado | §6.1 | ✅ 9/9 ondas |
-| 4 | §16 vazio, aguardando o portão P0→P1 | §16 | ✅ labels presentes, valores vazios por decisão |
+| 4 | §16 preenchido no portão P0→P1 (aprovação humana do roadmap) | §16 | ✅ `Veredito: aprovado` · `Data: 2026-10-16` · `Portão: P0→P1` |
 
 ---
 
@@ -33,7 +33,7 @@ Hoje o Atlas ECM tem fundação sólida e produto quase inerte: a ACL por nó, o
 
 Ao fim do programa, o Atlas ECM é **demonstrável e vendável em dois modos** — SaaS multi-tenant e on-premise single-tenant — com: um membro comum operando conteúdo ponta-a-ponta; todo documento localizável por conteúdo, metadado e classificação; todo acesso e edição rastreável em trilha imutável; e consumo controlado por franquia (SaaS) ou licença (on-premise).
 
-Objetivo mensurável: **9 ondas fechadas, cada uma com harness E2E verde** (8 comprometidas; a 9ª é condicional a gatilho comercial declarado). A cadência é de **5 dias úteis por semana**, com taxa única de **`1u = 1 dia útil`** (§3.2), e sob essa cadência o marco histórico **`2027-07-02` não cabe**: o plano serial fecha as **8 ondas comprometidas em `2027-08-02`** e as **9 ondas (com a 8 condicional) em `2027-09-01`** — estouro de **+31 dias (4,4 semanas)** e **+61 dias (8,7 semanas)** respectivamente (§6.1.3). A escolha entre **deslocar o marco** para o novo término e **cortar escopo** está publicada como pendência do usuário em **§14 P-12**; este documento não a escolhe.
+Objetivo mensurável: **9 ondas fechadas, cada uma com harness E2E verde** (8 comprometidas; a 9ª é condicional a gatilho comercial declarado), com o **marco de programa decidido em §14 P-12 — rota A (deslocar o marco), escopo intacto**. A cadência é de **5 dias úteis por semana**, com taxa única de **`1u = 1 dia útil`** (§3.2). Sob essa cadência o plano serial fecha as **8 ondas comprometidas em `2027-08-02`** e as **9 ondas (com a 8 condicional) em `2027-09-01`** — o marco histórico **`2027-07-02` não cabe** (§6.1.3). O marco **vigente** preserva a reserva bruta de **24u (4,8 semanas úteis)** sobre o término do plano: **`2027-09-03`** no cenário de 8 ondas e **`2027-10-05`** no de 9 (§6.1.3).
 
 > ❓ Validação: o objetivo é mensurável e não é uma solução? (sim — conta ondas fechadas com evidência, não descreve implementação)
 
@@ -113,9 +113,9 @@ Impacto negativo explícito: nas ondas 6 e 7 o repositório passa por cirurgia e
 | **7 — Multi-tenant em escala e distribuição** | 2027-06-18 → 2027-08-02 | C-21, C-22 | 32u / 32u | 0u (0,0%) | **Schema-per-tenant no mesmo PostgreSQL** + **licença on-premise com controle de pagamento** | Modelo de seleção de schema e contrato de licença congelados |
 | **8 — API pública e integração M2M** *(condicional)* | 2027-08-03 → 2027-09-01 | C-23, C-24, C-25 | 22u / 22u | 0u (0,0%) | **Superfície pública versionada** com auth máquina-a-máquina e **webhooks com entrega confiável** | Contrato público v1 congelado |
 
-**Data de marco: `2027-07-02` não cabe.** Sob a taxa fixada (`1u = 1 dia útil`) e a cadência de **5 dias úteis por semana**, o plano serial fecha a **onda 7 em `2027-08-02`** e a **onda 8 (condicional) em `2027-09-01`**. Contra o marco `2027-07-02` isso é **+31 dias (4,4 semanas)** para as 8 ondas comprometidas e **+61 dias (8,7 semanas)** para as 9. O marco **não** é preservado por folga: ele não cabe no calendário útil disponível — **180 dias úteis** até `2027-07-02` contra **223 dias úteis** de esforço, déficit de **42,5u ≈ 8,5 semanas úteis**. A escolha entre **deslocar o marco** e **cortar escopo** é do usuário — **§14 P-12**.
+**Data de marco — decidida em §14 P-12 (rota A, 2026-10-16): `2027-07-02` não cabe e é substituído.** Sob a taxa fixada (`1u = 1 dia útil`) e a cadência de **5 dias úteis por semana**, o plano serial fecha a **onda 7 em `2027-08-02`** e a **onda 8 (condicional) em `2027-09-01`**. Contra o marco `2027-07-02` isso era **+31 dias (4,4 semanas)** para as 8 ondas comprometidas e **+61 dias (8,7 semanas)** para as 9. O marco **não** é preservado por folga: ele não cabia no calendário útil disponível — **180 dias úteis** até `2027-07-02` contra **223 dias úteis** de esforço, déficit de **42,5u ≈ 8,5 semanas úteis**. O usuário **decidiu deslocar o marco (rota A), com escopo intacto** (§14 P-12). O marco **vigente** preserva a reserva bruta de **24u (4,8 semanas úteis)** e é **`2027-09-03`** (8 ondas) ou **`2027-10-05`** (9 ondas) — derivação e conta em §6.1.3.
 
-**Condição de disparo da onda 8**: existência de demanda comercial declarada por escrito (contrato, LOI ou pedido nomeado de cliente), **até 2027-08-03** (primeiro dia da janela serial da onda 8); gatilho posterior desloca a onda 8 sem tocar as 8 ondas comprometidas. Sem gatilho, a onda 8 não entra no calendário e o plano encerra na onda 7 (**`2027-08-02`**) — o produto não depende dela para ser vendável. Em **nenhum** dos dois cenários de gatilho o marco `2027-07-02` é honrado: com a onda 8 o plano termina `2027-09-01`; sem ela, `2027-08-02`. Ver §6.1.3 e §14 **P-12**.
+**Condição de disparo da onda 8**: existência de demanda comercial declarada por escrito (contrato, LOI ou pedido nomeado de cliente), **até 2027-08-03** (primeiro dia da janela serial da onda 8); gatilho posterior desloca a onda 8 sem tocar as 8 ondas comprometidas. Sem gatilho, a onda 8 não entra no calendário e o plano encerra na onda 7 (**`2027-08-02`**) — o produto não depende dela para ser vendável. O gatilho **também seleciona qual das duas variantes do marco vigora** (§14 P-12, rota A): **sem** a onda 8 o marco é **`2027-09-03`**; **com** a onda 8, **`2027-10-05`**. O marco histórico `2027-07-02` **não** é honrado em nenhum dos dois cenários — foi substituído pela decisão de rota A. Ver §6.1.3 e §14 **P-12**.
 
 #### 6.1.1 Correção FU-ROADMAP-09 — janelas redesenhadas como escala serial estrita (3ª rodada, 2026-10-16) — *registro histórico; as datas citadas aqui foram novamente redesenhadas na 5ª rodada — a grade vigente é a de §6.1/§6.1.2/§6.1.3/§6.1.4*
 
@@ -249,13 +249,13 @@ A leitura é a mesma da rodada anterior: em escala serial a janela de uma onda *
 
 | Folga de programa | Valor |
 |---|---|
-| Calendário até o marco (`2026-10-19 → 2027-07-02`) | 257 dias corridos = **180 dias úteis = 180u = 36,0 semanas úteis** |
+| Calendário até o marco histórico (`2026-10-19 → 2027-07-02`) — medição do déficit que motivou P-12 | 257 dias corridos = **180 dias úteis = 180u = 36,0 semanas úteis** |
 | `Σ` de todas as capacidades (inalterado) | **222,5u = 223 dias úteis = 44,6 semanas úteis** |
 | **Buffer bruto** | **−42,5u ≈ −8,5 semanas úteis** (déficit, não folga) |
 | Feriados nomeados (5 dias úteis: 2026-12-25, 2027-01-01, 2027-02-08, 2027-02-09, 2027-03-26) | **0u de desconto adicional** — são dias não-avançáveis por construção, já ausentes dos **dois** lados da conta |
 | **Buffer residual** | **−42,5u ≈ −8,5 semanas úteis** (igual ao bruto) |
 
-**Término do plano e deslocamento contra o marco `2027-07-02`** (sexta-feira):
+**Término do plano e deslocamento contra o marco histórico `2027-07-02`** (sexta-feira) — registro do déficit que motivou P-12:
 
 | Medida | 8 ondas comprometidas (0–7) | 9 ondas (com a 8 condicional) |
 |---|---|---|
@@ -265,10 +265,19 @@ A leitura é a mesma da rodada anterior: em escala serial a janela de uma onda *
 
 **Correção de conta, declarada.** A medição preliminar do orquestrador projetou `~2027-08-26/27`, multiplicando `223 × 7/5 = 312` dias corridos. Esse número **não desconta os feriados nomeados**: com os 5 dias úteis de feriado, o plano consome **228 dias de semana** (223 de trabalho + 5 de feriado), o que ocupa **318 dias corridos** a partir de `2026-10-19` e fecha em **`2027-09-01`** — ou **`2027-08-02`** sem a onda 8. A diferença `318 − 312 = 6` dias é exatamente a semana de trabalho que os 5 feriados adicionam à projeção bruta. O número auditado neste documento é o de **dia-exato**, não o aproximado.
 
-**As duas rotas — decisão pendente do usuário (§14 P-12), cada uma com o efeito medido.** Nenhuma delas foi escolhida aqui.
+**As duas rotas foram publicadas com o efeito medido; a escolha foi do usuário (§14 P-12).** Em **2026-10-16** o usuário escolheu a **rota A — deslocar o marco, escopo intacto**, com a reserva preservada. Os efeitos das duas rotas ficam registrados abaixo; a **rota B permanece não escolhida** (memória apenas).
 
-- **Rota A — deslocar o marco para o novo término.** Efeito: o marco sai de `2027-07-02` para **`2027-09-01`** (+61 dias / +8,7 semanas) no cenário de 9 ondas, ou para **`2027-08-02`** (+31 dias / +4,4 semanas) no cenário de 8 ondas comprometidas (onda 8 sem gatilho comercial). Nos dois casos o buffer recalculado é **0u** — o plano termina exatamente no marco; preservar a reserva bruta de ~4,8 semanas úteis (24u) da rodada anterior levaria o marco a **`2027-10-05`**. Escopo, esforço, confiança e ordem das ondas ficam **intactos**.
-- **Rota B — cortar escopo.** Efeito: o déficit é de **42,5u ≈ 8,5 semanas úteis**; para o plano fechar em `2027-07-02` é preciso remover **≥42,5u** de `Σ` (o corte de exatamente `42,5u` faz o plano terminar em `2027-07-02` com buffer `0u`). A onda 8 (condicional, 22u = 4,4 semanas úteis ≈ 31 dias corridos) cobre **52%** do déficit e, cortada sozinha, ainda deixa **20,5u ≈ 4,1 semanas úteis** de estouro (o plano terminaria em `2027-08-02`, +31 dias) — **insuficiente sozinha**. O restante teria de sair das 8 ondas comprometidas, e **qual** escopo comprometido sai **não é decisão deste documento**: é do usuário. Registro do que a decisão arrasta, sem escolher: as ondas 0, 2 e 5 contêm capas P0 (C-01, C-08, C-10, C-17) e as ondas 1–7 contêm as fronteiras vendáveis — nenhuma capacidade pode sair sem redefinir a fronteira da onda e recalcular §6.1, §6.1.2 e §12.3.
+- **Rota A — deslocar o marco para o término do plano + reserva. ✅ ESCOLHIDA pelo usuário em 2026-10-16.** Efeito: o marco sai de `2027-07-02` para o término do plano **acrescido** da reserva bruta preservada de **24u (4,8 semanas úteis)** — sem reserva (marco colado ao término) os números seriam `2027-08-02` (+31 dias) e `2027-09-01` (+61 dias), com buffer **0u**; a decisão **preserva os 24u**. Com a reserva, o marco vigente é **`2027-09-03`** no cenário de 8 ondas comprometidas (onda 8 sem gatilho comercial) e **`2027-10-05`** no cenário de 9 ondas (onda 8 condicional) — derivação e conta abaixo. Escopo, esforço, confiança e ordem das ondas ficam **intactos**.
+- **Rota B — cortar escopo (não escolhida).** Efeito: o déficit é de **42,5u ≈ 8,5 semanas úteis**; para o plano fechar em `2027-07-02` é preciso remover **≥42,5u** de `Σ` (o corte de exatamente `42,5u` faz o plano terminar em `2027-07-02` com buffer `0u`). A onda 8 (condicional, 22u = 4,4 semanas úteis ≈ 31 dias corridos) cobre **52%** do déficit e, cortada sozinha, ainda deixa **20,5u ≈ 4,1 semanas úteis** de estouro (o plano terminaria em `2027-08-02`, +31 dias) — **insuficiente sozinha**. O restante teria de sair das 8 ondas comprometidas, e **qual** escopo comprometido sairia **não pertence a este documento**: as ondas 0, 2 e 5 contêm capas P0 (C-01, C-08, C-10, C-17) e as ondas 1–7 contêm as fronteiras vendáveis — nenhuma capacidade poderia sair sem redefinir a fronteira da onda e recalcular §6.1, §6.1.2 e §12.3.
+
+**Derivação do marco vigente (P-12, rota A) — base, conta e as duas variantes.** Base declarada: **marco = término do plano serial + reserva bruta preservada de 24u (= 4,8 semanas úteis; `1u = 1 dia útil`, §3.2)**, contada em **dias úteis** e pulando sábado, domingo e os cinco feriados nomeados (nenhum feriado cai depois de `2027-03-26`, logo nenhum incide sobre a reserva). Publicadas **as duas** variantes:
+
+| Base (término do plano serial) | + reserva bruta | **Marco vigente** |
+|---|---|---|
+| 8 ondas comprometidas (0–7) — término **`2027-08-02`** (segunda-feira) | +24 dias úteis | **`2027-09-03`** (sexta-feira) |
+| 9 ondas, com a 8 condicional — término **`2027-09-01`** (quarta-feira) | +24 dias úteis | **`2027-10-05`** (terça-feira) |
+
+**Conta verificada** (por encadeamento de dias úteis): `2027-08-02` + 24 dias úteis = `2027-09-03`; `2027-09-01` + 24 dias úteis = `2027-10-05`. **Divergência com a recomendação aceita: nenhuma.** A recomendação apontava `2027-10-05` partindo do término de **9 ondas**; a conta refeita reproduz exatamente esse número. A variante de **8 ondas** (`2027-09-03`), que a recomendação não publicava, é derivada pela mesma base — sem arredondamento e sem copiar o número de 9 ondas.
 
 #### 6.1.4 Registro da 5ª rodada (2026-10-16) — taxa única e janelas em dias úteis
 
@@ -276,7 +285,7 @@ A leitura é a mesma da rodada anterior: em escala serial a janela de uma onda *
 
 **Correção aplicada.** (1) **Uma única taxa**: `1u = 1 dia útil`, ~5u por semana útil — declarada em §3.2 e repetida na legenda de §9.1, que agora concordam. (2) **Janelas redesenhadas em dias úteis**: cada capacidade ocupa `⌈unidades⌉` dias úteis, encadeados, pulando sábado, domingo e os cinco feriados nomeados. (3) **Nada mais mudou**: `Σ` segue **222,5u**; nenhum `S`/`M`/`L`/`XL`, nenhuma confiança, nenhum escopo e nenhuma ordem de onda foi tocada.
 
-**Efeito líquido.** A grade inteira desloca para a direita: onda 0 termina `2026-10-28` (antes `2026-10-26`), onda 7 termina `2027-08-02` (antes `2027-05-07`), onda 8 termina `2027-09-01` (antes `2027-05-29`). O marco `2027-07-02` deixa de caber (§6.1.3) e a decisão de marco × escopo fica publicada como **P-12** em §14.
+**Efeito líquido.** A grade inteira desloca para a direita: onda 0 termina `2026-10-28` (antes `2026-10-26`), onda 7 termina `2027-08-02` (antes `2027-05-07`), onda 8 termina `2027-09-01` (antes `2027-05-29`). O marco `2027-07-02` deixa de caber (§6.1.3) e a decisão de marco × escopo fica publicada como **P-12** em §14 — **decidida em 2026-10-16 (rota A): marco vigente `2027-09-03`/`2027-10-05`, derivação em §6.1.3**.
 
 
 ### 6.2 O que ENTRA
@@ -503,7 +512,7 @@ Não há ciclo: a ordem por onda em §6.1 respeita todas as arestas acima. Duas 
 | 23 | C-25 → C-08 | [D] | 2026-12-11 | 2027-08-20 | ✅ 11/12 ≤ 20/08 |
 | 24 | C-25 → C-23 | [D] | 2027-08-13 | 2027-08-20 | ✅ 13/08 ≤ 20/08 |
 
-**Resultado da revalidação (5ª rodada, escala serial estrita em dias úteis):** **24/24 arestas satisfeitas**. **Zero** aresta `[D]` com fim da dependência posterior ao início do dependente; **zero** aresta `[R]` invertida. Toda mudança de data está declarada em §6.1 (tabela, §6.1.1, §6.1.3 e §6.1.4) e §9.1 — nada foi obtido por reordenação sem registro. As arestas `[R]` reordenadas (§6.1.1) tiveram as justificativas registradas em uma linha. **Data de marco `2027-07-02`: não cabe** sob a taxa única e a cadência de 5 dias úteis de §3.2 — o plano serial fecha a onda 7 em `2027-08-02` e a onda 8 (condicional) em `2027-09-01`, com déficit de `42,5u`; a decisão de **deslocar o marco ou cortar escopo** está publicada em §14 **P-12**.
+**Resultado da revalidação (5ª rodada, escala serial estrita em dias úteis):** **24/24 arestas satisfeitas**. **Zero** aresta `[D]` com fim da dependência posterior ao início do dependente; **zero** aresta `[R]` invertida. Toda mudança de data está declarada em §6.1 (tabela, §6.1.1, §6.1.3 e §6.1.4) e §9.1 — nada foi obtido por reordenação sem registro. As arestas `[R]` reordenadas (§6.1.1) tiveram as justificativas registradas em uma linha. **Data de marco `2027-07-02`: não cabe** sob a taxa única e a cadência de 5 dias úteis de §3.2 — o plano serial fecha a onda 7 em `2027-08-02` e a onda 8 (condicional) em `2027-09-01`, com déficit de `42,5u`. A decisão foi tomada em **§14 P-12 (rota A, 2026-10-16)**: o marco é **deslocado**, com escopo intacto, para **`2027-09-03`** (8 ondas) ou **`2027-10-05`** (9 ondas), preservando a reserva bruta de 24u — derivação em §6.1.3.
 
 
 ## 13. Segurança
@@ -551,7 +560,7 @@ Não há ciclo: a ordem por onda em §6.1 respeita todas as arestas acima. Duas 
 | **P-09** | Semântica de franquia: bytes de storage, contagem de documentos, ou ambos? Com quantas aulas de tolerância (soft limit)? | muda o enforcement de C-17 | C-17 |
 | **P-10** | Gatilho comercial da onda 8: qual evidência escrita conta como "demanda declarada"? | decide se o plano encerra na onda 7 (**2027-08-02**) ou inclui a onda 8 (**2027-09-01**). O gatilho **não** resolve o marco: sob a cadência decidida em P-11, `2027-07-02` não cabe em nenhum dos dois cenários — ver P-12 | C-23/C-24/C-25 |
 | **P-11** | **Cadência do roadmap — DECIDIDA pelo usuário em 2026-10-16.** A cadência é de **5 dias úteis por semana**: sábado, domingo e os feriados nomeados (2026-12-25 Natal, 2027-01-01 Ano Novo, 2027-02-08 e 2027-02-09 Carnaval, 2027-03-26 Sexta-feira Santa) **não** são dias de avanço. A taxa única fixada é **`1u = 1 dia útil`** ⇒ **~5u por semana útil**, declarada em §3.2 e na legenda de §9.1 (as duas agora concordam). Instrução textual do usuário: "pode arrumar com os 5 dias de trabalho". | **decidida** — a ambiguidade de `1u` (7 unidades por semana de calendário × ~5u por semana útil) foi removida e a taxa única vale em §3.2, §6.1, §9.1 e §12.3. O que a decisão **revela** — o estouro do marco `2027-07-02` — passa a ser o item **P-12** | **nada** (a decisão destrava o calendário; não bloqueia mais) |
-| **P-12** | **Marco `2027-07-02` × cadência de 5 dias úteis — deslocar a data de marco OU cortar escopo?** Sob a cadência decidida (P-11), o plano serial termina em **`2027-08-02`** (8 ondas comprometidas) ou **`2027-09-01`** (com a onda 8 condicional): **+31 dias (4,4 semanas)** ou **+61 dias (8,7 semanas)** de estouro, com déficit de **42,5u ≈ 8,5 semanas úteis** contra os 180 dias úteis disponíveis até o marco. **Rota A — deslocar o marco**: novo marco `2027-09-01` (+61 dias) ou `2027-08-02` (+31 dias), com buffer `0u`; preservando a reserva bruta anterior de ~4,8 semanas úteis (24u), o marco iria a `2027-10-05`. **Rota B — cortar escopo**: remover **≥42,5u** de `Σ` faz o plano fechar exatamente em `2027-07-02` (buffer `0u`); a onda 8 sozinha (22u) cobre **52%** do déficit e ainda deixa **20,5u ≈ 4,1 semanas úteis** — **insuficiente sozinha**, e a escolha de **qual** escopo comprometido sai **não pertence a este documento**. Nenhuma das duas rotas foi escolhida aqui. | **é load-bearing** — toda data de §6.1, §9.1 e §12.3 já é o término real do plano sob a taxa fixada; o que segue em aberto é **o compromisso de data** (marco) ou **o compromisso de escopo** | **o marco do programa e a decisão de escopo** |
+| **P-12** | **Marco `2027-07-02` × cadência de 5 dias úteis — DECIDIDA pelo usuário em 2026-10-16: rota A (deslocar o marco), escopo intacto.** Decisão textual do usuário: **"rota A"** — a recomendação que acompanhava a rota A foi **aceita** e a **reserva explícita preservada**; nada de corte de escopo. O marco histórico `2027-07-02` **não cabe** sob a cadência de P-11: o plano serial termina em **`2027-08-02`** (8 ondas) ou **`2027-09-01`** (com a onda 8 condicional), déficit de **42,5u ≈ 8,5 semanas úteis** contra os 180 dias úteis até o marco antigo. **Marco vigente** (rota A — término do plano **+** reserva bruta de 24u = 4,8 semanas úteis preservada): **`2027-09-03`** no cenário de 8 ondas e **`2027-10-05`** no de 9 — derivação e conta em §6.1.3. **Rota B — cortar escopo: NÃO escolhida** (o déficit de 42,5u exigiria remover ≥42,5u de `Σ`; registrada em §6.1.3 só para memória). Escopo, esforço, confiança e ordem das ondas **intactos**; `Σ` segue **222,5u**. | **decidida** — o compromisso de data está fixado em `2027-09-03`/`2027-10-05`; o que segue em aberto é apenas o **gatilho comercial da onda 8** (P-10), que seleciona entre as duas variantes do marco | **nada** (a decisão destrava o marco; P-10 apenas escolhe a variante) |
 
 ## 15. PICCO (prompt da demanda)
 
@@ -582,12 +591,12 @@ congelado; nenhum épico fora do escopo declarado</acceptance>
 
 ## 16. Aprovação [obrigatória]
 
-- **Veredito**:
-- **Data**:
-- **Portão**:
+- **Veredito**: aprovado
+- **Data**: 2026-10-16
+- **Portão**: P0→P1
 
-**Estado deliberado**: veredito e data ficam **vazios** até o portão P0→P1 (aprovação humana do roadmap). Este documento não escreve em `.spec/prd/**`, portanto `PRD-01` não é executável sobre ele hoje — o contrato estrutural (headings `## <N>. <título>` em linha única, marcador `> ❓ Validação:` nas seções obrigatórias, rótulo `Veredito:` no §16) é honrado para que a materialização em `.spec/prd/atlas-ecm-beta/PRD.md`, na capacidade C-02, passe `PRD-01` sem reescrita.
+**Estado**: **aprovado** no portão **P0→P1** em **2026-10-16** — resposta textual do owner ao portão: **"aprovado"**. A aprovação é **deste roadmap** (documento de programa). O §16 de cada PRD de domínio em `.spec/prd/**` é um **portão humano separado** e **não** herda este veredito — cada PRD nasce com §16 vazio (o primeiro, `prd-habilitacao-acl-l1`, já existe nesse estado). Este documento não vive em `.spec/prd/**`, portanto `PRD-01` não é executável sobre ele; o contrato estrutural (headings `## <N>. <título>` em linha única, marcador `> ❓ Validação:` nas seções obrigatórias, rótulo `Veredito:` no §16) é honrado para que a materialização em `.spec/prd/atlas-ecm-beta/PRD.md`, na capacidade C-02, passe `PRD-01` sem reescrita.
 
-Tensão declarada (não mascarada): a aceitação "aprovado por `PRD-01`" e a aceitação "§16 vazio aguardando o portão" são mutuamente exclusivas por construção — `PRD-01` exige veredito e data não vazios em §16. A resolução honesta é: **verde estrutural agora, verde de `PRD-01` somente depois da aprovação humana e da materialização** (e da decisão P-01/FU-ROADMAP-04, porque o runner `scripts/static-checks.mjs` não existe neste repositório).
+**Nota de tensão — resolvida.** Antes da aprovação, "§16 vazio aguardando o portão" e "aprovado por `PRD-01`" eram mutuamente exclusivos por construção. Com o §16 preenchido, resta apenas o verde de `PRD-01`, ainda **condicionado à materialização** em `.spec/prd/**` e à decisão P-01/FU-ROADMAP-04 (o runner `scripts/static-checks.mjs` não existe neste repositório).
 
-> ❓ Validação: o owner aprovou (veredito + data) antes de qualquer ADR? (não — aguardando o portão P0→P1; nenhum `ADRs/**` nasce antes disto)
+> ❓ Validação: o owner aprovou (veredito + data) antes de qualquer ADR? (sim — aprovado no portão P0→P1 em 2026-10-16; nenhum `ADRs/**` nasce antes disto)

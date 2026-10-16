@@ -799,7 +799,7 @@
     },
     "plan_tasks": "PLAN 190l + TASKS 269l, 5 fases, 28 microtasks"
   },
-  "next_phase": "decisao P-12 (deslocar o marco x cortar escopo) + aprovacao humana P0->P1 do roadmap",
+  "next_phase": "RESEARCH do prd-habilitacao-acl-l1 (alternativas da mecanica da virada do stage B, com fonte e trade-off) -> ADR-INDEX -> ADR -> SDD",
   "previous_phase": "Completed",
   "type": "feature",
   "roadmap_program": {
@@ -930,10 +930,34 @@
       "verificacao_independente_do_orquestrador": "script proprio sobre o arquivo salvo: 25/25 capacidades parseadas; 0 extremos em sabado, domingo ou feriado; 0 saltos fora do encadeamento (inicio = proximo dia util apos o fim anterior); Sigma recalculado 222,5u; termino 2027-09-01; 180 dias uteis ate o marco confirmados",
       "provas_preservadas": "27/27 pares intra-onda sem sobreposicao e 24/24 arestas revalidadas com as datas novas (zero [D] violada)",
       "intactos": "Sigma 222,5u; esforco S/M/L/XL; fator de confianca; escopo; ordem das ondas; secao 16 vazia"
+    },
+    "aprovacao_p0_p1_2026_10_16": {
+      "roadmap_aprovado": true,
+      "data": "2026-10-16",
+      "portao": "P0->P1",
+      "aprovacao_humana": "usuario aprovou o roadmap de produto (resposta textual: 'aprovado') e autorizou iniciar a onda 0 ('pode iniciar')",
+      "p12_decidida": "rota A escolhida pelo usuario (resposta textual: 'A') - deslocar o marco; escopo intacto",
+      "marco_novo": "derivado e verificado: marco = termino do plano + reserva preservada de 24u (4,8 semanas uteis), contada em dias uteis. Variante de 8 ondas comprometidas: 2027-08-02 + 24 dias uteis = 2027-09-03. Variante de 9 ondas (com a onda 8 condicional): 2027-09-01 + 24 dias uteis = 2027-10-05. O gatilho comercial da onda 8 (P-10) passa a selecionar a variante. Aritmetica reproduzida pelo orquestrador por script - confere",
+      "conflito_aceito": "horizonte (b) 'Beta com produto completo' + cadencia de 5 dias uteis => o Beta nao fecha em julho/2027. O usuario escolheu preservar o escopo e mover a data",
+      "onda_0_iniciada": "C-01 (ativacao do stage B do L1) + C-02 (re-baseline de governanca), via PRD prd-habilitacao-acl-l1"
+    },
+    "prd_onda0_2026_10_16": {
+      "prd_id": "prd-habilitacao-acl-l1",
+      "caminho": ".spec/prd/prd-habilitacao-acl-l1/PRD.md",
+      "status": "APROVADO pelo usuario em 2026-10-16 no portao proprio do PRD (resposta textual: 'aprovado'); secao 16 preenchida; design liberado para RESEARCH",
+      "gate_do_prd": "independente da aprovacao do roadmap - o usuario aprovou os dois separadamente, na ordem correta",
+      "c02_confirmado_pelo_usuario": "permanece como habilitador de engenharia (dependencia), NAO vira requisito funcional",
+      "resultado_de_produto_c01": "com a config padrao, sem override, o COMPANY_MEMBER cria pasta e sobe documento (2xx onde hoje e 403), com isolamento por tenant e ACL de no provados por IT",
+      "c02_tratada_como": "habilitador de engenharia (dependencia, secao 12), nao requisito funcional - nao altera comportamento observavel do produto",
+      "declarado_no_prd": "interacao L1 x L2 (L1 = papel->codigo, L2 = ACL de no; baseline ROOT_BASELINE node-local, membro ganha escrita e NAO MANAGE); rollback por variavel de ambiente ATLAS_ACL_L1_STAGE=A sem deploy; fail-closed preservado (codigo desconhecido continua 403); testes que provam nomeados (L1EnforcementIT, AclSecuritySweepIT, TenantScopedRouteSweepIT, AclMemberRootPersonalIT, AclMemberRootPersonalSecMatrixIT, RootMemberFolderCreationIT, RootBaselineScopeIT, RootEveryoneSystemOwnedIT, PersonalFolderVetoIT) + L1StageBRollbackIT novo",
+      "sem_decisao_de_adr": "mecanica da virada, destino do teste L1EnforcementIT:240 e rollback por tenant ficaram como Q-01..Q-03 em perguntas abertas, sem resposta",
+      "prd_01": "FAIL - e apenas por 'secao 16 sem veredito' e 'secao 16 sem data', que e exatamente o estado exigido antes do portao humano. Todas as demais checagens estruturais passaram. ADR-01 e ADR-02 PASS vacuous-safe (sem ADR-INDEX ainda)",
+      "proximo_portao": "aprovacao humana do PRD prd-habilitacao-acl-l1; depois RESEARCH (alternativas da mecanica da virada, com fonte), depois ADR-INDEX e ADR",
+      "verificacao_do_orquestrador": "confirmado por leitura: roadmap secao 16 com Veredito aprovado / Data 2026-10-16 / Portao P0->P1 e nota explicita de que o secao 16 de cada PRD e portao separado; PRD com as 16 secoes e as 7 obrigatorias; PRD secao 16 vazio; git status com o roadmap, o workflow-state e .spec/prd/ novo"
     }
   },
   "prd_adr": {
-    "prd_id": null,
+    "prd_id": "prd-habilitacao-acl-l1",
     "prd_status": "draft",
     "active_adr": null,
     "adr_order": [],
