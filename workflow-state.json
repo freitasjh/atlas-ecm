@@ -1,5 +1,6 @@
 {
   "artifacts": {
+    "roadmap_produto": ".doc/roadmap-produto.md",
     "plan": ".spec/archive/20261014-acl-secure-by-default/PLAN.md",
     "spec": ".spec/archive/20261014-acl-secure-by-default/SPEC.md",
     "tasks": ".spec/archive/20261014-acl-secure-by-default/TASKS.md",
@@ -120,8 +121,8 @@
       "note": "G9B PASS; 1 atencao resolvida (atribuicao/escopo), 1 justificada (perf write-path N+1)"
     }
   },
-  "current_feature": "acl-secure-by-default",
-  "current_phase": "Completed",
+  "current_feature": "atlas-ecm-roadmap-program",
+  "current_phase": "Discovery",
   "harness_final": "B7.3-UX-A APPROVED (sub-batch A). 745 testes / 93 arquivos / 0 falhas; build limpo; harness 17/18 com o unico FAIL sendo o UX-B83-P1-01 aberto e medido (alvos 44x44 mas left=505..601 em viewport 375, inalcancaveis). O P1-09 do parecer foi REFUTADO por medicao e a recusa a corrigir as cegas evitou um stopPropagation que quebraria Esc nos outros 3 overlays; o defeito real (aria-modal duplicado por ConfirmDialog sem Teleport) foi corrigido e o bug doc reescrito. O stub Teleport que fabricava o bug foi removido. P1-05/06/07/08 + P2-05/06 corrigidos e medidos em browser real (backend + Postgres), com a captura-gate de P2-12 em 375. Proximo: sub-batch B (BaseDataTable + Drive). Brain MCP restaurado; H5.2 e H6 satisfeitos.",
   "archive_folder_management": {
     "archived_at": "2026-09-11",
@@ -668,7 +669,7 @@
     },
     "status": "passed"
   },
-  "last_update": "2026-10-14",
+  "last_update": "2026-10-16",
   "code_review_status": "passed",
   "harness_status": "passed",
   "ratification_2026_09_16": {
@@ -798,9 +799,130 @@
     },
     "plan_tasks": "PLAN 190l + TASKS 269l, 5 fases, 28 microtasks"
   },
-  "next_phase": "D0 (operacional; aprovacao explicita separada) — feature arquivada",
-  "previous_phase": "Testing",
-  "type": "refactor",
+  "next_phase": "correcao dos defeitos de agenda do roadmap + aprovacao humana P0->P1",
+  "previous_phase": "Completed",
+  "type": "feature",
+  "roadmap_program": {
+    "demand": "roadmap de produto do Atlas ECM ate o Beta completo",
+    "confirmed_at": "2026-10-16",
+    "decisions": {
+      "horizonte": "Beta com produto completo - todos os epicos: captura/digitalizacao, OCR, metadados ricos, taxonomia, versionamento MAJOR/MINOR, check-in/check-out, preview/rendition, busca full-text, audit trail append-only, retencao/LGPD, RBAC customizado, P0 de seguranca, quota+planos, estado distribuido+S3, pacote on-premise, license server",
+      "capacidade": "1 humano + agentes de desenvolvimento",
+      "on_premise": "single-tenant por instalacao",
+      "saas_multitenancy": "schema-per-tenant no mesmo PostgreSQL (D1=b) - preserva a invariante Propagation.MANDATORY",
+      "integracao_onda1": "captura/scanner; API publica + M2M + webhooks sob demanda comercial; fluxo push e pull",
+      "billing": "SaaS por planos com franquia; on-premise por license server com controle de pagamento",
+      "granularidade": "tarefa datada com prazo (D2=b); prazo rotulado como estimativa com fator de confianca"
+    },
+    "calibracao": "33 commits / 2026-09-03 a 2026-10-14 (~6 semanas, 1 humano + agentes); reservar 25-30% do tempo para portoes HITL, review e harness E2E",
+    "estrutura": "roadmap de programa em .doc/roadmap-produto.md + PRDs por dominio em .spec/prd/ (teto de 5 ADRs por PRD)",
+    "delegado_a": "product-manager",
+    "gate_entrada": "prompt-optimizer Rota B 6/6 confirmado pelo usuario em 2026-10-16",
+    "review_2026_10_16": {
+      "artefato": ".doc/roadmap-produto.md (384 linhas, unico arquivo criado pela delegacao)",
+      "delegado_a": "product-manager",
+      "veredito": "APROVADO COM RESSALVA - conteudo solido, 2 defeitos de agenda a corrigir",
+      "conteudo": "9 ondas (0-7 comprometidas + 8 condicional a gatilho comercial), 25 capacidades C-01..C-25, 19 PRDs propostos (41 ADRs, nenhum PRD acima de 3 - teto de 5 respeitado), Beta comprometido 2027-07-02",
+      "calibracao": "1 semana ~ 7u com S=1.5/M=4/L=9/XL=16 e 25-30% reservado; folga por onda declarada de 9% a 43%",
+      "defeito_1": "C-19 (RBAC customizado, onda 6, 2027-05-03 a 05-21) declara dependencia de C-20 (seguranca P0, 2027-05-17 a 05-28) - dependente comeca e termina ANTES da dependencia terminar",
+      "defeito_2": "C-24 (auth M2M, 2027-07-12 a 07-16) depende em [D] de C-23 (API publica, 2027-07-05 a 07-16) - dependente inicia antes do fim da dependencia",
+      "tensao_declarada_pelo_agente": "aceitacao 1 (aprovado por PRD-01) e aceitacao 4 (secao 16 vazia) sao mutuamente exclusivas: PRD-01 exige veredito e data nao vazios. Erro de especificacao do orquestrador - o artefato esta em .doc/, fora da varredura de PRD-01 (PRD_ROOT = .spec/prd), logo PRD-01 e vacuoso sobre ele",
+      "nao_verificado": "a suite mvn clean install NAO foi rodada nesta delegacao (entrega de documentacao, nenhum codigo tocado); harness H1/H3 nao aplicavel"
+    },
+    "pre_commit_baseline_2026_10_16": {
+      "executado_por": "qa-engineer",
+      "comando": "JAVA_HOME=/home/joao/.sdkman/candidates/java/21.0.8-zulu ./mvnw clean install -Dintegration.test.skip=false -Pintegration (a partir de backend/)",
+      "resultado": "BUILD SUCCESS, 06:47 min, exit 0",
+      "unit": 1096,
+      "it": 819,
+      "frontend": 932,
+      "falhas": 0,
+      "erros": 0,
+      "skipped": 0,
+      "debito_pre_existente": "zero",
+      "veredito_suite": "verde - working tree committable do ponto de vista da suite",
+      "ressalva_1": "147 arquivos de churn nao commitados (69 em backend+frontend, +2115/-146)",
+      "ressalva_2": "as 6 classes de guarda do harness foram deletadas por decisao C5=(a); a suite node do harness agora tem zero testes",
+      "ressalva_3": "gitSha do REPORT = HEAD com tree sujo -> o sha nao identifica este estado; a contraprova nao e reproduzivel a partir de um commit",
+      "ressalva_4": "H3 (E2E) nao re-executado pelo qa-engineer - o REPORT H3 existente e do ciclo anterior, nao re-verificado",
+      "porta_8080": "ocupada por PID 181661 (app de dev do atlas-ecm, profile dev, desde 09:54) - alheia ao qa-engineer, nao tocada",
+      "correcao_de_numero": "o REPORT harness/acl-member-root-personal.json declara it.passed=801; reproduzivel = 819 (+18). Causa: contagem por *.txt; autoridade e o log do Maven + tests= do XML. 5 classes imprimem Tests run: 0 no .txt com contagem real no XML (FolderOwnerMappingTest, AclResolutionSnapshotServiceTest, AclManageGuardTest, PermissionApplicationServiceImplTest, AclPerformanceIT)"
+    }
+  },
+  "prd_adr": {
+    "prd_id": null,
+    "prd_status": "draft",
+    "active_adr": null,
+    "adr_order": [],
+    "snapshots": []
+  },
+  "follow_ups": [
+    {
+      "id": "FU-ROADMAP-01",
+      "created_at": "2026-10-16",
+      "achado": "atlas.acl.l1.stage default A deixa COMPANY_MEMBER sem FOLDER_WRITE/FOLDER_MOVE/DOCUMENT_WRITE - 403 ao criar pasta ou subir documento",
+      "sev": "P0-produto",
+      "evidencia": "bootstrap/src/main/resources/application.properties:26 + L1EnforcementIT:240",
+      "acao": "decidir stage B ou destravar por onda"
+    },
+    {
+      "id": "FU-ROADMAP-02",
+      "created_at": "2026-10-16",
+      "achado": "taxonomia inexistente - zero categoria, classificacao, hierarquia de assuntos ou tag",
+      "sev": "P1",
+      "evidencia": "varredura total do repo (hits de subject eram ACL)",
+      "acao": "entrar no PRD de metadados+taxonomia+busca"
+    },
+    {
+      "id": "FU-ROADMAP-03",
+      "created_at": "2026-10-16",
+      "achado": "RBAC com 4 papeis fixos e matriz hardcoded em Java; sem tabela role_permission - sem papel customizado por tenant",
+      "sev": "P2",
+      "evidencia": "PermissionCatalog.java",
+      "acao": "avaliar no PRD de identidade/RBAC"
+    },
+    {
+      "id": "FU-ROADMAP-04",
+      "created_at": "2026-10-16",
+      "achado": "a regra .agents/rules/prd-adr-pipeline.md afirma que PRD-01/ADR-01/ADR-02 rodam neste repo via scripts/static-checks.mjs no commands.suiteFull; scripts/ esta AUSENTE e harness.config.json commands.suiteFull = mvn clean install",
+      "sev": "governanca",
+      "evidencia": "ls scripts/ vazio; harness.config.json:14; .opencode/plugins/__tests__ ausente",
+      "acao": "corrigir a prosa da regra ou criar o runner"
+    },
+    {
+      "id": "FU-ROADMAP-05",
+      "created_at": "2026-10-16",
+      "achado": "AGENTS.md afirma sem integration-test e sem frontend ainda; real: 104 classes *IT em bootstrap/src/test e frontend com 37 componentes",
+      "sev": "governanca",
+      "evidencia": "find backend -name '*IT.java' = 104; find frontend/src/modules -name '*.vue' = 37",
+      "acao": "re-baseline do AGENTS.md"
+    },
+    {
+      "id": "FU-ROADMAP-06",
+      "created_at": "2026-10-16",
+      "achado": ".doc/especificacao-requisitos-ecm.md (2026-09-16) declara ACL inexistente e @HasPermission decorativo (G-19); ambos ja implementados e testados",
+      "sev": "governanca",
+      "evidencia": "access-control/dbupdate V20260912001 + PermissionEvaluator real",
+      "acao": "re-baseline da spec de requisitos"
+    },
+    {
+      "id": "FU-ROADMAP-07",
+      "created_at": "2026-10-16",
+      "achado": "harness.config.json commands.suiteFull = 'mvn clean install' nao roda NENHUM *IT: o pom raiz exclui **/*IT.java do Surefire e so o profile 'integration' (Failsafe) os executa. O comando canonico que governa tudo declara uma contraprova que omite 819 testes de integracao",
+      "sev": "P0-governanca",
+      "evidencia": "backend/pom.xml:66-71 (exclusao) + backend/pom.xml:84-108 (profile integration); suiteFull literal omitiu 819 ITs ate 2026-10-16",
+      "acao": "corrigir commands.suiteFull para 'mvnw clean install -Dintegration.test.skip=false -Pintegration'"
+    },
+    {
+      "id": "FU-ROADMAP-08",
+      "created_at": "2026-10-16",
+      "achado": "o java do PATH e a versao 25; o projeto exige Java 21 e a app de dev roda 21.0.8-zulu. Sem JAVA_HOME explicito o build usa a JVM errada",
+      "sev": "P2",
+      "evidencia": "qa report 2026-10-16 (build so passou com JAVA_HOME=/home/joao/.sdkman/candidates/java/21.0.8-zulu)",
+      "acao": "fixar Java 21 em .sdkmanrc/CI ou documentar JAVA_HOME no README"
+    }
+  ],
+  "follow_ups_created_at_basis": "sessao de planejamento de 2026-10-16, registrada no Brain em estudos/projetos/atlas-ecm/estado-do-produto-2026-10-16",
   "discovery_ecm_mvp_beta": {
     "date": "2026-09-16",
     "agents": [
@@ -4601,5 +4723,187 @@
     "total": 17,
     "completed": 6,
     "current": null
+  },
+  "acl_member_root_personal": {
+    "tipo": "feature",
+    "origem": "usuario 2026-10-14: (R1) raiz de documentos da empresa deve ser legivel por TODOS os usuarios; (R2) criar usuario deve provisionar 'Meus Documentos' pessoal (so o dono, sem grant a terceiros)",
+    "decisao_do_usuario": "A1 + B1 confirmado 2026-10-14",
+    "A1": "re-semear EVERYONE->READ na raiz (MANAGE continua so admin) — exige migration de convergencia + reconciliar a contradicao das 2 SPECs + ADR novo",
+    "B1": "implementar ADR-022/SPEC-022 L2+L3 (backfill + provisao no onboarding) + veto 'sujeito != dono' (GAP-SHAREABLE-VETO)",
+    "conflito_a_reconciliar": "access-control/SPEC.md:232,663,720,794 (exige EVERYONE->READ na raiz) vs acl-secure-by-default/SPEC.md:325-326 (proibe EVERYONE automatico) + EveryOneOptInIT.java:138-149 (fossilizou a ausencia)",
+    "analise": ".spec/analysis/acl-permissions/REPORT.md",
+    "fase": "Archive (P6) concluido — aguardando decisao de commit",
+    "brain_search": "realizado 2026-10-14",
+    "decisoes_do_usuario_2026_10_14": {
+      "classificacao": "Feature",
+      "Q2_excecao_nominal_A1": "SIM — EVERYONE->READ so na raiz, READ-only, nunca MANAGE",
+      "Q3_veto_cobre_grupos": "SIM — veto 'sujeito != dono' cobre usuarios E grupos",
+      "Q4_backfill": "SIM — usuarios/empresas existentes no MVP (sem isso so usuario novo e corrigido)",
+      "Q5_raiz": "MANTER linha oculta (nao implicita)",
+      "Q1_exposicao": "B — NAO PROPAGA (raiz navegavel/colaborativa; conteudo com grant explicito)",
+      "Q3_refino_meus_documentos": "SIM — 'Meus Documentos' SO o usuario dono; grupos EXPLICITAMENTE excluidos (nem grupo, nem EVERYONE)",
+      "raiz_baseline": "WRITE (2) — todos membros leem E criam pasta na RAIZ; NUNCA DELETE/MANAGE; nao propaga ao conteudo",
+      "pasta_criada": "quem cria pasta na raiz fica DONO/MANAGE DA PASTA (nao da raiz) e pode convidar membros/grupos",
+      "meus_documentos": "SO o usuario dono — grupos e EVERYONE EXCLUIDOS"
+    },
+    "Q1": "B (raiz navegavel; conteudo com grant explicito) — REVERSIVEL se o usuario corrigir para A",
+    "ux_obrigatorio": "SIM — 'Meus Documentos' aparece no Drive/UI => ux-designer OBRIGATORIO na Fase 1 (fonte da verdade visual/UX)",
+    "current_phase_ref": "Planning",
+    "p1": {
+      "proposal": ".spec/backend/acl-member-root-personal/PROPOSAL.md",
+      "spec": ".spec/backend/acl-member-root-personal/SPEC.md",
+      "ux_parecer": ".spec/frontend/acl-member-root-personal/UX-PARECER.md",
+      "spec_review": {
+        "veredito": "fail 77%",
+        "critico": 1,
+        "alto": 10,
+        "fechados_na_rev2": "G1..G11 (§12)"
+      },
+      "security_review": {
+        "veredito": "FAIL",
+        "critico": 1,
+        "alto": 7,
+        "fechados_na_rev2": "SEC-01..SEC-07 (§12)"
+      },
+      "correcoes_rev2": [
+        "G1/SEC-03 walk-up personal no subtree",
+        "SEC-01 preservar origem ROOT_BASELINE + proibir EVERYONE de cliente na raiz + 409",
+        "SEC-04 event_action da recusa",
+        "M4 row-local",
+        "M3 origem NULL + idempotente",
+        "SEC-07 quota/rate-limit",
+        "Event Registry 6 produtores",
+        "nome fisico unico",
+        "@HasPermission N/A"
+      ],
+      "re_review": "PENDENTE — bloqueado por hitl-pause-required (aguarda turno do usuario)",
+      "gate_p1_p2": "APRESENTADO — aguardando aprovacao humana",
+      "spec_review_r2": {
+        "veredito": "pass-com-ressalvas 90%",
+        "critico": 0,
+        "alto": 2,
+        "resolvido": "F-1/F-2 §13"
+      },
+      "security_review_r2": {
+        "veredito": "PASS",
+        "critico": 0,
+        "parciais": [
+          "SEC-05",
+          "SEC-07"
+        ],
+        "resolvido": "F-01..F-04 §12/§13"
+      },
+      "adrs": [
+        "ADR-024 (baseline raiz node-local, excecao nominal)",
+        "ADR-022 rev.3 (Meus Documentos owner+provision+veto)",
+        "ADR-025 (DTO personal/displayName/canManage)"
+      ],
+      "gaps_corrigidos": "1🔴+10🟠 (spec) + 1🔴+8🟠 (security) -> fechados/parciais; F-04/F-05/F-06 viram tasks de verificacao no PLAN"
+    },
+    "p2": {
+      "plan": ".spec/backend/acl-member-root-personal/PLAN.md",
+      "tasks": 29,
+      "batches": 7,
+      "microtasks": "29 tasks (BDD por task)",
+      "critical_path": "BE-00->BE-02->BE-06->BE-07->BE-09->BE-18->FE-02->QA-03",
+      "plan_gate": "self-check PASS (traceability 1:1, constraint mapping, infra-first, graph, event lifecycle com N/A justificado, IT multi-tenant, failure mode, idempotencia)",
+      "tasks_gate": "self-check PASS (IDs do PLAN, metadata, BDD S/F/B, TDD test-first, granularidade, mermaid sem ciclo/orfao, DoD)",
+      "gate_p2_p3": "APRESENTADO — aguardando aprovacao humana"
+    },
+    "p3": {
+      "P1": {
+        "status": "done",
+        "gate": "G1 PASS",
+        "tasks": "BE-00..BE-20",
+        "suite": "1849/0/0/0 (baseline 1811)",
+        "review": "APPROVED 0🔴 (review1 CHANGES_REQUIRED -> fix -> re-review APPROVED)",
+        "red_mutacao": "provado (isSystemOrigin->false)",
+        "residual": [
+          "🟡 javadoc RootBaselineRequiredException:11-12 (promessa 409 na replace)",
+          "🟢 GrantOrigin.isSystemOwned() nao usado em prod"
+        ]
+      },
+      "P2": {
+        "status": "done",
+        "gate": "G2 PASS",
+        "tasks": "BE-06..BE-16",
+        "suite": "1888/0/0/0 (P1 1849)",
+        "review": "APPROVED 0🔴 (3🟡+3🟢)",
+        "focos_7": "todos cobertos; sem 5o seam; F-05 sem 7o caminho",
+        "residual": [
+          "A1 handler 422 de document (code) p/ FE-03",
+          "A2 semantica da quota tenant-wide (pastas pessoais contam?)",
+          "A3 rate-limit in-process vs Redis §12.6 (declarar)"
+        ]
+      },
+      "gate_g1": "PASS",
+      "P3": {
+        "status": "done",
+        "gate": "G3",
+        "tasks": "BE-18/19",
+        "review": "APPROVED 0🔴"
+      },
+      "P4": {
+        "status": "done",
+        "gate": "G3",
+        "tasks": "FE-01..04",
+        "review": "APPROVED 0🔴 (loop: 🟡-1/🟡-2 fechados)"
+      },
+      "suite_p3_p4": "backend 1897/0/0/0 + frontend 929/0 + build 0; log versionado",
+      "debito": [
+        "TD-ACL-P2-FILTER-N1 (P2) registrado em .spec/tech-debts/access-control/TASKS.md"
+      ],
+      "P5": {
+        "status": "done",
+        "gate": "G4 PASS",
+        "tasks": "QA-01..04 + Lote5",
+        "h1": "1915/0/0/0 (unit 1096 + IT 819); frontend 932/0 + build 0",
+        "h3": "Chrome real :8081/:5176; membro cria pasta na raiz; Meus Documentos; Permissoes ausente no subtree; console 0; 375/1280",
+        "review": "APPROVED 0🔴 (must_fix nenhum; 2🟡 recomendados)",
+        "residual": [
+          "🟡-1 G8 em linha da raiz por deep-link (displayName nao propagado ao entry)",
+          "🟡-2 2 fixtures sem teste de regressao (FolderTreeSelect/FolderMoveDrawer)"
+        ],
+        "debitos": [
+          "TD-ACL-P2-FILTER-N1 (P2)"
+        ]
+      },
+      "P6": {
+        "status": "done",
+        "archive_path": ".spec/archive/20261015-acl-member-root-personal/",
+        "verify": "APPROVED 3/3",
+        "delta_specs": [
+          ".doc/arquitetura-backend.md",
+          ".agents/rules/backend-coding-standards.md",
+          "AGENTS.md",
+          ".spec/backend/document/ADR-022 (rev.3)",
+          ".spec/backend/document/SPEC-022 (entregue)",
+          ".spec/backend/access-control/SPEC.md (superseded ADR-024)"
+        ],
+        "suite": "1915/0/0/0 + frontend 932/0",
+        "h3": "ok"
+      }
+    },
+    "gate_g2": "PASS",
+    "gate_g3": "PASS",
+    "gate_g4": "PASS"
+  },
+  "archive_acl_member_root_personal": {
+    "archived_at": "2026-10-15",
+    "archive_path": ".spec/archive/20261015-acl-member-root-personal/",
+    "adrs": [
+      "ADR-024",
+      "ADR-022 rev.3",
+      "ADR-025"
+    ],
+    "verify": "APPROVED 3/3",
+    "gate": "G0..G5 PASS",
+    "ressalvas": [
+      "G8 deep-link (🟡-1)",
+      "2 fixtures (🟡-2)",
+      "TD-ACL-P2-FILTER-N1 P2",
+      "harness F2/F5",
+      "nao commitado"
+    ]
   }
 }

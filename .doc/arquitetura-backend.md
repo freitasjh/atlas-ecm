@@ -162,3 +162,9 @@ graph TD
 ## Delta ADR-021 — Retenção do identificador cross-tenant na auditoria ACL (2026-10-14)
 
 O anti-oracle de sujeito (`acl_audit_event`, `error_code = ACL_SUBJECT_CROSS_TENANT`) retém, de forma **declarada**, o identificador do tenant sondado, pseudonimizado (`subject_user_id` = `company_user.id`), por 7 anos, com finalidade única de rastreabilidade de eventos de segurança (OWASP A09 / LGPD art. 7º IX e art. 46). A linha não é usada para autorização, não é exposta em API e não é copiada para outra tabela. Consumidores **devem** filtrar por `outcome = 'SUCCESS'` (a mesma linha carrega `EVERYONE_EXPOSE` com `outcome = 'REJECTED'`). Reutilizar/retê-lo além disso exige ADR nova. `SubjectTenantIT` é a prova. Detalhe na SPEC §2 ADR-021.
+
+
+## Delta ADR-024 / ADR-022 rev.3 — ACLL raiz colaborativa + "Meus Documentos" (2026-10-15)
+
+**ADR-024:** a raiz do tenant recebe um grant `EVERYONE` nível **WRITE** com `grant_origin='ROOT_BASELINE'`, avaliado **apenas quando o nó avaliado é o alvo** (`NodePermissionResolver.maxFor`) ⇒ **não propaga** ao conteúdo (todo membro lê/**cria pasta** na raiz; **nunca** DELETE/MANAGE; MANAGE da raiz segue só admin — readiness intacta). Exceção **nominal escopada** ao endurecimento `acl-secure-by-default` (supersede a leitura propagante de `access-control/SPEC.md`). `EVERYONE` de cliente na raiz ⇒ **422**; baseline **imutável** (`PUT` preserva; `DELETE` ⇒ **409**).
+**ADR-022 rev.3:** "Meus Documentos" = pasta materializada por usuário, `owner_company_user_id`, provisionada **na mesma transação** do onboarding (evento `TenantMembershipActivated`, listener `MANDATORY` idempotente); **exclusiva do dono** — grupos e `EVERYONE` **negados**; veto server-side walk-up (`PersonalNodeAwareness`) em `replaceAll`/`setInheritance`/`delete`/`move`; pasta **imutável** (422). Backfill M3; hardening M4 `chk_root_parent`.
