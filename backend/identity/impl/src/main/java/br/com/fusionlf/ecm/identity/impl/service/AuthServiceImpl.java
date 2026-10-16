@@ -90,23 +90,28 @@ public class AuthServiceImpl implements AuthService {
             String normalized = email.trim().toLowerCase();
             String ipKey = "login:" + (clientIp == null || clientIp.isBlank() ? "unknown" : clientIp);
             if (!rateLimiter.tryAcquireByIp(ipKey)) {
+                logAuthFailure(LoginFailureReason.RATE_LIMITED, companyId);
                 throw new TooManyRequestsException("Too many login attempts", 60);
             }
             if (loginAttemptService.isLocked(normalized)) {
+                logAuthFailure(LoginFailureReason.ACCOUNT_LOCKED, companyId);
                 throw new AccountLockedException(LOCK_RETRY_AFTER_SECONDS);
             }
             Optional<UserEntity> userOpt = userRepository.findByEmailLower(normalized);
             if (userOpt.isEmpty()) {
                 loginAttemptService.recordFailure(normalized);
+                logAuthFailure(LoginFailureReason.INVALID_CREDENTIALS, companyId);
                 throw new InvalidCredentialsException();
             }
             UserEntity userEntity = userOpt.get();
             User user = UserDomainMapper.of().toDomain(userEntity);
             if (user.getGlobalStatus() == UserStatus.BLOCKED_GLOBAL) {
+                logAuthFailure(LoginFailureReason.BLOCKED_GLOBAL, companyId);
                 throw new GloballyBlockedException();
             }
             if (!authenticationProvider.matches(rawPassword, userEntity.getPasswordHash())) {
                 loginAttemptService.recordFailure(normalized);
+                logAuthFailure(LoginFailureReason.INVALID_CREDENTIALS, companyId);
                 throw new InvalidCredentialsException();
             }
             CompanyUser companyUser = null;
@@ -114,7 +119,8 @@ public class AuthServiceImpl implements AuthService {
             if (companyId != null) {
                 CompanyUser resolved = resolveCompanyUser(userEntity.getId(), companyId);
                 if (resolved.getStatus() != CompanyUserStatus.ACTIVE) {
-                    throw new TenantBlockedException("Membership status: " + resolved.getStatus());
+                    logAuthFailure(LoginFailureReason.MEMBERSHIP_NOT_ACTIVE, companyId);
+                    throw new TenantBlockedException();
                 }
                 companyUser = resolved;
                 roles = loadRoles(companyUser.getId());
@@ -132,8 +138,19 @@ public class AuthServiceImpl implements AuthService {
         } catch (BaseException e) {
             throw e;
         } catch (Exception e) {
-            throw new DomainException("Login failed: " + e.getMessage(), e);
+            throw new DomainException("Authentication failed", e);
         }
+    }
+
+    /**
+     * Emits exactly one security event per rejected login, in the same class that already emits the
+     * success line - single source. Only the enumerated reason and the already-resolved
+     * {@code companyId} are disclosed: never the e-mail (nor its local part), the raw password, the
+     * hash, the token, a user id or any unsanitized input, so the audit trail cannot become the
+     * leak (anti log-injection, {@code security-standard.md} §3.1.16).
+     */
+    private void logAuthFailure(LoginFailureReason reason, UUID companyId) {
+        log.warn("auth_failure reason={} companyId={}", reason, companyId);
     }
 
     @Override

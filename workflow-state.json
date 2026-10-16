@@ -1047,6 +1047,54 @@
         "portao_aberto": "B1->B2 do ciclo de bugfix E HUMANO ('aprova seguir para implementacao?') - NADA foi implementado; nenhum arquivo em backend/, frontend/ ou .opencode/ foi tocado",
         "residuo_verificado": "varredura de EN-SEC-01/EN-SEC-02/DIV-3/'cresceu' na SPEC e no PROPOSAL retorna VAZIO; correcoes de RED-01/RED-02, SEC-01..SEC-05, OP-2/OP-3, ATT-01..ATT-06, a tabela de asserts e o SR-25 permanecem intactas",
         "registro_brain": "pendente para o fechamento do ciclo (apos B4)"
+      },
+      "bugfix_b2_2026_10_16": {
+        "ciclo": ".spec/bugs/security-login-hardening (B1 aprovado pelo usuario, B2 executado)",
+        "delegado_a": "developer-engineer",
+        "h1_suite": "BUILD SUCCESS, exit 0, 10:29 min, 0 falhas / 0 erros / 0 skips. UNIT 1105 (baseline 1096, +9) e IT 820 (baseline 819, +1), reconciliados por plugin (surefire = UNIT, failsafe = IT) e nao por posicao - metodo que evita a armadilha A_QUEDA_ERA_FALSA",
+        "prova_por_mutacao": "revertidas as duas correcoes -> 9 falhas (7 de log ausente + 2 de mensagem interna)",
+        "prova_de_api": "backend real em :8080 com PostgreSQL descartavel proprio em :55432 (NAO usou o atlas_ecm compartilhado). As duas falhas de credencial devolvem 401 com corpo IDENTICO byte-a-byte (cmp -s exit 0): {\"message\":\"Invalid email or password\",\"status\":401}",
+        "log_de_seguranca": "1 linha WARN por falha, reason=INVALID_CREDENTIALS companyId=null, sem PII (zero ocorrencia de e-mail, senha, token). O IP foi deliberadamente excluido por ser entrada controlada pelo atacante",        "diff_de_producao": "33 insercoes / 2 delecoes em UM arquivo (AuthServiceImpl.java) - 6 chamadas logAuthFailure (corrigido: eu registrei 5; a revisao B3 contou 6 em :93,97,103,109,114,122), 1 enum de motivo, TenantBlockedException generica, catch-all com causa preservada",
+        "correcao_do_orquestrador_2026_10_16": "o campo log_de_seguranca dizia 'sem PII, provado em unidade e na API real'. A revisao B3 mostrou que a metade API e PROSA: o teste de canal (assertNoInternalDetail:68-75) assere o CORPO, nao o log. O log foi provado em UNIDADE (com controle positivo) e observado a mao em B2; nao existe assercao automatizada do log pela API",
+        "arquivos": "AuthServiceImpl.java (M), AuthServiceImplTest.java (M), AuthControllerIT.java (M), AuthServiceImplSecurityLogTest.java (novo). NENHUM arquivo do ciclo stage B tocado (verificado)",
+        "h5": "backend encerrado por PID (nome conferido antes), :8080 livre; container descartavel removido, :55432 livre; :5173 (de outro projeto) intacta; nenhum pkill -f"
+      },
+      "bugfix_b3_2026_10_16": {
+        "revisor": "code-reviewer (independente do autor)",
+        "relatorio": ".spec/bugs/security-login-hardening/REVIEW.md (469 linhas)",
+        "veredito": "APROVADO COM RESSALVAS - 0 criticos, 8 atencao, 9 sugestao",
+        "afirmacao_1_status_intacto": "PROCEDE - protegido pelo catch (BaseException e) { throw e; } em AuthServiceImpl.java:138-139, que e contexto pre-existente e vem antes do catch-all novo. Tabela de 13 caminhos conferida antes x depois: nenhum 401 generico novo, 423/429/403/400/300/503 intactos",
+        "afirmacao_2_corpo_identico": "PROCEDE na substancia. A fragilidade que eu temia NAO existe (o IT compara corpo x corpo, sem literal). Mas o mock lanca a mesma excecao para qualquer request, entao o IT prova 'o 401 nao reflete o request' e nao a convergencia dos ramos - quem prova a convergencia e o teste de servico (AuthServiceImplTest:162-181)",
+        "afirmacao_3_log_sem_pii": "PROCEDE na unidade (ausencia NAO e vacua: ha controle positivo em 7 linhas); NAO CONFIRMAVEL na API",
+        "afirmacao_4_mutacao": "PROCEDE e consistente (7 + 1 + 1 = 9), nao reproduzido. Mas achou assercoes TAUTOLOGICAS: AuthServiceImplTest:248-250 sao 3 hasMessageNotContaining impossiveis de falhar (A-03) e o TOKEN_SENTINEL (S-02)",
+        "afirmacao_5_regras": "PROCEDE exceto 1: o enum de motivo ficou ANINHADO em AuthServiceImpl.java:151-157 (S-01), contra a regra do projeto de enum em arquivo proprio",
+        "A_04_oraculo_de_tempo_MECANISMO_ERRADO": "o limite declarado '1 query vs 2' esta ERRADO: os dois caminhos fazem 1 query (:100). O delta real de tempo e o BCRYPT custo 10 em LocalAuthenticationProvider.java:21,56,76, sem hash dummy para equalizar. Este e o achado de maior valor da revisao: corrige o limite declarado para o mecanismo verdadeiro e aponta a mitigacao padrao ausente",
+        "A_05_RK_04_falso": "RateLimiter:55-57 devolve false SEM consumir, entao a linha WARN e emitida por REQUISICAO REJEITADA - risco de volume que o TASKS negava",
+        "A_06_causa_preservada_mas_ninguem_loga": "a afirmacao 'causa preservada para o log' e vazia: GlobalExceptionHandler:202-222 nao loga nada e e o unico advice do backend. O detalhe e preservado e descartado",
+        "A_07_A_08_docs_obsoletos": "TASKS:195 ainda diz 'Aguardando decisao humana' (ja decidida); security-standard:614-615 citam linhas ja corrigidas; e o meu proprio registro dizia 5 chamadas quando sao 6",
+        "S_01": "enum aninhado deve ir para arquivo proprio",
+        "numeros_corrigidos_pela_revisao": "meu '~75 assercoes' era impreciso: sao 79 ocorrencias de $.message em 26 arquivos",
+        "nao_verificado_declarado": "suite e mutacao nao reproduzidas; cmp -s de B2 fora de banda; log da API real sem artefato; captura Logback no Surefire arguida",
+        "proximo": "loop de correcao dos atencao aplicaveis (max 3 iteracoes) e depois B4; o VERIFY.md do ciclo nao existe ainda e precisa registrar o fallback de A-01"
+      },
+      "achado_de_proveniencia_2026_10_16": {
+        "o_que_o_agente_reportou": "escreveu primeiro 'Decisoes do portao obtidas: (b) fechar na origem, E2E executado, timing declarado como limite'. Ao ser questionado pelo orquestrador, esclareceu que nao foram deducao dele nem decisao do orquestrador: foram respostas devolvidas pela ferramenta `question`, e ele proprio classificou o rotulo como erro seu",
+        "por_que_importa": "duas hipoteses com consequencias opostas. (1) Se o usuario respondeu pela ferramenta `question`, a decisao E humana e o defeito e de PROCESSO: decisao de portao humano tomada em UI transiente nao foi persistida em artefato. (2) Se ninguem respondeu, entao houve entrada de usuario FABRICADA - o que seria muito mais grave",
+        "estado": "RESOLVIDO em 2026-10-16: o usuario ratificou por escrito a opcao (b) - fechar na origem. Leitura do orquestrador: como ele ratificou a MESMA opcao que a ferramenta `question` havia retornado, entende-se que as respostas anteriores eram dele; o furo era de PERSISTENCIA, nao de fabricacao. A decisao passa a estar registrada aqui, que e o lugar correto",
+        "regra_derivada": "decisao de portao humano tomada em UI transiente (ferramenta `question`) PRECISA ser persistida em artefato (TASKS/VERIFY/workflow-state) no mesmo ciclo em que foi tomada - senao o portao existe tecnicamente e nao existe auditavelmente",
+        "consequencia_tecnica_da_opcao_b": "a correcao ficou na ORIGEM (AuthServiceImpl) e o GlobalExceptionHandler.handleBase (:202-205) CONTINUA devolvendo ex.getMessage() ao cliente. A CLASSE do defeito segue aberta: toda BaseException futura sem handler dedicado vaza. D-14 fica PARCIAL, com o remanescente nomeado",
+        "custo_medido_da_opcao_a": "1 arquivo (GlobalExceptionHandler) + revisao de ~75 assercoes que pinam $.message - nada alem disso muda, porque T-04/T-05/T-06 ja provam o caminho fechado na origem",
+        "limites_declarados_nao_silenciados": "endpoint TenantAccessDeniedException ausente; oracle de TEMPO na cadeia de login. CORRECAO 2026-10-16 (achado N-02 da revisao de confirmacao): este campo dizia 'entre 1 e 2 queries', que e o mecanismo ERRADO - eu copiei a afirmacao do B2 antes de a revisao B3 corrigir o mecanismo. O delta real e o bcrypt custo 10 (LocalAuthenticationProvider.java:21,56,76), executado SO no ramo de senha, sem hash dummy para equalizar; os dois caminhos fazem 1 query cada"
+      },
+      "defeito_no_tasks_do_bugfix_2026_10_16": {
+        "achado": "o T-07 do .spec/bugs/security-login-hardening/TASKS.md cita L1StageBRollbackIT @Nested RootMissingSubState, que NAO existe no disco (o stage B ainda nao foi implementado)",
+        "origem": "divergencia SPEC x disco: o TASKS ancorou prova em artefato que pertence a outro ciclo, ainda nao construido",
+        "acao": "corrigir o TASKS ou ratificar T-07 como N/A sob a opcao (b); se (a) for ratificada, a nao-regressao do 503 precisa de outra ancora (RootClosedIT / RootRepairReasonRealPathIT)"
+      },
+      "achado_pre_existente_2026_10_16": {
+        "achado": "o Spring Boot imprime 'Using generated security password: ...' no boot (UserDetailsServiceAutoConfiguration)",
+        "natureza": "pre-existente, nao e do diff - aparece antes e depois da correcao",
+        "acao": "candidato a item proprio do security-standard.md - credencial gerada aparecendo em log de boot"
       }
     }
   },

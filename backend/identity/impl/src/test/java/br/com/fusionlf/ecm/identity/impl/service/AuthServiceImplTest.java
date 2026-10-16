@@ -1,5 +1,6 @@
 package br.com.fusionlf.ecm.identity.impl.service;
 
+import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
 import br.com.fusionlf.ecm.identity.api.domain.CompanyUserStatus;
 import br.com.fusionlf.ecm.identity.api.domain.LoginToken;
 import br.com.fusionlf.ecm.identity.api.domain.UserStatus;
@@ -28,6 +29,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 
 import java.util.List;
 import java.util.Optional;
@@ -35,11 +38,14 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
+@ExtendWith(OutputCaptureExtension.class)
 class AuthServiceImplTest {
 
     @Mock
@@ -89,7 +95,7 @@ class AuthServiceImplTest {
     }
 
     @Test
-    void whenLogin_thenReturnToken() {
+    void whenLogin_thenReturnToken(CapturedOutput output) {
         UUID userId = UUID.randomUUID();
         UUID companyId = UUID.randomUUID();
         UserEntity user = activeUser(userId);
@@ -108,6 +114,12 @@ class AuthServiceImplTest {
         assertThat(result.tokenType()).isEqualTo("Bearer");
         assertThat(result.companyId()).isEqualTo(companyId);
         verify(loginAttemptService).reset("u@example.com");
+
+        // T-03: the success path keeps its own line and does not start emitting a failure line,
+        // and the issued token never reaches the log.
+        assertThat(output.getOut()).contains("Login success userId=" + userId);
+        assertThat(output.getOut()).doesNotContain("auth_failure");
+        assertThat(output.getOut()).doesNotContain("jwt-token");
     }
 
     @Test
@@ -121,8 +133,55 @@ class AuthServiceImplTest {
         doReturn(false).when(authenticationProvider).matches("wrong", "$2a$10$hash");
 
         assertThatThrownBy(() -> service.login("u@example.com", "wrong", companyId, "1.2.3.4"))
-                .isInstanceOf(InvalidCredentialsException.class);
+                .isInstanceOf(InvalidCredentialsException.class)
+                .as("the wire message is the fixed literal; no internal text and no input enters it")
+                .hasMessage("Invalid email or password")
+                .hasMessageNotContaining("Login failed")
+                .hasMessageNotContaining("Exception");
         verify(loginAttemptService).recordFailure("u@example.com");
+    }
+
+    @Test
+    void whenLogin_thenKeepUnexpectedCauseAttachedAndGenericMessageForTheClient() {
+        RuntimeException internal = new RuntimeException("SQLSTATE 42P01: relation \"app_user\" does not exist");
+        doReturn(true).when(rateLimiter).tryAcquireByIp(any());
+        doReturn(false).when(loginAttemptService).isLocked("u@example.com");
+        doThrow(internal).when(userRepository).findByEmailLower("u@example.com");
+
+        assertThatThrownBy(() -> service.login("u@example.com", "Secret123", UUID.randomUUID(), "1.2.3.4"))
+                .isInstanceOf(DomainException.class)
+                .as("the client gets a generic sentence, never the infrastructure detail")
+                .hasMessage("Authentication failed")
+                .hasMessageNotContaining("SQLSTATE")
+                .hasMessageNotContaining("app_user")
+                .satisfies(ex -> assertThat(ex.getCause())
+                        .as("A-06: the cause stays attached to the exception object, so the internal "
+                                + "detail is preserved *instead of* being echoed to the client. It is "
+                                + "preserved and discarded: no component on this path writes it to a "
+                                + "log - GlobalExceptionHandler.handleBase does not log and is the only "
+                                + "advice in the backend (declared limit, not fixed in this cycle)")
+                        .isSameAs(internal));
+    }
+
+    @Test
+    void whenCredentialFails_thenUnknownEmailAndWrongPasswordAreIndistinguishable() {
+        UUID userId = UUID.randomUUID();
+        UUID companyId = UUID.randomUUID();
+        doReturn(true).when(rateLimiter).tryAcquireByIp(any());
+        doReturn(false).when(loginAttemptService).isLocked(any());
+        doReturn(Optional.empty()).when(userRepository).findByEmailLower("missing@example.com");
+
+        Throwable missing = catchThrowable(
+                () -> service.login("missing@example.com", "Secret123", companyId, "1.2.3.4"));
+
+        doReturn(Optional.of(activeUser(userId))).when(userRepository).findByEmailLower("u@example.com");
+        doReturn(false).when(authenticationProvider).matches("Secret123", "$2a$10$hash");
+
+        Throwable wrongPassword = catchThrowable(
+                () -> service.login("u@example.com", "Secret123", companyId, "1.2.3.4"));
+
+        assertThat(missing.getClass()).isEqualTo(wrongPassword.getClass());
+        assertThat(missing.getMessage()).isEqualTo(wrongPassword.getMessage());
     }
 
     @Test
@@ -169,7 +228,12 @@ class AuthServiceImplTest {
         doReturn(Optional.of(membership)).when(companyUserRepository).findByCompanyIdAndUserId(companyId, userId);
 
         assertThatThrownBy(() -> service.login("u@example.com", "Secret123", companyId, "1.2.3.4"))
-                .isInstanceOf(TenantBlockedException.class);
+                .isInstanceOf(TenantBlockedException.class)
+                .as("the internal membership status enum must never reach the client message")
+                .hasMessage("User blocked in this tenant")
+                .hasMessageNotContaining("Membership status")
+                .hasMessageNotContaining("BLOCKED")
+                .satisfies(ex -> assertThat(ex.getCause()).isNull());
     }
 
     @Test
@@ -184,7 +248,11 @@ class AuthServiceImplTest {
         doReturn(Optional.empty()).when(companyUserRepository).findByCompanyIdAndUserId(companyId, userId);
 
         assertThatThrownBy(() -> service.login("u@example.com", "Secret123", companyId, "1.2.3.4"))
-                .isInstanceOf(TenantAccessDeniedException.class);
+                .isInstanceOf(TenantAccessDeniedException.class)
+                .as("A-03: pinned to the real message. Its only dynamic part is the requested "
+                        + "companyId - the caller's own input echoed back, not verified membership - "
+                        + "so the value *can* appear here and the assertion *can* fail")
+                .hasMessage("No membership in company: " + companyId);
     }
 
     @Test

@@ -41,7 +41,8 @@ mas no mesmo caminho de código.
      corpo da resposta, com status **403**;
   2. qualquer exceção inesperada é convertida em `"Login failed: " + e.getMessage()` — a mensagem da
      exceção interna entra no corpo, com status **400** (`DomainException` → `BAD_REQUEST` no
-     `resolveStatus`), e a causa segue attachada apenas para log.
+     `resolveStatus`), e a causa segue attachada à exceção, **mas nenhum componente a registra em
+     log** (limite nomeado no §7.1: o `GlobalExceptionHandler` não loga e é o único advice do backend).
 - **Impacto**: (a) vaza **estado interno do domínio** e a **existência/vínculo** de uma conta num
   tenant, o que num cenário de enumeração ajuda o atacante a distinguir contas existentes de
   inexistentes; (b) a mensagem propagada de exceção inesperada pode carregar detalhe de infraestrutura
@@ -105,11 +106,16 @@ exceção — são os dois call-sites que passam mensagem interna para dentro de
 
 ### BUG-02 (D-14) — resposta genérica ao cliente, detalhe só no log
 
-- **Onde (1)**: `AuthServiceImpl.java:117` — remover o sufixo `"Membership status: " + getStatus()`;
+- **Onde (1)**: `AuthServiceImpl.java:123` — remover o sufixo `"Membership status: " + getStatus()`;
   usar a mensagem fixa que a própria exceção já define.
-- **Onde (2)**: `AuthServiceImpl.java:135` — parar de propagar `e.getMessage()` ao cliente: mensagem
-  genérica fixa, com a **causa preservada** para o log (`new DomainException(<mensagem genérica>, e)` —
-  o `getCause()` continua attachado; é o que a prova (1) exige).
+- **Onde (2)**: `AuthServiceImpl.java:141` — parar de propagar `e.getMessage()` ao cliente: mensagem
+  genérica fixa, com a **causa attachada** (`new DomainException(<mensagem genérica>, e)` — o
+  `getCause()` continua attachado).
+  > **Declaração corrigida (A-06/B3)**: attachar a causa **não** a leva a log nenhum. O
+  > `GlobalExceptionHandler` **não loga** e é o único `@RestControllerAdvice` do backend, e nenhum
+  > componente consome `getCause()` neste caminho: o detalhe interno é **preservado e descartado**.
+  > Isso é um **limite nomeado** (§7.1), não uma mitigação — a correção (logar antes de converter)
+  > **não** foi feita nesta rodada porque seria escopo novo.
 - **Onde (3) — a decisão de contrato**: `GlobalExceptionHandler.handleBase:205` é o ponto de
   vazamento por onde **qualquer** `BaseException` futura passaria. A correção precisa **declarar** o
   que fazer ali e **não** deixar a decisão implícita. Duas formas aceitáveis, com trade-off explícito:
@@ -117,8 +123,14 @@ exceção — são os dois call-sites que passam mensagem interna para dentro de
     exceções cuja mensagem é **contrato público declarado** (ex.: o 503 de raiz
     `ROOT_REPAIR_REQUIRED`/`ROOT_MISSING`, já pinado por `SR-25`/IT próprio), e um texto genérico +
     `code` para as demais;
-  - **(b) fechar na origem** — manter o handler e garantir que **nenhuma** exceção de identidade nasça
-    com texto interno, provando por teste que a família de login não carrega detalhe.
+  - **(b) fechar na origem** — manter o handler e garantir que **as duas mensagens de credencial e a
+    de membership inativa** (os três call-sites corrigidos) não nasçam com texto interno, provando
+    por teste que esses caminhos de login não carregam detalhe.
+    > **Qualificação da sentença (A-03/B3)**: a garantia **não** é sobre *toda* a família de
+    > identidade. `AuthServiceImpl.java:252` continua nascendo com `"No membership in company: " +
+    > companyId` (eco do **valor da requisição** — não é vazamento novo para o chamador, mas é texto
+    > derivado da entrada) e `:306` com o literal anti-enumeração declarado. A **classe** do defeito
+    > segue aberta em `GlobalExceptionHandler.handleBase` (**D-14 parcial**, ver §6).
   > **Recomendação**: (a). Ela protege a **classe** do defeito e não só as duas linhas de hoje — e o
   > risco de (a) é regredir o 503 da raiz, que por isso **exige** o teste de não-regressão nomeado em
   > §4 (o contrato do 503 é servido pelo mesmo `handleBase`).
@@ -155,23 +167,26 @@ prova. Nenhum deles substitui o outro: os canais são diferentes (unit prova a *
 
 | # | Artefato | O que prova |
 |---|---|---|
-| T-04 | `AuthServiceImplTest` (**estendido**, existente) — casos `whenLogin_thenThrowWhenTenantBlocked`, `whenLogin_thenThrowWhenWrongPassword`, `whenLogin_thenThrowWhenNoMembership` | Na **fonte**: a mensagem da exceção lançada **não** contém `"Membership status"`, `"Login failed"`, nome de classe nem `getMessage()` de componente interno; e, no *catch-all*, a causa continua **attachada** (`getCause()` não nulo) — o detalhe vai para o log, não para o cliente. |
+| T-04 | `AuthServiceImplTest` (**estendido**, existente) — casos `whenLogin_thenThrowWhenTenantBlocked`, `whenLogin_thenThrowWhenWrongPassword`, `whenLogin_thenThrowWhenNoMembership` | Na **fonte**: a mensagem da exceção lançada **não** contém `"Membership status"`, `"Login failed"`, nome de classe nem `getMessage()` de componente interno; e, no *catch-all*, a causa continua **attachada** (`getCause()` não nulo). **Correção (A-06/B3)**: a frase original dizia "*o detalhe vai para o log, não para o cliente*" — é **falsa**: ninguém registra essa causa (`L-4`), ela fica **preservada e descartada**. O que o teste prova é só que a causa continua attachada e que o cliente não a recebe. |
 | T-05 | `AuthControllerIT` (**estendido**) — `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/identity/AuthControllerIT.java` | No **corpo HTTP** das falhas de login (401/403/423/429): sem `"Login failed"`, sem `"Membership status"`, sem nome de classe/exceção e sem SQL. **Atenção ao limite já conhecido**: este IT **mocka** `authService`, então ele prova o **handler**, não a mensagem do serviço — por isso T-04 é obrigatório em par. |
-| T-06 | `AuthControllerIT` (**estendido**) — equivalência anti-oracle | Com o **serviço real** no caminho de credencial inválida, "e-mail inexistente" e "senha incorreta" devolvem resposta **idêntica** (status e corpo). Se o IT do módulo não comportar o serviço real, o VERIFY registra o limite e a equivalência fica provada no nível da fonte (T-04). |
+| T-06 | `AuthControllerIT` (**estendido**) — equivalência anti-oracle | Com o **serviço real** no caminho de credencial inválida, "e-mail inexistente" e "senha incorreta" devolvem resposta **idêntica** (status e corpo). Se o IT do módulo não comportar o serviço real, o VERIFY registra o limite e a equivalência fica provada no nível da fonte (T-04). **Estado no B3 (A-01)**: a premissa "não comporta" **não** foi verificada; o teste entregue mocka o serviço e prova apenas "o 401 não reflete a requisição" — logo isto é um **limite declarado**, **não** um requisito cumprido — registrado no `VERIFY.md` como `L-1` (ver §7.1). |
 | T-07 | Não-regressão do contrato do 503 (obrigatório **se** a opção (a) de §3 for escolhida) | A allowlist do `handleBase` **não** pode regredir o 503 `ROOT_REPAIR_REQUIRED`/`ROOT_MISSING`: o caso existente de `SR-25` (`L1StageBRollbackIT @Nested RootMissingSubState`) permanece verde. O 503 é servido pelo mesmo handler que está sendo alterado. |
 
 ### Gate de prova (B3/B4)
 
 - RED **provado por mutação**: cada correção deve vir com a evidência de que a suíte fica **vermelha**
   com a correção revertida (log removido ⇒ T-01 falha; mensagem interna reintroduzida ⇒ T-04 falha;
-  `handleBase` voltando a ecoar ⇒ T-05 falha). Log de mutação anexado ao ciclo.
+  `handleBase` voltando a ecoar ⇒ T-05 falha). Log de mutação anexado ao ciclo — **não entregue**:
+  o log **não** foi anexado e a mutação **não** foi reproduzida por ninguém; o `VERIFY.md` registra
+  isso como gap declarado (`G-1`), não como prova.
 - Suíte completa (H1/H2) verde antes de declarar o bugfix fechado; `mvn` obrigatório com
   `JAVA_HOME` no JDK 21 (`EN-05`), e ITs via `-Pintegration` (o `suiteFull` selado não roda `*IT`).
 - **Alcance por `riskPaths`**: `AuthServiceImpl` casa `**/auth/**`/`**/security/**` e o
   `GlobalExceptionHandler` casa `**/security/**` (`harness.config.json:43-50`), com
   `escalateOnRisk.e2eGreenfield = "enforce"` e `evidenceScenario = "required"` ⇒ **E2E obrigatório**
   (login falhando de ponta a ponta, Network/Console) **ou** waiver explícito do dono registrado no
-  VERIFY — silêncio não é waiver.
+  VERIFY — silêncio não é waiver. **Decisão (§6 item 3)**: dispensado, porque a correção é
+  **backend-only** (`workflow-rules.md` §4, Fase 3); a verificação equivalente foi **por API**.
 
 ---
 
@@ -180,9 +195,9 @@ prova. Nenhum deles substitui o outro: os canais são diferentes (unit prova a *
 | # | Risco | Sev. | Mitigação exigida na correção |
 |---|---|---|---|
 | **RK-01** | **A resposta de erro do login é observável.** Mudar o corpo de erro é mudança de **contrato público**: pode quebrar o consumidor (frontend) que ramifica por `status` ou por texto, e pode trocar silenciosamente 401×403 se a exceção errada for usada. | **Alta** | Nenhum status pretendido muda (401/403/423/429 confirmados em §2); os testes T-05/T-06 pinam **status e corpo**; se o frontend ramificar por mensagem literal, a correção **para** e a dependência é declarada antes de seguir. A troca de camada/status é tratada como **regressão**, não como detalhe. |
-| **RK-02** | **Oracle por diferença.** "E-mail inexistente" e "senha incorreta" podem continuar distinguíveis por **mensagem**, por **corpo** ou por **tempo** de resposta — a correção formal do texto não garante indistinguibilidade. | **Alta** | T-06 exige **igualdade** de resposta entre os dois casos com o serviço real; a diferença de caminho de código entre eles deve ser conferida (oracle de tempo é declarado como **limite** se não for tratável nesta correção, nunca silenciado). |
+| **RK-02** | **Oracle por diferença.** "E-mail inexistente" e "senha incorreta" podem continuar distinguíveis por **mensagem**, por **corpo** ou por **tempo** de resposta — a correção formal do texto não garante indistinguibilidade. | **Alta** | T-06 exige **igualdade** de resposta entre os dois casos com o serviço real. **Oráculo de TEMPO — mecanismo corrigido (A-04/B3)**: os **dois** caminhos fazem **1 query** cada (`AuthServiceImpl.java:100`, `findByEmailLower`); o que os separa é o **bcrypt custo 10** (`LocalAuthenticationProvider.java:21,56,76` — `BCryptPasswordEncoder.matches`), executado **só** no ramo "senha incorreta", **sem hash dummy** para equalizar o tempo. O delta observável é o KDF (dezenas de ms), não rede/DB — um oráculo de enumeração **praticamente explorável**. Mantido como **limite declarado** nesta rodada (decisão do dono: **não** crescer o diff; o hash dummy **não** foi implementado). O **remanescente** nomeado é a **ausência de hash dummy**, não a contagem de queries. |
 | **RK-03** | **O log de segurança vira vazamento.** Um evento de falha que carregue e-mail, parte local de e-mail, senha, hash, token ou corpo da requisição troca um defeito por outro pior — e o log é exatamente onde o segredo passa a ter mais leitores. | **Alta** | T-02 assere **ausência** de PII e segredo, e proíbe concatenar entrada não saneada (anti log-injection, `security-standard.md` §3.1.16). Motivo sempre **enumerado**, nunca texto livre com dado de entrada. |
-| **RK-04** | **Log ruidoso / custo de volume**: uma linha por falha em rota de login pode virar amplificador de log sob força bruta (a rota é justamente a que sofre volume). | Média | Rate limit continua **antes** do resto (`:92-93`), então o volume já é limitado por IP; a linha é 1 por motivo, sem stack trace de negócio no caminho esperado. Registrar o custo no VERIFY se o volume medido incomodar. |
+| **RK-04** | **Log ruidoso / custo de volume**: uma linha por falha em rota de login pode virar amplificador de log sob força bruta (a rota é justamente a que sofre volume). | Média | **Risco declarado corrigido (A-05/B3)** — a mitigação anterior ("o volume já é limitado por IP") é **falsa** para o caminho que sofre o volume: `RateLimiter.tryAcquire` devolve `false` **sem consumir** (`RateLimiter.java:55-57`), então a requisição é **rejeitada**, não bloqueada — cada requisição acima de **10/min** do mesmo IP (`IP_MAX_PER_MINUTE`, `RateLimiter.java:18`) emite **1 linha WARN** adicional (`AuthServiceImpl.java:93`). O volume de log cresce **com o volume do ataque** (limite só da camada HTTP): amplificação de log / enchimento de disco sob força bruta (OWASP **A09**, flooding) na única rota pública do sistema. A linha é 1 por motivo e sem stack trace, o que limita o **tamanho**, não a **contagem**. **Remanescente aceito**: amostragem (ex.: 1 por janela de IP) **não** implementada; o **custo não foi medido** nesta rodada — o `VERIFY` registra a **contagem 1:1** (não a magnitude), em `L-3`. |
 | **RK-05** | **Regressão do 503 de raiz** se a correção for feita no `handleBase` por censura genérica (opção (a)): o contrato `ROOT_REPAIR_REQUIRED`/`ROOT_MISSING` é servido pelo **mesmo** handler e é pinado por `SR-25`. | Média | T-07 obrigatório; a allowlist nomeia a família que permanece com mensagem pública, em vez de "genérico para todos". |
 | **RK-06** | **A cobertura de teste é de handler, não de serviço** (`AuthControllerIT` mocka `authService`). Confiar só no IT produziria prova de um canal e aprovação do outro. | Média | T-04 (fonte) **em par** com T-05 (canal). O par é a prova; qualquer metade sozinha é cobertura declarada como incompleta no VERIFY. |
 | **RK-07** | **Escopo elástico**: os desvios vizinhos do inventário (`D-07` par RSA efêmero, `D-11` token em `localStorage`, `D-16` auditoria de documento) entram "de carona" na correção. | Média | §3 os declara **fora do escopo**; qualquer inclusão exige decisão explícita do dono, não conveniência do implementador. |
@@ -190,21 +205,85 @@ prova. Nenhum deles substitui o outro: os canais são diferentes (unit prova a *
 
 ---
 
-## 6. Portão B1→B2 (HITL)
+## 6. Portão B1→B2 (HITL) — **decidido**
 
-**Aguardando decisão humana.** Pergunta do portão: *"Aprova seguir para implementação?"*
+**Estado do ciclo**: B1 **aprovado pelo usuário**; B2 **executado** (diff de produção em um arquivo +
+três arquivos de teste); B3 **revisado** por revisor independente
+(`.spec/bugs/security-login-hardening/REVIEW.md` — **0 🔴 / 8 🟡 / 9 🟢**, "aprovado com ressalvas").
+Em curso: o **loop de correção dos achados 🟡** (B3 → correção → nova leitura), registrado no §7.
 
-Enquanto a resposta não vier, valem as regras do §4 do `workflow-rules.md`:
+**Decisão ratificada por escrito — opção (b), *correção na origem***: o `GlobalExceptionHandler`
+(`handleBase`, `GlobalExceptionHandler.java:202-205`) permanece **intocado** e o remanescente é
+**aceito e declarado**; **D-14 fica parcial**. A garantia prestada é sobre **as duas mensagens de
+credencial e a de membership inativa** (os três call-sites corrigidos) — **não** sobre toda a família
+de identidade (§3 acima). A classe do defeito (handler devolvendo `ex.getMessage()` a qualquer
+`BaseException`) segue **aberta** e **não** foi fechada nesta rodada.
 
-- ❌ não implementar — nenhum arquivo de `backend/`, `frontend/` ou `.opencode/` é tocado;
-- ❌ não gerar `PLAN.md`/`TASKS.md` de feature para estes defeitos (o ciclo é de **bugfix**, B1→B4);
-- ✅ este `TASKS.md` é o artefato de B1 que o portão avalia.
+**Decisão sobre o oráculo de tempo (RK-02)**: **aceito como limite declarado** — mecanismo real
+descrito em §5 RK-02 (**bcrypt custo 10**, sem hash dummy). O **hash dummy não foi implementado**,
+por decisão explícita de **não crescer o diff** nesta rodada.
 
-**Itens que exigem decisão no portão** (além do "aprova seguir"):
+**T-07** (não-regressão do 503): **N/A** sob a opção (b) — o próprio item o condiciona à opção (a), e
+o `handleBase` **não** foi alterado.
 
-1. **Opção (a) vs (b)** de §3 para `GlobalExceptionHandler.handleBase` — recomendação: **(a) allowlist**,
-   com T-07 obrigatório.
-2. **Oracle de tempo** (RK-02): aceitar como limite declarado nesta correção, ou incluir equalização de
-   tempo no escopo.
-3. **E2E de escalada por `riskPaths`** (§4): executar o harness E2E do login, ou registrar **waiver
-   explícito** do dono.
+**Itens que exigiram decisão no portão** (além do "aprova seguir"):
+
+1. **Opção (a) vs (b)** de §3 para `GlobalExceptionHandler.handleBase` — **decidido: (b)**, *correção
+   na origem*, com o remanescente aceito e declarado (a recomendação original era (a); o dono optou
+   por (b)).
+2. **Oracle de tempo** (RK-02) — **decidido: limite declarado**, mecanismo corrigido para **bcrypt**
+   (§5 RK-02); equalização (hash dummy) **fora** do escopo desta rodada.
+3. **E2E de escalada por `riskPaths`** (§4): **decidido — E2E de browser dispensado**. A correção é
+   **backend-only** (nenhum arquivo de `frontend/` foi tocado neste ciclo), e `workflow-rules.md` §4
+   (Fase 3) só exige o Chrome DevTools para correção de **frontend** — "*Correção só-backend pula esta
+   etapa*". A verificação equivalente foi feita **por API** (backend real + PostgreSQL descartável,
+   corpo 401 comparado com `cmp -s`). **Registro honesto**: essa prova de API é **fora de banda**
+   (comando manual em B2, `workflow-state.json:1056`) — **não** há artefato no repositório que a
+   reproduza, e é assim que o `VERIFY.md` a registra (não como waiver silencioso).
+
+---
+
+## 7. Correções do B3 (loop dos achados 🟡) e o que o `VERIFY.md` precisa registrar
+
+> Rodada de correção pedida pela revisão independente (`REVIEW.md` — **0 🔴 / 8 🟡 / 9 🟢**). Escopo
+> fechado nos 8 itens 🟡 por ela levantados: **A-01…A-08 + S-01** (`A-08` é o item da contagem
+> `logAuthFailure`, tratado em §7.2). **Nenhuma** mudança de comportamento em produção; a única
+> alteração estrutural é a extração do enum (**S-01**, sem alterar comportamento).
+
+### 7.1 Limites nomeados — e o que **não** ficou provado
+
+Este ciclo **passou a ter** `VERIFY.md` (criado no B4 — no B3 a pasta tinha só `TASKS.md` e
+`REVIEW.md`, e depois `REVIEW-CONFIRMATION.md`). Os limites abaixo estão **registrados** nele, em
+`L-1`…`L-5` — é o que o próprio §4 (T-06) e o §5 (RK-04) exigem.
+
+| # | Limite nomeado | Onde está declarado | O que o `VERIFY.md` precisa registrar |
+|---|---|---|---|
+| **L-1** | **T-06 — metade de canal (A-01)**: `AuthControllerIT` mocka o serviço e o mock lança a **mesma** exceção para **qualquer** request ⇒ os dois ramos de falha **não** são exercitados; o teste prova "**o 401 não reflete a requisição**", **não** a convergência dos ramos (essa é provada na fonte, por `AuthServiceImplTest.whenCredentialFails_thenUnknownEmailAndWrongPasswordAreIndistinguishable`) | §4 T-06 + javadoc do teste | que o texto literal de T-06 ("com o **serviço real**") **não** foi cumprido; a premissa de substituição ("o IT do módulo não comporta o serviço real") **não** foi verificada; a metade de canal é **limite declarado**, não requisito cumprido |
+| **L-2** | **Oráculo de tempo (A-04)**: **bcrypt custo 10** no ramo de senha (`LocalAuthenticationProvider.java:21,56,76`), **ausente** no ramo de e-mail inexistente, **sem hash dummy**; os dois caminhos fazem **1 query** cada | §5 RK-02 | o **mecanismo correto** (bcrypt, e **não** "1 vs 2 queries") e o **remanescente** = **ausência de hash dummy**; decisão do dono: **não** implementar nesta rodada |
+| **L-3** | **Custo de log do rate limit (A-05)**: 1 linha WARN por **requisição rejeitada** (`RateLimiter.java:55-57` devolve `false` **sem consumir**) ⇒ o volume de log cresce com o volume do ataque | §5 RK-04 | que o **custo não foi medido** nesta rodada (nenhuma medição de volume de log foi feita); o que está provado é a **contagem 1:1** por requisição rejeitada — por leitura de `RateLimiter.java:55-57` + `AuthServiceImpl.java:93`, **não** a magnitude; a amostragem **não** foi implementada |
+| **L-4** | **Causa attachada sem log (A-06)**: `AuthServiceImpl.java:141` attacha a causa, mas **nenhum** ponto do caminho a registra — `GlobalExceptionHandler.handleBase` (`:202-223`) **não loga** e é o único `@RestControllerAdvice` do backend ⇒ o detalhe é **preservado e descartado** | §1 BUG-02 + §3 Onde (2) + `.as(...)` de `AuthServiceImplTest` | este limite nomeado; a correção (logar **antes** de converter para o `DomainException` genérico) **não** foi feita — seria escopo novo |
+| **L-5** | **Negação de autorização sem evento de segurança (N-01)**: `§3.1.16` exige evento para "**negação de autorização**", e os dois caminhos de negação da cadeia de login **não emitem nada** — ausência de membership com `companyId` (`AuthServiceImpl.java:252`) e ausência de membership ativa no login global (`:306`); o enum `LoginFailureReason` **não tem** valor para isso (as 6 chamadas são `:93,97,103,109,114,122`) | §1 BUG-01 + `.agents/rules/security-standard.md:614` (entrada `D-13`, remanescente declarado) | que a `D-13` foi **estreitada** para as 6 rejeições entregues e que a **negação não logada** é **remanescente nomeado**, **não** entregue nesta rodada (a correção mínima ratificada foi **declarar**; criar o evento é decisão de escopo do dono) |
+
+### 7.2 Inventário do diff — contagem corrigida (A-08)
+
+`AuthServiceImpl.java`: **6** chamadas `logAuthFailure` (`:93, :97, :103, :109, :114, :122`) para **5**
+motivos enumerados — o motivo `INVALID_CREDENTIALS` aparece **duas** vezes (e-mail inexistente e senha
+incorreta), que é o desenho correto. A contagem anterior ("**5** chamadas") era **errada**. O total de
+`grep -c "logAuthFailure(LoginFailureReason"` é **7** = 6 chamadas + a declaração do helper
+(`AuthServiceImpl.java:152`, após a extração do enum de S-01).
+
+### 7.3 Asserções tautológicas corrigidas (A-03 + S-02)
+
+- `AuthServiceImplTest.whenLogin_thenThrowWhenNoMembership` — as **três** `hasMessageNotContaining`
+  **impossíveis de falhar** foram trocadas por um **pino do texto real**
+  (`hasMessage("No membership in company: " + companyId)`): o `companyId` (eco da própria requisição)
+  **pode aparecer** no ponto asserido, logo a asserção **pode** falhar.
+- `AuthServiceImplSecurityLogTest` (**S-02**) — o `TOKEN_SENTINEL` passou a **existir em runtime** (o
+  login de sucesso do mesmo método realmente emite esse token), então
+  `doesNotContain(TOKEN_SENTINEL)` **pode** falhar.
+- Ambas vêm com **prova por mutação** — declarada em `workflow-state.json:1055` ("revertidas as duas
+  correções → 9 falhas") e **conferida por contabilidade independente** no `REVIEW.md` §2 (afirmação 4:
+  7 de log + 1 + 1 = 9). **Não** existe artefato de mutação no repositório: a rodada não foi
+  reproduzida por revisor nenhum (`REVIEW.md` §8 item 1 e `REVIEW-CONFIRMATION.md` §7 item 1 declaram
+  isso). O `VERIFY.md` registra o gap como "declarado, não reproduzido como artefato" (`G-1`).
+
