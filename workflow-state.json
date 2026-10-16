@@ -799,7 +799,7 @@
     },
     "plan_tasks": "PLAN 190l + TASKS 269l, 5 fases, 28 microtasks"
   },
-  "next_phase": "correcao dos defeitos de agenda do roadmap + aprovacao humana P0->P1",
+  "next_phase": "decisao P-12 (deslocar o marco x cortar escopo) + aprovacao humana P0->P1 do roadmap",
   "previous_phase": "Completed",
   "type": "feature",
   "roadmap_program": {
@@ -847,6 +847,89 @@
       "ressalva_4": "H3 (E2E) nao re-executado pelo qa-engineer - o REPORT H3 existente e do ciclo anterior, nao re-verificado",
       "porta_8080": "ocupada por PID 181661 (app de dev do atlas-ecm, profile dev, desde 09:54) - alheia ao qa-engineer, nao tocada",
       "correcao_de_numero": "o REPORT harness/acl-member-root-personal.json declara it.passed=801; reproduzivel = 819 (+18). Causa: contagem por *.txt; autoridade e o log do Maven + tests= do XML. 5 classes imprimem Tests run: 0 no .txt com contagem real no XML (FolderOwnerMappingTest, AclResolutionSnapshotServiceTest, AclManageGuardTest, PermissionApplicationServiceImplTest, AclPerformanceIT)"
+    },
+    "working_tree_closeout_2026_10_16": {
+      "estado": "fechado - git status --porcelain vazio",
+      "commits": [
+        {
+          "hash": "20bb738",
+          "mensagem": "feat(acl): raiz colaborativa, area pessoal e quota - ciclo acl-member-root-personal",
+          "changeset": "ciclo",
+          "arquivos": 151,
+          "detalhe": "backend/ 84, frontend/ 22, .spec/ 43, harness/ 1 (REPORT H3 corrigido), spec-developed.md"
+        },
+        {
+          "hash": "f6a7911",
+          "mensagem": "chore(harness): instala harness@1.0.0 - gate dual-export v1+v2 e skills prd-adr-pipeline",
+          "changeset": "harness",
+          "arquivos": 30,
+          "detalhe": ".agents/, .opencode/ (inclui deletacao dos 6 specs de guarda), opencode.json, AGENTS.md, .harness-install.json, .gitignore novo"
+        },
+        {
+          "hash": "0072086",
+          "mensagem": "chore(governanca): roadmap de produto ate o Beta completo + estado do workflow",
+          "changeset": "governanca",
+          "arquivos": 3,
+          "detalhe": "workflow-state.json, .doc/arquitetura-backend.md, .doc/roadmap-produto.md"
+        }
+      ],
+      "report_corrigido": "harness/acl-member-root-personal.json: it 801 -> 819, frontend 929 -> 932, com campo countsNote declarando a origem da correcao. Schema .agents/schemas/harness-report.schema.json sem additionalProperties:false, entao o campo novo nao quebra validacao",
+      "gitignore_criado": ".gitignore na raiz (nao existia) com bkp/ ignorado; git check-ignore confirma",
+      "removido": "opencode.bak (raiz), sha256 3f0cae7bd754001e7c5e8c506c1dc5c5a743425746431d6591b90d4013bae71e, 2232 bytes - irreversivel, untracked",
+      "preservado": "harness/acl-member-root-personal.json (artefato de contraprova H3) e bkp/ (backup do install anterior, ignorado pelo git)",
+      "autocorrecao_do_orquestrador": "o plano C4 inicial propunha remover 'harness/opencode.bak' por leitura errada do ls; verificacao posterior mostrou que harness/ contem apenas o REPORT H3 do ciclo. Nenhum arquivo de harness/ foi removido",
+      "sem_remote": "git remote -v vazio - nao ha remote configurado, portanto nao ha push nem URL de compare (RF-09 do prd-adr-pipeline nao aplicavel neste repo hoje)",
+      "nota_de_classificacao": ".doc/arquitetura-backend.md foi para o commit de governanca, embora sua alteracao seja do ciclo; sem impacto funcional"
+    },
+    "fix_a_2026_10_16": {
+      "delegado_a": "product-manager",
+      "veredito": "APROVADO NA CORRECAO PEDIDA, COM UM DEFEITO NOVO ENCONTRADO PELA VERIFICACAO (FU-ROADMAP-09)",
+      "arquivo": ".doc/roadmap-produto.md (384 -> 455 linhas, unico arquivo alterado)",
+      "arestas_auditadas": 24,
+      "defeitos_corrigidos": 2,
+      "d1_onda_6": "C-20 recuado para 2027-05-03 a 05-14 e C-19 movido para 2027-05-17 a 06-04; janela da onda 6 estendida de 4 para 5 semanas (Sigma/cap 25u/35u, folga 11% -> 29%), atravessando a fronteira original da onda em 4 dias uteis - declarado no documento",
+      "d2_onda_8": "C-24 movido de 07-12 a 07-16 para 07-19 a 07-23, dentro da mesma onda 8; aresta [D] C-24->C-23 satisfeita (07-16 <= 07-19)",
+      "consequencia_onda_7": "C-21 re-datado de 2027-05-31 a 06-18 para 2027-06-07 a 06-25 (consequencia de D1), permanecendo na mesma onda",
+      "data_de_marco": "preservada em 2027-07-02; a alternativa de deslocar a janela da onda 7 para 06-07 a 07-09 (que levaria o Beta a 07-09) foi declarada e REJEITADA com causa: aresta [R] nao deve mover compromisso duro",
+      "pos_correcao_verificado": "zero aresta [D] violada e zero aresta [R] invertida; tabela de auditoria das 24 arestas registrada na secao 12.3 do documento; secao 16 intocada (veredito, data e portao vazios); decisoes travadas intactas",
+      "verificacao_do_orquestrador": "confirmado por leitura direta: 455 linhas, ondas 6/7/8 com as janelas declaradas, C-19/C-20/C-21 com as datas novas, secao 16 vazia, git status com apenas .doc/roadmap-produto.md e workflow-state.json",
+      "defeito_novo": "FU-ROADMAP-09 - o modelo de capacidade e por onda e ignora serializacao; 4 ondas posicionam tarefas em janelas sobrepostas, impossiveis para 1 humano"
+    },
+    "fix_a3_2026_10_16": {
+      "delegado_a": "product-manager",
+      "veredito": "APROVADO - premissa de cadencia publicada e os dois cenarios de calendario declarados",
+      "arquivo": ".doc/roadmap-produto.md (571 -> 582 linhas, unico arquivo alterado)",
+      "premissa_publicada_secao_3_2": "declara que 1 semana ~ 7u e convertida como 1u = 1 dia de calendario, que o encadeamento ocorre em dias corridos consecutivos (sem pular sabado, domingo ou feriado) e que portanto o modelo assume trabalho em todos os dias corridos. Exemplos medidos: C-12 (2026-12-25 a 2027-01-02, 9 dias) contem 3 dias de fim de semana; C-19 (2027-03-21 a 2027-04-05, 16 dias) contem 5. Feriados acomodados DENTRO das janelas, nao como paradas",
+      "cenarios_publicados_secao_6_1_3": {
+        "A_cadencia_7_dias": "222,5 / 7 = 31,8 semanas de calendario; termina 2027-05-29 (onda 7 em 2027-05-07); marco CABE; buffer bruto 4,8 semanas, residual ~2,9",
+        "B_cadencia_5_dias_uteis": "222,5 / 5 = 44,5 semanas de trabalho = 311,5 dias de calendario; termina ~2027-08-26; marco NAO CABE, estouro de ~55 dias ~ 8 semanas",
+        "saida_sob_B": "decisao binaria: deslocar o marco para ~2027-08-26 ou cortar escopo. Cortar a onda 8 inteira devolve apenas 4,4 semanas e e INSUFICIENTE sozinho (estouro cai de ~8 para ~3,6 semanas)"
+      },
+      "decisao_pendente": "P-11 na secao 14 - a cadencia ainda nao foi decidida pelo usuario. Enquanto nao houver resposta, toda data das secoes 6.1 e 9.1 e condicional a premissa de 7 dias",
+      "afirmacoes_qualificadas": "as mencoes de marco preservado nas secoes 2, 6.1, 6.1.3, 12.3, 14 foram qualificadas com a premissa de que dependem; P-10 (gatilho comercial da onda 8) remete a P-11",
+      "verificacao_do_orquestrador": "confirmado por leitura direta: 582 linhas; premissa na linha 60 (junto do modelo numerico, nao so na 6.1); tabela dos dois cenarios nas linhas 262-269; P-11 na secao 14; secao 16 vazia; janelas intactas (C-20 2027-03-12 a 03-20, C-19 2027-03-21 a 04-05); git status com apenas .doc/roadmap-produto.md e workflow-state.json",
+      "divergencia_reportada_pelo_agente": "arredondamento de 1 dia em B: 311,5 dias corridos dao 2027-08-26 no fim do dia ou 2027-08-27. Publicado como ~2027-08-26 com a aritmetica explicita",
+      "padrao_das_4_rodadas": "5 defeitos corrigidos em 4 rodadas sobre o mesmo documento (D1 e D2 de agenda; FU-ROADMAP-09 de serializacao, com uma 5a sobreposicao achada pelo agente na onda 5; FU-ROADMAP-10 de cadencia). TODOS de metrica - nenhum de conteudo. O conteudo (25 capacidades, 19 PRDs, riscos, capas P0) passou pelas 4 rodadas sem correcao"
+    },
+    "fix_a4_2026_10_16": {
+      "delegado_a": "product-manager",
+      "veredito": "APROVADO - verificacao independente por script confirmou todos os numeros",
+      "arquivo": ".doc/roadmap-produto.md (582 -> 593 linhas, unico arquivo alterado)",
+      "defeito_de_raiz_reconciliado": "o documento carregava DUAS definicoes de 1u: secao 3.2 dizia 1 semana ~ 7u (1u = 1 dia de calendario, 31,8 semanas) e a legenda da secao 9.1 dizia M = 4u ~ 1 semana (1u = 1 dia util, ~5u por semana util, 44,6 semanas). Taxa unica fixada: 1u = 1 dia util. A legenda governa porque e o unico lugar do documento onde a unidade esta ancorada em tempo real observavel, e porque a calibracao de 6 semanas de calendario sao ~30 dias uteis, nao 42",
+      "taxa_unica": "1u = 1 dia util de trabalho; ~5u por semana util",
+      "erro_do_orquestrador_declarado": "minha derivacao do cenario B multiplicou 31,8 por 7/5, o que troca silenciosamente a unidade de 7u para 5u por semana. O numero final acabou alinhado com a legenda, mas a derivacao estava errada. O agente tambem corrigiu minha projecao de termino: eu disse ~2027-08-26/27, o correto e 2027-09-01 porque os 5 dias de feriado tambem consomem dias uteis",
+      "feriados_usados": "2026-12-25 Natal, 2027-01-01 Ano Novo, 2027-02-08 e 2027-02-09 Carnaval (data calculada a partir da Pascoa de 2027-03-28), 2027-03-26 Sexta-feira Santa",
+      "grade_nova": {
+        "ondas_0_a_7": "2026-10-19 a 2027-08-02",
+        "onda_8_condicional": "2027-08-03 a 2027-09-01",
+        "trabalho": "223 dias uteis para Sigma 222,5u (44,6 semanas uteis)",
+        "capacidade_ate_o_marco": "180 dias uteis ate 2027-07-02"
+      },
+      "deficit": "223 - 180 = 43 dias uteis ~ 42,5u ~ 8,5 semanas uteis. O marco 2027-07-02 NAO cabe: estouro de +31 dias (4,4 semanas) para as 8 ondas comprometidas, +61 dias (8,7 semanas) com a onda 8",
+      "pendencias": "P-11 marcada como DECIDIDA (cadencia de 5 dias uteis). P-12 criada: escolha entre deslocar o marco (para 2027-08-02 nas 8 ondas, ou 2027-09-01 com a onda 8) ou cortar escopo (deficit de 42,5u; cortar a onda 8 inteira cobre apenas 52% e deixa 20,5u de estouro) - nenhuma escolha inventada",
+      "verificacao_independente_do_orquestrador": "script proprio sobre o arquivo salvo: 25/25 capacidades parseadas; 0 extremos em sabado, domingo ou feriado; 0 saltos fora do encadeamento (inicio = proximo dia util apos o fim anterior); Sigma recalculado 222,5u; termino 2027-09-01; 180 dias uteis ate o marco confirmados",
+      "provas_preservadas": "27/27 pares intra-onda sem sobreposicao e 24/24 arestas revalidadas com as datas novas (zero [D] violada)",
+      "intactos": "Sigma 222,5u; esforco S/M/L/XL; fator de confianca; escopo; ordem das ondas; secao 16 vazia"
     }
   },
   "prd_adr": {
@@ -920,6 +1003,25 @@
       "sev": "P2",
       "evidencia": "qa report 2026-10-16 (build so passou com JAVA_HOME=/home/joao/.sdkman/candidates/java/21.0.8-zulu)",
       "acao": "fixar Java 21 em .sdkmanrc/CI ou documentar JAVA_HOME no README"
+    },
+    {
+      "id": "FU-ROADMAP-09",
+      "created_at": "2026-10-16",
+      "achado": "o roadmap NAO modela serializacao de tarefas: varias ondas posicionam capacidades em JANELAS SOBREPOSTAS, o que um unico humano nao consegue executar. A metrica de folga e por onda (Sigma <= cap), e Sigma <= cap pode valer enquanto o posicionamento continua impossivel",
+      "sev": "P0-plano",
+      "evidencia": ".doc/roadmap-produto.md secao 9.1: onda 1 - C-06 e C-07 ambos 2026-11-23 a 11-27 (8u em 1 semana); onda 4 - C-15 e C-16 ambos 2027-03-29 a 04-09 (18u em 2 semanas); onda 7 - C-22 06-14 a 07-02 sobrepoe C-21 06-07 a 06-25 (~2 semanas); onda 8 - C-24 e C-25 ambos iniciam 07-19. Verificado por leitura direta das janelas",
+      "agravante": "a folga de 9% da onda 7 e calculada sobre a janela 2027-05-31 a 07-02, mas o proprio documento declara que o trabalho efetivo da onda 7 inicia em 06-07 - a primeira semana e ociosa para a onda 7 e ainda assim entra no calculo de capacidade (cap efetivo ~26u contra Sigma 32u = folga NEGATIVA)",
+      "acao": "decidir: (a) re-desenhar as janelas como escala serial estrita (1 tarefa por vez) e declarar o efeito na data de marco; (b) declarar as janelas como indicativas e a folga por onda como orcamento de onda, assumindo que a escala serial sera derivada na execucao; ou (c) cortar escopo para caber",
+      "resolucao_2026_10_16": "opcao (a) escolhida pelo usuario e executada: 9 ondas redesenhadas como escala serial estrita. 27 pares intra-onda provados sem sobreposicao, 8/8 encadeamentos entre ondas, 24/24 arestas revalidadas. Defeito adicional encontrado pelo agente na onda 5 (C-17 x C-18 sobrepostos). Onadas 6x7 que tinham fronteiras sobrepostas tambem corrigidas. Folga por onda passou a 0,0% por construcao (buffer centralizado); onda 7 corrigida de 9% para 0,0%. Marco 2027-07-02 preservado porque o plano serial termina antes (onda 7 em 2027-05-07, onda 8 em 2027-05-29)"
+    },
+    {
+      "id": "FU-ROADMAP-10",
+      "created_at": "2026-10-16",
+      "achado": "a escala serial do roadmap assume implicitamente '1u = 1 dia de calendario' ao encadear as capacidades em dias corridos consecutivos, sem pular fim de semana nem feriado. Medido: C-12 (2026-12-25 a 2027-01-02) contem 3 dias de fim de semana; C-19 (2027-03-21 a 2027-04-05) contem 5. Isso so e correto se a cadencia que produziu os 33 commits em 6 semanas foi medida em semanas de calendario com trabalho em todos os 7 dias",
+      "sev": "P1-plano",
+      "evidencia": "calculo do orquestrador sobre as janelas do .doc/roadmap-produto.md (571 linhas). Se a cadencia real for semana de 5 dias uteis, 222,5u de esforco exigem 222,5/7 x 7/5 = 44,5 semanas de calendario, contra 36,6 semanas disponiveis ate 2027-07-02 -> estouro de ~8 semanas e o marco NAO cabe",
+      "acao": "declarar a premissa de cadencia explicitamente na secao 3.2 (nao apenas na secao 6.1) e publicar o efeito no marco sob a leitura alternativa de semana uteis",
+      "resolucao_2026_10_16": "usuario decidiu: cadencia de 5 dias uteis. A rodada 5 revelou que o defeito real nao era a cadencia, e sim DUAS definicoes incompatveis de 1u no mesmo documento: a secao 3.2 dizia 1 semana ~ 7u (implicando 1u = 1 dia de calendario) e a legenda da secao 9.1 dizia M = 4u ~ 1 semana (implicando 1u = 1 dia util, ~5u por semana util). Taxa unica fixada: 1u = 1 dia util; a leitura de 7u por semana de calendario foi descartada e permanece apenas como narrativa de reconciliacao marcada como descartada. Grade redesenhada em dias uteis (pulando sabado, domingo e os 5 feriados: 2026-12-25, 2027-01-01, 2027-02-08 e 2027-02-09 Carnaval, 2027-03-26 Sexta-feira Santa)"
     }
   ],
   "follow_ups_created_at_basis": "sessao de planejamento de 2026-10-16, registrada no Brain em estudos/projetos/atlas-ecm/estado-do-produto-2026-10-16",
