@@ -976,6 +976,50 @@
       },
       "licao_registrada": "regras/projetos/atlas-ecm/orquestrador-fato-nao-verificado-vira-erro-no-artefato - fato escrito em artefato exige contagem direta da fonte (contar catalog.put(, nao @HasPermission) e leitura das linhas citadas; javadoc conta. Segunda ocorrencia na sessao",
       "proximo_portao": "ADR-INDEX do prd-habilitacao-acl-l1 (ledger 1:1 com o disco) - AUTORIZADO pelo usuario em 2026-10-16",
+      "revisao_independente_2026_10_16": {
+        "revisor": "code-reviewer (independente do author, que foi o architect)",
+        "relatorios": [
+          ".spec/backend/l1-stage-b-default/REVIEW-SPEC.md (423 linhas)",
+          ".spec/backend/l1-stage-b-default/REVIEW-SECURITY.md (334 linhas)"
+        ],
+        "review_spec": "REPROVADO - 2 criticos, 6 atencao, 3 sugestao",
+        "RED-01": "SPEC.md:425 afirma 'nenhuma alteracao de expectativa' para a matriz do L1EnforcementIT; VERIFICADO NO CODIGO: L1EnforcementIT.java:95,96,99 usa `member` como o papel SEM o codigo justamente para FOLDER_WRITE, FOLDER_MOVE e DOCUMENT_WRITE. Sob o default B essas linhas deixam de ser 403 -> a matriz quebra. O autor nao previu",
+        "RED-02": "SPEC.md:423-430 omite 2 ITs que tambem quebram: DeniedResponseProjectionIT.java:93-104 e AclHttpContractIT.java:248-253 esperam 403 do L1 para membro; o fixture nao da READ no FIXTURE_FOLDER, entao o L2 responde 404",
+        "review_security": "APROVADO COM RESSALVAS - 0 criticos, 4 atencao, 1 sugestao",
+        "pergunta_obrigatoria_respondida": "NAO existe endpoint cujo unico gate seja o L1. Varredura: 12 endpoints carregam os 3 codigos e 0 dependem so do L1. Prova com o L2 de cada um",
+        "ressalva_de_alcance": "nas 6 rotas de grants a barreira L1 DESAPARECE e o L2 MANAGE fica sozinho - defesa em profundidade cai de 2 gates para 1. A SPEC afirma que o delta e 'escrita de conteudo, nunca de gestao'; o revisor classifica como alcance NAO declarado (nao e buraco, mas e mudanca de superficie)",
+        "janela_de_estado_intermediario": "existe e falha fechado, com prova: raiz ausente -> 503 (FolderServiceImpl:635-637), raiz sem grant -> 404 (AclGateImpl:87-90). Nada escreve nem vaza, MAS o membro passa a ver 503 onde via 403 e a secao 9 da SPEC nao tem caso para isso",
+        "premissas_derrubadas": "OP-2 tinha PREMISSA FALSA (JwtProvider.java:95 grava company_id, logo o bearer de COMPANY_MEMBER TEM tenant, ao contrario do que o autor assumiu) e o detector proposto em OP-3 NAO detecta (baseline igual nos dois contextos passa mesmo com contexto compartilhado)",
+        "constante_morta": "grep executado pelo revisor: unica ocorrencia em codigo e a propria declaracao. Clausula de contencao NAO acionada. Achado colateral: o criterio 'grep vazio antes' da SPEC e falso por construcao",
+        "divergencias_de_assert": "o autor marcou spec-gate 8 pass + 3 N/A; o revisor diverge em 3 pontos (2.1 ERD e pass, nao N/A; 2.3 recusa o N/A de migrations; 3.3 pass COM ressalva material - e essa que sustenta a reprovacao)",
+        "nao_verificado_declarado": "a revisao declara o que nao pode verificar (prova do L1 e estatica, sem HTTP; branches de veto de area pessoal nao lidos por inteiro; nenhum IT executado; frontend nao avaliado)"
+      },
+      "FU-ROADMAP-11_achado_grave": {
+        "achado": ".agents/rules/security-standard.md NAO EXISTE em lugar nenhum do repositorio, mas e citado 13 vezes por 6 artefatos como a 'FONTE DA VERDADE' de seguranca: .agents/skills/security-review/SKILL.md (4 ocorrencias), .agents/agents/orchestrator/AGENT.md (4), .agents/agents/security-engineer/AGENT.md (2), .agents/agents/developer-engineer/AGENT.md (1), .agents/rules/workflow-rules.md (1), AGENTS.md (1)",
+        "agravante": "a skill security-review carrega 'license: TaskFlow Security Standard' - e um artefato propagado do projeto legado TaskFlow, apontando para um arquivo que nunca existiu aqui",
+        "consequencia": "todo portao de seguranca previsto pelo processo (Fase 1, Fase 3, Fase 4.5, bugfix) nao tem fonte normativa. O checklist zero-tolerance da skill nao e aplicavel contra o arquivo que ela nomeia. As revisoes de seguranca desta sessao foram invocadas como o processo exige, mas sem checklist ancorado - e isso precisa ser dito",
+        "sev": "P0-governanca",
+        "decisao_necessaria": "criar o security-standard.md (escopo grande) OU reapontar a skill e as regras para uma fonte que exista (por exemplo ASVS 4.x / OWASP direto), corrigindo as 13 referencias",
+        "RESOLVIDO_2026_10_16": "usuario escolheu CRIAR. Arquivo criado: .agents/rules/security-standard.md (717 linhas, 6 partes, 14 itens de checklist cada um com Verifica/Como/Falha bloqueante/Evidencia, 85 ocorrencias de URL com 54 unicas verificadas por curl 200). As 13 referencias passam a ser validas. Nenhum dos 6 artefatos citantes foi editado (inclusive a linha 'license: TaskFlow Security Standard' da skill, que e artefato propagado)"
+      },
+      "inventario_de_desvios_2026_10_16": {
+        "fonte": ".agents/rules/security-standard.md secao 5 - 16 desvios confirmados com arquivo:linha",
+        "ja_cobertos_por_capacidades_do_roadmap": "D-01 malware no-op e D-15 auditoria de dependencias -> RF43/C-20; D-02 quota -> C-17; D-03 logout sem revogacao, D-04 sem refresh rotativo, D-05 sem MFA, D-06 jti in-memory, D-08 Swagger alcancavel -> C-20; D-09 CSP e D-10 CORS -> C-20; D-12 rate limiters in-memory -> C-18 (estado distribuido)",
+        "NOVOS_sem_capacidade_no_roadmap": [
+          "D-07 - par RSA efemero quando env ausente (JwtProvider.java:176-193; application.properties:14-17)",
+          "D-11 - token em localStorage (frontend/src/modules/.../useAuthStore.ts:26,50-51,127,139)",
+          "D-13 - sem log de seguranca em falha de login (AuthServiceImpl.java:99-111 x :130)",
+          "D-14 - mensagem interna vazando na cadeia de login (AuthServiceImpl.java:135,117 + GlobalExceptionHandler.java:202-205)",
+          "D-16 - sem trilha de auditoria persistida para documento (AclAuditServiceImpl.java:43-70 so cobre ACL)"
+        ],
+        "acao": "D-13/D-14 sao de correcao barata e deveriam entrar na onda 0 ou 1; D-07 e D-11 precisam de decisao (D-11 e trade-off de arquitetura de frontend); D-16 colide com C-10 (audit trail) e deve ser absorvido la"
+      },
+      "refutacao_que_eu_repassei": {
+        "o_que_eu_passei": "que 'Swagger/OpenAPI publico em SecurityConfig' era desvio candidato - eu tirei isso do item G-01 de .doc/especificacao-requisitos-ecm.md",
+        "verdade": "SecurityConfig usa .authenticated() para /v3/api-docs/**, /swagger-ui/** e /swagger-ui.html - NAO permitAll. O G-01 do documento de requisitos esta ERRADO, e ainda cita a linha :33 quando o trecho real esta por volta de :48",
+        "licao": "eu usei como fonte de fato um documento que o proprio projeto ja sabe estar desatualizado (FU-ROADMAP-06 existe exatamente para ele). Documento marcado como stale nao serve de fonte de fato - serve de pista a confirmar",
+        "quem_pegou": "security-engineer, que registrou em secao 5.1 para impedir citacao falsa"
+      },
       "adr_001_2026_10_16": {
         "arquivos": "ADR-INDEX.md (novo, 1 linha real) + ADRs/ADR-001-default-stage-b-por-configuracao/ADR.md (novo). PRD.md tocado em 1 linha (errata da secao 12: 'tres' -> 'dois')",
         "delegado_a": "architect",
@@ -994,6 +1038,15 @@
         "origem": "texto escrito quando o PRD ainda estava pendente; o portao abriu e o rodape nao foi revisitado",
         "flagrante_por": "o architect, que deliberadamente NAO corrigiu por estar fora do escopo ditado - reportou em vez de silenciar, que e o comportamento correto",
         "acao": "corrigir o rodape na proxima rodada, junto do inicio do SDD scoped"
+      },
+      "escopo_devolvido_r3_2026_10_16": {
+        "decisao_do_usuario": "D-13 e D-14 NAO entram na SPEC da onda 0",
+        "o_que_mudou": "os dois desvios de seguranca do inventario do security-standard.md (D-13 sem log de seguranca na falha de login; D-14 mensagem interna vazando na cadeia de login) foram RETIRADOS da SPEC e do PROPOSAL de .spec/backend/l1-stage-b-default/ e movidos para o ciclo de bugfix .spec/bugs/security-login-hardening/TASKS.md (workflow-rules.md secao 4, B1)",
+        "motivo": "manter na SPEC um requisito que EXCEDE o ADR-001 (que congelou 'nenhum Java de producao muda alem do efeito do default') seria cometer, na correcao, a mesma classe de defeito que a revisao reprovou em SEC-01 - alcance nao declarado",
+        "estado": "ADR-001 INTACTO e nao reaberto; a SPEC volta ao escopo congelado - default por configuracao + 2 edicoes neutras - mais os 5 itens de engenharia FU-ROADMAP-04..08; a divergencia DIV-3 saiu (restam DIV-1 e DIV-2, ambas de metodo de prova)",
+        "portao_aberto": "B1->B2 do ciclo de bugfix E HUMANO ('aprova seguir para implementacao?') - NADA foi implementado; nenhum arquivo em backend/, frontend/ ou .opencode/ foi tocado",
+        "residuo_verificado": "varredura de EN-SEC-01/EN-SEC-02/DIV-3/'cresceu' na SPEC e no PROPOSAL retorna VAZIO; correcoes de RED-01/RED-02, SEC-01..SEC-05, OP-2/OP-3, ATT-01..ATT-06, a tabela de asserts e o SR-25 permanecem intactas",
+        "registro_brain": "pendente para o fechamento do ciclo (apos B4)"
       }
     }
   },
