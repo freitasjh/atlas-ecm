@@ -81,3 +81,5 @@ atlas-ecm/
 - Parent POM uses `${revision}` (CI-friendly) + flatten-maven-plugin — don't hardcode version.
 - `bootstrap` aggregates only `commons`, `identity-api`, `company-api` currently — add new contexts explicitly there.
 - Docs vs code drift: trust `pom.xml`/`opencode.json`/source over prose when they conflict.
+
+- **Raiz colaborativa e área pessoal (ADR-024 / ADR-022 rev.3, 2026-10-15):** toda pasta-raiz de tenant tem baseline `EVERYONE` WRITE **node-local** (membro lê e cria pasta na raiz; **nunca** MANAGE, que segue só admin) e **não** propaga ao conteúdo (READ de conteúdo por grant explícito). "Meus Documentos" é a área pessoal por usuário (owner), provisionada na transação do onboarding e **não-compartilhável** (veto server-side cobre usuário, grupo e EVERYONE).

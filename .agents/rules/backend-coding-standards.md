@@ -139,3 +139,8 @@ Dois padrões coexistem:
 
 - `CompanyUserService#findByIdAndCompanyId` e `GroupService#findByIdAndCompany` usam lookup `id AND company_id`; **ausência é `Optional` vazio** (nunca exceção). Não recebem `CompanyContext` e não têm `try/catch` — ausência é resposta normal, não erro.
 - Proibido materializar o domínio completo (`CompanyUser`, com PII) só para responder "existe?": quando o consumidor só precisa do booleano, usar `existsByIdAndCompanyId` / `existsByIdAndCompany` (JPQL parametrizado, `EXISTS`/`count(1) > 0`, sem concatenação).
+
+## Baseline de raiz e área pessoal (ADR-024 / ADR-022 rev.3)
+- **Grant de sistema `ROOT_BASELINE`** é **node-local**: `NodePermissionResolver.maxFor` só o considera quando `node.id == chain.targetId()`. Nunca propaga por herança. `EVERYONE` de cliente na raiz é recusado (422).
+- **Porta invertida** `PersonalNodeAwareness` (`access-control/api`, impl em `document/impl`) — walk-up `isWithinPersonalArea` + `ownerOf: Optional<UUID>`. `access-control` não importa `document/impl`.
+- **Veto server-side** (dono-only) no `replaceAll`/`setInheritance`/`deleteGrant`/`move`; não-dono ⇒ 404 anti-oracle; dono concedendo a terceiro ⇒ 403.
