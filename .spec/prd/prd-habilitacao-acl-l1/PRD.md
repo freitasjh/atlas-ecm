@@ -105,7 +105,7 @@ Impacto negativo explícito: nenhuma permissão de **gestão** é ampliada — `
 
 - **C-02 — re-baseline de governança: tratada como HABILITADOR DE ENGENHARIA (dependência), não requisito funcional.** Justificativa em uma linha: **não altera comportamento observável do produto** — é re-baseline de documentação/esteira (`AGENTS.md`, `.doc/especificacao-requisitos-ecm.md`, decisão FU-ROADMAP-04 "runner **ou** correção da prosa" e materialização dos PRDs em `.spec/prd/**`).
 - **Nada antes**: C-01 não depende de capacidade anterior (é a onda 0); nenhuma onda de feature começa antes desta (roadmap §8 R2).
-- **Base de teste**: os três ITs que já forçam stage B provam o caminho de membro escritor sob override — a virada traz esse caminho ao default.
+- **Base de teste**: os **dois** ITs que já forçam stage B (`RootMemberFolderCreationIT` e `AclMemberRootPersonalSecMatrixIT`) provam o caminho de membro escritor sob override — a virada traz esse caminho ao default. *(Correção de 2026-10-16: o quantitativo estava inflado em um item; o `RootFolderQuotaRateLimitIT` **não** força o estágio — ver §3.)*
 
 ## 13. Segurança
 
@@ -134,6 +134,6 @@ Impacto negativo explícito: nenhuma permissão de **gestão** é ampliada — `
 - **Data**: 2026-10-16
 - **Portão**: aprovacao do PRD (onda 0) - design liberado
 
-**Estado**: §16 **vazio por decisão** — este PRD nasce com o portão humano **ainda não aberto**. A aprovação do **roadmap** (P0→P1) **não** se transfere a este PRD: cada artefato tem o seu próprio bloco de aprovação. Nenhum `ADRs/**` nasce antes deste §16 estar preenchido.
+**Estado**: §16 **preenchido** — o portão humano **deste PRD** foi aberto em **2026-10-16**. A aprovação do **roadmap** (P0→P1) **não** se transfere a este PRD: cada artefato tem o seu próprio bloco de aprovação, e o roadmap foi aprovado separadamente. O `ADR-001` nasceu **depois** deste §16 estar preenchido, respeitando o rito (nenhum `ADRs/**` antes do veredito).
 
-> ❓ Validação: o owner aprovou (veredito + data) antes de qualquer ADR? (não — aguardando o portão humano deste PRD; nenhum `ADRs/**` nasce antes disto)
+> ❓ Validação: o owner aprovou (veredito + data) antes de qualquer ADR? (sim — aprovado em 2026-10-16; o `ADRs/ADR-001-default-stage-b-por-configuracao/` foi criado depois)

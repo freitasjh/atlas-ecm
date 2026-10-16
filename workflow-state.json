@@ -975,7 +975,26 @@
         "acao": "corrigidas as linhas 25, 27 e 128 do PRD, com nota de proveniencia da correcao"
       },
       "licao_registrada": "regras/projetos/atlas-ecm/orquestrador-fato-nao-verificado-vira-erro-no-artefato - fato escrito em artefato exige contagem direta da fonte (contar catalog.put(, nao @HasPermission) e leitura das linhas citadas; javadoc conta. Segunda ocorrencia na sessao",
-      "proximo_portao": "ADR-INDEX do prd-habilitacao-acl-l1 (ledger 1:1 com o disco) - AUTORIZADO pelo usuario em 2026-10-16"
+      "proximo_portao": "ADR-INDEX do prd-habilitacao-acl-l1 (ledger 1:1 com o disco) - AUTORIZADO pelo usuario em 2026-10-16",
+      "adr_001_2026_10_16": {
+        "arquivos": "ADR-INDEX.md (novo, 1 linha real) + ADRs/ADR-001-default-stage-b-por-configuracao/ADR.md (novo). PRD.md tocado em 1 linha (errata da secao 12: 'tres' -> 'dois')",
+        "delegado_a": "architect",
+        "slug": "default-stage-b-por-configuracao",
+        "ledger": "| 1 | ADR-001 | Stage B do L1 como default de produto (configuracao, nao codigo) | in-progress | - | ADRs/ADR-001-default-stage-b-por-configuracao/ | adr/prd-habilitacao-acl-l1/01-default-stage-b | - |",
+        "interface_congelada": "(a) env ATLAS_ACL_L1_STAGE / propriedade atlas.acl.l1.stage, valores A|B case-insensitive, default de produto B, valor invalido cai em A, e o fallback inline @Value permanece A; (b) exatamente 3 codigos sensiveis ao estagio (FOLDER_WRITE, FOLDER_MOVE, DOCUMENT_WRITE) e nenhum outro dos 27 depende do estagio - um quarto codigo = novo ADR; (c) fail-closed preservado (codigo desconhecido => 403 em A e em B); (d) observabilidade: 1 linha de log INFO estruturada no boot emitida pelo componente que resolve o estagio, com nome da propriedade e valor resolvido, PROIBIDO endpoint/actuator novo; (e) rollback = env + restart, sem deploy de codigo, nao e hot-swap, nao e por tenant",
+        "constante_morta_decidida": "STAGE_B_MEMBER_WRITE REMOVIDA nesta onda (zero referencias; o arquivo ja e tocado pela linha de log). Clausula de contencao: se o SDD achar referencia contrariando a observacao O-1, a remocao e abortada e vira debito registrado, com desvio declarado no SPEC/VERIFY",
+        "branch_nao_operavel": "o repo nao tem remote, entao a coluna branch e intencao declarada e o ADR-INDEX diz isso em nota - nenhuma branch foi criada",
+        "validacao": "runPrdChecks re-executado PELO ORQUESTRADOR (nao apenas colado do subagente): PRD-01 PASS, ADR-01 PASS (1:1 sem orfaos), ADR-02 PASS (sequencia e branch conformes). O dir do ledger existe no disco com o ADR.md; o ADR contem depende-de e Interface Congelada; o diff do PRD e de 1 linha",
+        "varredura_da_errata": "arquivo inteiro varrido (nao grep pontual): '28' = 0 ocorrencias; 'tres' = 1 ocorrencia (linha 108, corrigida); RootFolderQuotaRateLimitIT aparece apenas em afirmacao negativa (correta). 12 outros quantitativos do PRD conferidos contra a realidade e todos conformes"
+      },
+      "nova_contradicao_2026_10_16": {
+        "local": ".spec/prd/prd-habilitacao-acl-l1/PRD.md linhas 137-139 (rodape da secao 16)",
+        "achado": "a prosa do rodape ainda declara 'secao 16 VAZIO por decisao', 'o portao humano ainda nao aberto' e 'nenhum ADRs/** nasce antes disto' - enquanto a propria secao 16 logo acima diz Veredito aprovado / Data 2026-10-16 / design liberado, e o ADRs/ ja existe",
+        "severidade": "baixa - contradicao de prosa, sem efeito funcional. Na ordem real o rito foi respeitado: o secao 16 foi preenchido ANTES de o ADR nascer",
+        "origem": "texto escrito quando o PRD ainda estava pendente; o portao abriu e o rodape nao foi revisitado",
+        "flagrante_por": "o architect, que deliberadamente NAO corrigiu por estar fora do escopo ditado - reportou em vez de silenciar, que e o comportamento correto",
+        "acao": "corrigir o rodape na proxima rodada, junto do inicio do SDD scoped"
+      }
     }
   },
   "prd_adr": {
