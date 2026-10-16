@@ -22,6 +22,14 @@ public class AclSemanticException extends BaseException {
     public static final String DUPLICATE_SUBJECT = "ACL_DUPLICATE_SUBJECT";
     public static final String TOO_MANY_GRANTS = "ACL_TOO_MANY_GRANTS";
 
+    /**
+     * BE-17 / SEC-02 (ADR-024): the tenant root's {@code EVERYONE} grant is system-owned. A client
+     * payload that carries an {@code EVERYONE} subject on the root is refused — accepting it would
+     * write a {@code MANUAL} EVERYONE that propagates to the whole content, exactly the exposure the
+     * node-local baseline exists to prevent.
+     */
+    public static final String ROOT_EVERYONE_IS_SYSTEM_OWNED = "ROOT_EVERYONE_IS_SYSTEM_OWNED";
+
     private final String code;
 
     public AclSemanticException(String code) {

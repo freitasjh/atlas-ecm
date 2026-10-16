@@ -16,10 +16,12 @@ import br.com.fusionlf.ecm.accesscontrol.api.domain.ResourceType;
 import br.com.fusionlf.ecm.accesscontrol.api.events.NodeGrantsReset;
 import br.com.fusionlf.ecm.accesscontrol.api.exception.InheritanceRequiresOwnGrantException;
 import br.com.fusionlf.ecm.accesscontrol.api.exception.NodeAccessDeniedException;
+import br.com.fusionlf.ecm.accesscontrol.api.exception.PersonalFolderInheritanceForbiddenException;
 import br.com.fusionlf.ecm.accesscontrol.api.service.AclGate;
 import br.com.fusionlf.ecm.accesscontrol.api.service.NodeGrantService;
 import br.com.fusionlf.ecm.accesscontrol.api.service.NodeInheritanceReader;
 import br.com.fusionlf.ecm.accesscontrol.api.service.PermissionApplicationService;
+import br.com.fusionlf.ecm.accesscontrol.api.service.PersonalNodeAwareness;
 import br.com.fusionlf.ecm.accesscontrol.impl.entity.NodeGrantEntity;
 import br.com.fusionlf.ecm.accesscontrol.impl.repository.NodeGrantRepository;
 import br.com.fusionlf.ecm.commons.api.events.DomainEventPublisher;
@@ -65,6 +67,7 @@ public class NodeGrantServiceImpl implements NodeGrantService {
     private final DomainEventPublisher eventPublisher;
     private final PermissionApplicationService applicationService;
     private final RootWriteGuard rootWriteGuard;
+    private final PersonalNodeAwareness personalNodeAwareness;
 
     public NodeGrantServiceImpl(NodeGrantRepository repository,
                                 AclManageGuard manageGuard,
@@ -73,7 +76,8 @@ public class NodeGrantServiceImpl implements NodeGrantService {
                                 NodeInheritanceReader inheritanceReader,
                                 DomainEventPublisher eventPublisher,
                                 PermissionApplicationService applicationService,
-                                RootWriteGuard rootWriteGuard) {
+                                RootWriteGuard rootWriteGuard,
+                                PersonalNodeAwareness personalNodeAwareness) {
         this.repository = Objects.requireNonNull(repository, "repository must not be null");
         this.manageGuard = Objects.requireNonNull(manageGuard, "manageGuard must not be null");
         this.viewFactory = Objects.requireNonNull(viewFactory, "viewFactory must not be null");
@@ -82,6 +86,8 @@ public class NodeGrantServiceImpl implements NodeGrantService {
         this.eventPublisher = Objects.requireNonNull(eventPublisher, "eventPublisher must not be null");
         this.applicationService = Objects.requireNonNull(applicationService, "applicationService must not be null");
         this.rootWriteGuard = Objects.requireNonNull(rootWriteGuard, "rootWriteGuard must not be null");
+        this.personalNodeAwareness = Objects.requireNonNull(personalNodeAwareness,
+                "personalNodeAwareness must not be null");
     }
 
     @Override
@@ -140,6 +146,14 @@ public class NodeGrantServiceImpl implements NodeGrantService {
             // root's inheritance used to answer 200 and then lock every content endpoint of the
             // tenant - the same P0, reached with no EVERYONE involved, over a different aggregate.
             rootWriteGuard.requireRootInheritanceClosed(companyId, type, resourceId, inherit);
+            // BE-10 / F-03 (ADR-022 rev.3): this route does NOT pass through replaceAll, so the
+            // personal-area inheritance veto lives here. Reopening inheritance on a personal area
+            // would let the corporate tree above it (including the root baseline) propagate inside
+            // the private area; inherit=false is never refused (it is already the area's state).
+            if (inherit && personalNodeAwareness
+                    .isWithinPersonalArea(companyId, type, resourceId)) {
+                throw new PersonalFolderInheritanceForbiddenException();
+            }
             List<NodeGrantEntity> own = repository.findByResource(companyId, type, resourceId);
             if (!inherit) {
                 if (own.isEmpty()) {

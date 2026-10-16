@@ -246,8 +246,8 @@ class ConcurrencyIT extends AbstractIT {
     void whenConcurrentPutsTargetOneNode_thenAnotherNodeIsUntouched() throws Exception {
         UUID otherFolder = UUID.fromString("b0000000-0000-4000-8000-0000000000f0");
         jdbcTemplate.update("INSERT INTO folders (id, company_id, parent_id, code, name, path, depth, "
-                        + "inherit_permissions) VALUES (?, ?, NULL, 'CUSTOM', 'Another', ?, 0, TRUE)",
-                otherFolder, FIXTURE_COMPANY, "/" + otherFolder + "/");
+                        + "inherit_permissions) VALUES (?, ?, ?, 'CUSTOM', 'Another', ?, 1, TRUE)",
+                otherFolder, FIXTURE_COMPANY, FIXTURE_ROOT, "/" + FIXTURE_ROOT + "/" + otherFolder + "/");
         grantDirect(FIXTURE_COMPANY, ResourceType.FOLDER, otherFolder, FIXTURE_ADMIN_MEMBERSHIP,
                 PermissionLevel.MANAGE);
         String otherNodeShapeBefore = shape("u:" + FIXTURE_ADMIN_MEMBERSHIP + ":4");

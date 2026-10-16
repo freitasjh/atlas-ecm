@@ -436,9 +436,13 @@ class PlatformAdminNominationBrokenTenantIT extends AbstractIT {
     }
 
     private int rootGrantRowCount(UUID companyId) {
+        // scoped to the ROOT: ADR-022 rev.3 adds the personal folder's own owner grant, which is not
+        // a root carrier.
         Integer count = jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM node_grant WHERE company_id = ? AND resource_type = 'FOLDER' "
-                        + "AND level = 4 AND subject_everyone = FALSE",
+                "SELECT COUNT(*) FROM node_grant ng JOIN folders f ON f.id = ng.resource_id "
+                        + "AND f.company_id = ng.company_id "
+                        + "WHERE ng.company_id = ? AND ng.resource_type = 'FOLDER' "
+                        + "AND ng.level = 4 AND ng.subject_everyone = FALSE AND f.code = 'ROOT'",
                 Integer.class, companyId);
         return count == null ? 0 : count;
     }

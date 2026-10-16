@@ -11,6 +11,13 @@ public class FolderTreeNode {
     private String name;
     private int depth;
     private String effectivePermission;
+    /** ADR-025 — walk-up personal-area flag; resolved by the service from the ancestor chain. */
+    private boolean personal;
+    /**
+     * ADR-025 / G8 — the label to show. {@code null} means "use {@link #name}"; the personal folder
+     * carries the fixed {@link Folder#PERSONAL_DISPLAY_NAME} instead of its physical name.
+     */
+    private String displayName;
     private List<FolderTreeNode> children = new ArrayList<>();
 
     public FolderTreeNode() {
@@ -69,6 +76,22 @@ public class FolderTreeNode {
 
     public void setEffectivePermission(String effectivePermission) {
         this.effectivePermission = effectivePermission;
+    }
+
+    public boolean isPersonal() {
+        return personal;
+    }
+
+    public void setPersonal(boolean personal) {
+        this.personal = personal;
+    }
+
+    public String getDisplayName() {
+        return displayName;
+    }
+
+    public void setDisplayName(String displayName) {
+        this.displayName = displayName;
     }
 
     public List<FolderTreeNode> getChildren() {

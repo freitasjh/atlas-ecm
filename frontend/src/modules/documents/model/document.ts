@@ -22,6 +22,11 @@ export interface Document {
   createdBy?: string | null
   createdAt?: string | null
   updatedAt?: string | null
+  effectivePermission?: string | null
+  /** ADR-025: walk-up flag — true for a document inside "Meus Documentos". */
+  personal?: boolean
+  /** ADR-025: explicit management signal; never assumed when the field is absent. */
+  canManage?: boolean
 }
 
 export interface DocumentVersion {

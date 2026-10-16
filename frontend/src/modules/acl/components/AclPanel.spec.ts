@@ -1338,4 +1338,52 @@ describe('AclPanel — orient never renders a retry (UX-B83-🟡-2)', () => {
     await flush(wrapper)
     expect(wrapper.find('[data-testid="acl-retry"]').exists()).toBe(true)
   })
+
+  // ------------------------------------------------------------------
+  // FE-03 — AclPanel blocked on a personal node (ADR-025 / REQ-B-07/08)
+  // ------------------------------------------------------------------
+
+  it('whenPersonalNode_thenPanelIsBlockedWithNoWriteControls', async () => {
+    const wrapper = mountPanel({ personal: true })
+    await flush(wrapper)
+    // REQ-B-07: header and banner name the personal area; the message is a note, never an alert.
+    expect(wrapper.find('#acl-panel-title').text()).toContain('Meus Documentos')
+    const blocked = wrapper.find('[data-testid="acl-personal-blocked"]')
+    expect(blocked.exists()).toBe(true)
+    expect(blocked.attributes('role')).toBe('note')
+    expect(blocked.text()).toContain('área pessoal')
+    // No write affordances at all.
+    expect(isPresent('acl-add')).toBe(false)
+    expect(isPresent('acl-inheritance-card')).toBe(false)
+    expect(isPresent('acl-inheritance-toggle')).toBe(false)
+    // The grant modal is never mounted on a personal node.
+    expect(wrapper.findComponent({ name: 'GrantFormModal' }).exists()).toBe(false)
+    // The owner's grant is still listed, read-only (no action buttons).
+    expect(isPresent('acl-edit-g1')).toBe(false)
+    expect(isPresent('acl-remove-g1')).toBe(false)
+  })
+
+  it('whenPersonalNode_thenTheGenericReadOnlyNoteIsNotShown', async () => {
+    const wrapper = mountPanel({ personal: true })
+    await flush(wrapper)
+    expect(isPresent('acl-readonly')).toBe(false)
+    expect(isPresent('acl-personal-blocked')).toBe(true)
+  })
+
+  it('whenServerRefusesPersonalSharing_thenOrientWithBackToDrive', async () => {
+    vi.spyOn(http, 'get').mockResolvedValue({ data: grantsPayload } as never)
+    vi.spyOn(http, 'put').mockRejectedValue(
+      rejection(403, 'PERSONAL_FOLDER_NOT_SHAREABLE'),
+    )
+    const wrapper = mountPanel({ personal: true })
+    await flush(wrapper)
+    // A refused write cannot happen through the UI (no add button), but the backstop message and its
+    // orient recovery must be reachable if the panel learns it another way: the key and the recovery
+    // are the contract the backend publishes.
+    expect(recoveryForErrorKey('acl.errors.personalNotShareable')).toBe('orient')
+    expect(mapAclErrorCode(toAclError(rejection(403, 'PERSONAL_FOLDER_NOT_SHAREABLE')), 'save')).toBe(
+      'acl.errors.personalNotShareable',
+    )
+    wrapper.unmount()
+  })
 })

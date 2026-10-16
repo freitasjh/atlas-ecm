@@ -59,6 +59,16 @@
             <groupId>br.com.fusionlf.atlas.ecm</groupId>
             <artifactId>atlas-ecm-access-control-api</artifactId>
         </dependency>
+        <!--
+          A1 (ADR-022 rev.3): the global advice also maps the document aggregate's personal-area
+          refusals (422 PERSONAL_FOLDER_IMMUTABLE / PERSONAL_FOLDER_MOVE_FORBIDDEN) with an explicit
+          `code` field, in parity with the access-control refusals. Only the pure api module is used,
+          so no implementation type crosses the boundary.
+        -->
+        <dependency>
+            <groupId>br.com.fusionlf.atlas.ecm</groupId>
+            <artifactId>atlas-ecm-document-api</artifactId>
+        </dependency>
 
         <!-- Dependencias de Teste -->
         <dependency>

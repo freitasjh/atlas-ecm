@@ -11,6 +11,7 @@ import br.com.fusionlf.ecm.accesscontrol.api.domain.ResourceType;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.RootAccessState;
 import br.com.fusionlf.ecm.accesscontrol.api.service.NodeGrantService;
 import br.com.fusionlf.ecm.accesscontrol.api.service.AclGate;
+import br.com.fusionlf.ecm.accesscontrol.api.service.PersonalNodeAwareness;
 import br.com.fusionlf.ecm.accesscontrol.api.service.RootAccessStateReader;
 import br.com.fusionlf.ecm.commons.api.exceptions.BaseException;
 import br.com.fusionlf.ecm.commons.api.exceptions.RootRepairRequiredException;
@@ -34,6 +35,8 @@ import br.com.fusionlf.ecm.document.api.exception.FolderNameConflictException;
 import br.com.fusionlf.ecm.document.api.exception.FolderNotEmptyException;
 import br.com.fusionlf.ecm.document.api.exception.FolderNotFoundException;
 import br.com.fusionlf.ecm.document.api.exception.RootImmutableException;
+import br.com.fusionlf.ecm.document.api.exception.PersonalFolderImmutableException;
+import br.com.fusionlf.ecm.document.api.exception.PersonalFolderMoveForbiddenException;
 import br.com.fusionlf.ecm.document.api.port.TenantStatusProvider;
 import br.com.fusionlf.ecm.document.api.service.FolderService;
 import br.com.fusionlf.ecm.document.api.vo.FolderName;
@@ -105,6 +108,8 @@ public class FolderServiceImpl implements FolderService {
     private final AclGate permissionService;
     private final NodeGrantService grantService;
     private final AclContextAssembler acl;
+    private final RootFolderCreationGuard rootFolderCreationGuard;
+    private final PersonalNodeAwareness personalNodeAwareness;
     private final boolean enforcementEnabled;
     private final long projectionDeadlineMs;
     private final FolderDomainMapper mapper;
@@ -118,6 +123,8 @@ public class FolderServiceImpl implements FolderService {
                              AclGate permissionService,
                              NodeGrantService grantService,
                              AclContextAssembler acl,
+                             RootFolderCreationGuard rootFolderCreationGuard,
+                             PersonalNodeAwareness personalNodeAwareness,
                              @Value("${atlas.acl.enforcement.enabled:true}") boolean enforcementEnabled,
                              @Value("${atlas.acl.projection.deadline-ms:2000}") long projectionDeadlineMs) {
         this.repository = Objects.requireNonNull(repository, "repository must not be null");
@@ -134,6 +141,10 @@ public class FolderServiceImpl implements FolderService {
         this.permissionService = permissionService;
         this.grantService = grantService;
         this.acl = acl;
+        this.rootFolderCreationGuard = Objects.requireNonNull(rootFolderCreationGuard,
+                "rootFolderCreationGuard must not be null");
+        this.personalNodeAwareness = Objects.requireNonNull(personalNodeAwareness,
+                "personalNodeAwareness must not be null");
         this.enforcementEnabled = enforcementEnabled;
         this.projectionDeadlineMs = projectionDeadlineMs;
         this.mapper = FolderDomainMapper.of();
@@ -170,6 +181,12 @@ public class FolderServiceImpl implements FolderService {
             FolderEntity parent = parentId == null ? loadRoot(companyId) : loadFolder(parentId, companyId);
             requireFolder(companyId, parent.getId(), aclChain(parent.getId(), companyId),
                     PermissionLevel.WRITE);
+            // BE-20 / SEC-07: a create directly in the collaborative root is quota- and rate-limited,
+            // after authorization and before any insert, so a refused create writes nothing.
+            if (parent.getCode() == FolderCode.ROOT) {
+                rootFolderCreationGuard.check(companyId, parent.getId(), CompanyContext.getCurrentUserId(),
+                        CompanyContext.getCurrentCompanyUserId());
+            }
             int depth = parent.getDepth() + 1;
             if (depth > Folder.MAX_DEPTH) {
                 throw new DepthExceededException("DEPTH_EXCEEDED: max depth " + Folder.MAX_DEPTH);
@@ -193,6 +210,8 @@ public class FolderServiceImpl implements FolderService {
 
             autoGrantCreator(companyId, saved.getId());
             Folder result = mapper.toDomain(updated);
+            // A folder created inside the personal area is itself within it (walk-up).
+            result.setPersonal(personalArea(companyId, ResourceType.FOLDER, result.getId()));
             log.info("folder_action=CREATE folder={} parent={} company={} by={}",
                     saved.getId(), parent.getId(), companyId, CompanyContext.getCurrentUserId());
             safePublish(new FolderCreated(saved.getId(), companyId, parent.getId(), clean,
@@ -216,6 +235,7 @@ public class FolderServiceImpl implements FolderService {
             FolderEntity existing = loadFolder(id, companyId);
             requireFolder(companyId, existing.getId(), aclChain(existing.getId(), companyId),
                     PermissionLevel.WRITE);
+            requirePersonalFolderMutable(existing);
             if (existing.getCode() == FolderCode.ROOT) {
                 throw new RootImmutableException("ROOT_IMMUTABLE: root cannot be renamed");
             }
@@ -229,6 +249,7 @@ public class FolderServiceImpl implements FolderService {
             existing.setName(clean);
             FolderEntity updated = repository.update(existing);
             Folder result = mapper.toDomain(updated);
+            result.setPersonal(personalArea(companyId, ResourceType.FOLDER, result.getId()));
             log.info("folder_action=RENAME folder={} company={} by={}", id, companyId, CompanyContext.getCurrentUserId());
             safePublish(new FolderRenamed(id, companyId, oldName, clean,
                     CompanyContext.getCurrentUserId(), Instant.now()));
@@ -272,6 +293,9 @@ public class FolderServiceImpl implements FolderService {
             return toPage(projection, capped, entity -> {
                 Folder folder = mapper.toDomain(entity);
                 folder.setEffectivePermission(levelName(projection.levels().get(entity.getId())));
+                // ADR-025: filter has no loaded parent, so the walk-up is asked per row (the page is
+                // bounded by the ACL projection window, never the whole table).
+                folder.setPersonal(personalArea(companyId, ResourceType.FOLDER, entity.getId()));
                 return folder;
             });
         } catch (BaseException e) {
@@ -295,9 +319,14 @@ public class FolderServiceImpl implements FolderService {
             Projection<FolderEntity> projection = scanProjected(OP_FOLDER_CHILDREN, companyId,
                     new ChildFolderWindow(repository, companyId, parent.getId()),
                     this::projectFolderWindow, FOLDER_ID);
+            // ADR-025: the parent is loaded, so the walk-up collapses to one question. If the parent
+            // is inside the personal area every child is too; otherwise a child is personal exactly
+            // when it is the personal folder itself (no personal ancestor can sit above the parent).
+            boolean parentPersonal = personalArea(companyId, ResourceType.FOLDER, parent.getId());
             return toPage(projection, capped, entity -> {
                 Folder folder = mapper.toDomain(entity);
                 folder.setEffectivePermission(levelName(projection.levels().get(entity.getId())));
+                folder.setPersonal(parentPersonal || folder.isPersonalFolder());
                 return folder;
             });
         } catch (BaseException e) {
@@ -324,10 +353,12 @@ public class FolderServiceImpl implements FolderService {
                     new SubtreeFolderWindow(repository, companyId, root.getPath(), maxDepth),
                     this::projectFolderWindow, FOLDER_ID);
             Map<UUID, FolderTreeNode> nodes = new LinkedHashMap<>();
+            Map<UUID, Boolean> ownedByNode = new LinkedHashMap<>();
             for (FolderEntity entity : projection.items()) {
                 nodes.put(entity.getId(), new FolderTreeNode(entity.getId(), entity.getParentId(),
                         entity.getName(), entity.getDepth(),
                         levelName(projection.levels().get(entity.getId()))));
+                ownedByNode.put(entity.getId(), entity.getOwnerCompanyUserId() != null);
             }
             List<FolderTreeNode> roots = new ArrayList<>();
             for (FolderTreeNode node : nodes.values()) {
@@ -337,6 +368,14 @@ public class FolderServiceImpl implements FolderService {
                 } else {
                     parent.getChildren().add(node);
                 }
+            }
+            // ADR-025: the walk-up inside the materialised subtree. The tree root is either the
+            // company root (not personal) or a loaded corporate folder; a node is personal when the
+            // root is personal or any ancestor on the path within the tree owns the area. Resolved
+            // once over the collected nodes, never per row (RNF-02: no N+1).
+            boolean rootPersonal = personalArea(companyId, ResourceType.FOLDER, root.getId());
+            for (FolderTreeNode node : roots) {
+                markPersonalSubtree(node, ownedByNode, rootPersonal);
             }
             sortTree(roots);
             return roots;
@@ -367,13 +406,19 @@ public class FolderServiceImpl implements FolderService {
                 ids.add(UUID.fromString(part));
             }
             List<Folder> trail = new ArrayList<>();
+            // ADR-025: `ids` is the path root -> self, so the walk-up accumulates left to right.
+            boolean personal = false;
             for (UUID folderId : ids) {
                 FolderEntity entity = repository.findByIdAndCompany(folderId, companyId)
                         .orElseThrow(() -> new FolderNotFoundException("Resource not found"));
                 if (HiddenStructuralRow.isHiddenStructuralRow(entity)) {
                     continue;
                 }
-                trail.add(mapper.toDomain(entity));
+                boolean owns = entity.getOwnerCompanyUserId() != null;
+                personal = personal || owns;
+                Folder crumb = mapper.toDomain(entity);
+                crumb.setPersonal(personal);
+                trail.add(crumb);
             }
             return trail;
         } catch (BaseException e) {
@@ -397,9 +442,13 @@ public class FolderServiceImpl implements FolderService {
             Projection<DocumentEntity> projection = scanProjected(OP_DOCUMENTS_IN_FOLDER, companyId,
                     new FolderDocumentWindow(documentRepository, companyId, folder.getId()),
                     this::projectDocumentWindow, DOCUMENT_ID);
+            // ADR-025: every document of the folder shares the folder's walk-up verdict, so it is
+            // resolved once for the parent and copied to each row (no per-document N+1).
+            boolean folderPersonal = personalArea(companyId, ResourceType.FOLDER, folder.getId());
             return toPage(projection, capped, entity -> {
                 Document doc = toDocument(entity);
                 doc.setEffectivePermission(levelName(projection.levels().get(entity.getId())));
+                doc.setPersonal(folderPersonal);
                 return doc;
             });
         } catch (BaseException e) {
@@ -446,6 +495,7 @@ public class FolderServiceImpl implements FolderService {
         }
         requireFolder(companyId, locked.getId(), aclChain(locked.getId(), companyId),
                 PermissionLevel.WRITE);
+        requirePersonalFolderNotMoved(locked);
         if (locked.getCode() == FolderCode.ROOT) {
             throw new RootImmutableException("ROOT_IMMUTABLE: root cannot be moved");
         }
@@ -482,6 +532,7 @@ public class FolderServiceImpl implements FolderService {
         FolderEntity merged = repository.update(locked);
 
         Folder result = mapper.toDomain(merged);
+        result.setPersonal(personalArea(companyId, ResourceType.FOLDER, result.getId()));
         log.info("folder_action=MOVE folder={} from={} to={} company={} by={}",
                 id, oldParent, dest.getId(), companyId, CompanyContext.getCurrentUserId());
         safePublish(new FolderMoved(id, companyId, oldParent, dest.getId(), oldPath, newPrefix,
@@ -526,6 +577,7 @@ public class FolderServiceImpl implements FolderService {
             FolderEntity existing = loadFolder(id, companyId);
             requireFolder(companyId, existing.getId(), aclChain(existing.getId(), companyId),
                     PermissionLevel.DELETE);
+            requirePersonalFolderMutable(existing);
             if (existing.getCode() == FolderCode.ROOT) {
                 throw new RootImmutableException("ROOT_IMMUTABLE: root cannot be deleted");
             }
@@ -851,6 +903,25 @@ public class FolderServiceImpl implements FolderService {
         permissionService.require(acl.currentSubject(), ResourceType.FOLDER, folderId, chain, minimum);
     }
 
+    /**
+     * RF-07 / C5 (ADR-022 rev.3): the personal folder ("Meus Documentos") is immutable — it cannot be
+     * renamed or deleted. The check is scoped to the node that carries the owner; subfolders of the
+     * area are ordinary folders and stay mutable. Runs after authorization so a non-owner still gets
+     * the anti-oracle {@code 404} instead of a disclosure of the area's shape.
+     */
+    private void requirePersonalFolderMutable(FolderEntity folder) {
+        if (folder.getOwnerCompanyUserId() != null) {
+            throw new PersonalFolderImmutableException();
+        }
+    }
+
+    /** RF-07 / C5 (ADR-022 rev.3): the personal folder itself cannot be moved. */
+    private void requirePersonalFolderNotMoved(FolderEntity folder) {
+        if (folder.getOwnerCompanyUserId() != null) {
+            throw new PersonalFolderMoveForbiddenException();
+        }
+    }
+
     private List<PathNode> aclChain(UUID folderId, UUID companyId) {
         requireAclAvailable();
         List<PathNode> chain = acl.folderChain(folderId, companyId);
@@ -895,7 +966,30 @@ public class FolderServiceImpl implements FolderService {
             throw aclUnavailable("ACL permission snapshot is unavailable");
         }
         folder.setEffectivePermission(levelName(effective));
+        // ADR-025: single-node reads resolve the walk-up through the port (one node, no N+1).
+        folder.setPersonal(personalArea(companyId, ResourceType.FOLDER, folder.getId()));
         return folder;
+    }
+
+    /** ADR-025 — walk-up personal-area question, delegated to the single owning port. */
+    private boolean personalArea(UUID companyId, ResourceType type, UUID resourceId) {
+        return personalNodeAwareness.isWithinPersonalArea(companyId, type, resourceId);
+    }
+
+    /**
+     * ADR-025 / G8 — propagates the personal flag down a tree once the owning ancestor is known. The
+     * node that carries the owner is the personal folder itself and shows the fixed display label;
+     * its descendants inherit {@code personal} but keep their own names.
+     */
+    private void markPersonalSubtree(FolderTreeNode node, Map<UUID, Boolean> ownedByNode, boolean ancestorPersonal) {
+        boolean owns = ownedByNode.get(node.getId()) == Boolean.TRUE;
+        node.setPersonal(ancestorPersonal || owns);
+        if (owns) {
+            node.setDisplayName(Folder.PERSONAL_DISPLAY_NAME);
+        }
+        for (FolderTreeNode child : node.getChildren()) {
+            markPersonalSubtree(child, ownedByNode, ancestorPersonal || owns);
+        }
     }
 
     private Map<UUID, EffectivePermission> resolveFolderLevels(UUID companyId, List<FolderEntity> all) {

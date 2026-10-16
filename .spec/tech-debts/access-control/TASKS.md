@@ -56,3 +56,5 @@
 - **P2 (B8.2)**: `TD-ACL-EVERYONE-REVOKE-DERIVADOR` (D-1) entra no sprint de saneamento — prioridade **P2**, não P3, porque é **prova de invariante desacoplada** (mutação), não observação; não corrigido no batch B8.2 por decisão de escopo.
 - **P2 (ADR-015)**: `TD-ACL-P2-08` (papel de plataforma global) e `TD-ACL-P2-09` (`TestAuthHelper` login real) entram no sprint de saneamento; `TD-ACL-P2-06` é **coberto pelo guard central do E1** (BE-45).
 - **P3** backlog livre; cada fix com teste (unit/IT) + review zero 🔴.
+
+- **TD-ACL-P2-FILTER-N1** (P2) — `FolderServiceImpl.toPage`/`filter` resolve `personal` **por linha** via porta `PersonalNodeAwareness` (2 queries/linha; até ~2000 no budget de projeção). `/internal/folders/filter` **sem caller de UI** (Drive usa `children`/`documents`). Fix: método bulk na porta (ancestrais da página numa `findByIds`, decidir em memória). Origem: code review P3+P4 de `acl-member-root-personal`, 2026-10-15.

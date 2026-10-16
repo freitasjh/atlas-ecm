@@ -75,11 +75,13 @@ class NodeGrantServiceImplTest {
     private PermissionApplicationService applicationService;
     @Mock
     private RootWriteGuard rootWriteGuard;
+    @Mock
+    private br.com.fusionlf.ecm.accesscontrol.api.service.PersonalNodeAwareness personalNodeAwareness;
 
     private NodeGrantService service() {
         AclManageGuard guard = new AclManageGuard(repository, permissionService, inheritanceReader, membershipQuery);
         return new NodeGrantServiceImpl(repository, guard, viewFactory, permissionService, inheritanceReader,
-                eventPublisher, applicationService, rootWriteGuard);
+                eventPublisher, applicationService, rootWriteGuard, personalNodeAwareness);
     }
 
     private void stubManageOk(UUID actor, UUID resourceId) {
@@ -261,6 +263,31 @@ class NodeGrantServiceImplTest {
         // requireManage ran first...
         verify(permissionService).resolvePage(any(), eq(ResourceType.FOLDER), anyList(), anyMap());
         // ...and nothing after the guard did.
+        verify(repository, never()).findByResource(any(), any(), any());
+        verify(inheritanceReader, never()).setInheritPermissions(any(), any(), any(), anyBoolean());
+    }
+
+    /**
+     * BE-10 / F-03 (ADR-022 rev.3): the inheritance route does NOT pass through {@code replaceAll},
+     * so reopening inheritance inside a personal area is refused here with 422 — otherwise the root
+     * baseline would propagate into the private area.
+     */
+    @Test
+    @DisplayName("whenThePersonalAreaInheritanceIsReopened_then422AndTheFlagIsNeverWritten")
+    void whenThePersonalAreaInheritanceIsReopened_then422() {
+        UUID companyId = UUID.randomUUID();
+        UUID resourceId = UUID.randomUUID();
+        UUID actor = UUID.randomUUID();
+        stubManageOk(actor, resourceId);
+        doReturn(true).when(personalNodeAwareness)
+                .isWithinPersonalArea(companyId, ResourceType.FOLDER, resourceId);
+
+        assertThatThrownBy(() -> service().setInheritance(companyId, ResourceType.FOLDER, resourceId, true, actor))
+                .isInstanceOf(br.com.fusionlf.ecm.accesscontrol.api.exception.PersonalFolderInheritanceForbiddenException.class)
+                .satisfies(error -> assertThat(((br.com.fusionlf.ecm.accesscontrol.api.exception
+                        .PersonalFolderInheritanceForbiddenException) error).getHttpStatus().value())
+                        .isEqualTo(422));
+
         verify(repository, never()).findByResource(any(), any(), any());
         verify(inheritanceReader, never()).setInheritPermissions(any(), any(), any(), anyBoolean());
     }

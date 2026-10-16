@@ -2,6 +2,7 @@ package br.com.fusionlf.ecm.accesscontrol.impl.seed;
 
 import br.com.fusionlf.ecm.commons.api.exceptions.BaseException;
 import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
+import br.com.fusionlf.ecm.accesscontrol.api.service.RootGrantSeeder;
 import br.com.fusionlf.ecm.company.api.service.TenantRootProvisioner;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,9 +33,11 @@ public class TenantRootProvisionerImpl implements TenantRootProvisioner {
     private static final Logger log = LoggerFactory.getLogger(TenantRootProvisionerImpl.class);
 
     private final RootFolderWriter rootFolderWriter;
+    private final RootGrantSeeder rootGrantSeeder;
 
-    public TenantRootProvisionerImpl(RootFolderWriter rootFolderWriter) {
+    public TenantRootProvisionerImpl(RootFolderWriter rootFolderWriter, RootGrantSeeder rootGrantSeeder) {
         this.rootFolderWriter = rootFolderWriter;
+        this.rootGrantSeeder = rootGrantSeeder;
     }
 
     /**
@@ -52,6 +55,9 @@ public class TenantRootProvisionerImpl implements TenantRootProvisioner {
             rootFolderWriter.insertRootIfAbsent(companyId, null);
             UUID rootId = rootFolderWriter.findRootId(companyId);
             rootFolderWriter.closeRoot(companyId, rootId);
+            // BE-03 / ADR-024: the node-local EVERYONE WRITE baseline. It needs no subject, so it is
+            // written here — a tenant born with a root but no membership still gets a usable root.
+            rootGrantSeeder.seedRootBaseline(companyId, rootId);
             log.info("Tenant root provisioned companyId={} rootId={}", companyId, rootId);
             return rootId;
         } catch (BaseException e) {

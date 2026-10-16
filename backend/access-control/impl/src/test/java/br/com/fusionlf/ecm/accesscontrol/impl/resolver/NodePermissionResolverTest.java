@@ -1,6 +1,7 @@
 package br.com.fusionlf.ecm.accesscontrol.impl.resolver;
 
 import br.com.fusionlf.ecm.accesscontrol.api.domain.EffectivePermission;
+import br.com.fusionlf.ecm.accesscontrol.api.domain.GrantOrigin;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.NodeGrant;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.NodeSubject;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.PathNode;
@@ -30,6 +31,12 @@ class NodePermissionResolverTest {
                             boolean everyone, PermissionLevel level) {
         return NodeGrant.of(COMPANY, ResourceType.FOLDER, resourceId,
                 subjectUserId, subjectGroupId, everyone, level, UUID.randomUUID());
+    }
+
+    private NodeGrant baseline(UUID resourceId, PermissionLevel level) {
+        NodeGrant grant = grant(resourceId, null, null, true, level);
+        grant.setGrantOrigin(GrantOrigin.ROOT_BASELINE);
+        return grant;
     }
 
     private PathNode node(UUID id, boolean inherit) {
@@ -227,6 +234,70 @@ class NodePermissionResolverTest {
                 solo, node(nodeId, true), List.of(), List.of(groupGrant));
 
         assertThat(result.level()).isNull();
+    }
+
+    // ---------------------------------------------------------------- BE-02 root baseline (node-local)
+
+    @Test
+    @DisplayName("BE-02: a ROOT_BASELINE grant on an ANCESTOR is ignored (does not propagate to content)")
+    void whenRootBaselineOnAncestor_thenIgnored() {
+        UUID childId = UUID.randomUUID();
+        UUID rootId = UUID.randomUUID();
+        List<NodeGrant> grants = List.of(baseline(rootId, PermissionLevel.WRITE));
+
+        EffectivePermission result = NodePermissionResolver.resolve(
+                subject(), node(childId, true), List.of(node(rootId, false)), grants);
+
+        assertThat(result.level()).isNull();
+        assertThat(result.sourceResourceId()).isNull();
+        assertThat(result.inherited()).isFalse();
+    }
+
+    @Test
+    @DisplayName("BE-02: a ROOT_BASELINE grant on the TARGET itself is applied")
+    void whenRootBaselineOnTarget_thenApplied() {
+        UUID rootId = UUID.randomUUID();
+        List<NodeGrant> grants = List.of(baseline(rootId, PermissionLevel.WRITE));
+
+        EffectivePermission result = NodePermissionResolver.resolve(
+                subject(), node(rootId, false), List.of(), grants);
+
+        assertThat(result.level()).isEqualTo(PermissionLevel.WRITE);
+        assertThat(result.sourceResourceId()).isEqualTo(rootId);
+        assertThat(result.inherited()).isFalse();
+    }
+
+    @Test
+    @DisplayName("BE-02: a child with its own grant resolves by its own grant, not by the ignored ancestor baseline")
+    void whenChildHasOwnGrantAndAncestorBaseline_thenOwnGrantWins() {
+        UUID childId = UUID.randomUUID();
+        UUID rootId = UUID.randomUUID();
+        List<NodeGrant> grants = List.of(
+                baseline(rootId, PermissionLevel.WRITE),
+                grant(childId, USER, null, false, PermissionLevel.READ));
+
+        EffectivePermission result = NodePermissionResolver.resolve(
+                subject(), node(childId, true), List.of(node(rootId, false)), grants);
+
+        assertThat(result.level()).isEqualTo(PermissionLevel.READ);
+        assertThat(result.sourceResourceId()).isEqualTo(childId);
+        assertThat(result.inherited()).isFalse();
+    }
+
+    @Test
+    @DisplayName("BE-02: a plain MANUAL EVERYONE grant on an ancestor still propagates (only ROOT_BASELINE is node-local)")
+    void whenManualEveryoneOnAncestor_thenStillPropagates() {
+        UUID childId = UUID.randomUUID();
+        UUID rootId = UUID.randomUUID();
+        NodeGrant manual = grant(rootId, null, null, true, PermissionLevel.READ);
+        manual.setGrantOrigin(GrantOrigin.MANUAL);
+
+        EffectivePermission result = NodePermissionResolver.resolve(
+                subject(), node(childId, true), List.of(node(rootId, false)), List.of(manual));
+
+        assertThat(result.level()).isEqualTo(PermissionLevel.READ);
+        assertThat(result.sourceResourceId()).isEqualTo(rootId);
+        assertThat(result.inherited()).isTrue();
     }
 
     @Test

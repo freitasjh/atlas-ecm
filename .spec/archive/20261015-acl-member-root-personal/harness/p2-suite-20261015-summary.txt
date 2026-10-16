@@ -1,0 +1,9 @@
+P2 SUITE: 1888 tests, 0 failures, 0 errors, 0 skipped (P1 baseline 1849; +17 unit, +22 ITs = +39)
+Command: mvn clean install -Dintegration.test.skip=false -Pintegration (method: target/{surefire,failsafe}-reports/TEST-*.xml)
+Unit: 1087 · IT: 801 · Log: p2-suite-20261015.log
+New unit: DocumentPersonalNodeAwarenessTest(7), PersonalFolderProvisionerTest(3),
+  PermissionApplicationServiceImplTest.PersonalAreaVeto(3), NodeGrantServiceImplTest personal inheritance(1),
+  FolderServiceImplTest immutability/move(3).
+New IT: ActiveMemberHasPersonalFolderGateIT(4), PersonalFolderProvisioningIT(4), PersonalFolderVetoIT(8),
+  PersonalFolderBackfillIT(3), RootParentConstraintIT(3).
+RED proven by mutation: veto 403/404, 422 inheritance, 422 immutability, gate invariant.

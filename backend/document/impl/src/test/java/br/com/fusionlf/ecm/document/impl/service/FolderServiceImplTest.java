@@ -87,6 +87,8 @@ class FolderServiceImplTest {
     private NodeGrantService grantService;
     @Mock
     private AclContextAssembler acl;
+    @Mock
+    private br.com.fusionlf.ecm.accesscontrol.api.service.PersonalNodeAwareness personalNodeAwareness;
 
     private FolderServiceImpl service;
 
@@ -101,7 +103,7 @@ class FolderServiceImplTest {
     void setUp() {
         CompanyContext.set(companyId, userId, companyUserId, List.of("TENANT_ADMIN"));
         service = new FolderServiceImpl(repository, documentRepository, publisher, tenantStatus,
-                rootGrantSeeder, rootAccessStateReader, permissionService, grantService, acl, true, 2000);
+                rootGrantSeeder, rootAccessStateReader, permissionService, grantService, acl, new RootFolderCreationGuard(repository), personalNodeAwareness, true, 2000);
         org.mockito.Mockito.lenient().doReturn(false).when(tenantStatus).isSuspended(any());
         org.mockito.Mockito.lenient().doNothing().when(publisher).publish(any());
         FolderEntity readableRoot = FolderFake.fakeRootEntity();
@@ -390,6 +392,46 @@ class FolderServiceImplTest {
     }
 
     @Test
+    @DisplayName("rename personal folder -> 422 PERSONAL_FOLDER_IMMUTABLE")
+    void whenRenamePersonalFolder_thenThrow422() {
+        FolderEntity root = FolderFake.fakeRootEntity();
+        FolderEntity personal = FolderFake.fakeChildOf(root, "Meus Documentos \u00b7 owner");
+        personal.setOwnerCompanyUserId(UUID.randomUUID());
+        doReturn(Optional.of(personal)).when(repository).findByIdAndCompany(personal.getId(), companyId);
+
+        assertThatThrownBy(() -> service.rename(personal.getId(), "Outro"))
+                .isInstanceOf(br.com.fusionlf.ecm.document.api.exception.PersonalFolderImmutableException.class)
+                .satisfies(error -> assertThat(((BaseException) error).getHttpStatus().value()).isEqualTo(422));
+        verify(repository, org.mockito.Mockito.never()).update(any(FolderEntity.class));
+    }
+
+    @Test
+    @DisplayName("delete personal folder -> 422 PERSONAL_FOLDER_IMMUTABLE")
+    void whenDeletePersonalFolder_thenThrow422() {
+        FolderEntity root = FolderFake.fakeRootEntity();
+        FolderEntity personal = FolderFake.fakeChildOf(root, "Meus Documentos \u00b7 owner");
+        personal.setOwnerCompanyUserId(UUID.randomUUID());
+        doReturn(Optional.of(personal)).when(repository).findByIdAndCompany(personal.getId(), companyId);
+
+        assertThatThrownBy(() -> service.delete(personal.getId(), true))
+                .isInstanceOf(br.com.fusionlf.ecm.document.api.exception.PersonalFolderImmutableException.class);
+        verify(repository, org.mockito.Mockito.never()).delete(any(FolderEntity.class));
+    }
+
+    @Test
+    @DisplayName("move personal folder -> 422 PERSONAL_FOLDER_MOVE_FORBIDDEN")
+    void whenMovePersonalFolder_thenThrow422() {
+        FolderEntity root = FolderFake.fakeRootEntity();
+        FolderEntity personal = FolderFake.fakeChildOf(root, "Meus Documentos \u00b7 owner");
+        personal.setOwnerCompanyUserId(UUID.randomUUID());
+        doReturn(personal).when(repository).lockForUpdate(personal.getId());
+
+        assertThatThrownBy(() -> service.move(personal.getId(), root.getId()))
+                .isInstanceOf(br.com.fusionlf.ecm.document.api.exception.PersonalFolderMoveForbiddenException.class);
+        verify(repository, org.mockito.Mockito.never()).updateSubtreePaths(any(), anyString(), anyString(), anyInt());
+    }
+
+    @Test
     @DisplayName("suspended tenant write -> 422 TENANT_SUSPENDED")
     void whenTenantSuspended_thenThrow422() {
         doReturn(true).when(tenantStatus).isSuspended(companyId);
@@ -490,7 +532,7 @@ class FolderServiceImplTest {
     @DisplayName("a missing readiness reader is a wiring error, not a lazy 503")
     void whenReadinessReaderIsMissing_thenConstructionFails() {
         assertThatThrownBy(() -> new FolderServiceImpl(repository, documentRepository, publisher, tenantStatus,
-                rootGrantSeeder, null, permissionService, grantService, acl, true, 2000))
+                rootGrantSeeder, null, permissionService, grantService, acl, new RootFolderCreationGuard(repository), personalNodeAwareness, true, 2000))
                 .isInstanceOf(NullPointerException.class)
                 .hasMessage("rootAccessStateReader must not be null");
     }
@@ -500,7 +542,7 @@ class FolderServiceImplTest {
     @DisplayName("when ACL enforcement disabled -> list fails closed")
     void whenAclEnforcementDisabled_thenFilterFailsClosed() {
         FolderServiceImpl disabled = new FolderServiceImpl(repository, documentRepository, publisher, tenantStatus,
-                rootGrantSeeder, rootAccessStateReader, permissionService, grantService, acl, false, 2000);
+                rootGrantSeeder, rootAccessStateReader, permissionService, grantService, acl, new RootFolderCreationGuard(repository), personalNodeAwareness, false, 2000);
 
         assertThatThrownBy(() -> disabled.filter(new FolderFilter(), PageRequest.of(0, 20)))
                 .isInstanceOfSatisfying(BaseException.class,
@@ -512,7 +554,7 @@ class FolderServiceImplTest {
     @DisplayName("when ACL context missing -> list fails closed")
     void whenAclContextMissing_thenFilterFailsClosed() {
         FolderServiceImpl missingAcl = new FolderServiceImpl(repository, documentRepository, publisher, tenantStatus,
-                rootGrantSeeder, rootAccessStateReader, permissionService, grantService, null, true, 2000);
+                rootGrantSeeder, rootAccessStateReader, permissionService, grantService, null, new RootFolderCreationGuard(repository), personalNodeAwareness, true, 2000);
 
         assertThatThrownBy(() -> missingAcl.filter(new FolderFilter(), PageRequest.of(0, 20)))
                 .isInstanceOfSatisfying(BaseException.class,
@@ -707,7 +749,7 @@ class FolderServiceImplTest {
     void whenDeadlineIsBlown_thenTimeout() {
         FolderServiceImpl expiring = new FolderServiceImpl(repository, documentRepository, publisher,
                 tenantStatus, rootGrantSeeder, rootAccessStateReader, permissionService, grantService, acl,
-                true, 0);
+                new RootFolderCreationGuard(repository), personalNodeAwareness, true, 0);
         // The deadline is checked before the first window is read, so no candidate is ever loaded.
         assertThatThrownBy(() -> expiring.filter(new FolderFilter(), PageRequest.of(0, 20)))
                 .isInstanceOfSatisfying(BaseException.class, error -> {

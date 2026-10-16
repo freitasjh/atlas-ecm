@@ -6,6 +6,7 @@ import br.com.fusionlf.ecm.identity.api.domain.CompanyUser;
 import br.com.fusionlf.ecm.identity.api.domain.CompanyUserStatus;
 import br.com.fusionlf.ecm.identity.api.domain.UserStatus;
 import br.com.fusionlf.ecm.identity.api.events.TenantAdminAssigned;
+import br.com.fusionlf.ecm.identity.api.events.TenantMembershipActivated;
 import br.com.fusionlf.ecm.identity.api.exception.RecoveryPreconditionFailedException;
 import br.com.fusionlf.ecm.identity.api.exception.UserAlreadyExistsException;
 import br.com.fusionlf.ecm.identity.api.exception.UserNotFoundException;
@@ -106,6 +107,11 @@ public class TenantAdminRecoveryServiceImpl implements TenantAdminRecoveryPort {
             companyUserRoleRepository.save(link);
             log.info("Tenant admin nominated by recovery companyId={} companyUserId={}", companyId, saved.getId());
             publisher.publishEvent(new TenantAdminAssigned(companyId, saved.getId(), recoveredBy));
+            // ADR-022 rev.3 (RF-03): the recovery path creates an ACTIVE membership, so it is one of
+            // the six producers of the personal-folder state. Published directly here, like
+            // TenantAdminAssigned above and for the same reason: the recovery service is a different
+            // class from the membership service, and the event, not a shared bean, is the contract.
+            publisher.publishEvent(new TenantMembershipActivated(companyId, saved.getId(), recoveredBy));
             return mapper.toDomain(saved);
         } catch (BaseException e) {
             throw e;

@@ -5,6 +5,7 @@ import br.com.fusionlf.ecm.accesscontrol.api.domain.PathNode;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.PermissionLevel;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.ResourceType;
 import br.com.fusionlf.ecm.accesscontrol.api.service.AclGate;
+import br.com.fusionlf.ecm.document.impl.service.RootFolderCreationGuard;
 import br.com.fusionlf.ecm.identity.api.service.TokenIssuer;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -97,6 +98,9 @@ public abstract class AbstractIT implements ApplicationContextAware {
         jdbcTemplate = applicationContext.getBean(JdbcTemplate.class);
         tokenIssuer = applicationContext.getBean(TokenIssuer.class);
         aclGate = applicationContext.getBean(AclGate.class);
+        // The root-folder creation rate window is process state (RootFolderCreationGuard); reset it
+        // here so a test that reuses a membership id cannot inherit another test's window.
+        applicationContext.getBean(RootFolderCreationGuard.class).reset();
     }
 
     /**

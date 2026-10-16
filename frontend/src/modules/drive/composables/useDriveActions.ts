@@ -167,11 +167,16 @@ export function useDriveActions(drive: DriveLike, router: RouterLike) {
     }
   }
 
+  /**
+   * REQ-A-09: creating and renaming a folder are not uploads. Sharing `drive.uploaded` here told the
+   * user a folder had been "uploaded", which is a different operation on a different resource.
+   */
   async function onFolderSaved(): Promise<void> {
+    const wasRename = renamingFolder.value !== null
     folderModalOpen.value = false
     renamingFolder.value = null
-    await withOverlay('drive.uploaded', () => drive.reload())
-    toast.push(t('drive.uploaded'), 'success')
+    await withOverlay('drive.uploading', () => drive.reload())
+    toast.push(t(wasRename ? 'drive.folderRenamed' : 'drive.folderCreated'), 'success')
   }
 
   function askDeleteFolder(entry: DriveEntry): void {

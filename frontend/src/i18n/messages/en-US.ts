@@ -590,6 +590,13 @@ export default {
       PARENT_FOLDER_REQUIRED: 'Select a folder for the document.',
       ROOT_CANNOT_CONTAIN_DOCUMENTS: 'Root holds no documents. Pick a folder.',
       TENANT_SUSPENDED: 'Company suspended. Folders are read-only.',
+      PERSONAL_FOLDER_NOT_SHAREABLE:
+        'My Documents is a personal area and cannot be shared with other people, groups, or the whole company.',
+      PERSONAL_FOLDER_IMMUTABLE: 'My Documents is a personal area and cannot be renamed or deleted.',
+      PERSONAL_FOLDER_MOVE_FORBIDDEN: 'My Documents is a personal area and cannot be moved.',
+      PERSONAL_FOLDER_INHERITANCE_FORBIDDEN: 'My Documents is a personal area and cannot inherit permissions from another item.',
+      ROOT_FOLDER_QUOTA_EXCEEDED: 'First-level folder limit reached.',
+      RATE_LIMIT_EXCEEDED: 'Too many creations in a row. Please wait a moment.',
     },
   },
   documents: {
@@ -704,6 +711,31 @@ export default {
     breadcrumb: {
       back: 'Back to {name}',
     },
+    sections: {
+      company: 'Company area',
+      personal: 'Your area',
+    },
+    actions: {
+      createRootFolder: 'New folder',
+    },
+    personal: {
+      title: 'My Documents',
+      subtitle: 'Your private area. Only you can see what is here.',
+      badge: 'Personal',
+      open: 'Open My Documents',
+      bannerTitle: 'My Documents',
+      bannerBody:
+        'This space is yours alone. Nothing here can be shared with other people, groups, or the whole company.',
+      shareBlocked: 'My Documents cannot be shared.',
+      emptyTitle: 'Your area is empty',
+      emptyHint: 'Create a folder to organise what is yours alone.',
+    },
+    badges: {
+      owner: 'Your folder',
+    },
+    folderCreated: 'Folder created successfully.',
+    folderRenamed: 'Folder renamed successfully.',
+    createError: 'Could not create the folder.',
     newFolder: 'New folder',
     upload: 'Upload file',
     uploadNeedsFolder: 'Select a folder to upload files.',
@@ -807,6 +839,9 @@ export default {
       readOnlyHint: 'You can see the permissions, but you cannot change, remove or break inheritance.',
       backToDrive: 'Back to the Drive',
       backToDriveHint: 'Closes the panel and returns you to where you were. The item may not exist or may not be yours.',
+      personalTitle: 'My Documents',
+      personalBlocked: 'My Documents is a personal area. Permissions cannot be granted here.',
+      personalBlockedHint: 'Only you can access this folder.',
     },
     // FE-02 (acl-root-everyone-permissao-perdida): the submit gate. The copy is CONDITIONAL about the
     // root on purpose - the panel does not know whether the resource is the root, and asserting the
@@ -928,6 +963,12 @@ export default {
       indeterminateLevel: 'A permission has no reported level. Reload before saving.',
       duplicateSubject: 'Two permissions target the same subject. Keep only one.',
       unrecognizedSubject: 'A permission has an unrecognized subject. Reload before saving.',
+      personalNotShareable:
+        'My Documents cannot be shared. Permissions cannot be granted to other people, groups, or the whole company.',
+      rootEveryoneSystemOwned:
+        "The everyone permission on the root is system-owned and cannot be changed here. It protects everyone in the company's access to the root.",
+      rootBaselineRequired:
+        'The everyone permission on the root is system-owned and cannot be removed. It is the baseline that keeps everyone in the company able to reach the root.',
     },
   },
   validation: {

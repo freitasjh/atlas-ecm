@@ -47,8 +47,15 @@ class GlobalBlockTenantBoundaryIT extends AbstractIT {
                 + "(?, 'Tenant X LTDA', 'Tenant X', 'FX000000000001', 'tenant-x-repro', 'ACTIVE', 'LEGAL_ENTITY', "
                 + "'tenant-x-repro@example.invalid', '{}'::jsonb), "
                 + "(?, 'Tenant Y LTDA', 'Tenant Y', 'FY000000000001', 'tenant-y-repro', 'ACTIVE', 'LEGAL_ENTITY', "
-                + "'tenant-y-repro@example.invalid', '{}'::jsonb)",
+                +                 "'tenant-y-repro@example.invalid', '{}'::jsonb)",
                 TENANT_X, TENANT_Y);
+        // ADR-022 rev.3: unblocking a membership now provisions its personal folder in the same
+        // transaction, so the fixture tenant needs its physical root (the root every real tenant is
+        // born with since BE-04).
+        jdbcTemplate.update("INSERT INTO folders (id, company_id, parent_id, code, name, path, depth, "
+                        + "inherit_permissions) VALUES (?, ?, NULL, 'ROOT', 'Raiz', '/', 0, FALSE), "
+                        + "(?, ?, NULL, 'ROOT', 'Raiz', '/', 0, FALSE)",
+                UUID.randomUUID(), TENANT_X, UUID.randomUUID(), TENANT_Y);
         jdbcTemplate.update("INSERT INTO app_user (id, email, name, status) VALUES "
                 + "(?, 'tenant-x-admin-repro@example.invalid', 'Tenant X Admin', 'ACTIVE'), "
                 + "(?, 'victim-y-repro@example.invalid', 'Tenant Y Victim', 'ACTIVE'), "

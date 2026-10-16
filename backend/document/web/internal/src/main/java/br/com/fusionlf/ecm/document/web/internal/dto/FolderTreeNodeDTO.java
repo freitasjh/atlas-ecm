@@ -14,6 +14,12 @@ public class FolderTreeNodeDTO {
     private int depth;
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String effectivePermission;
+    /** ADR-025 — walk-up personal-area flag. */
+    private boolean personal;
+    /** ADR-025 / G8 — label to show; {@code name} unless the node is the personal folder. */
+    private String displayName;
+    /** ADR-025 — explicit management signal. */
+    private boolean canManage;
     private List<FolderTreeNodeDTO> children = new ArrayList<>();
 
     public FolderTreeNodeDTO() {
@@ -57,6 +63,30 @@ public class FolderTreeNodeDTO {
 
     public void setEffectivePermission(String effectivePermission) {
         this.effectivePermission = effectivePermission;
+    }
+
+    public boolean isPersonal() {
+        return personal;
+    }
+
+    public void setPersonal(boolean personal) {
+        this.personal = personal;
+    }
+
+    public String getDisplayName() {
+        return displayName;
+    }
+
+    public void setDisplayName(String displayName) {
+        this.displayName = displayName;
+    }
+
+    public boolean isCanManage() {
+        return canManage;
+    }
+
+    public void setCanManage(boolean canManage) {
+        this.canManage = canManage;
     }
 
     public List<FolderTreeNodeDTO> getChildren() {

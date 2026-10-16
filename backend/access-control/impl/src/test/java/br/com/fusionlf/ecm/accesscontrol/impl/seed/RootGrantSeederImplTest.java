@@ -86,18 +86,62 @@ class RootGrantSeederImplTest {
         verify(countQuery, times(2)).getSingleResult();
     }
 
+    /**
+     * BE-03 / ADR-024. The old assertion ("no seeder ever creates an EVERYONE grant") fossilised the
+     * pre-ADR-024 behaviour. The property that matters now is the SHAPE of the baseline: an
+     * EVERYONE grant at WRITE on the ROOT alone, with the system origin. MANAGE for EVERYONE is never
+     * produced (the root is only meant to be readable/creatable by every member, never manageable).
+     */
     @Test
-    void whenSeedRoot_thenNeverCreateEveryoneGrant() {
-        stubValidationCounts(1L, 1L);
-        stubUpdates(0, 1, 1, 1);
+    void whenSeedRoot_thenSeedRootBaselineWithWriteLevelAndSystemOrigin() {
+        stubValidationCounts(1L, 2L);
+        stubUpdates(0, 1, 2, 1);
         stubRootLookup();
 
         new RootGrantSeederImpl(entityManager, rootFolderWriter()).seedRoot(companyId, creatorCompanyUserId);
 
         ArgumentCaptor<String> sqlCaptor = ArgumentCaptor.forClass(String.class);
         verify(entityManager, atLeast(4)).createNativeQuery(sqlCaptor.capture());
-        assertThat(sqlCaptor.getAllValues()).noneMatch(sql -> sql.contains("EVERYONE"));
-        assertThat(sqlCaptor.getAllValues()).noneMatch(sql -> sql.contains("TRUE"));
+        assertThat(sqlCaptor.getAllValues())
+                .anySatisfy(sql -> {
+                    assertThat(sql).contains("INSERT INTO node_grant");
+                    assertThat(sql).contains("'ROOT_BASELINE'");
+                    assertThat(sql).contains("TRUE, 2");
+                    assertThat(sql).contains("f.code = 'ROOT'");
+                    assertThat(sql).contains("ON CONFLICT");
+                })
+                .noneMatch(sql -> sql.contains("TRUE, 4"));
+    }
+
+    @Test
+    void whenSeedRootBaseline_thenUpsertOnTheRootIsWrittenOnce() {
+        doReturn(countQuery).when(entityManager).createNativeQuery(anyString());
+        doReturn(countQuery).when(countQuery).setParameter(anyString(), any());
+        doReturn(1).when(countQuery).executeUpdate();
+
+        new RootGrantSeederImpl(entityManager, rootFolderWriter()).seedRootBaseline(companyId, rootFolderId);
+        new RootGrantSeederImpl(entityManager, rootFolderWriter()).seedRootBaseline(companyId, rootFolderId);
+
+        ArgumentCaptor<String> sqlCaptor = ArgumentCaptor.forClass(String.class);
+        verify(entityManager, times(2)).createNativeQuery(sqlCaptor.capture());
+        assertThat(sqlCaptor.getAllValues())
+                .allSatisfy(sql -> {
+                    assertThat(sql).contains("'ROOT_BASELINE'");
+                    assertThat(sql).contains("TRUE, 2");
+                    assertThat(sql).contains("ON CONFLICT (resource_type, resource_id) "
+                            + "WHERE subject_everyone DO NOTHING");
+                    assertThat(sql).contains("f.code = 'ROOT'");
+                });
+    }
+
+    @Test
+    void whenSeedRootBaselineWithNullRoot_thenFailClosedBeforeWriting() {
+        assertThatThrownBy(() -> new RootGrantSeederImpl(entityManager, rootFolderWriter())
+                .seedRootBaseline(companyId, null))
+                .isInstanceOf(DomainException.class)
+                .hasMessageContaining("rootFolderId");
+
+        verify(entityManager, never()).createNativeQuery(anyString());
     }
 
     @Test

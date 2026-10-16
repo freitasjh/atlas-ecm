@@ -15,7 +15,16 @@ const isAtRoot = computed(() => props.trail.length === 0)
 const parent = computed<Folder | null>(() =>
   props.trail.length >= 2 ? (props.trail[props.trail.length - 2] as Folder) : null,
 )
-const parentName = computed(() => parent.value?.name ?? t('folders.breadcrumb.root'))
+/**
+ * ADR-025 / G8: the label of a crumb is `displayName ?? name`. The personal folder's physical
+ * `name` carries the uniqueness suffix (`displayName + ' · ' + companyUserId`) and is never shown;
+ * the API publishes the fixed `displayName` for the personal area.
+ */
+function label(item: Folder): string {
+  return item.displayName ?? item.name
+}
+
+const parentName = computed(() => (parent.value ? label(parent.value) : t('folders.breadcrumb.root')))
 
 function goRoot(): void {
   emit('navigate', null)
@@ -63,9 +72,9 @@ function goParent(): void {
           class="min-h-[32px] rounded-lg px-2 text-zinc-600 hover:underline focus-visible:outline-pulse dark:text-zinc-300"
           @click="emit('navigate', item.id)"
         >
-          {{ item.name }}
+          {{ label(item) }}
         </button>
-        <span v-else aria-current="page" class="min-h-[32px] px-2 py-1 font-semibold">{{ item.name }}</span>
+        <span v-else aria-current="page" class="min-h-[32px] px-2 py-1 font-semibold">{{ label(item) }}</span>
       </li>
     </ol>
   </nav>

@@ -22,6 +22,9 @@ export const RECOVERY_BY_ERROR_KEY: Readonly<Record<string, RecoveryAction>> = {
   // Drive — the listing and its filters.
   'drive.loadError': 'retry',
   'drive.actionError': 'orient',
+  // REQ-A-09: creating a folder is a deterministic POST that already reported why it failed (name
+  // conflict, quota, refusal); repeating it unchanged cannot resolve it.
+  'drive.createError': 'orient',
   // C1: a separate message, and a separate recovery. The search repeats a GET that a refetch can
   // still answer, so `retry` is right — but rendering the listing's "could not load the Drive" here
   // claimed the folder below had failed too, which is the same conflation the two refs removed.
@@ -61,6 +64,14 @@ export const RECOVERY_BY_ERROR_KEY: Readonly<Record<string, RecoveryAction>> = {
   'acl.errors.idempotencyConflict': 'orient',
   'acl.errors.lastManage': 'orient',
   'acl.errors.breakRequiresOwnGrant': 'orient',
+  // FE-03: the personal area is not shareable — a deterministic refusal. The message already says
+  // what to do ("go back to the Drive"), so repeating the identical PUT cannot resolve it.
+  'acl.errors.personalNotShareable': 'orient',
+  // 🟡-2 (P3+P4 review): the root's EVERYONE baseline is system-owned. Neither the 422 on the replace
+  // nor the 409 on the baseline delete repeats itself away, so both are `orient` (the message names
+  // the owner and why), never a retry that repeats the identical refusal.
+  'acl.errors.rootEveryoneSystemOwned': 'orient',
+  'acl.errors.rootBaselineRequired': 'orient',
   'acl.errors.tooMany': 'orient',
   'acl.errors.stateNotLoaded': 'orient',
   'acl.errors.duplicateSubject': 'orient',

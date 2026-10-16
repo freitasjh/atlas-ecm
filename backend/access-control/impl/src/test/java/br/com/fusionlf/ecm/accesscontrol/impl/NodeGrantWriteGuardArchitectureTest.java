@@ -126,6 +126,12 @@ class NodeGrantWriteGuardArchitectureTest {
                         + "creator, with a hard failure when the count is not 1. It is the provisioner, not a mutator "
                         + "of an existing carrier set.");
 
+        allowed.put("RootGrantSeederImpl#grantEveryoneBaseline",
+                "BE-03 / ADR-024: writes the system-owned ROOT_BASELINE on the tenant root only (f.code = 'ROOT'), "
+                        + "an EVERYONE grant at level 2 (WRITE). ON CONFLICT DO NOTHING makes it idempotent and it "
+                        + "removes nothing, so it cannot strand the root; MANAGE is never written for EVERYONE, so the "
+                        + "reader's subject_everyone = FALSE predicate is untouched (admin active => root usable).");
+
         return allowed;
     }
 

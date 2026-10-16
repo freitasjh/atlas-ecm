@@ -10,6 +10,7 @@ import br.com.fusionlf.ecm.identity.api.domain.UserStatus;
 import br.com.fusionlf.ecm.identity.api.events.CompanyMembershipBlocked;
 import br.com.fusionlf.ecm.identity.api.events.CompanyMembershipRemoved;
 import br.com.fusionlf.ecm.identity.api.events.TenantAdminAssigned;
+import br.com.fusionlf.ecm.identity.api.events.TenantMembershipActivated;
 import br.com.fusionlf.ecm.identity.api.exception.CompanyUserNotFoundException;
 import br.com.fusionlf.ecm.identity.api.exception.InviteExpiredException;
 import br.com.fusionlf.ecm.identity.api.exception.InviteNotFoundException;
@@ -205,6 +206,8 @@ public class CompanyUserServiceImpl implements CompanyUserService {
             // membership ACTIVE - and "active administrator implies usable root" is the invariant
             publishTenantAdminAssignedIfNeeded(saved.getCompanyId(), saved.getId(), saved.getStatus(),
                     resolveRoleCodes(saved.getId()), saved.getInvitedBy());
+            publishTenantMembershipActivatedIfNeeded(saved.getCompanyId(), saved.getId(), saved.getStatus(),
+                    saved.getInvitedBy());
             return mapper.toDomain(saved);
         } catch (BaseException e) {
             throw e;
@@ -270,6 +273,7 @@ public class CompanyUserServiceImpl implements CompanyUserService {
             }
             log.info("CompanyUser created directly companyId={} userId={}", companyId, userId);
             publishTenantAdminAssignedIfNeeded(companyId, saved.getId(), saved.getStatus(), codes, invitedBy);
+            publishTenantMembershipActivatedIfNeeded(companyId, saved.getId(), saved.getStatus(), invitedBy);
             return mapper.toDomain(saved);
         } catch (BaseException e) {
             throw e;
@@ -344,6 +348,7 @@ public class CompanyUserServiceImpl implements CompanyUserService {
             log.info("CompanyUser created directly companyId={} userId={}", companyId, userEntity.getId());
             publishTenantAdminAssignedIfNeeded(companyId, saved.getId(), saved.getStatus(),
                     roles.stream().map(RoleEntity::getCode).toList(), invitedBy);
+            publishTenantMembershipActivatedIfNeeded(companyId, saved.getId(), saved.getStatus(), invitedBy);
             return mapper.toDomain(saved);
         } catch (BaseException e) {
             throw e;
@@ -400,6 +405,11 @@ public class CompanyUserServiceImpl implements CompanyUserService {
                             entity.getStatus(), List.of(COMPANY_ADMIN_ROLE),
                             CompanyContext.getCurrentUserId());
                 }
+                // a role rewrite of an ACTIVE membership is one of the producers of the "active
+                // membership" state the personal folder is keyed on; idempotent per membership, so a
+                // demotion or an already-provisioned member is a no-op downstream.
+                publishTenantMembershipActivatedIfNeeded(entity.getCompanyId(), entity.getId(),
+                        entity.getStatus(), CompanyContext.getCurrentUserId());
             }
             CompanyUserEntity saved = companyUserRepository.update(entity);
             return mapper.toDomain(saved);
@@ -639,6 +649,8 @@ public class CompanyUserServiceImpl implements CompanyUserService {
             entity.setBlockedAt(null);
             CompanyUserEntity saved = companyUserRepository.update(entity);
             log.info("CompanyUser unblocked id={}", companyUserId);
+            publishTenantMembershipActivatedIfNeeded(saved.getCompanyId(), saved.getId(), saved.getStatus(),
+                    CompanyContext.getCurrentUserId());
             return mapper.toDomain(saved);
         } catch (BaseException e) {
             throw e;
@@ -730,6 +742,36 @@ public class CompanyUserServiceImpl implements CompanyUserService {
             return;
         }
         publisher.publishEvent(new TenantAdminAssigned(companyId, companyUserId, by));
+    }
+
+    /**
+     * Announces that a membership reached <b>ACTIVE</b> so {@code document} provisions its personal
+     * folder ("Meus Documentos") in the same transaction (ADR-022 rev.3, RF-03). This is the
+     * <b>only</b> thing {@code identity} says about the personal area: it does not know the folder
+     * table, the owner column or {@code document}. Published only when the status is ACTIVE, and
+     * idempotent per membership downstream ({@code processed_event}), which is what makes the
+     * {@code update} re-announcement and a re-unblock safe no-ops.
+     *
+     * <p><b>Six producers announce an ACTIVE membership</b> (F-05 verified — there is no seventh):
+     * {@code createDirect}, {@code createDirectMember} and {@code accept} (membership starts/becomes
+     * ACTIVE), {@code update} (role rewrite of an ACTIVE membership) and {@code unblock} (BLOCKED
+     * back to ACTIVE) funnel through this helper; {@code TenantAdminRecoveryServiceImpl.nominate}
+     * creates an ACTIVE membership in a different class and publishes the same event directly,
+     * mirroring the existing {@code TenantAdminAssigned} precedent. {@code UserServiceImpl.unblockGlobal}
+     * is deliberately NOT a producer: it restores only the global account and leaves memberships
+     * SUSPENDED (existing invariant), so it never produces an ACTIVE membership. Any producer that
+     * leaves an ACTIVE member without a folder is a P0, and one announcement helper is what keeps the
+     * next one from being missed.</p>
+     */
+    private void publishTenantMembershipActivatedIfNeeded(UUID companyId, UUID companyUserId,
+                                                          CompanyUserStatus status, UUID by) {
+        if (companyId == null || companyUserId == null || status == null) {
+            return;
+        }
+        if (status != CompanyUserStatus.ACTIVE) {
+            return;
+        }
+        publisher.publishEvent(new TenantMembershipActivated(companyId, companyUserId, by));
     }
 
     private void checkTenantAccess(UUID companyId) {

@@ -25,9 +25,11 @@ import br.com.fusionlf.ecm.accesscontrol.api.exception.AclSemanticException;
 import br.com.fusionlf.ecm.accesscontrol.api.exception.GrantNotFoundException;
 import br.com.fusionlf.ecm.accesscontrol.api.exception.IdempotencyKeyReusedException;
 import br.com.fusionlf.ecm.accesscontrol.api.exception.LastManageRequiredException;
+import br.com.fusionlf.ecm.accesscontrol.api.exception.PersonalFolderNotShareableException;
 import br.com.fusionlf.ecm.accesscontrol.api.service.GrantRevisionAdvancer;
 import br.com.fusionlf.ecm.accesscontrol.api.service.NodeInheritanceReader;
 import br.com.fusionlf.ecm.accesscontrol.api.service.PermissionApplicationService;
+import br.com.fusionlf.ecm.accesscontrol.api.service.PersonalNodeAwareness;
 import br.com.fusionlf.ecm.accesscontrol.impl.entity.AclAuditOperationEntity;
 import br.com.fusionlf.ecm.accesscontrol.impl.entity.NodeGrantEntity;
 import br.com.fusionlf.ecm.accesscontrol.impl.repository.AclAuditOperationRepository;
@@ -105,6 +107,7 @@ public class PermissionApplicationServiceImpl implements PermissionApplicationSe
     private final GroupService groupService;
     private final GrantRevisionAdvancer revisionAdvancer;
     private final RootWriteGuard rootWriteGuard;
+    private final PersonalNodeAwareness personalNodeAwareness;
 
     public PermissionApplicationServiceImpl(NodeGrantRepository grantRepository,
                                             AclAuditOperationRepository auditOperationRepository,
@@ -116,7 +119,8 @@ public class PermissionApplicationServiceImpl implements PermissionApplicationSe
                                             CompanyUserService companyUserService,
                                             GroupService groupService,
                                             GrantRevisionAdvancer revisionAdvancer,
-                                            RootWriteGuard rootWriteGuard) {
+                                            RootWriteGuard rootWriteGuard,
+                                            PersonalNodeAwareness personalNodeAwareness) {
         this.grantRepository = Objects.requireNonNull(grantRepository, "grantRepository must not be null");
         this.auditOperationRepository = Objects.requireNonNull(auditOperationRepository,
                 "auditOperationRepository must not be null");
@@ -129,6 +133,8 @@ public class PermissionApplicationServiceImpl implements PermissionApplicationSe
         this.groupService = Objects.requireNonNull(groupService, "groupService must not be null");
         this.revisionAdvancer = Objects.requireNonNull(revisionAdvancer, "revisionAdvancer must not be null");
         this.rootWriteGuard = Objects.requireNonNull(rootWriteGuard, "rootWriteGuard must not be null");
+        this.personalNodeAwareness = Objects.requireNonNull(personalNodeAwareness,
+                "personalNodeAwareness must not be null");
     }
 
     @Override
@@ -149,8 +155,20 @@ public class PermissionApplicationServiceImpl implements PermissionApplicationSe
             manageGuard.requireManage(subject, command.resourceType(), command.resourceId());
             List<NodeGrantEntity> current = grantRepository.findByResource(command.companyId(),
                     command.resourceType(), command.resourceId());
+            // BE-04b (ADR-024): system-origin grants of the node (the root baseline) are never part
+            // of the replace-set. They are preserved across the delete+insert and excluded from the
+            // audit diff, so a replace can neither drop nor reclassify them.
+            List<NodeGrantEntity> systemGrants = current.stream().filter(this::isSystemOrigin).toList();
+            List<NodeGrantEntity> managedCurrent = current.stream().filter(grant -> !isSystemOrigin(grant))
+                    .toList();
             assertSubjectsSameTenantAudited(command, requested, fingerprint, payloadHash);
-            rejectSemanticViolations(command, requested, inputs, fingerprint, idempotencyKey, payloadHash, confirmed);
+            // C4 (ADR-022 rev.3) — the personal-area sharing veto runs AFTER the anti-oracle and
+            // BEFORE every semantic/conflict decision: a third party is already answered 404 by
+            // requireManage above, so what reaches here is the owner, and the owner's only legal
+            // grant is to themselves.
+            rejectPersonalSharing(command, requested, fingerprint, idempotencyKey, payloadHash);
+            rejectSemanticViolations(command, requested, current, inputs, fingerprint, idempotencyKey,
+                    payloadHash, confirmed);
             if (isReplayed(command.companyId(), idempotencyKey, fingerprint)) {
                 log.info("acl_action=GRANT_REPLACE outcome=REPLAYED companyId={} resourceType={} resourceId={}",
                         command.companyId(), command.resourceType(), command.resourceId());
@@ -161,10 +179,16 @@ public class PermissionApplicationServiceImpl implements PermissionApplicationSe
 
             AclAuditOperation operation = operation(command, AclAuditOutcome.SUCCESS, confirmed, idempotencyKey,
                     fingerprint, payloadHash, null);
-            List<AclAuditEvent> events = successEvents(operation, current, requested);
+            List<AclAuditEvent> events = successEvents(operation, managedCurrent, requested);
             List<GrantView> views = new ArrayList<>();
             auditService.recordWithMutation(operation, events, () -> {
-                grantRepository.deleteByResource(command.companyId(), command.resourceType(), command.resourceId());
+                if (systemGrants.isEmpty()) {
+                    grantRepository.deleteByResource(command.companyId(), command.resourceType(),
+                            command.resourceId());
+                } else {
+                    grantRepository.deleteByResourceExcludingSystemOrigin(command.companyId(),
+                            command.resourceType(), command.resourceId());
+                }
                 List<NodeGrantEntity> saved = new ArrayList<>(requested.size());
                 for (GrantCommand grant : requested) {
                     saved.add(grantRepository.save(newGrant(command, grant, actorUserId)));
@@ -172,6 +196,9 @@ public class PermissionApplicationServiceImpl implements PermissionApplicationSe
                 grantRepository.flush();
                 revisionAdvancer.advance(command.companyId());
                 views.addAll(viewFactory.toViews(saved));
+                if (!systemGrants.isEmpty()) {
+                    views.addAll(viewFactory.toViews(systemGrants));
+                }
             });
             log.info("acl_action=GRANT_REPLACE outcome=SUCCESS companyId={} actorCompanyUserId={} resourceType={} "
                             + "resourceId={} grants={} everyone={}", command.companyId(), command.actorCompanyUserId(),
@@ -209,6 +236,8 @@ public class PermissionApplicationServiceImpl implements PermissionApplicationSe
                     .filter(candidate -> candidate.getResourceType() == command.resourceType()
                             && command.resourceId().equals(candidate.getResourceId()))
                     .orElseThrow(GrantNotFoundException::new);
+            // BE-04b / RF-10: the root's system-owned baseline cannot be removed (409).
+            rootWriteGuard.requireBaselineNotRemoved(command, grant);
             requireAnotherManageOnClosedNode(command, grant);
 
             AclAuditOperation operation = new AclAuditOperation(UUID.randomUUID(), command.companyId(),
@@ -288,12 +317,13 @@ public class PermissionApplicationServiceImpl implements PermissionApplicationSe
      */
     private void rejectSemanticViolations(PermissionReplaceCommand command,
                                           List<GrantCommand> requested,
+                                          List<NodeGrantEntity> current,
                                           List<CanonicalAclFingerprint.GrantInput> inputs,
                                           String fingerprint,
                                           String idempotencyKey,
                                           String payloadHash,
                                           boolean confirmed) {
-        String code = semanticViolation(command, requested);
+        String code = semanticViolation(command, requested, current);
         if (code == null) {
             return;
         }
@@ -311,7 +341,8 @@ public class PermissionApplicationServiceImpl implements PermissionApplicationSe
         throw new AclSemanticException(code);
     }
 
-    private String semanticViolation(PermissionReplaceCommand command, List<GrantCommand> requested) {
+    private String semanticViolation(PermissionReplaceCommand command, List<GrantCommand> requested,
+                                     List<NodeGrantEntity> current) {
         // The shape of the payload itself dominates every other semantic rule: a legacy
         // level/read/write payload is never converted, so it is rejected before its subjects are
         // compared or its capabilities are expanded (B6.2 fix).
@@ -320,6 +351,12 @@ public class PermissionApplicationServiceImpl implements PermissionApplicationSe
         }
         if (requested.size() > MAX_GRANTS_PER_REPLACE) {
             return AclSemanticException.TOO_MANY_GRANTS;
+        }
+        // BE-17 / SEC-02 (ADR-024): the root's EVERYONE slot is system-owned. Once the baseline
+        // exists, a client EVERYONE grant on the root would promote it to a MANUAL, propagant grant;
+        // it is refused before ANY other semantic decision (including the confirmation rule).
+        if (rootEveryoneIsSystemOwned(command, requested, current)) {
+            return AclSemanticException.ROOT_EVERYONE_IS_SYSTEM_OWNED;
         }
         Set<SubjectKey> seen = new HashSet<>();
         for (GrantCommand grant : requested) {
@@ -337,6 +374,56 @@ public class PermissionApplicationServiceImpl implements PermissionApplicationSe
             return AclSemanticException.EVERYONE_CONFIRMATION_REQUIRED;
         }
         return null;
+    }
+
+    /**
+     * C4 (ADR-022 rev.3, SPEC §12.1) — a personal area is exclusive to its owner.
+     *
+     * <p>The node asked about may be the personal folder <b>or any descendant</b> (walk-up): the port
+     * owns that question, so this method never re-derives it. When the node is inside a personal area,
+     * the owner is the only admissible subject; a grant to any other user, a group, or
+     * {@code EVERYONE} is refused with {@code 403 PERSONAL_FOLDER_NOT_SHAREABLE}. The owner's own
+     * grant — the one the provisioner wrote — is the identity case that keeps a normal read/write
+     * intact.</p>
+     *
+     * <p><b>Why 403 and not 404.</b> {@code requireManage} already ran, so a third party was answered
+     * the anti-oracle {@code 404} before reaching here; the caller of this veto holds {@code MANAGE},
+     * i.e. is the owner, and the refusal is a policy of the target ("this area is not shareable").</p>
+     *
+     * <p><b>Audited, never 500 (SEC-04).</b> The denial is recorded as a {@code REJECTED} operation
+     * whose child {@code event_action} is admissible by subject type ({@code GRANT_ADDED} for
+     * user/group, {@code EVERYONE_EXPOSE} for {@code EVERYONE}), so the audit CHECK never turns the
+     * {@code 403} into a {@code 500}.</p>
+     */
+    private void rejectPersonalSharing(PermissionReplaceCommand command, List<GrantCommand> requested,
+                                       String fingerprint, String idempotencyKey, String payloadHash) {
+        Optional<UUID> owner = personalNodeAwareness.ownerOf(command.companyId(), command.resourceType(),
+                command.resourceId());
+        if (owner.isEmpty()) {
+            return;
+        }
+        boolean offender = requested.stream()
+                .anyMatch(grant -> !isOwnerSubject(grant.subject(), owner.get()));
+        if (!offender) {
+            return;
+        }
+        if (auditOperationRepository.findByCompanyIdAndIdempotencyKey(command.companyId(), idempotencyKey)
+                .isEmpty()) {
+            AclAuditOperation operation = operation(command, AclAuditOutcome.REJECTED, false, idempotencyKey,
+                    fingerprint, payloadHash, PersonalFolderNotShareableException.CODE);
+            try {
+                rejectionRecorder.record(operation, rejectedEvents(operation, requested));
+            } catch (AclAuditServiceImpl.AuditConflictException conflict) {
+                log.warn("acl_audit_rejection_race companyId={} resourceType={} resourceId={} errorCode={}",
+                        command.companyId(), command.resourceType(), command.resourceId(),
+                        PersonalFolderNotShareableException.CODE);
+            }
+        }
+        throw new PersonalFolderNotShareableException();
+    }
+
+    private boolean isOwnerSubject(SubjectRef subject, UUID ownerCompanyUserId) {
+        return subject.type() == SubjectType.USER && ownerCompanyUserId.equals(subject.companyUserId());
     }
 
     /**
@@ -523,6 +610,32 @@ public class PermissionApplicationServiceImpl implements PermissionApplicationSe
 
     private boolean everyoneRequested(PermissionReplaceCommand command) {
         return command.grants().stream().anyMatch(grant -> grant.subject().type() == SubjectType.EVERYONE);
+    }
+
+    /**
+     * BE-17 / SEC-02. {@code true} when the payload carries an {@code EVERYONE} subject on the tenant
+     * root and the root already holds a system-owned baseline. The baseline occupies the root's
+     * public slot by design, so a client may not write it: the authoritative origin is
+     * {@code ROOT_BASELINE} (system), and a {@code MANUAL} one would propagate to the whole content.
+     * Scoped to a persisted baseline so a legacy root (no baseline) keeps its pre-ADR-024 behaviour
+     * until the convergence migration (M2) gives it one.
+     */
+    private boolean rootEveryoneIsSystemOwned(PermissionReplaceCommand command, List<GrantCommand> requested,
+                                              List<NodeGrantEntity> current) {
+        if (command.resourceType() != ResourceType.FOLDER || !everyoneRequested(command)) {
+            return false;
+        }
+        boolean hasBaseline = current != null && current.stream().anyMatch(this::isSystemOrigin);
+        if (!hasBaseline) {
+            return false;
+        }
+        return rootWriteGuard.isRoot(command.companyId(), command.resourceType(), command.resourceId());
+    }
+
+    private boolean isSystemOrigin(NodeGrantEntity grant) {
+        // R2: the predicate is owned by the enum (GrantOrigin.isSystemOwned), so a new system origin
+        // is classified in one place instead of being re-listed here.
+        return grant != null && grant.getGrantOrigin() != null && grant.getGrantOrigin().isSystemOwned();
     }
 
     private List<AclAuditEvent> successEvents(AclAuditOperation operation,

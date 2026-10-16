@@ -10,6 +10,8 @@ import br.com.fusionlf.ecm.commons.api.exceptions.BaseException;
 import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
 import br.com.fusionlf.ecm.commons.api.exceptions.ObjectNotFoundException;
 import br.com.fusionlf.ecm.commons.api.exceptions.RootRepairRequiredException;
+import br.com.fusionlf.ecm.document.api.exception.PersonalFolderImmutableException;
+import br.com.fusionlf.ecm.document.api.exception.PersonalFolderMoveForbiddenException;
 import br.com.fusionlf.ecm.identity.api.exception.AccountLockedException;
 import br.com.fusionlf.ecm.identity.api.exception.TooManyRequestsException;
 import br.com.fusionlf.ecm.organization.api.exception.GroupAccessDeniedException;
@@ -199,6 +201,16 @@ class GlobalExceptionHandlerTest {
         public String rootInheritanceImmutable() {
             throw new RootImmutableInheritanceException();
         }
+
+        @PostMapping("/personal-folder-immutable")
+        public String personalFolderImmutable() {
+            throw new PersonalFolderImmutableException();
+        }
+
+        @PostMapping("/personal-folder-move-forbidden")
+        public String personalFolderMoveForbidden() {
+            throw new PersonalFolderMoveForbiddenException();
+        }
     }
 
     @BeforeEach
@@ -370,6 +382,29 @@ class GlobalExceptionHandlerTest {
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.code").value("ROOT_IMMUTABLE"))
                 .andExpect(jsonPath("$.status").value(422));
+    }
+
+    /**
+     * A1 (RF-07 / C5): the personal folder's immutability refusal is machine coded, in parity with
+     * the access-control refusals. The frontend branches on the exact {@code code}, so a
+     * {@code 422} that only carried the message would force string parsing.
+     */
+    @Test
+    void whenPersonalFolderImmutable_then422WithMachineCode() throws Exception {
+        mockMvc.perform(post("/test-errors/personal-folder-immutable"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.status").value(422))
+                .andExpect(jsonPath("$.code").value("PERSONAL_FOLDER_IMMUTABLE"))
+                .andExpect(jsonPath("$.message").value("PERSONAL_FOLDER_IMMUTABLE"));
+    }
+
+    @Test
+    void whenPersonalFolderMoveForbidden_then422WithMachineCode() throws Exception {
+        mockMvc.perform(post("/test-errors/personal-folder-move-forbidden"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.status").value(422))
+                .andExpect(jsonPath("$.code").value("PERSONAL_FOLDER_MOVE_FORBIDDEN"))
+                .andExpect(jsonPath("$.message").value("PERSONAL_FOLDER_MOVE_FORBIDDEN"));
     }
 
     @Test

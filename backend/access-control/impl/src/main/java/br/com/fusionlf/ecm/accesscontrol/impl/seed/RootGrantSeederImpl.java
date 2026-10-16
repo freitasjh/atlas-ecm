@@ -58,6 +58,10 @@ public class RootGrantSeederImpl implements RootGrantSeeder {
             closeRoot(companyId, rootId);
             grantActiveAdmins(companyId, rootId, activeAdminCount);
             grantCreator(companyId, rootId, creatorCompanyUserId);
+            // BE-03 / ADR-024: the node-local EVERYONE baseline. Written last so the additive MANAGE
+            // grants are unaffected by it; it is idempotent and requires no subject, so a re-run is a
+            // no-op and a root provisioned by the tenant-creation path (already seeded) is untouched.
+            grantEveryoneBaseline(companyId, rootId);
             log.info("Root seed completed companyId={} rootId={} activeAdminCount={}",
                     companyId, rootId, activeAdminCount);
         } catch (BaseException e) {
@@ -120,6 +124,44 @@ public class RootGrantSeederImpl implements RootGrantSeeder {
 
     private void closeRoot(UUID companyId, UUID rootId) {
         rootFolderWriter.closeRoot(companyId, rootId);
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.REQUIRED)
+    public void seedRootBaseline(UUID companyId, UUID rootFolderId) {
+        try {
+            if (companyId == null) {
+                throw new DomainException("Root baseline seed requires companyId");
+            }
+            if (rootFolderId == null) {
+                throw new DomainException("Root baseline seed requires rootFolderId");
+            }
+            grantEveryoneBaseline(companyId, rootFolderId);
+        } catch (BaseException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new DomainException("Root baseline seed failed", e);
+        }
+    }
+
+    /**
+     * BE-03 / ADR-024. The baseline is a real, auditable {@code node_grant}: {@code subject_everyone
+     * = TRUE}, {@code level = 2} (WRITE), {@code granted_by = NULL} (system origin),
+     * {@code grant_origin = 'ROOT_BASELINE'}. {@code ON CONFLICT DO NOTHING} keeps it idempotent and
+     * never downgrades/promotes a row written elsewhere; the convergence of legacy rows is the job of
+     * the M2 migration, not of the runtime seeder.
+     */
+    private void grantEveryoneBaseline(UUID companyId, UUID rootId) {
+        String sql = "INSERT INTO node_grant "
+                + "(company_id, resource_type, resource_id, subject_everyone, level, granted_by, grant_origin) "
+                + "SELECT f.company_id, 'FOLDER', f.id, TRUE, 2, NULL, 'ROOT_BASELINE' "
+                + "FROM folders f "
+                + "WHERE f.company_id = :companyId AND f.id = :rootId AND f.code = 'ROOT' "
+                + "ON CONFLICT (resource_type, resource_id) WHERE subject_everyone DO NOTHING";
+        entityManager.createNativeQuery(sql)
+                .setParameter("companyId", companyId)
+                .setParameter("rootId", rootId)
+                .executeUpdate();
     }
 
     private void grantActiveAdmins(UUID companyId, UUID rootId, long expectedCount) {

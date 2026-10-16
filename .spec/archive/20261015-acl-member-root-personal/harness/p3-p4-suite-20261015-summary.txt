@@ -1,0 +1,13 @@
+P3+P4 SUITE: 1897 tests, 0 failures, 0 errors, 0 skipped (P2 baseline 1888; +9)
+Command: mvn clean install -Dintegration.test.skip=false -Pintegration (method: target/{surefire,failsafe}-reports/TEST-*.xml)
+Unit: 1096 · IT: 801 · Log: p3-p4-suite-20261015.log
+New/changed unit: FolderWebMapperTest +7 (new — fixed personal label, explicit canManage, flags on tree/summary);
+  GlobalExceptionHandlerTest +2 (A1 — 422 {message,status,code} for PersonalFolderImmutable/MoveForbidden).
+Suite re-run after the P3+P4 review loop-1 fixes (frontend-only: 🟡-1/🟡-2). No backend class changed.
+🟡-3 (N+1 in FolderServiceImpl.toPage / filter): DECLARED P2 debt, NOT fixed here.
+  Why: /internal/folders/filter has no UI caller (FolderListView/FolderTree* never call store.fetchPage;
+  the Drive consumes children/documents, not filter). The walk-up costs 2 queries/row through
+  PersonalNodeAwareness; batching it means adding a bulk method to that port (access-control/api) +
+  impl + FolderServiceImpl + tests — not the surgical scope of this loop.
+  Registered for the orchestrator to fold into .spec/tech-debts/access-control/TASKS.md as
+  TD-ACL-P2-FILTER-N1: batch the page's ancestor chains in one findByIds and decide in memory.

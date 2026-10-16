@@ -26,6 +26,7 @@ import br.com.fusionlf.ecm.accesscontrol.api.exception.GrantNotFoundException;
 import br.com.fusionlf.ecm.accesscontrol.api.exception.IdempotencyKeyReusedException;
 import br.com.fusionlf.ecm.accesscontrol.api.exception.LastManageRequiredException;
 import br.com.fusionlf.ecm.accesscontrol.api.exception.NodeAccessDeniedException;
+import br.com.fusionlf.ecm.accesscontrol.api.exception.RootBaselineRequiredException;
 import br.com.fusionlf.ecm.accesscontrol.api.service.GrantRevisionAdvancer;
 import br.com.fusionlf.ecm.accesscontrol.api.service.NodeInheritanceReader;
 import br.com.fusionlf.ecm.commons.api.exceptions.BaseException;
@@ -100,6 +101,8 @@ class PermissionApplicationServiceImplTest {
     private GrantRevisionAdvancer revisionAdvancer;
     @Mock
     private RootWriteGuard rootWriteGuard;
+    @Mock
+    private br.com.fusionlf.ecm.accesscontrol.api.service.PersonalNodeAwareness personalNodeAwareness;
 
     @InjectMocks
     private PermissionApplicationServiceImpl service;
@@ -694,7 +697,143 @@ class PermissionApplicationServiceImplTest {
     }
 
     @Nested
-    @DisplayName("serialization, last MANAGE and idempotency")
+    @DisplayName("ADR-024 root system baseline (BE-04b / BE-17)")
+    class RootSystemBaseline {
+
+        @Test
+        @DisplayName("BE-17: a client EVERYONE on a root that holds the baseline is 422 ROOT_EVERYONE_IS_SYSTEM_OWNED")
+        void whenRootHasBaselineAndPayloadHasEveryone_then422() {
+            stubSubject();
+            doReturn(List.of(baselineGrant())).when(grantRepository)
+                    .findByResource(COMPANY_ID, ResourceType.FOLDER, RESOURCE_ID);
+            doReturn(true).when(rootWriteGuard).isRoot(COMPANY_ID, ResourceType.FOLDER, RESOURCE_ID);
+            stubFreeKey();
+
+            assertThatThrownBy(() -> service.replaceAll(canonical(KEY, everyoneManageGrant())))
+                    .isInstanceOf(AclSemanticException.class)
+                    .satisfies(error -> assertThat(((AclSemanticException) error).getCode())
+                            .isEqualTo(AclSemanticException.ROOT_EVERYONE_IS_SYSTEM_OWNED))
+                    .satisfies(error -> assertThat(((br.com.fusionlf.ecm.commons.api.exceptions.BaseException) error).getHttpStatus().value()).isEqualTo(422));
+
+            assertThat(capturedRejection().errorCode())
+                    .isEqualTo(AclSemanticException.ROOT_EVERYONE_IS_SYSTEM_OWNED);
+            verify(grantRepository, never()).save(any());
+            verify(grantRepository, never()).deleteByResource(any(), any(), any());
+            verify(grantRepository, never()).deleteByResourceExcludingSystemOrigin(any(), any(), any());
+        }
+
+        @Test
+        @DisplayName("BE-04b: a root replace preserves the system baseline and excludes it from the audit diff")
+        void whenRootReplace_thenBaselinePreservedAndNotRevoked() {
+            stubSubject();
+            doReturn(List.of(baselineGrant())).when(grantRepository)
+                    .findByResource(COMPANY_ID, ResourceType.FOLDER, RESOURCE_ID);
+            stubInherits();
+            stubMembership();
+            stubActor();
+            stubFreeKey();
+            runMutation();
+
+            service.replaceAll(canonical(KEY, manageUserGrant()));
+
+            verify(grantRepository, never()).deleteByResource(any(), any(), any());
+            verify(grantRepository).deleteByResourceExcludingSystemOrigin(COMPANY_ID, ResourceType.FOLDER, RESOURCE_ID);
+            assertThat(capturedEvents())
+                    .as("the preserved baseline must never appear as an EVERYONE_REVOKE child")
+                    .singleElement()
+                    .satisfies(event -> {
+                        assertThat(event.eventAction()).isEqualTo(AclEventAction.GRANT_ADDED);
+                        assertThat(event.subject().type()).isEqualTo("COMPANY_USER");
+                    });
+        }
+
+        @Test
+        @DisplayName("BE-04b: deleting the baseline grant is refused with 409 ROOT_BASELINE_REQUIRED")
+        void whenDeleteBaselineGrant_then409() {
+            stubSubject();
+            UUID grantId = UUID.randomUUID();
+            NodeGrantEntity baseline = baselineGrant();
+            baseline.setId(grantId);
+            doReturn(Optional.of(baseline)).when(grantRepository).findByIdAndCompany(COMPANY_ID, grantId);
+            doThrow(new RootBaselineRequiredException()).when(rootWriteGuard)
+                    .requireBaselineNotRemoved(any(), any());
+
+            assertThatThrownBy(() -> service.deleteGrant(deleteCommand(grantId)))
+                    .isInstanceOf(RootBaselineRequiredException.class)
+                    .satisfies(error -> assertThat(((br.com.fusionlf.ecm.commons.api.exceptions.BaseException) error).getHttpStatus().value()).isEqualTo(409));
+
+            verify(rootWriteGuard).requireBaselineNotRemoved(any(), any());
+            verify(grantRepository, never()).deleteById(any());
+        }
+    }
+
+    @Nested
+    @DisplayName("ADR-022 rev.3 personal-area sharing veto (BE-09)")
+    class PersonalAreaVeto {
+
+        @Test
+        @DisplayName("whenOwnerGrantsToAnotherSubject_then403PERSONAL_FOLDER_NOT_SHAREABLE")
+        void whenOwnerGrantsToAnotherSubject_then403() {
+            stubSubject();
+            stubCurrentGrants();
+            // the node is inside a personal area owned by the ACTOR; the payload grants a different
+            // subject -> the owner is trying to share, which is refused
+            doReturn(Optional.of(ACTOR_ID)).when(personalNodeAwareness)
+                    .ownerOf(COMPANY_ID, ResourceType.FOLDER, RESOURCE_ID);
+            stubMembership();
+
+            assertThatThrownBy(() -> service.replaceAll(canonical(KEY, manageUserGrant())))
+                    .isInstanceOf(br.com.fusionlf.ecm.accesscontrol.api.exception.PersonalFolderNotShareableException.class)
+                    .satisfies(error -> assertThat(((br.com.fusionlf.ecm.commons.api.exceptions.BaseException) error)
+                            .getHttpStatus().value()).isEqualTo(403));
+
+            assertThat(capturedRejection().errorCode())
+                    .isEqualTo(br.com.fusionlf.ecm.accesscontrol.api.exception.PersonalFolderNotShareableException.CODE);
+            verify(grantRepository, never()).save(any());
+            verify(grantRepository, never()).deleteByResource(any(), any(), any());
+        }
+
+        @Test
+        @DisplayName("whenNodeIsNotPersonal_thenVetoDoesNotRunAndTheReplaceProceeds")
+        void whenNodeIsNotPersonal_thenReplaceProceeds() {
+            stubSubject();
+            stubCurrentGrants();
+            doReturn(Optional.empty()).when(personalNodeAwareness)
+                    .ownerOf(COMPANY_ID, ResourceType.FOLDER, RESOURCE_ID);
+            stubInherits();
+            stubMembership();
+            stubActor();
+            stubFreeKey();
+            runMutation();
+
+            service.replaceAll(canonical(KEY, manageUserGrant()));
+
+            verify(grantRepository).save(any());
+            verify(personalNodeAwareness, org.mockito.Mockito.atLeastOnce())
+                    .ownerOf(COMPANY_ID, ResourceType.FOLDER, RESOURCE_ID);
+        }
+
+        @Test
+        @DisplayName("whenOwnerGrantsToSelf_thenAllowed")
+        void whenOwnerGrantsToSelf_thenAllowed() {
+            stubSubject();
+            stubCurrentGrants();
+            doReturn(Optional.of(SUBJECT_ID)).when(personalNodeAwareness)
+                    .ownerOf(COMPANY_ID, ResourceType.FOLDER, RESOURCE_ID);
+            stubInherits();
+            stubMembership();
+            stubActor();
+            stubFreeKey();
+            runMutation();
+
+            service.replaceAll(canonical(KEY, manageUserGrant()));
+
+            verify(grantRepository).save(any());
+        }
+    }
+
+    @Nested
+    @DisplayName("serialization and idempotency")
     class SerializationAndIdempotency {
 
         @Test
@@ -1250,6 +1389,12 @@ class PermissionApplicationServiceImplTest {
         entity.setResourceId(RESOURCE_ID);
         entity.setSubjectEveryone(true);
         entity.setLevel(level);
+        return entity;
+    }
+
+    private NodeGrantEntity baselineGrant() {
+        NodeGrantEntity entity = everyoneGrant(PermissionLevel.WRITE.value());
+        entity.setGrantOrigin(GrantOrigin.ROOT_BASELINE);
         return entity;
     }
 

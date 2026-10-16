@@ -159,7 +159,9 @@ describe('recovery table', () => {
   it('covers every ACL error message, in both locales', () => {
     const aclKeys = Object.keys(ptBR.acl.errors as Record<string, string>)
     const untranslated = Object.keys(enUS.acl.errors as Record<string, string>)
-    expect(aclKeys.length).toBe(21)
+    // 22 → 24 (🟡-2): the root's system-owned refusals (`rootEveryoneSystemOwned`,
+    // `rootBaselineRequired`) moved in from `folders.errors`.
+    expect(aclKeys.length).toBe(24)
     expect(untranslated.sort()).toEqual([...aclKeys].sort())
     for (const key of aclKeys) {
       expect(RECOVERY_BY_ERROR_KEY[`acl.errors.${key}`], `acl.errors.${key}`).toBeDefined()

@@ -66,8 +66,14 @@ class GlobalRowScopeIT extends AbstractIT {
                 + "(?, 'Scope X LTDA', 'Scope X Confidential', 'FX-B3000001', 'scope-x-b3', 'ACTIVE', "
                 + "'LEGAL_ENTITY', 'sx-b3@example.invalid', '{}'::jsonb), "
                 + "(?, 'Scope Y LTDA', 'Scope Y Confidential', 'FY-B3000001', 'scope-y-b3', 'ACTIVE', "
-                + "'LEGAL_ENTITY', 'sy-b3@example.invalid', '{}'::jsonb)",
+                +                 "'LEGAL_ENTITY', 'sy-b3@example.invalid', '{}'::jsonb)",
                 TENANT_X, TENANT_Y);
+        // ADR-022 rev.3: creating a member provisions its personal folder in the same transaction, so
+        // the fixture tenants need their physical root (born with every real tenant since BE-04).
+        jdbcTemplate.update("INSERT INTO folders (id, company_id, parent_id, code, name, path, depth, "
+                        + "inherit_permissions) VALUES (?, ?, NULL, 'ROOT', 'Raiz', '/', 0, FALSE), "
+                        + "(?, ?, NULL, 'ROOT', 'Raiz', '/', 0, FALSE)",
+                UUID.randomUUID(), TENANT_X, UUID.randomUUID(), TENANT_Y);
         jdbcTemplate.update("INSERT INTO app_user (id, email, username, name, status) VALUES "
                         + "(?, 'b3-admin-x@example.invalid', 'b3_admin_x', 'Scope X Admin', 'ACTIVE'), "
                         + "(?, ?, ?, ?, 'ACTIVE'), "

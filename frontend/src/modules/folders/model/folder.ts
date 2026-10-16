@@ -11,6 +11,12 @@ export interface Folder {
   createdAt?: string | null
   updatedAt?: string | null
   effectivePermission?: string | null
+  /** ADR-025: walk-up flag — true for the personal area and every node of its subtree. */
+  personal?: boolean
+  /** ADR-025 / G8: label to show; "Meus Documentos" for the personal area, else the folder name. */
+  displayName?: string
+  /** ADR-025: explicit management signal; never assumed when the field is absent. */
+  canManage?: boolean
 }
 
 export interface FolderTreeNode {
@@ -19,6 +25,12 @@ export interface FolderTreeNode {
   name: string
   depth: number
   effectivePermission?: string | null
+  /** ADR-025: walk-up personal-area flag. */
+  personal?: boolean
+  /** ADR-025 / G8: label to show; falls back to `name`. */
+  displayName?: string
+  /** ADR-025: explicit management signal. */
+  canManage?: boolean
   children?: FolderTreeNode[]
 }
 

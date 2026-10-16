@@ -1201,3 +1201,5 @@ Ordenado por quem consegue responder. As duas primeiras são decisões de **arqu
 - **Q-6 (§3.5):** a tela de `503 ROOT_REPAIR_REQUIRED` distinguido entra **nesta** entrega ou é
   dívida? Sem ela, esta entrega **aumenta** a chance de o usuário ver um erro que não consegue
   actionar, porque a raiz — que era a pista visual — sumiu.
+
+> **rev.3 (2026-10-15):** implementado em `acl-member-root-personal` — owner + provisão same-tx + veto + imutabilidade. Ver `.spec/archive/20261015-acl-member-root-personal/`.

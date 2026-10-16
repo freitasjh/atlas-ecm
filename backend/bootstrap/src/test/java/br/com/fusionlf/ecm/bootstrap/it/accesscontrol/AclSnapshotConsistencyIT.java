@@ -336,6 +336,21 @@ class AclSnapshotConsistencyIT extends AbstractIT {
         Integer suspensionProvenanceCheck = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM flyway_schema_history WHERE version = '20261012001' AND success",
                 Integer.class);
+        Integer rootBaselineOriginCheck = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM flyway_schema_history WHERE version = '20261014001' AND success",
+                Integer.class);
+        Integer rootBaselineConvergence = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM flyway_schema_history WHERE version = '20261014002' AND success",
+                Integer.class);
+        Integer personalFolderBackfill = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM flyway_schema_history WHERE version = '20261014003' AND success",
+                Integer.class);
+        Integer rootParentHardening = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM flyway_schema_history WHERE version = '20261014004' AND success",
+                Integer.class);
+        Integer rootParentConstraint = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM pg_constraint WHERE conrelid = 'folders'::regclass "
+                        + "AND conname = 'chk_root_parent'", Integer.class);
 
         // 23 migrations preceded B7.2 (the snapshot one is 24). The tenant root
         // convergence migration of bug acl-seed-tenant-no-root is 25, the personal
@@ -343,12 +358,13 @@ class AclSnapshotConsistencyIT extends AbstractIT {
         // for the composite owner FK is 27. SPEC B adds 28 (`suspension_source` with its
         // GLOBAL_BLOCK-only CHECK) and 29 (the `IDENTITY_GLOBAL_BLOCK` audit table). SPEC B loop 2
         // (C-2) adds 30: the conjunctive status <-> provenance CHECK, which replaces the value-only
-        // constraint of 28 under the same name — the only versions added since. The count
+        // constraint of 28 under the same name. ADR-024 adds 31 (`chk_node_grant_origin` admitting
+        // ROOT_BASELINE) and 32 (the root baseline convergence). The count
         // stays exact on purpose: a silent extra or missing migration is a greenfield
         // defect (the demo tenant was born without a root precisely because no one
         // counted). The per-version assertions below exist so that a bump in the
         // number has to say WHICH migration moved, instead of only that it moved.
-        assertThat(applied).isEqualTo(30);
+        assertThat(applied).isEqualTo(34);
         assertThat(failed).isZero();
         assertThat(snapshot).isOne();
         assertThat(ownerEnabler)
@@ -365,6 +381,21 @@ class AclSnapshotConsistencyIT extends AbstractIT {
                 .isOne();
         assertThat(suspensionProvenanceCheck)
                 .as("SPEC B C-2 migration V20261012001 (conjunctive status <-> provenance CHECK) must be applied")
+                .isOne();
+        assertThat(rootBaselineOriginCheck)
+                .as("ADR-024 M1 (V20261014001, chk_node_grant_origin admits ROOT_BASELINE) must be applied")
+                .isOne();
+        assertThat(rootBaselineConvergence)
+                .as("ADR-024 M2 (V20261014002, root baseline convergence) must be applied")
+                .isOne();
+        assertThat(personalFolderBackfill)
+                .as("ADR-022 rev.3 M3 (V20261014003, personal folder backfill) must be applied")
+                .isOne();
+        assertThat(rootParentHardening)
+                .as("ADR-022 rev.3 M4 (V20261014004, chk_root_parent hardening) must be applied")
+                .isOne();
+        assertThat(rootParentConstraint)
+                .as("chk_root_parent must exist after the hardening")
                 .isOne();
         assertThat(auditTable).isOne();
         assertThat(revisionTable).isEqualTo(2);

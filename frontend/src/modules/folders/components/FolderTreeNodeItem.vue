@@ -56,7 +56,7 @@ function onKeydown(event: KeyboardEvent): void {
     </button>
     <span v-else class="w-[44px]" aria-hidden="true" />
     <component :is="expanded || isSelected ? FolderOpen : Folder" class="h-4 w-4 shrink-0" aria-hidden="true" />
-    <span class="truncate">{{ node.name }}</span>
+    <span class="truncate">{{ node.displayName ?? node.name }}</span>
     <span v-if="loading" role="status" class="ml-auto text-xs opacity-70">{{ t('common.actions.loading') }}</span>
   </div>
   <ul v-if="expanded && hasChildren" role="group" class="ml-6 flex flex-col gap-0.5 border-l border-zinc-200 pl-2 dark:border-zinc-800">

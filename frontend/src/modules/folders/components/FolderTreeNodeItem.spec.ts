@@ -38,4 +38,19 @@ describe('FolderTreeNodeItem', () => {
     await wrapper.find('[data-testid="folder-node-f1"]').trigger('keydown', { key: 'ArrowRight' })
     expect(wrapper.emitted('toggle')).toBeTruthy()
   })
+
+  it('prefers displayName over the physical name (ADR-025 / G8)', () => {
+    const wrapper = mountItem({
+      node: {
+        id: 'p1',
+        parentId: 'root-1',
+        name: 'Meus Documentos \u00b7 b0000000-0000-4000-8000-000000000030',
+        displayName: 'Meus Documentos',
+        depth: 1,
+        personal: true,
+      },
+    })
+    expect(wrapper.text()).toContain('Meus Documentos')
+    expect(wrapper.text()).not.toContain('\u00b7')
+  })
 })

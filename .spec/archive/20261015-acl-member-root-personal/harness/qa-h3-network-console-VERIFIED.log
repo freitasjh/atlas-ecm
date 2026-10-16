@@ -1,0 +1,26 @@
+H3 (browser real, Chrome DevTools MCP) — network + console evidence
+Page: http://127.0.0.1:5176/drive (vite preview of the built dist; proxy /api -> :8081)
+Login: member@atlas-demo.local (COMPANY_MEMBER, tenant atlas-demo) — A1 baseline proves member can create in root.
+
+CONSOLE (includePreservedMessages=true, types error+warn): <no console messages found>  => 0 errors, 0 warnings.
+NETWORK (includePreservedRequests=true, xhr+fetch): 26 requests, ALL 2xx/201, ZERO 4xx/5xx, no /api/api/ duplication:
+  GET  /api/internal/users/me                                        200 (x3)
+  GET  /api/internal/types/filter?page=0&size=100                    200 (x3)
+  GET  /api/internal/folders/tree?depth=1                            200 (x4)
+  GET  /api/internal/folders/tree?depth=2                            200 (x2)
+  POST /api/internal/folders                                         201 (x2)  <-- member creates folder in ROOT and in personal area
+  GET  /api/internal/folders/{personalId}                            200 (x2)
+  GET  /api/internal/folders/{personalId}/breadcrumb                 200 (x2)
+  GET  /api/internal/folders/{personalId}/children?page=0&size=100   200 (x2)
+  GET  /api/internal/folders/{personalId}/documents?page=0&size=100  200 (x2)
+
+STEPS
+ 1. member creates folder "QA H3 Raiz" in the root           -> 201, appears under "Área da empresa" (1 item)   PASS
+ 2. pinned section "Sua área" -> card "Abrir Meus Documentos" -> personal area renders banner role=note        PASS
+ 3. personal subtree actions menu = [Abrir, Renomear, Excluir]  (NO "Permissões")
+    control (corporate folder "QA H3 Raiz") = [Abrir, Permissões, Renomear, Excluir]                            PASS (non-vacuous)
+ 4. console 0 error / 0 warn; network 0 4xx/5xx                                                                PASS
+ 5. 1280x800 and 375x800                                                                                        PASS
+
+FINDING (QA, not fixed): breadcrumb renders the PHYSICAL name "Meus Documentos · <companyUserId>" instead of
+displayName "Meus Documentos" (G8 says UI/API always show displayName). Header banner correctly shows "Meus Documentos".

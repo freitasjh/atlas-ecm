@@ -43,7 +43,28 @@ public final class FolderWebMapper {
         dto.setCreatedAt(domain.getCreatedAt());
         dto.setUpdatedAt(domain.getUpdatedAt());
         dto.setEffectivePermission(domain.getEffectivePermission());
+        dto.setPersonal(domain.isPersonal());
+        dto.setDisplayName(displayName(domain));
+        dto.setCanManage(isManage(domain.getEffectivePermission()));
         return dto;
+    }
+
+    /**
+     * ADR-025 / G8 — the label the API publishes. The personal area always shows the fixed
+     * {@link Folder#PERSONAL_DISPLAY_NAME}; every other folder shows its own name (never the physical
+     * {@code displayName + ' · ' + companyUserId} of the personal folder, which is an internal
+     * uniqueness device).
+     */
+    private String displayName(Folder domain) {
+        if (domain.isPersonalFolder()) {
+            return Folder.PERSONAL_DISPLAY_NAME;
+        }
+        return domain.getName();
+    }
+
+    /** ADR-025 — explicit management signal: only an effective {@code MANAGE} is management. */
+    private boolean isManage(String effectivePermission) {
+        return "MANAGE".equals(effectivePermission);
     }
 
     public FolderTreeNodeDTO toTreeNodeDTO(FolderTreeNode node) {
@@ -56,6 +77,9 @@ public final class FolderWebMapper {
         dto.setName(node.getName());
         dto.setDepth(node.getDepth());
         dto.setEffectivePermission(node.getEffectivePermission());
+        dto.setPersonal(node.isPersonal());
+        dto.setDisplayName(node.getDisplayName() != null ? node.getDisplayName() : node.getName());
+        dto.setCanManage(isManage(node.getEffectivePermission()));
         if (node.getChildren() != null) {
             List<FolderTreeNodeDTO> children = node.getChildren().stream()
                     .map(this::toTreeNodeDTO)
@@ -75,6 +99,8 @@ public final class FolderWebMapper {
         dto.setStatus(domain.getStatus() == null ? null : domain.getStatus().name());
         dto.setCurrentVersionId(domain.getCurrentVersionId());
         dto.setEffectivePermission(domain.getEffectivePermission());
+        dto.setPersonal(domain.isPersonal());
+        dto.setCanManage(isManage(domain.getEffectivePermission()));
         return dto;
     }
 }

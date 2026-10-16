@@ -1,0 +1,18 @@
+Lote 5 — suite completa (novo run)
+Data: 2026-10-15
+Comando: ./mvnw clean install -Dintegration.test.skip=false -Pintegration
+Resultado: BUILD SUCCESS — 0 falhas, 0 erros, 0 skips
+
+CONTAGEM (método XML: alvo/**/target/{surefire,failsafe}-reports/TEST-*.xml)
+  Unit (Surefire): 1096  | 0F 0E 0S
+  IT   (Failsafe): 819   | 0F 0E 0S
+  TOTAL:           1915  | 0F 0E 0S
+(Base H1 da P5 = 1897 (unit 1096 · IT 801); +18 IT = 13 AclMemberRootPersonalSecMatrixIT
+ + 4 AclMemberRootPersonalIT + 1 novo anti-fossilizacao em EveryOneOptInIT.)
+
+NOVOS/ALTERADOS NO RUN
+  AclMemberRootPersonalSecMatrixIT  13 tests  0F 0E 0S   (QA-01, SEC-MR-01..09 + RF-01/C7)
+  AclMemberRootPersonalIT            4 tests  0F 0E 0S   (QA-02, 2 tenants)
+  EveryOneOptInIT                    7 tests  0F 0E 0S   (QA-04, +1 anti-fossilizacao discriminante)
+
+LOG: p5-lote5-suite-20261015.log

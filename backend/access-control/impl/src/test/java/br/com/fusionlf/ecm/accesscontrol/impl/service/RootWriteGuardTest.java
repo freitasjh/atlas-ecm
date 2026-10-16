@@ -2,6 +2,7 @@ package br.com.fusionlf.ecm.accesscontrol.impl.service;
 
 import br.com.fusionlf.ecm.accesscontrol.api.domain.AclCapabilities;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.AclPayloadContract;
+import br.com.fusionlf.ecm.accesscontrol.api.domain.GrantOrigin;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.PermissionDeleteCommand;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.PermissionLevel;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.PermissionReplaceCommand;
@@ -9,6 +10,7 @@ import br.com.fusionlf.ecm.accesscontrol.api.domain.PermissionReplaceCommand.Gra
 import br.com.fusionlf.ecm.accesscontrol.api.domain.ResourceType;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.SubjectRef;
 import br.com.fusionlf.ecm.accesscontrol.api.exception.LastManageRequiredException;
+import br.com.fusionlf.ecm.accesscontrol.api.exception.RootBaselineRequiredException;
 import br.com.fusionlf.ecm.accesscontrol.api.exception.RootImmutableInheritanceException;
 import br.com.fusionlf.ecm.accesscontrol.api.service.RootNodeAwareness;
 import br.com.fusionlf.ecm.accesscontrol.impl.entity.NodeGrantEntity;
@@ -290,6 +292,32 @@ class RootWriteGuardTest {
                 })).doesNotThrowAnyException();
     }
 
+    // ------------------------------------------------------------------ BE-04b
+    //
+    // SPEC §12.8: the replace path preserves the system baseline unconditionally and answers 200 —
+    // there is no 409 on that path (a guard there could only fire on a hardcoded `false`). The 409
+    // belongs to the explicit removal below, and the preservation property is pinned by IT
+    // (RootSystemBaselineIT).
+
+    @Test
+    @DisplayName("BE-04b: deleting the baseline grant of the root is 409 ROOT_BASELINE_REQUIRED")
+    void whenDeleteBaselineGrant_then409() {
+        stubRoot();
+
+        assertThatThrownBy(() -> guard.requireBaselineNotRemoved(deleteCommand(), baselineGrant()))
+                .isInstanceOf(RootBaselineRequiredException.class)
+                .satisfies(error -> assertThat(error.getMessage()).isEqualTo("ROOT_BASELINE_REQUIRED"));
+    }
+
+    @Test
+    @DisplayName("BE-04b: deleting a non-system grant is not this guard's business (no root lookup at all)")
+    void whenDeleteNonSystemGrant_thenAccepted() {
+        assertThatCode(() -> guard.requireBaselineNotRemoved(deleteCommand(), userManageGrant(SUBJECT_ID)))
+                .doesNotThrowAnyException();
+
+        verifyNoInteractions(rootAwareness);
+    }
+
     // ------------------------------------------------------------------ stubs
 
     private void stubRoot() {
@@ -372,6 +400,18 @@ class RootWriteGuardTest {
         PermissionReplaceCommand command = new PermissionReplaceCommand(COMPANY_ID, ResourceType.FOLDER, ROOT_ID,
                 ACTOR_ID, KEY, AclPayloadContract.CANONICAL, Boolean.TRUE, List.of(grants));
         guard.requireRootKeepsIdentifiableManage(command, command.grants());
+    }
+
+    private NodeGrantEntity baselineGrant() {
+        NodeGrantEntity entity = new NodeGrantEntity();
+        entity.setId(UUID.randomUUID());
+        entity.setCompanyId(COMPANY_ID);
+        entity.setResourceType(ResourceType.FOLDER);
+        entity.setResourceId(ROOT_ID);
+        entity.setSubjectEveryone(true);
+        entity.setLevel(PermissionLevel.WRITE.value());
+        entity.setGrantOrigin(GrantOrigin.ROOT_BASELINE);
+        return entity;
     }
 
     private PermissionDeleteCommand deleteCommand() {

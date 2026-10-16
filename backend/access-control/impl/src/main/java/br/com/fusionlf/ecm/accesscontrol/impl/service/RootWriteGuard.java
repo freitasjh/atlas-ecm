@@ -1,5 +1,6 @@
 package br.com.fusionlf.ecm.accesscontrol.impl.service;
 
+import br.com.fusionlf.ecm.accesscontrol.api.domain.GrantOrigin;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.PermissionDeleteCommand;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.PermissionLevel;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.PermissionReplaceCommand;
@@ -7,6 +8,7 @@ import br.com.fusionlf.ecm.accesscontrol.api.domain.PermissionReplaceCommand.Gra
 import br.com.fusionlf.ecm.accesscontrol.api.domain.ResourceType;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.SubjectRef;
 import br.com.fusionlf.ecm.accesscontrol.api.exception.LastManageRequiredException;
+import br.com.fusionlf.ecm.accesscontrol.api.exception.RootBaselineRequiredException;
 import br.com.fusionlf.ecm.accesscontrol.api.exception.RootImmutableInheritanceException;
 import br.com.fusionlf.ecm.accesscontrol.api.service.RootNodeAwareness;
 import br.com.fusionlf.ecm.accesscontrol.impl.entity.NodeGrantEntity;
@@ -189,6 +191,44 @@ public class RootWriteGuard {
                 + "pipeline=GRANT_DELETE grantId={}", command.companyId(), command.resourceType(),
                 command.resourceId(), removed.getId());
         throw new LastManageRequiredException();
+    }
+
+    /**
+     * BE-04b / RF-10 (ADR-024). The baseline cannot be removed through the single-grant DELETE:
+     * deleting the {@code ROOT_BASELINE} row of the root would drop the member access the baseline
+     * exists to provide (and the reader's {@code subject_everyone = FALSE} predicate would not
+     * recreate it). Non-system grants and non-root nodes are untouched.
+     *
+     * <p><strong>Why there is no {@code requireBaselinePreserved} on the replace path.</strong> A
+     * {@code PUT} of the root preserves system-origin grants <em>unconditionally</em> in
+     * {@code replaceAll} (they are excluded from the delete+insert), so the replace path answers
+     * {@code 200} with the baseline intact and never a {@code 409} — see SPEC §12.8. A guard there
+     * would only fire on a hardcoded {@code false}, a promise of a {@code 409} that does not exist;
+     * the {@code 409} belongs to the explicit removal and lives here. The property that the replace
+     * preserves the baseline is pinned by IT ({@code RootSystemBaselineIT}), not by a dead branch.</p>
+     */
+    public void requireBaselineNotRemoved(PermissionDeleteCommand command, NodeGrantEntity removed) {
+        if (command == null || removed == null) {
+            return;
+        }
+        if (removed.getGrantOrigin() != GrantOrigin.ROOT_BASELINE) {
+            return;
+        }
+        if (!isTenantRoot(command.companyId(), command.resourceType(), command.resourceId())) {
+            return;
+        }
+        log.info("acl_action=ROOT_BASELINE_REFUSED companyId={} resourceType={} resourceId={} "
+                        + "pipeline=GRANT_DELETE grantId={}", command.companyId(), command.resourceType(),
+                command.resourceId(), removed.getId());
+        throw new RootBaselineRequiredException();
+    }
+
+    /**
+     * Exposes the tenant-root coordinate so a caller that must decide a root-specific rule can ask
+     * the same port this class asks, without duplicating the {@code RootNodeAwareness} wiring.
+     */
+    public boolean isRoot(UUID companyId, ResourceType type, UUID resourceId) {
+        return isTenantRoot(companyId, type, resourceId);
     }
 
     /**

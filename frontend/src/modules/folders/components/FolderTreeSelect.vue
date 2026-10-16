@@ -25,7 +25,8 @@ const store = useFolderStore()
 
 function flatten(list: FolderTreeNode[], out: Array<{ id: string; name: string; depth: number }> = []): Array<{ id: string; name: string; depth: number }> {
   for (const node of list) {
-    out.push({ id: node.id, name: node.name, depth: node.depth })
+    // ADR-025 / G8: `displayName ?? name` — the personal folder never shows its physical suffix.
+    out.push({ id: node.id, name: node.displayName ?? node.name, depth: node.depth })
     flatten(node.children ?? [], out)
   }
   return out

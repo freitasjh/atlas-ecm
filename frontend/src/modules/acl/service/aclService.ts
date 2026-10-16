@@ -65,6 +65,15 @@ export const ACL_ERROR_BY_CODE: Readonly<Record<string, string>> = {
   LAST_MANAGE_REQUIRED: 'acl.errors.lastManage',
   INHERITANCE_REQUIRES_OWN_GRANT: 'acl.errors.breakRequiresOwnGrant',
   ACL_SNAPSHOT_CHANGED: 'acl.errors.snapshotConflict',
+  // FE-03 (ADR-022 rev.3, C4): the owner tried to grant on the personal area — a deterministic 403
+  // policy refusal with its own honest message and an `orient` recovery, not the generic `forbidden`.
+  PERSONAL_FOLDER_NOT_SHAREABLE: 'acl.errors.personalNotShareable',
+  // 🟡-2 (P3+P4 review): the two system-owned root refusals travel on the ACL PUT/DELETE and are
+  // rendered by the panel, so their copy lives under `acl.errors` — the old `folders.errors` key was
+  // in a namespace this path never reaches. `ROOT_EVERYONE_IS_SYSTEM_OWNED` is a 422 on the replace;
+  // `ROOT_BASELINE_REQUIRED` is a 409 on the delete of the root's baseline grant (ADR-024).
+  ROOT_EVERYONE_IS_SYSTEM_OWNED: 'acl.errors.rootEveryoneSystemOwned',
+  ROOT_BASELINE_REQUIRED: 'acl.errors.rootBaselineRequired',
 }
 // Every entry above is a constant copied from an exception class. Codes that never existed on the
 // server were removed because a fictive code is reachable only by a wrong test: TOO_MANY_GRANTS (the
@@ -76,7 +85,7 @@ export const ACL_ERROR_BY_CODE: Readonly<Record<string, string>> = {
 export const ACL_CONCURRENCY_CODES: ReadonlySet<string> = new Set(['ACL_SNAPSHOT_CHANGED'])
 
 /** Coded 409s that are not a generic grant conflict and must keep their own message. */
-const ACL_CODED_409: ReadonlySet<string> = new Set(['LAST_MANAGE_REQUIRED', 'IDEMPOTENCY_KEY_REUSED'])
+const ACL_CODED_409: ReadonlySet<string> = new Set(['LAST_MANAGE_REQUIRED', 'IDEMPOTENCY_KEY_REUSED', 'ROOT_BASELINE_REQUIRED'])
 
 export function isAclConcurrencyError(error: AclApiError): boolean {
   const code = aclMachineCode(error)

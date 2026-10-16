@@ -14,6 +14,8 @@ export interface DriveFolderEntry {
   updatedAt: string | null
   effectivePermission?: string | null
   canManage?: boolean | null
+  /** ADR-025: walk-up — true for the personal area and its subtree (rows of the area). */
+  personal?: boolean
 }
 
 export interface DriveDocumentEntry {
@@ -26,6 +28,8 @@ export interface DriveDocumentEntry {
   updatedAt: string | null
   effectivePermission?: string | null
   canManage?: boolean | null
+  /** ADR-025: walk-up — true for a document inside the personal area. */
+  personal?: boolean
 }
 
 export type DriveEntry = DriveFolderEntry | DriveDocumentEntry
@@ -116,6 +120,12 @@ export function useDriveBrowse() {
 
   const currentId = ref<string | null>(null)
   const current = ref<Folder | null>(null)
+  /**
+   * ADR-025 / UX REQ-B-01: the personal area is a **pinned** target on the home, not a common row.
+   * It is discovered from the tree (the node carrying the walk-up `personal` flag) and rendered as a
+   * card; `current.personal` then tells whether the folder being viewed is inside it.
+   */
+  const personalFolder = ref<FolderTreeNode | null>(null)
   const breadcrumb = ref<Folder[]>([])
   const folders = ref<FolderPage>(emptyFolderPage())
   const documents = ref<DocumentPage>(emptyDocumentPage())
@@ -153,6 +163,9 @@ export function useDriveBrowse() {
     () => globalStatus.value !== '' || globalTypeId.value !== '' || globalDateFrom.value !== '' || globalDateTo.value !== '',
   )
 
+  /** ADR-025: the folder currently open is inside the personal area (walk-up). Home is never it. */
+  const isPersonalArea = computed(() => current.value?.personal === true)
+
   const entries = computed<DriveEntry[]>(() => {
     const q = quick.value.trim().toLowerCase()
     const folderEntries: DriveFolderEntry[] = [...folders.value.content]
@@ -165,6 +178,7 @@ export function useDriveBrowse() {
         updatedAt: folder.updatedAt ?? null,
         effectivePermission: permOrUndef(folder),
         canManage: boolOrNull(folder, 'canManage'),
+        personal: folder.personal === true,
       }))
     const docEntries: DriveDocumentEntry[] = [...documents.value.content]
       .filter((doc) => hasDriveRead(doc))
@@ -179,6 +193,7 @@ export function useDriveBrowse() {
         updatedAt: doc.updatedAt ?? null,
         effectivePermission: permOrUndef(doc),
         canManage: boolOrNull(doc, 'canManage'),
+        personal: doc.personal === true,
       }))
     const all: DriveEntry[] = [...folderEntries, ...docEntries]
     if (!q) return all
@@ -203,8 +218,12 @@ export function useDriveBrowse() {
         // mapping reads is a folder the user cannot see after creating it.
         const nodes = flattenDriveTree(await folderService.tree(1))
         const visible = nodes.filter((node) => hasDriveRead(node))
+        // ADR-025 / REQ-B-03: the pinned personal node never renders as a common row. On the home
+        // only the personal folder itself can carry the walk-up flag (its descendants are deeper).
+        personalFolder.value = visible.find((node) => node.personal === true) ?? null
+        const common = visible.filter((node) => node.personal !== true)
         folders.value = {
-          content: visible.map((node) => ({
+          content: common.map((node) => ({
             id: node.id,
             parentId: node.parentId,
             code: 'CUSTOM' as const,
@@ -214,9 +233,12 @@ export function useDriveBrowse() {
             // Same null/undefined contract as permOrUndef elsewhere: null is an explicit "no READ"
             // (filtered out above), undefined is an absent legacy field and stays visible.
             effectivePermission: permOrUndef(node),
+            personal: node.personal === true,
+            displayName: node.displayName,
+            canManage: node.canManage,
           })),
-          totalElements: visible.length,
-          totalPages: visible.length > 0 ? 1 : 0,
+          totalElements: common.length,
+          totalPages: common.length > 0 ? 1 : 0,
           number: 0,
           size: 100,
         }
@@ -245,6 +267,8 @@ export function useDriveBrowse() {
       documents.value = emptyDocumentPage()
       breadcrumb.value = []
       current.value = null
+      // Nothing loaded, so no pinned target may claim to exist either.
+      personalFolder.value = null
     } finally {
       isLoading.value = false
     }
@@ -309,6 +333,8 @@ export function useDriveBrowse() {
   return {
     currentId,
     current,
+    personalFolder,
+    isPersonalArea,
     breadcrumb,
     folders,
     documents,

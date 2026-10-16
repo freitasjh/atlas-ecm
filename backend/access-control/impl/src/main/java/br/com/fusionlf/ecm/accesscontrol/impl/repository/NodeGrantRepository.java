@@ -1,6 +1,7 @@
 package br.com.fusionlf.ecm.accesscontrol.impl.repository;
 
 import br.com.fusionlf.atlas.ecm.impl.repository.AbstractRepository;
+import br.com.fusionlf.ecm.accesscontrol.api.domain.GrantOrigin;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.ResourceType;
 import br.com.fusionlf.ecm.accesscontrol.impl.entity.NodeGrantEntity;
 import jakarta.persistence.TypedQuery;
@@ -110,6 +111,25 @@ public class NodeGrantRepository extends AbstractRepository<NodeGrantEntity, UUI
                 .setParameter("companyId", companyId)
                 .setParameter("resourceType", resourceType)
                 .setParameter("resourceId", resourceId)
+                .executeUpdate();
+    }
+
+    /**
+     * BE-04b / ADR-024. Deletes the node's grants <b>except</b> the system-owned root baseline
+     * ({@code grant_origin = ROOT_BASELINE}), so a replace of the root preserves it instead of
+     * dropping it and re-inserting the client set. Used only when the node actually carries a system
+     * grant; every other replace keeps the plain {@link #deleteByResource} path.
+     */
+    @Transactional(propagation = Propagation.REQUIRED)
+    public int deleteByResourceExcludingSystemOrigin(UUID companyId, ResourceType resourceType, UUID resourceId) {
+        return entityManager.createQuery(
+                        "DELETE FROM NodeGrantEntity g WHERE g.companyId = :companyId "
+                                + "AND g.resourceType = :resourceType AND g.resourceId = :resourceId "
+                                + "AND (g.grantOrigin IS NULL OR g.grantOrigin <> :systemOrigin)")
+                .setParameter("companyId", companyId)
+                .setParameter("resourceType", resourceType)
+                .setParameter("resourceId", resourceId)
+                .setParameter("systemOrigin", GrantOrigin.ROOT_BASELINE)
                 .executeUpdate();
     }
 

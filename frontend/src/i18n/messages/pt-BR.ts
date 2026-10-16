@@ -589,6 +589,13 @@ export default {
       PARENT_FOLDER_REQUIRED: 'Selecione uma pasta para o documento.',
       ROOT_CANNOT_CONTAIN_DOCUMENTS: 'A raiz não contém documentos. Escolha uma pasta.',
       TENANT_SUSPENDED: 'Empresa suspensa. Pastas são somente leitura.',
+      PERSONAL_FOLDER_NOT_SHAREABLE:
+        'Meus Documentos é uma área pessoal e não pode ser compartilhada com outras pessoas, grupos ou com toda a empresa.',
+      PERSONAL_FOLDER_IMMUTABLE: 'Meus Documentos é uma área pessoal e não pode ser renomeada nem excluída.',
+      PERSONAL_FOLDER_MOVE_FORBIDDEN: 'Meus Documentos é uma área pessoal e não pode ser movida.',
+      PERSONAL_FOLDER_INHERITANCE_FORBIDDEN: 'Meus Documentos é uma área pessoal e não pode herdar permissões de outro item.',
+      ROOT_FOLDER_QUOTA_EXCEEDED: 'Limite de pastas no primeiro nível atingido.',
+      RATE_LIMIT_EXCEEDED: 'Muitas criações em sequência. Aguarde um instante.',
     },
   },
   documents: {
@@ -703,6 +710,31 @@ export default {
     breadcrumb: {
       back: 'Voltar para {name}',
     },
+    sections: {
+      company: 'Área da empresa',
+      personal: 'Sua área',
+    },
+    actions: {
+      createRootFolder: 'Nova pasta',
+    },
+    personal: {
+      title: 'Meus Documentos',
+      subtitle: 'Sua área privada. Só você vê o que está aqui.',
+      badge: 'Pessoal',
+      open: 'Abrir Meus Documentos',
+      bannerTitle: 'Meus Documentos',
+      bannerBody:
+        'Este espaço é só seu. Nada aqui pode ser compartilhado com outras pessoas, grupos ou com toda a empresa.',
+      shareBlocked: 'Meus Documentos não pode ser compartilhada.',
+      emptyTitle: 'Sua área está vazia',
+      emptyHint: 'Crie uma pasta para organizar o que é só seu.',
+    },
+    badges: {
+      owner: 'Sua pasta',
+    },
+    folderCreated: 'Pasta criada com sucesso.',
+    folderRenamed: 'Pasta renomeada com sucesso.',
+    createError: 'Não foi possível criar a pasta.',
     newFolder: 'Nova pasta',
     upload: 'Enviar arquivo',
     uploadNeedsFolder: 'Selecione uma pasta para enviar arquivos.',
@@ -812,6 +844,9 @@ export default {
       readOnlyHint: 'Você vê as permissões, mas não altera, remove nem interrompe a herança.',
       backToDrive: 'Voltar ao Drive',
       backToDriveHint: 'Fecha o painel e volta para onde você estava. O item pode não existir ou não ser seu.',
+      personalTitle: 'Meus Documentos',
+      personalBlocked: 'Meus Documentos é uma área pessoal. Não é possível conceder permissões aqui.',
+      personalBlockedHint: 'Somente você acessa esta pasta.',
     },
     // FE-02 (acl-root-everyone-permissao-perdida): o portão do submit. A causa 3 é a única
     // auto-causada, por isso a frase é condicional — o painel NÃO sabe se o recurso é a raiz, e
@@ -933,6 +968,12 @@ export default {
       unavailable: 'O serviço de permissões está indisponível. Tente novamente em instantes.',
       indeterminateLevel: 'Há uma permissão sem nível informado. Recarregue antes de salvar.',
       unrecognizedSubject: 'Há uma permissão com sujeito não reconhecido. Recarregue antes de salvar.',
+      personalNotShareable:
+        'Meus Documentos não pode ser compartilhada. Permissões não podem ser concedidas a outras pessoas, grupos ou para toda a empresa.',
+      rootEveryoneSystemOwned:
+        'A permissão de toda a empresa na raiz é do sistema e não pode ser alterada por aqui. Ela protege o acesso de toda a empresa à raiz.',
+      rootBaselineRequired:
+        'A permissão de toda a empresa na raiz pertence ao sistema e não pode ser removida. Ela é a base que mantém o acesso de toda a empresa à raiz.',
     },
   },
   validation: {

@@ -1,0 +1,5 @@
+Lote 5 — frontend (novo run)
+Comando: npx vitest --run  -> Test Files 100 passed | Tests 932 passed (0 fail)
+Comando: npx vue-tsc --noEmit -> exit 0
+Comando: npx vite build -> built ok
+RED provado (breadcrumb): FolderBreadcrumb.spec.ts falhou 2/2 antes do fix (sufixo '·' presente), verde após.

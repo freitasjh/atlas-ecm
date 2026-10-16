@@ -1055,7 +1055,7 @@ class CompanyUserServiceImplTest {
     }
 
     @Test
-    void whenUnblock_thenNoMembershipEventPublished() {
+    void whenUnblock_thenPublishMembershipActivatedNotBlockedOrRemoved() {
         UUID id = UUID.randomUUID();
         UUID companyId = UUID.randomUUID();
         CompanyUserEntity entity = new CompanyUserEntity();
@@ -1068,7 +1068,17 @@ class CompanyUserServiceImplTest {
 
         service.unblock(id);
 
-        org.mockito.Mockito.verifyNoInteractions(publisher);
+        // ADR-022 rev.3 (RF-03): unblock returns the membership to ACTIVE, so it is one of the six
+        // producers of the personal-folder state. It is NOT a CompanyMembership* signal.
+        org.mockito.Mockito.verify(publisher, org.mockito.Mockito.never()).publishEvent(
+                org.mockito.ArgumentMatchers.isA(
+                        br.com.fusionlf.ecm.identity.api.events.CompanyMembershipBlocked.class));
+        org.mockito.Mockito.verify(publisher, org.mockito.Mockito.never()).publishEvent(
+                org.mockito.ArgumentMatchers.isA(
+                        br.com.fusionlf.ecm.identity.api.events.CompanyMembershipRemoved.class));
+        br.com.fusionlf.ecm.identity.api.events.TenantMembershipActivated activated = captureMembershipActivated();
+        assertThat(activated.getCompanyId()).isEqualTo(companyId);
+        assertThat(activated.getCompanyUserId()).isEqualTo(id);
     }
 
     // ── TenantAdminAssigned (bug acl-seed-tenant-no-root, class (c) 2nd half) ──
@@ -1119,7 +1129,12 @@ class CompanyUserServiceImplTest {
 
         service.createDirect(companyId, userId, List.of("COMPANY_MEMBER"), null);
 
-        org.mockito.Mockito.verifyNoInteractions(publisher);
+        // no COMPANY_ADMIN -> no root announcement, but the ACTIVE membership still announces its
+        // activation so the personal folder can be provisioned (ADR-022 rev.3)
+        org.mockito.Mockito.verify(publisher, org.mockito.Mockito.never()).publishEvent(
+                org.mockito.ArgumentMatchers.isA(
+                        br.com.fusionlf.ecm.identity.api.events.TenantAdminAssigned.class));
+        assertThat(captureMembershipActivated().getCompanyUserId()).isNotNull();
     }
 
     @Test
@@ -1171,7 +1186,10 @@ class CompanyUserServiceImplTest {
 
         service.createDirectMember(companyId, "Plain Member", "m@e.com", List.of("COMPANY_MEMBER"), null);
 
-        org.mockito.Mockito.verifyNoInteractions(publisher);
+        org.mockito.Mockito.verify(publisher, org.mockito.Mockito.never()).publishEvent(
+                org.mockito.ArgumentMatchers.isA(
+                        br.com.fusionlf.ecm.identity.api.events.TenantAdminAssigned.class));
+        assertThat(captureMembershipActivated().getCompanyUserId()).isNotNull();
     }
 
     @Test
@@ -1225,7 +1243,12 @@ class CompanyUserServiceImplTest {
 
         service.accept(raw, "Secret123");
 
-        org.mockito.Mockito.verifyNoInteractions(publisher);
+        org.mockito.Mockito.verify(publisher, org.mockito.Mockito.never()).publishEvent(
+                org.mockito.ArgumentMatchers.isA(
+                        br.com.fusionlf.ecm.identity.api.events.TenantAdminAssigned.class));
+        br.com.fusionlf.ecm.identity.api.events.TenantMembershipActivated activated = captureMembershipActivated();
+        assertThat(activated.getCompanyId()).isEqualTo(entity.getCompanyId());
+        assertThat(activated.getCompanyUserId()).isEqualTo(membershipId);
     }
 
     @Test
@@ -1275,7 +1298,10 @@ class CompanyUserServiceImplTest {
 
         service.update(id, null, List.of("COMPANY_MEMBER"));
 
-        org.mockito.Mockito.verifyNoInteractions(publisher);
+        org.mockito.Mockito.verify(publisher, org.mockito.Mockito.never()).publishEvent(
+                org.mockito.ArgumentMatchers.isA(
+                        br.com.fusionlf.ecm.identity.api.events.TenantAdminAssigned.class));
+        assertThat(captureMembershipActivated().getCompanyUserId()).isEqualTo(id);
     }
 
     @Test
@@ -1341,10 +1367,22 @@ class CompanyUserServiceImplTest {
 
     private br.com.fusionlf.ecm.identity.api.events.TenantAdminAssigned captureTenantAdminAssigned() {
         org.mockito.ArgumentCaptor<Object> captor = org.mockito.ArgumentCaptor.forClass(Object.class);
-        org.mockito.Mockito.verify(publisher).publishEvent(captor.capture());
-        assertThat(captor.getValue())
-                .isInstanceOf(br.com.fusionlf.ecm.identity.api.events.TenantAdminAssigned.class);
-        return (br.com.fusionlf.ecm.identity.api.events.TenantAdminAssigned) captor.getValue();
+        org.mockito.Mockito.verify(publisher, org.mockito.Mockito.atLeastOnce()).publishEvent(captor.capture());
+        return captor.getAllValues().stream()
+                .filter(br.com.fusionlf.ecm.identity.api.events.TenantAdminAssigned.class::isInstance)
+                .map(br.com.fusionlf.ecm.identity.api.events.TenantAdminAssigned.class::cast)
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("TenantAdminAssigned was not published"));
+    }
+
+    private br.com.fusionlf.ecm.identity.api.events.TenantMembershipActivated captureMembershipActivated() {
+        org.mockito.ArgumentCaptor<Object> captor = org.mockito.ArgumentCaptor.forClass(Object.class);
+        org.mockito.Mockito.verify(publisher, org.mockito.Mockito.atLeastOnce()).publishEvent(captor.capture());
+        return captor.getAllValues().stream()
+                .filter(br.com.fusionlf.ecm.identity.api.events.TenantMembershipActivated.class::isInstance)
+                .map(br.com.fusionlf.ecm.identity.api.events.TenantMembershipActivated.class::cast)
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("TenantMembershipActivated was not published"));
     }
 
     private br.com.fusionlf.ecm.identity.impl.entity.RoleEntity memberRole() {

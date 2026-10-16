@@ -1018,3 +1018,5 @@ Avançar para **Fase 2 — PLAN + TASKS (E1)** exigia: (a) ratificação de **R6
 | Bypasses de conteúdo removidos | 12 pontos (5+4+1+2) | **9 bypasses de conteúdo (BE-42:5 + BE-43:4)** + 3 pontos correlatos em `metadata`/`identity` (BE-44) |
 | Furo cross-tenant 🔴 | presente | **corrigido por BE-42..BE-45** |
 | Auditoria/trade-off | "bypass sem auditoria (E9)" | suporte perde leitura de conteúdo; futuro = impersonation auditada (consentimento + TTL, E9+) |
+
+> **SUPERSEDIDA (ADR-024, 2026-10-15):** o requisito `EVERYONE→READ` propagante na raiz descrito nesta SPEC foi substituído. Vigente: baseline `EVERYONE` **WRITE node-local** (não propaga ao conteúdo) — ver `.spec/archive/20261015-acl-member-root-personal/SPEC.md` ADR-024.

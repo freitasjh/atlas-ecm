@@ -9,6 +9,8 @@ export const useAclStore = defineStore('acl', () => {
   const resourceName = ref('')
   const resourcePath = ref('')
   const canManage = ref(true)
+  /** ADR-025: the opened node is inside the personal area — the panel opens read-only/blocked. */
+  const personal = ref(false)
 
   const hasTarget = computed(() => panelOpen.value && resourceId.value !== null)
 
@@ -18,12 +20,14 @@ export const useAclStore = defineStore('acl', () => {
     resourceName?: string
     resourcePath?: string
     canManage?: boolean
+    personal?: boolean
   }): void {
     resourceType.value = input.resourceType
     resourceId.value = input.resourceId
     resourceName.value = input.resourceName ?? ''
     resourcePath.value = input.resourcePath ?? ''
     canManage.value = input.canManage ?? true
+    personal.value = input.personal === true
     panelOpen.value = true
   }
 
@@ -43,7 +47,8 @@ export const useAclStore = defineStore('acl', () => {
     resourceName.value = ''
     resourcePath.value = ''
     canManage.value = true
+    personal.value = false
   }
 
-  return { panelOpen, resourceType, resourceId, resourceName, resourcePath, canManage, hasTarget, openPanel, closePanel, setCanManage, $reset }
+  return { panelOpen, resourceType, resourceId, resourceName, resourcePath, canManage, personal, hasTarget, openPanel, closePanel, setCanManage, $reset }
 })

@@ -30,6 +30,22 @@ public class FolderRepository extends AbstractRepository<FolderEntity, UUID> {
         return query.getResultList().stream().findFirst();
     }
 
+    /**
+     * ADR-022 rev.3: the single personal folder of a membership, or empty. The partial unique index
+     * {@code uq_folders_personal_owner} guarantees at most one row, so this is a scalar lookup and
+     * the idempotency check of the provisioner.
+     */
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public Optional<FolderEntity> findPersonalByCompanyAndOwner(UUID companyId, UUID ownerCompanyUserId) {
+        TypedQuery<FolderEntity> query = entityManager.createQuery(
+                "SELECT f FROM FolderEntity f WHERE f.companyId = :companyId AND f.ownerCompanyUserId = :owner",
+                FolderEntity.class);
+        query.setParameter("companyId", companyId);
+        query.setParameter("owner", ownerCompanyUserId);
+        query.setMaxResults(1);
+        return query.getResultList().stream().findFirst();
+    }
+
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     public Optional<FolderEntity> findByIdAndCompany(UUID id, UUID companyId) {
         TypedQuery<FolderEntity> query = entityManager.createQuery(
@@ -66,6 +82,44 @@ public class FolderRepository extends AbstractRepository<FolderEntity, UUID> {
             total = query.getSingleResult();
         }
         return total != null && total > 0;
+    }
+
+    /**
+     * BE-20 / SEC-07: number of <b>collaborative</b> folders directly under {@code parentId} in the
+     * tenant. Used by the root-folder quota; never a projection (no ACL filter, the parent is already
+     * authorized).
+     *
+     * <p>ADR-022 rev.3 / A2: the personal area ("Meus Documentos") is a system-provisioned first-level
+     * folder ({@code owner_company_user_id IS NOT NULL}), not member-authored collaborative content, so
+     * it is excluded from the tenant-wide cap. This keeps the tenant cap coherent with the per-member
+     * cap, which already counts by {@code created_by} and therefore never counts a provisioned folder
+     * (its {@code created_by} is null). Counting them here would make each member's private area eat a
+     * slot of the shared budget.</p>
+     */
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public long countByCompanyAndParent(UUID companyId, UUID parentId) {
+        TypedQuery<Long> query = entityManager.createQuery(
+                "SELECT COUNT(f) FROM FolderEntity f WHERE f.companyId = :companyId AND f.parentId = :parentId "
+                        + "AND f.ownerCompanyUserId IS NULL",
+                Long.class);
+        query.setParameter("companyId", companyId);
+        query.setParameter("parentId", parentId);
+        Long count = query.getSingleResult();
+        return count == null ? 0L : count;
+    }
+
+    /** BE-20 / SEC-07: number of folders directly under {@code parentId} created by one member. */
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public long countByCompanyAndParentAndCreatedBy(UUID companyId, UUID parentId, UUID createdBy) {
+        TypedQuery<Long> query = entityManager.createQuery(
+                "SELECT COUNT(f) FROM FolderEntity f WHERE f.companyId = :companyId AND f.parentId = :parentId "
+                        + "AND f.createdBy = :createdBy",
+                Long.class);
+        query.setParameter("companyId", companyId);
+        query.setParameter("parentId", parentId);
+        query.setParameter("createdBy", createdBy);
+        Long count = query.getSingleResult();
+        return count == null ? 0L : count;
     }
 
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)

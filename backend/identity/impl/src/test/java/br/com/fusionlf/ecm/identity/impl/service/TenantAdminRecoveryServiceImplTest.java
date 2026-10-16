@@ -98,10 +98,19 @@ class TenantAdminRecoveryServiceImplTest {
         assertThat(result.getCompanyId()).isEqualTo(companyId);
         assertThat(result.getUserId()).isEqualTo(nomineeUserId);
         assertThat(result.getStatus()).isEqualTo(CompanyUserStatus.ACTIVE);
-        ArgumentCaptor<TenantAdminAssigned> event = ArgumentCaptor.forClass(TenantAdminAssigned.class);
-        verify(publisher).publishEvent(event.capture());
-        assertThat(event.getValue().getCompanyId()).isEqualTo(companyId);
-        assertThat(event.getValue().getCompanyUserId()).isEqualTo(savedMembershipId);
+        ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
+        verify(publisher, org.mockito.Mockito.atLeastOnce()).publishEvent(captor.capture());
+        TenantAdminAssigned event = captor.getAllValues().stream()
+                .filter(TenantAdminAssigned.class::isInstance)
+                .map(TenantAdminAssigned.class::cast)
+                .findFirst()
+                .orElseThrow();
+        assertThat(event.getCompanyId()).isEqualTo(companyId);
+        assertThat(event.getCompanyUserId()).isEqualTo(savedMembershipId);
+        // ADR-022 rev.3 (RF-03): the recovery path also announces the ACTIVE membership so the
+        // personal folder is provisioned in the same transaction.
+        assertThat(captor.getAllValues())
+                .anyMatch(br.com.fusionlf.ecm.identity.api.events.TenantMembershipActivated.class::isInstance);
     }
 
     @Test

@@ -12,6 +12,10 @@ public class DocumentSummaryDTO {
     private UUID currentVersionId;
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String effectivePermission;
+    /** ADR-025 — walk-up personal-area flag: true for a document inside "Meus Documentos". */
+    private boolean personal;
+    /** ADR-025 — explicit management signal; never inferred from an absent field. */
+    private boolean canManage;
 
     public DocumentSummaryDTO() {
     }
@@ -54,5 +58,21 @@ public class DocumentSummaryDTO {
 
     public void setEffectivePermission(String effectivePermission) {
         this.effectivePermission = effectivePermission;
+    }
+
+    public boolean isPersonal() {
+        return personal;
+    }
+
+    public void setPersonal(boolean personal) {
+        this.personal = personal;
+    }
+
+    public boolean isCanManage() {
+        return canManage;
+    }
+
+    public void setCanManage(boolean canManage) {
+        this.canManage = canManage;
     }
 }

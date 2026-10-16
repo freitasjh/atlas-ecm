@@ -23,6 +23,14 @@ public class Document extends BaseDomain {
     private UUID createdBy;
     private LocalDateTime updatedAt;
     private String effectivePermission;
+    /**
+     * ADR-025 — walk-up personal-area flag (SPEC §12.1): {@code true} when the document's folder
+     * chain reaches a personal folder. Resolved by the service, so the UI hides "Permissões" for a
+     * document inside "Meus Documentos" as well.
+     */
+    private boolean personal;
+    /** ADR-025 — explicit management signal; never inferred by the UI from an absent field. */
+    private boolean canManage;
 
     public Document() {
     }
@@ -130,5 +138,21 @@ public class Document extends BaseDomain {
 
     public void setEffectivePermission(String effectivePermission) {
         this.effectivePermission = effectivePermission;
+    }
+
+    public boolean isPersonal() {
+        return personal;
+    }
+
+    public void setPersonal(boolean personal) {
+        this.personal = personal;
+    }
+
+    public boolean isCanManage() {
+        return canManage;
+    }
+
+    public void setCanManage(boolean canManage) {
+        this.canManage = canManage;
     }
 }

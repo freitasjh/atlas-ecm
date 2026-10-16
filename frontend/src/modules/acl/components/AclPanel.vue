@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, toRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Globe, Pencil, Plus, Shield, Trash2, TriangleAlert, X } from 'lucide-vue-next'
+import { FolderLock, Globe, Pencil, Plus, Shield, Trash2, TriangleAlert, X } from 'lucide-vue-next'
 import Button from '@/components/ui/Button.vue'
 import Badge from '@/components/ui/Badge.vue'
 import BaseDataTable, { type DataTableColumn } from '@/components/ui/BaseDataTable.vue'
@@ -22,9 +22,10 @@ const props = withDefaults(
     resourceName?: string
     resourcePath?: string
     canManage?: boolean
+    personal?: boolean
     candidates?: AclSubjectCandidate[]
   }>(),
-  { resourceName: '', resourcePath: '', canManage: true, candidates: () => [] },
+  { resourceName: '', resourcePath: '', canManage: true, personal: false, candidates: () => [] },
 )
 
 const emit = defineEmits<{ (e: 'close'): void }>()
@@ -154,7 +155,13 @@ const subtitle = computed(() => {
   return props.resourceName
 })
 
-const effectiveCanManage = computed(() => props.canManage && panel.canManage.value)
+/**
+ * REQ-B-07: a personal node is never manageable — the area is exclusive to its owner and no grant
+ * may be added. This gates every write control AND the grant modal, so "blocked" is expressed once
+ * and cannot be re-decided downstream.
+ */
+const isPersonal = computed(() => props.personal)
+const effectiveCanManage = computed(() => !isPersonal.value && props.canManage && panel.canManage.value)
 /** Management plus a loaded state to write on top of: a pending or failed GET blocks every write. */
 const effectiveCanWrite = computed(() => effectiveCanManage.value && panel.canWrite.value)
 
@@ -355,6 +362,13 @@ const errorRecovery = computed(() => recoveryForErrorKey(panel.error.value))
  */
 const isNoAccessOrient = computed(() => panel.error.value === 'acl.errors.noAccess')
 
+/**
+ * FE-03 / REQ-B-08: the personal refusal is the other `orient` state with an affordance — the panel
+ * cannot change anything here, so the way out is back to the Drive, exactly as the message says.
+ */
+const isPersonalRefusalOrient = computed(() => panel.error.value === 'acl.errors.personalNotShareable')
+const showOrientBack = computed(() => isNoAccessOrient.value || isPersonalRefusalOrient.value)
+
 function close(): void {
   emit('close')
 }
@@ -374,9 +388,11 @@ function close(): void {
     >
       <div data-testid="acl-header" class="border-b border-zinc-200 p-5 dark:border-zinc-800">
         <div class="flex items-center gap-2">
-          <Shield class="h-5 w-5 shrink-0 text-pulse" aria-hidden="true" />
+          <!-- REQ-B-07: the personal area shows `FolderLock` NEUTRAL, never the amber action shield. -->
+          <FolderLock v-if="isPersonal" class="h-5 w-5 shrink-0 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
+          <Shield v-else class="h-5 w-5 shrink-0 text-pulse" aria-hidden="true" />
           <h2 id="acl-panel-title" tabindex="-1" class="font-display text-lg font-bold focus-visible:outline-pulse">
-            {{ t('acl.panel.title') }}
+            {{ t(isPersonal ? 'acl.panel.personalTitle' : 'acl.panel.title') }}
           </h2>
           <span class="flex-1" aria-hidden="true" />
           <!-- P2-05: the same labelled X the grant modal uses. One feature, one way out; the
@@ -395,8 +411,19 @@ function close(): void {
       </div>
 
       <div class="flex-1 overflow-y-auto p-4">
+        <!-- REQ-B-07: the blocked state of the personal area. It supersedes the generic read-only
+             note (the capability is not "missing", it is "not applicable here"). -->
         <p
-          v-if="!effectiveCanManage && !panel.isLoading.value"
+          v-if="isPersonal"
+          data-testid="acl-personal-blocked"
+          role="note"
+          class="mb-3 rounded-xl border border-zinc-200 bg-zinc-50 p-3 text-[13px] text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+        >
+          <strong class="font-semibold">{{ t('acl.panel.personalBlocked') }}</strong>
+          {{ t('acl.panel.personalBlockedHint') }}
+        </p>
+        <p
+          v-if="!effectiveCanManage && !isPersonal && !panel.isLoading.value"
           data-testid="acl-readonly"
           role="note"
           class="mb-3 rounded-xl border border-zinc-300 bg-zinc-100 p-3 text-[13px] text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
@@ -418,7 +445,7 @@ function close(): void {
           </span>
         </p>
 
-        <div data-testid="acl-inheritance-card" class="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
+        <div v-if="!isPersonal" data-testid="acl-inheritance-card" class="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
           <div class="flex items-center justify-between gap-3">
             <div>
               <p class="text-sm font-semibold">{{ t('acl.inheritance.title') }}</p>
@@ -458,7 +485,7 @@ function close(): void {
           </div>
         </div>
 
-        <div class="mt-3 flex items-center justify-between gap-2">
+        <div v-if="!isPersonal" class="mt-3 flex items-center justify-between gap-2">
           <!-- Not a live region: the switch exposes its state through `aria-checked` and the outcome
                is announced once, through the panel-local live region below. -->
           <p class="text-[13px] text-zinc-500" aria-live="off">{{ inheritanceStatus }}</p>
@@ -497,7 +524,7 @@ function close(): void {
             {{ t('browse.recovery.escalate') }}
           </button>
           <button
-            v-else-if="isNoAccessOrient"
+            v-else-if="showOrientBack"
             type="button"
             data-testid="acl-back"
             :title="t('acl.panel.backToDriveHint')"

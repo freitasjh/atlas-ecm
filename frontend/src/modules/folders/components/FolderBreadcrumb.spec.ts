@@ -72,4 +72,39 @@ describe('FolderBreadcrumb', () => {
     expect(wrapper.find('[data-testid="crumb-root"]').exists()).toBe(false)
     expect(wrapper.text()).toContain('Raiz')
   })
+
+  /**
+   * ADR-025 / G8: the personal folder's physical name carries the uniqueness suffix
+   * (`displayName + ' · ' + companyUserId`) and must never reach the screen. Every crumb renders
+   * `displayName ?? name`, so the walk-up node of the personal area shows "Meus Documentos" and the
+   * raw suffix is absent.
+   */
+  const personalTrail = [
+    {
+      id: 'p1',
+      parentId: 'root-1',
+      code: 'CUSTOM',
+      name: 'Meus Documentos \u00b7 b0000000-0000-4000-8000-000000000030',
+      displayName: 'Meus Documentos',
+      path: '/root-1/p1/',
+      depth: 1,
+      personal: true,
+    },
+    { id: 'p2', parentId: 'p1', code: 'CUSTOM', name: 'Subpasta', path: '/root-1/p1/p2/', depth: 2, personal: true },
+  ] as never[]
+
+  it('renders displayName instead of the physical personal-folder name', () => {
+    const wrapper = mountCrumb({ trail: personalTrail })
+    expect(wrapper.text()).toContain('Meus Documentos')
+    expect(wrapper.text()).not.toContain('\u00b7')
+    expect(wrapper.text()).not.toContain('b0000000-0000-4000-8000-000000000030')
+  })
+
+  it('renders displayName for the mobile back-to-parent label', () => {
+    const wrapper = mountCrumb({ trail: personalTrail })
+    const back = wrapper.find('[data-testid="crumb-back"]')
+    expect(back.text()).toContain('Meus Documentos')
+    expect(back.text()).not.toContain('\u00b7')
+    expect(back.text()).not.toContain('b0000000-0000-4000-8000-000000000030')
+  })
 })

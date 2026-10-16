@@ -129,6 +129,9 @@ describe('mapAclErrorCode - code first, status fallback', () => {
       [409, 'LAST_MANAGE_REQUIRED', 'acl.errors.lastManage'],
       [422, 'ACL_DUPLICATE_SUBJECT', 'acl.errors.duplicateSubject'],
       [503, 'ACL_SNAPSHOT_CHANGED', 'acl.errors.snapshotConflict'],
+      // 🟡-2: the system-owned root refusals live under `acl.errors`, not `folders.errors`.
+      [422, 'ROOT_EVERYONE_IS_SYSTEM_OWNED', 'acl.errors.rootEveryoneSystemOwned'],
+      [409, 'ROOT_BASELINE_REQUIRED', 'acl.errors.rootBaselineRequired'],
     ]
     for (const [status, code, expected] of cases) {
       expect(mapAclErrorCode(new AclApiError(status, 'raw server text', code))).toBe(expected)
@@ -163,6 +166,13 @@ describe('mapAclErrorCode - code first, status fallback', () => {
       'IDEMPOTENCY_KEY_REUSED',
       'INHERITANCE_REQUIRES_OWN_GRANT',
       'LAST_MANAGE_REQUIRED',
+      // ADR-022 rev.3 / FE-03: the personal-area 403 refusal carries its own code, mapped to the
+      // honest message and an `orient` recovery (never the generic `forbidden`).
+      'PERSONAL_FOLDER_NOT_SHAREABLE',
+      // 🟡-2 (P3+P4 review): the root's system-owned baseline, reachable via the ACL PUT (422) and
+      // the baseline DELETE (409). Both carry their own `acl.errors.*` message.
+      'ROOT_BASELINE_REQUIRED',
+      'ROOT_EVERYONE_IS_SYSTEM_OWNED',
     ])
   })
 
@@ -212,6 +222,8 @@ describe('mapAclErrorCode - code first, status fallback', () => {
     expect(isAclGrantConflict(new AclApiError(409, 'x', 'SOMETHING_NEW'))).toBe(true)
     expect(isAclGrantConflict(new AclApiError(409, 'x', 'LAST_MANAGE_REQUIRED'))).toBe(false)
     expect(isAclGrantConflict(new AclApiError(409, 'x', 'IDEMPOTENCY_KEY_REUSED'))).toBe(false)
+    // 🟡-2: the root baseline 409 keeps its own message, never the generic grant conflict.
+    expect(isAclGrantConflict(new AclApiError(409, 'x', 'ROOT_BASELINE_REQUIRED'))).toBe(false)
     expect(isAclGrantConflict(new AclApiError(422, 'x'))).toBe(false)
     expect(isAclGrantConflict(new AclApiError(503, 'x', 'ACL_SNAPSHOT_CHANGED'))).toBe(false)
   })

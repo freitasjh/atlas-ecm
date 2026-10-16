@@ -39,7 +39,7 @@ class RootOnboardingIT extends AbstractIT {
     }
 
     @Test
-    void whenRegistrationSucceeds_thenRootIsClosedWithManageAndNoEveryone() {
+    void whenRegistrationSucceeds_thenRootIsClosedWithManageAndBaseline() {
         RegistrationResult result = registrationService.register(
                 company("52998224725", "Root Onboarding"),
                 admin("root-onboarding@example.invalid"),
@@ -56,9 +56,11 @@ class RootOnboardingIT extends AbstractIT {
                 "SELECT COUNT(*) FROM node_grant WHERE company_id = ? AND resource_type = 'FOLDER' "
                         + "AND resource_id = ? AND subject_user_id = ? AND level = 4",
                 Integer.class, companyId, rootId, result.companyUserId())).isOne();
+        // ADR-024: the root also carries the node-local EVERYONE WRITE baseline.
         assertThat(jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM node_grant WHERE company_id = ? AND subject_everyone = TRUE",
-                Integer.class, companyId)).isZero();
+                "SELECT COUNT(*) FROM node_grant WHERE company_id = ? AND subject_everyone = TRUE "
+                        + "AND grant_origin = 'ROOT_BASELINE' AND level = 2",
+                Integer.class, companyId)).isOne();
     }
 
     @Test
@@ -76,9 +78,13 @@ class RootOnboardingIT extends AbstractIT {
                 .isOne();
         assertThat(jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM company_user WHERE company_id = ?", Integer.class, companyId)).isOne();
+        // MANAGE (admin) + the node-local baseline; scoped to the ROOT (ADR-022 rev.3: the
+        // personal folder carries its own owner grant).
         assertThat(jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM node_grant WHERE company_id = ? AND resource_type = 'FOLDER'",
-                Integer.class, companyId)).isOne();
+                "SELECT COUNT(*) FROM node_grant ng JOIN folders f ON f.id = ng.resource_id "
+                        + "AND f.company_id = ng.company_id "
+                        + "WHERE ng.company_id = ? AND ng.resource_type = 'FOLDER' AND f.code = 'ROOT'",
+                Integer.class, companyId)).isEqualTo(2);
     }
 
     @Test
@@ -108,9 +114,11 @@ class RootOnboardingIT extends AbstractIT {
                 "SELECT COUNT(*) FROM node_grant WHERE company_id = ? AND resource_id = ? "
                         + "AND subject_user_id = ? AND level = 1 AND grant_origin = 'MANUAL'",
                 Integer.class, companyId, rootId, memberCompanyUserId)).isOne();
+        // ADR-024: the root also carries the node-local EVERYONE WRITE baseline.
         assertThat(jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM node_grant WHERE company_id = ? AND subject_everyone = TRUE",
-                Integer.class, companyId)).isZero();
+                "SELECT COUNT(*) FROM node_grant WHERE company_id = ? AND subject_everyone = TRUE "
+                        + "AND grant_origin = 'ROOT_BASELINE' AND level = 2",
+                Integer.class, companyId)).isOne();
     }
 
     @Test

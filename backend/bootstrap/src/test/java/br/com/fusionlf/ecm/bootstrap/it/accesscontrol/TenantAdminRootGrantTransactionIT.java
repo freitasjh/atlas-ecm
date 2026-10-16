@@ -71,9 +71,11 @@ class TenantAdminRootGrantTransactionIT extends AbstractIT {
         // the test method itself is not transactional, so this publish has no producer transaction
         assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM folders WHERE company_id = ?",
                 Integer.class, companyId)).isOne();
+        // ADR-024: the provisioner writes the node-local EVERYONE WRITE baseline, so the assertion
+        // targets the identifiable grants: publishing outside a transaction must record none.
         assertThat(jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM node_grant WHERE company_id = ?", Integer.class, companyId))
-                .isZero();
+                "SELECT COUNT(*) FROM node_grant WHERE company_id = ? AND subject_everyone = FALSE",
+                Integer.class, companyId)).isZero();
 
         Throwable thrown = catchThrowable(() -> publisher.publishEvent(
                 new TenantAdminAssigned(companyId, UUID.randomUUID(), null)));
@@ -84,9 +86,11 @@ class TenantAdminRootGrantTransactionIT extends AbstractIT {
         assertThat(jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM processed_event WHERE consumer = 'acl-root-bootstrap'",
                 Integer.class)).isZero();
+        // ADR-024: the provisioner writes the node-local EVERYONE WRITE baseline, so the assertion
+        // targets the identifiable grants: publishing outside a transaction must record none.
         assertThat(jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM node_grant WHERE company_id = ?", Integer.class, companyId))
-                .isZero();
+                "SELECT COUNT(*) FROM node_grant WHERE company_id = ? AND subject_everyone = FALSE",
+                Integer.class, companyId)).isZero();
     }
 
     private java.util.List<Class<?>> causeChainOf(Throwable thrown) {

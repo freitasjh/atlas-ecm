@@ -93,12 +93,16 @@ class CompanyRootProvisioningIT extends AbstractIT {
     }
 
     @Test
-    @DisplayName("TC-02: whenTenantCreatedByCompanyService_thenRootExistsBeforeAnyGrantIsWritten")
-    void whenTenantCreatedByCompanyService_thenRootExistsBeforeAnyGrantIsWritten() {
+    @DisplayName("TC-02: whenTenantCreatedByCompanyService_thenRootAndNodeLocalBaselineExist")
+    void whenTenantCreatedByCompanyService_thenRootAndNodeLocalBaselineExist() {
         Company created = companyService.create(company("52998224725", "Root Before Grant"));
 
         assertThat(rootCount(created.getId())).isOne();
-        assertThat(grantCount(created.getId())).isZero();
+        // ADR-024: the provisioner writes the node-local EVERYONE WRITE baseline. No membership
+        // exists yet, so there is no identifiable MANAGE carrier.
+        assertThat(grantCount(created.getId())).isOne();
+        assertThat(everyoneGrantCount(created.getId())).isOne();
+        assertThat(manageGrantCount(created.getId(), 4)).isZero();
     }
 
     @Test
@@ -113,7 +117,8 @@ class CompanyRootProvisioningIT extends AbstractIT {
         assertThat(firstAgain).isEqualTo(rootId);
         assertThat(secondAgain).isEqualTo(rootId);
         assertThat(rootCount(created.getId())).isOne();
-        assertThat(grantCount(created.getId())).isZero();
+        // Reprovisioning is idempotent: the baseline is not duplicated.
+        assertThat(grantCount(created.getId())).isOne();
     }
 
     @Test
@@ -165,8 +170,10 @@ class CompanyRootProvisioningIT extends AbstractIT {
         assertThat(rootCount(companyId)).isOne();
         assertThat(manageGrantCount(companyId, 4)).isOne();
         assertThat(jdbcTemplate.queryForObject(
-                "SELECT grant_origin FROM node_grant WHERE company_id = ? AND resource_type = 'FOLDER' "
-                        + "AND level = 4", String.class, companyId)).isEqualTo("ROOT_SEEDER");
+                "SELECT ng.grant_origin FROM node_grant ng JOIN folders f ON f.id = ng.resource_id "
+                        + "AND f.company_id = ng.company_id "
+                        + "WHERE ng.company_id = ? AND ng.resource_type = 'FOLDER' AND ng.level = 4 "
+                        + "AND f.code = 'ROOT'", String.class, companyId)).isEqualTo("ROOT_SEEDER");
 
         mockMvc.perform(get("/internal/folders/tree").param("depth", "1")
                         .header("Authorization",
@@ -216,11 +223,16 @@ class CompanyRootProvisioningIT extends AbstractIT {
         // the root ACL was closed by the production path, not by a test helper
         assertThat(rootCount(companyId)).isOne();
         assertThat(jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM node_grant WHERE company_id = ? AND resource_type = 'FOLDER' "
-                        + "AND level = 4 AND subject_user_id = ? AND subject_everyone = FALSE",
+                "SELECT COUNT(*) FROM node_grant ng JOIN folders f ON f.id = ng.resource_id "
+                        + "AND f.company_id = ng.company_id "
+                        + "WHERE ng.company_id = ? AND ng.resource_type = 'FOLDER' "
+                        + "AND ng.level = 4 AND ng.subject_user_id = ? AND ng.subject_everyone = FALSE "
+                        + "AND f.code = 'ROOT'",
                 Integer.class, companyId, membershipId)).isOne();
         assertThat(jdbcTemplate.queryForObject(
-                "SELECT grant_origin FROM node_grant WHERE company_id = ? AND level = 4",
+                "SELECT ng.grant_origin FROM node_grant ng JOIN folders f ON f.id = ng.resource_id "
+                        + "AND f.company_id = ng.company_id "
+                        + "WHERE ng.company_id = ? AND ng.level = 4 AND f.code = 'ROOT'",
                 String.class, companyId)).isEqualTo("ROOT_SEEDER");
         assertThat(jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM processed_event WHERE consumer = 'acl-root-bootstrap' "
@@ -262,7 +274,10 @@ class CompanyRootProvisioningIT extends AbstractIT {
         UUID membershipId = onlyMembershipIdOf(companyId);
         assertThat(manageGrantCount(companyId, 4)).isOne();
         assertThat(jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM node_grant WHERE company_id = ? AND level = 4 AND subject_user_id = ?",
+                "SELECT COUNT(*) FROM node_grant ng JOIN folders f ON f.id = ng.resource_id "
+                        + "AND f.company_id = ng.company_id "
+                        + "WHERE ng.company_id = ? AND ng.level = 4 AND ng.subject_user_id = ? "
+                        + "AND f.code = 'ROOT'",
                 Integer.class, companyId, membershipId)).isOne();
 
         mockMvc.perform(get("/internal/folders/tree").param("depth", "1")
@@ -296,7 +311,9 @@ class CompanyRootProvisioningIT extends AbstractIT {
                 .andExpect(status().isCreated());
 
         assertThat(rootCount(companyId)).isOne();
-        assertThat(grantCount(companyId)).isZero();
+        // The baseline (written by the provisioner) is the only grant; no MANAGE for a member.
+        assertThat(grantCount(companyId)).isOne();
+        assertThat(manageGrantCount(companyId, 4)).isZero();
         assertThat(jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM processed_event WHERE consumer = 'acl-root-bootstrap'",
                 Integer.class)).isZero();
@@ -351,7 +368,9 @@ class CompanyRootProvisioningIT extends AbstractIT {
         assertThat(rootCount(companyId)).isOne();
         assertThat(manageGrantCount(companyId, 4)).isOne();
         assertThat(jdbcTemplate.queryForObject(
-                "SELECT grant_origin FROM node_grant WHERE company_id = ? AND level = 4",
+                "SELECT ng.grant_origin FROM node_grant ng JOIN folders f ON f.id = ng.resource_id "
+                        + "AND f.company_id = ng.company_id "
+                        + "WHERE ng.company_id = ? AND ng.level = 4 AND f.code = 'ROOT'",
                 String.class, companyId)).isEqualTo("ROOT_SEEDER");
         assertThat(jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM processed_event WHERE consumer = 'acl-root-bootstrap' "
@@ -402,7 +421,9 @@ class CompanyRootProvisioningIT extends AbstractIT {
 
         assertThat(manageGrantCount(companyId, 4)).isOne();
         assertThat(jdbcTemplate.queryForObject(
-                "SELECT grant_origin FROM node_grant WHERE company_id = ? AND level = 4",
+                "SELECT ng.grant_origin FROM node_grant ng JOIN folders f ON f.id = ng.resource_id "
+                        + "AND f.company_id = ng.company_id "
+                        + "WHERE ng.company_id = ? AND ng.level = 4 AND f.code = 'ROOT'",
                 String.class, companyId)).isEqualTo("ROOT_SEEDER");
         assertThat(jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM processed_event WHERE consumer = 'acl-root-bootstrap' "
@@ -446,7 +467,8 @@ class CompanyRootProvisioningIT extends AbstractIT {
                 .andExpect(status().isOk());
 
         assertThat(rootCount(companyId)).isOne();
-        assertThat(grantCount(companyId)).isZero();
+        assertThat(grantCount(companyId)).isOne();
+        assertThat(manageGrantCount(companyId, 4)).isZero();
         assertThat(processedEventCount()).isZero();
     }
 
@@ -546,8 +568,8 @@ class CompanyRootProvisioningIT extends AbstractIT {
                 "SELECT inherit_permissions FROM folders WHERE id = ?", Boolean.class, rootId)).isFalse();
         assertThat(jdbcTemplate.queryForObject("SELECT path FROM folders WHERE id = ?",
                 String.class, rootId)).isEqualTo("/" + rootId + "/");
-        assertThat(grantCount(companyId)).isOne();
-        assertThat(everyoneGrantCount(companyId)).isZero();
+        assertThat(grantCount(companyId)).isEqualTo(2);
+        assertThat(everyoneGrantCount(companyId)).isOne();
     }
 
     @Test
@@ -568,7 +590,7 @@ class CompanyRootProvisioningIT extends AbstractIT {
 
         UUID companyId = first.company().getId();
         assertThat(rootCount(companyId)).isOne();
-        assertThat(grantCount(companyId)).isOne();
+        assertThat(grantCount(companyId)).isEqualTo(2);
     }
 
     private Company company(String document, String name) {
@@ -621,16 +643,22 @@ class CompanyRootProvisioningIT extends AbstractIT {
     }
 
     private int grantCount(UUID companyId) {
+        // ADR-022 rev.3: scoped to the tenant ROOT. The personal folder now carries its own owner
+        // grant, which is not the subject of these root-provisioning assertions.
         Integer count = jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM node_grant WHERE company_id = ? AND resource_type = 'FOLDER'",
+                "SELECT COUNT(*) FROM node_grant ng JOIN folders f ON f.id = ng.resource_id "
+                        + "AND f.company_id = ng.company_id "
+                        + "WHERE ng.company_id = ? AND ng.resource_type = 'FOLDER' AND f.code = 'ROOT'",
                 Integer.class, companyId);
         return count == null ? 0 : count;
     }
 
     private int manageGrantCount(UUID companyId, int level) {
         Integer count = jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM node_grant WHERE company_id = ? AND resource_type = 'FOLDER' "
-                        + "AND level = ?", Integer.class, companyId, level);
+                "SELECT COUNT(*) FROM node_grant ng JOIN folders f ON f.id = ng.resource_id "
+                        + "AND f.company_id = ng.company_id "
+                        + "WHERE ng.company_id = ? AND ng.resource_type = 'FOLDER' AND ng.level = ? "
+                        + "AND f.code = 'ROOT'", Integer.class, companyId, level);
         return count == null ? 0 : count;
     }
 

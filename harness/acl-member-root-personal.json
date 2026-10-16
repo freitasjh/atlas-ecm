@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "demand": "acl-member-root-personal",
+  "agent": "qa-engineer",
+  "phase": "Testing",
+  "gitSha": "db0e8a7b062ccce7402db11c0914cb8441a67b00",
+  "commands": [
+    {
+      "cmd": "mvn clean install -Dintegration.test.skip=false -Pintegration",
+      "exitCode": 0,
+      "durationMs": 430000,
+      "stdoutHash": "bd051fec429683bd4a0f6d490635c978e947db230d56f45af6a91f3c6b74c332"
+    },
+    {
+      "cmd": "npm run test:run",
+      "exitCode": 0,
+      "durationMs": 19800,
+      "stdoutHash": "423f81b82a4f3018d2643279e05be44fc5d694dfa88df918690ffec639743a2f"
+    },
+    {
+      "cmd": "npm run build",
+      "exitCode": 0,
+      "durationMs": 7300,
+      "stdoutHash": "93e82a9b601e41dd697ce39cbcde9985a48f6274084e3b55324dbe9a646207ae"
+    }
+  ],
+  "counts": {
+    "unit": { "passed": 1096, "failed": 0, "skipped": 0 },
+    "it": { "passed": 819, "failed": 0, "skipped": 0 },
+    "frontend": { "passed": 932, "failed": 0, "skipped": 0 }
+  },
+  "countsNote": "Correcao de origem 2026-10-16: as contagens anteriores (it 801, frontend 929) foram extraidas de 'Tests run:' dos arquivos *.txt do Surefire, que subnotifica 5 classes - FolderOwnerMappingTest, AclResolutionSnapshotServiceTest, AclManageGuardTest, PermissionApplicationServiceImplTest e AclPerformanceIT imprimem 'Tests run: 0' no .txt embora o XML registre a contagem real. Autoridade da contagem: log do Maven + atributo tests= dos relatorios XML do Surefire.",
+  "e2e": {
+    "mode": "H3-browser-real",
+    "MCP": "chrome-devtools",
+    "frontend": "http://127.0.0.1:5176 (vite preview of dist; proxy /api -> :8081)",
+    "backend": "http://127.0.0.1:8081 (runtime-classpath workaround; DB postgres:16-alpine :5434/atlas_h3)",
+    "login": "member@atlas-demo.local (COMPANY_MEMBER, atlas-demo)",
+    "steps": {
+      "member_creates_folder_in_root": "PASS (POST /internal/folders 201, row appears under Área da empresa)",
+      "pinned_personal_section": "PASS (Sua área -> Abrir Meus Documentos -> banner role=note)",
+      "permissions_absent_in_personal_subtree": "PASS (personal subtree menu [Abrir,Renomear,Excluir]; control corporate folder [Abrir,Permissões,Renomear,Excluir])",
+      "console": "0 errors, 0 warnings (preserved)",
+      "network": "26 xhr/fetch, all 2xx/201, zero 4xx/5xx, no /api/api/",
+      "viewports": ["1280x800", "375x800"]
+    },
+    "screenshots": [
+      ".spec/backend/acl-member-root-personal/harness/qa-h3-01-drive-root-1280.png",
+      ".spec/backend/acl-member-root-personal/harness/qa-h3-03-personal-menu-1280.png",
+      ".spec/backend/acl-member-root-personal/harness/qa-h3-04-drive-root-375.png",
+      ".spec/backend/acl-member-root-personal/harness/qa-h3-05-personal-375.png"
+    ]
+  },
+  "evaluation": {
+    "telas": "Drive: pinned 'Sua área' card + 'Área da empresa' + CTA 'Nova pasta'; personal area banner role=note; empty state próprio. OK. FINDING: breadcrumb do nó pessoal mostra o nome físico 'Meus Documentos · <uuid>' em vez de displayName (G8).",
+    "negocio": "Membro cria na raiz via baseline (A1) no browser real; 'Permissões' ausente em todo o subtree pessoal (gate por personal, não canManage).",
+    "logica": "Sem N+1 observado nas rotas do Drive; tree/children/documents em 200. Débito P2 herdado TD-ACL-P2-FILTER-N1 (filter sem caller de UI).",
+    "perf": "Sem throttle; navegação preserva estado ao voltar da área pessoal."
+  },
+  "blockers": [
+    "QA-01/QA-02 como arquivos novos BLOQUEADO: gate.js:447 restringe write do qa-engineer a path relativo 'harness/'; 'write' exige absoluto -> normalizePath remove a barra inicial -> nunca casa. Nenhuma via de escrita fora do harness (bash seria evasão I9). Delegar criacao a developer-engineer; QA re-executa.",
+    "QA-04 anti-fossilizacao: comportamento presente e em forma por nó, mas NAO e nao-vacuo (fixture sem baseline legitimo) -> uma regressao para contagem global nao seria pega."
+  ],
+  "brainStore": [
+    "regras/projetos/atlas-ecm/acl-member-root-personal-p5-qa",
+    "regras/projetos/atlas-ecm/qa-engineer-write-scope-gate"
+  ],
+  "cleanup": {
+    "ports": ["8081", "5176", "5434"],
+    "method": "lsof -sTCP:LISTEN -ti :PORT -> ps -o pid,command -> kill por PID (sem pkill -f)",
+    "docker": "atlas-h3-pg removed"
+  },
+  "selfReported": false
+}

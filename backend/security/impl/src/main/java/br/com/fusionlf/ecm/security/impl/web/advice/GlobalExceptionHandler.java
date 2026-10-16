@@ -5,12 +5,19 @@ import br.com.fusionlf.ecm.accesscontrol.api.exception.AclSemanticException;
 import br.com.fusionlf.ecm.accesscontrol.api.exception.GrantNotFoundException;
 import br.com.fusionlf.ecm.accesscontrol.api.exception.IdempotencyKeyReusedException;
 import br.com.fusionlf.ecm.accesscontrol.api.exception.LastManageRequiredException;
+import br.com.fusionlf.ecm.accesscontrol.api.exception.PersonalFolderInheritanceForbiddenException;
+import br.com.fusionlf.ecm.accesscontrol.api.exception.PersonalFolderNotShareableException;
+import br.com.fusionlf.ecm.accesscontrol.api.exception.RootBaselineRequiredException;
 import br.com.fusionlf.ecm.accesscontrol.api.exception.RootImmutableInheritanceException;
 import br.com.fusionlf.ecm.commons.api.exceptions.BaseException;
 import br.com.fusionlf.ecm.commons.api.exceptions.CountedConflict;
 import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
 import br.com.fusionlf.ecm.commons.api.exceptions.ObjectNotFoundException;
+import br.com.fusionlf.ecm.commons.api.exceptions.QuotaExceededException;
+import br.com.fusionlf.ecm.commons.api.exceptions.RateLimitExceededException;
 import br.com.fusionlf.ecm.commons.api.exceptions.RootRepairRequiredException;
+import br.com.fusionlf.ecm.document.api.exception.PersonalFolderImmutableException;
+import br.com.fusionlf.ecm.document.api.exception.PersonalFolderMoveForbiddenException;
 import br.com.fusionlf.ecm.identity.api.exception.AccountLockedException;
 import br.com.fusionlf.ecm.identity.api.exception.TenantRequiredException;
 import br.com.fusionlf.ecm.identity.api.exception.TooManyRequestsException;
@@ -111,6 +118,30 @@ public class GlobalExceptionHandler {
         return code(HttpStatus.CONFLICT, ex.getMessage());
     }
 
+    /**
+     * BE-04b / RF-10: the tenant root's system-owned baseline cannot be removed or downgraded. The
+     * same {@code 409} family and the same machine-coded body as {@code LAST_MANAGE_REQUIRED}.
+     */
+    @ExceptionHandler(RootBaselineRequiredException.class)
+    public ResponseEntity<Map<String, Object>> handleRootBaselineRequired(RootBaselineRequiredException ex) {
+        return code(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    /**
+     * BE-20 / SEC-07: a resource quota (first-level folders per member/tenant) was exceeded. Machine
+     * coded so the client can explain the limit rather than retry blindly.
+     */
+    @ExceptionHandler(QuotaExceededException.class)
+    public ResponseEntity<Map<String, Object>> handleQuotaExceeded(QuotaExceededException ex) {
+        return code(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage());
+    }
+
+    /** BE-20 / SEC-07: fixed-window rate limit on collaborative root-folder creation. */
+    @ExceptionHandler(RateLimitExceededException.class)
+    public ResponseEntity<Map<String, Object>> handleRateLimitExceeded(RateLimitExceededException ex) {
+        return code(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage());
+    }
+
     /** ADR-018 step 3: a grant of another node answers exactly like a grant that does not exist. */
     @ExceptionHandler(GrantNotFoundException.class)
     public ResponseEntity<Map<String, Object>> handleGrantNotFound(GrantNotFoundException ex) {
@@ -127,6 +158,45 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleRootImmutableInheritance(
             RootImmutableInheritanceException ex) {
         return code(HttpStatus.UNPROCESSABLE_ENTITY, ex.getMessage());
+    }
+
+    /**
+     * C4 (ADR-022 rev.3): a personal area is not shareable. {@code 403} machine coded so the client
+     * can explain the refusal instead of generic "forbidden".
+     */
+    @ExceptionHandler(PersonalFolderNotShareableException.class)
+    public ResponseEntity<Map<String, Object>> handlePersonalNotShareable(PersonalFolderNotShareableException ex) {
+        return code(HttpStatus.FORBIDDEN, PersonalFolderNotShareableException.CODE);
+    }
+
+    /**
+     * F-03 (ADR-022 rev.3): the personal area cannot reopen inheritance. {@code 422} machine coded.
+     */
+    @ExceptionHandler(PersonalFolderInheritanceForbiddenException.class)
+    public ResponseEntity<Map<String, Object>> handlePersonalInheritance(
+            PersonalFolderInheritanceForbiddenException ex) {
+        return code(HttpStatus.UNPROCESSABLE_ENTITY, PersonalFolderInheritanceForbiddenException.CODE);
+    }
+
+    /**
+     * A1 (RF-07 / C5, ADR-022 rev.3): the personal folder ("Meus Documentos") is immutable — rename or
+     * delete are refused with {@code 422}. Machine coded like the access-control refusals so the
+     * frontend branches on the exact {@code code} field ({@code PERSONAL_FOLDER_IMMUTABLE}) instead of
+     * parsing the message, in parity with {@link #handlePersonalInheritance}.
+     */
+    @ExceptionHandler(PersonalFolderImmutableException.class)
+    public ResponseEntity<Map<String, Object>> handlePersonalFolderImmutable(PersonalFolderImmutableException ex) {
+        return code(HttpStatus.UNPROCESSABLE_ENTITY, PersonalFolderImmutableException.CODE);
+    }
+
+    /**
+     * A1 (RF-07 / C5, ADR-022 rev.3): the personal folder cannot be moved — {@code 422}
+     * {@code PERSONAL_FOLDER_MOVE_FORBIDDEN}, machine coded for the same reason.
+     */
+    @ExceptionHandler(PersonalFolderMoveForbiddenException.class)
+    public ResponseEntity<Map<String, Object>> handlePersonalFolderMoveForbidden(
+            PersonalFolderMoveForbiddenException ex) {
+        return code(HttpStatus.UNPROCESSABLE_ENTITY, PersonalFolderMoveForbiddenException.CODE);
     }
 
     @ExceptionHandler(BaseException.class)

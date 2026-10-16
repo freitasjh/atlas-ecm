@@ -43,7 +43,7 @@ function mockHttpEmpty() {
 function mockHttpFull() {
   vi.spyOn(http, 'get').mockImplementation((url: string) => {
     if (url === '/internal/folders/tree') {
-      return Promise.resolve({ data: [{ id: 'f1', parentId: 'root-1', name: 'Documentos', depth: 1 }] })
+      return Promise.resolve({ data: [{ id: 'f1', parentId: 'root-1', name: 'Documentos', depth: 1, canManage: true }] })
     }
     if (url === '/internal/folders/f1') {
       return Promise.resolve({ data: { id: 'f1', parentId: 'root-1', code: 'CUSTOM', name: 'Documentos', path: '/root-1/f1/', depth: 1 } })
@@ -54,7 +54,7 @@ function mockHttpFull() {
     if (url.endsWith('/children')) {
       return Promise.resolve({
         data: {
-          content: [{ id: 'f2', parentId: 'f1', code: 'CUSTOM', name: 'Plans', path: '/Plans', depth: 1 }],
+          content: [{ id: 'f2', parentId: 'f1', code: 'CUSTOM', name: 'Plans', path: '/Plans', depth: 1, canManage: true }],
           totalElements: 1,
           totalPages: 1,
           number: 0,
@@ -79,6 +79,56 @@ function mockHttpFull() {
               metadata: null,
             },
           ],
+          totalElements: 1,
+          totalPages: 1,
+          number: 0,
+          size: 100,
+        },
+      })
+    }
+    if (url === '/internal/documents/filter') {
+      return Promise.resolve({ data: { content: [], totalElements: 0, totalPages: 0, number: 0, size: 20 } })
+    }
+    return Promise.resolve({ data: {} })
+  })
+}
+
+/**
+ * ADR-025 fixture: the home exposes a personal node (walk-up `personal: true` + `displayName`) and a
+ * corporate one; inside the personal folder its children and documents carry `personal: true` with
+ * an explicit `canManage`, so removing the `!row.personal` gate is observable.
+ */
+function mockHttpPersonal() {
+  vi.spyOn(http, 'get').mockImplementation((url: string) => {
+    if (url === '/internal/folders/tree') {
+      return Promise.resolve({
+        data: [
+          { id: 'p1', parentId: 'root-1', name: 'Meus Documentos \u00b7 x', displayName: 'Meus Documentos', depth: 1, personal: true, canManage: false },
+          { id: 'c1', parentId: 'root-1', name: 'Contratos', depth: 1, personal: false, canManage: true, effectivePermission: 'MANAGE' },
+        ],
+      })
+    }
+    if (url === '/internal/folders/p1') {
+      return Promise.resolve({ data: { id: 'p1', parentId: 'root-1', code: 'CUSTOM', name: 'Meus Documentos \u00b7 x', displayName: 'Meus Documentos', path: '/root-1/p1/', depth: 1, personal: true, canManage: false } })
+    }
+    if (url.endsWith('/breadcrumb')) {
+      return Promise.resolve({ data: [{ id: 'p1', parentId: 'root-1', code: 'CUSTOM', name: 'Meus Documentos', path: '/root-1/p1/', depth: 1, personal: true }] })
+    }
+    if (url.endsWith('/children')) {
+      return Promise.resolve({
+        data: {
+          content: [{ id: 'p2', parentId: 'p1', code: 'CUSTOM', name: 'Notas', path: '/root-1/p1/p2/', depth: 2, personal: true, canManage: true, effectivePermission: 'MANAGE' }],
+          totalElements: 1,
+          totalPages: 1,
+          number: 0,
+          size: 100,
+        },
+      })
+    }
+    if (url.endsWith('/documents')) {
+      return Promise.resolve({
+        data: {
+          content: [{ id: 'd9', title: 'Diario', description: null, status: 'DRAFT', documentTypeId: null, parentFolderId: 'p1', typeCode: null, typeName: null, currentVersion: 1, metadata: null, personal: true, canManage: true, effectivePermission: 'MANAGE' }],
           totalElements: 1,
           totalPages: 1,
           number: 0,
@@ -378,7 +428,13 @@ describe('BrowseView lean redesign', () => {
     expect(document.body.querySelector('[role="menu"]')).toBeNull()
     wrapper.unmount()
   })
-  it('whenRowForbidden_thenOpenPermissionsPassesCanManageFalse', async () => {
+  /**
+   * 🟡-1 (P3+P4 review): the row's OWN `canManage` decides whether "Permissões" is offered, never the
+   * store's optimistic global flag (`acl.canManage`, default `true`). The old gate read the global
+   * flag, so a row the user cannot manage still opened the panel. A row with an explicit
+   * `canManage: false` must not render the management action at all.
+   */
+  it('whenRowCannotManage_thenPermissionsActionIsHidden', async () => {
     vi.spyOn(http, 'get').mockImplementation((url: string) => {
       if (url === '/internal/folders/tree') return Promise.resolve({ data: [] })
       if (url === '/internal/folders/f1') {
@@ -407,30 +463,48 @@ describe('BrowseView lean redesign', () => {
     await flush(wrapper)
     await wrapper.find('[data-testid="drive-menu-f2"]').trigger('click')
     await wrapper.vm.$nextTick()
-    ;(document.body.querySelector('[data-testid="drive-permissions-f2"]') as HTMLElement).click()
-    await flush(wrapper)
+    // The store-wide flag is optimistic `true`; the row's own `canManage: false` must still win.
     const { useAclStore } = await import('@/modules/acl/store/useAclStore')
-    const acl = useAclStore()
-    expect(acl.panelOpen).toBe(true)
-    expect(acl.resourceId).toBe('f2')
-    expect(acl.canManage).toBe(false)
+    expect(useAclStore().canManage).toBe(true)
+    expect(document.body.querySelector('[data-testid="drive-permissions-f2"]')).toBeNull()
     wrapper.unmount()
   })
 
-  it('whenRowAllowed_thenOpenPermissionsPassesCanManageTrue', async () => {
-    mockHttpFull()
+  /**
+   * ADR-025 / UX-PARECER R4: a row whose payload carries neither `canManage` nor an effective level
+   * is NOT manageable. Management fails closed — the backend is the only source of `canManage` — so
+   * the action is hidden, never opened as if the user could manage a node the backend never claimed.
+   */
+  it('whenRowWithoutCanManage_thenPermissionsActionIsHidden', async () => {
+    vi.spyOn(http, 'get').mockImplementation((url: string) => {
+      if (url === '/internal/folders/tree') return Promise.resolve({ data: [] })
+      if (url === '/internal/folders/f1') {
+        return Promise.resolve({ data: { id: 'f1', parentId: 'root-1', code: 'CUSTOM', name: 'Documentos', path: '/root-1/f1/', depth: 1 } })
+      }
+      if (url.endsWith('/breadcrumb')) return Promise.resolve({ data: [] })
+      if (url.endsWith('/children')) {
+        return Promise.resolve({
+          data: {
+            content: [{ id: 'f2', parentId: 'f1', code: 'CUSTOM', name: 'Plans', path: '/Plans', depth: 1 }],
+            totalElements: 1,
+            totalPages: 1,
+            number: 0,
+            size: 100,
+          },
+        })
+      }
+      if (url.endsWith('/documents')) {
+        return Promise.resolve({ data: { content: [], totalElements: 0, totalPages: 0, number: 0, size: 100 } })
+      }
+      return Promise.resolve({ data: {} })
+    })
     const router = buildRouter()
     await router.push({ name: 'drive-detail', params: { id: 'f1' } })
     const wrapper = mountAttached(router)
     await flush(wrapper)
     await wrapper.find('[data-testid="drive-menu-f2"]').trigger('click')
     await wrapper.vm.$nextTick()
-    ;(document.body.querySelector('[data-testid="drive-permissions-f2"]') as HTMLElement).click()
-    await flush(wrapper)
-    const { useAclStore } = await import('@/modules/acl/store/useAclStore')
-    const acl = useAclStore()
-    expect(acl.panelOpen).toBe(true)
-    expect(acl.canManage).toBe(true)
+    expect(document.body.querySelector('[data-testid="drive-permissions-f2"]')).toBeNull()
     wrapper.unmount()
   })
 
@@ -478,6 +552,94 @@ describe('BrowseView lean redesign', () => {
     expect(permissions?.className).toContain('min-h-11')
     // >= 8px between stacked items.
     expect(menu.className).toContain('gap-2')
+    wrapper.unmount()
+  })
+
+  // ------------------------------------------------------------------
+  // FE-01 / FE-02 — "Meus Documentos" (ADR-025)
+  // ------------------------------------------------------------------
+
+  it('FE-01 whenHome_thenPersonalSectionIsPinnedAndNotACommonRow', async () => {
+    mockHttpPersonal()
+    const wrapper = mountAttached(buildRouter())
+    await flush(wrapper)
+    const section = wrapper.find('[data-testid="drive-personal-section"]')
+    expect(section.exists()).toBe(true)
+    const card = wrapper.find('[data-testid="drive-personal-card"]')
+    expect(card.exists()).toBe(true)
+    // REQ-B-02: the card is an accessible target, labelled with the fixed title from the API.
+    expect(card.attributes('aria-label')).toBe('Abrir Meus Documentos')
+    expect(card.text()).toContain('Meus Documentos')
+    expect(card.text()).toContain('Pessoal')
+    // REQ-B-04: the physical name (with the membership suffix) never shows.
+    expect(card.text()).not.toContain('\u00b7')
+    // REQ-B-03: the personal folder is NOT a row of the common listing; the corporate one is.
+    expect(wrapper.find('[data-testid="drive-menu-p1"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="drive-menu-c1"]').exists()).toBe(true)
+    // REQ-A-02: the home carries the company section header.
+    expect(wrapper.find('[data-testid="drive-company-section"]').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('FE-01 whenPersonalCardClicked_thenNavigatesToThePersonalFolder', async () => {
+    mockHttpPersonal()
+    const router = buildRouter()
+    await router.push({ name: 'drive' })
+    const wrapper = mountAttached(router)
+    await flush(wrapper)
+    await wrapper.find('[data-testid="drive-personal-card"]').trigger('click')
+    await flush(wrapper)
+    expect(router.currentRoute.value.name).toBe('drive-detail')
+    expect(router.currentRoute.value.params.id).toBe('p1')
+    wrapper.unmount()
+  })
+
+  it('FE-02 whenPersonalSubtree_thenPermissionsActionIsHidden', async () => {
+    mockHttpPersonal()
+    const router = buildRouter()
+    // Deep-link into the personal folder (the area is still reachable via AclPanel / stale links).
+    await router.push({ name: 'drive-detail', params: { id: 'p1' } })
+    const wrapper = mountAttached(router)
+    await flush(wrapper)
+    const { useAclStore } = await import('@/modules/acl/store/useAclStore')
+    // The store-wide management flag is optimistic `true`; the row's `personal` flag must still hide
+    // the action across the whole subtree (folder p2 and document d9).
+    expect(useAclStore().canManage).toBe(true)
+    await wrapper.find('[data-testid="drive-menu-p2"]').trigger('click')
+    await wrapper.vm.$nextTick()
+    expect(document.body.querySelector('[data-testid="drive-permissions-p2"]')).toBeNull()
+    expect(wrapper.find('[data-testid="drive-personal-banner"]').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('FE-02 whenCorporateFolder_thenPermissionsActionStaysAvailable', async () => {
+    mockHttpFull()
+    const router = buildRouter()
+    await router.push({ name: 'drive-detail', params: { id: 'f1' } })
+    const wrapper = mountAttached(router)
+    await flush(wrapper)
+    await wrapper.find('[data-testid="drive-menu-f2"]').trigger('click')
+    await wrapper.vm.$nextTick()
+    const action = document.body.querySelector('[data-testid="drive-permissions-f2"]')
+    expect(action).not.toBeNull()
+    ;(action as HTMLElement).click()
+    await flush(wrapper)
+    const { useAclStore } = await import('@/modules/acl/store/useAclStore')
+    const acl = useAclStore()
+    expect(acl.panelOpen).toBe(true)
+    expect(acl.resourceId).toBe('f2')
+    // The panel receives the ROW's management capability, resolved by `resolveRowCanManage`.
+    expect(acl.canManage).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('FE-01 whenHomeRoot_thenCtaUsesTheRootFolderKey', async () => {
+    mockHttpPersonal()
+    const wrapper = mountAttached(buildRouter())
+    await flush(wrapper)
+    const cta = wrapper.find('[data-testid="drive-new-folder"]')
+    expect(cta.text()).toContain('Nova pasta')
+    expect(cta.attributes('aria-label')).toBe('Nova pasta')
     wrapper.unmount()
   })
 })

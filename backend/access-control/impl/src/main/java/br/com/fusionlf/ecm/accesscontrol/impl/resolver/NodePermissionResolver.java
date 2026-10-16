@@ -1,6 +1,7 @@
 package br.com.fusionlf.ecm.accesscontrol.impl.resolver;
 
 import br.com.fusionlf.ecm.accesscontrol.api.domain.EffectivePermission;
+import br.com.fusionlf.ecm.accesscontrol.api.domain.GrantOrigin;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.NodeGrant;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.NodeSubject;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.PathNode;
@@ -46,7 +47,7 @@ public final class NodePermissionResolver {
         PermissionLevel best = null;
         UUID source = null;
         for (PathNode node : chain.nodes()) {
-            PermissionLevel level = maxFor(node.id(), subject, grants.get(node.id()));
+            PermissionLevel level = maxFor(node.id(), chain.targetId(), subject, grants.get(node.id()));
             if (level != null && (best == null || level.value() > best.value())) {
                 best = level;
                 source = node.id();
@@ -79,19 +80,35 @@ public final class NodePermissionResolver {
         return resolve(subject, chain, indexed);
     }
 
-    private static PermissionLevel maxFor(UUID resourceId, NodeSubject subject, List<NodeGrant> grants) {
-        if (subject.companyId() == null || resourceId == null || grants == null) {
+    /**
+     * Highest level the given node's grants give the subject.
+     *
+     * <p><strong>BE-02 / ADR-024 — the root baseline is node-local.</strong> A grant with
+     * {@code grant_origin = ROOT_BASELINE} is evaluated only when the node being folded IS the
+     * resolved target ({@code nodeId == targetId}). On an ancestor the grant is skipped entirely, so
+     * a {@code WRITE} baseline on the root does not grant {@code WRITE} (nor {@code READ}) on the
+     * corporate content below it. This is the single point where non-propagation is decided; every
+     * other grant keeps the original propagating behaviour (C1).</p>
+     */
+    private static PermissionLevel maxFor(UUID nodeId, UUID targetId, NodeSubject subject,
+                                          List<NodeGrant> grants) {
+        if (subject.companyId() == null || nodeId == null || grants == null) {
             return null;
         }
+        boolean isTarget = nodeId.equals(targetId);
         PermissionLevel best = null;
         for (NodeGrant grant : grants) {
             if (grant == null || grant.getLevel() == null) {
                 continue;
             }
+            if (grant.getGrantOrigin() == GrantOrigin.ROOT_BASELINE && !isTarget) {
+                // System-owned baseline of the root: never enters the fold of an ancestor.
+                continue;
+            }
             if (!subject.companyId().equals(grant.getCompanyId())) {
                 continue;
             }
-            if (!resourceId.equals(grant.getResourceId())) {
+            if (!nodeId.equals(grant.getResourceId())) {
                 continue;
             }
             if (!appliesTo(grant, subject)) {
