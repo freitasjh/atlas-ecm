@@ -22,9 +22,10 @@ Com a **configuração padrão** (sem nenhum override), um **`COMPANY_MEMBER` at
 ## 3. Contexto e evidências
 
 - **Config**: `atlas.acl.l1.stage` tem default **`A`** — `backend/bootstrap/src/main/resources/application.properties:26` → `atlas.acl.l1.stage=${ATLAS_ACL_L1_STAGE:A}`.
-- **Catálogo L1**: `PermissionCatalog` (`backend/security/impl/.../permission/`) é uma **matriz hardcoded de 28 códigos**. Em stage A, `COMPANY_MEMBER` recebe **apenas** os códigos de leitura (`COMPANY_READ`, `USER_READ`, `GROUP_READ`, `FOLDER_READ`, `DOCUMENT_READ`, `TYPE_READ`). Em stage B, o catálogo acrescenta `COMPANY_MEMBER` a **`FOLDER_WRITE`**, **`FOLDER_MOVE`** e **`DOCUMENT_WRITE`** (helper `withMember`).
+- **Catálogo L1**: `PermissionCatalog` (`backend/security/impl/.../permission/`) é uma **matriz hardcoded de 27 códigos**. Em stage A, `COMPANY_MEMBER` recebe **apenas** os códigos de leitura (`COMPANY_READ`, `USER_READ`, `GROUP_READ`, `FOLDER_READ`, `DOCUMENT_READ`, `TYPE_READ`). Em stage B, o catálogo acrescenta `COMPANY_MEMBER` a **`FOLDER_WRITE`**, **`FOLDER_MOVE`** e **`DOCUMENT_WRITE`** (helper `withMember`).
 - **Comportamento atual documentado**: `L1EnforcementIT:240` — "COMPANY_MEMBER FOLDER_WRITE in stage A -> 403 (transitory, documented)". Esse teste **muda de expectativa** na virada (§9 RF-05).
-- **ITs que já forçam stage B** via `@TestPropertySource`: `RootMemberFolderCreationIT`, `AclMemberRootPersonalSecMatrixIT`, `RootFolderQuotaRateLimitIT` — provam o caminho de membro escritor; a virada do default traz esse caminho para a configuração padrão.
+- **ITs que já forçam stage B** via `@TestPropertySource`: `RootMemberFolderCreationIT` e `AclMemberRootPersonalSecMatrixIT` — provam o caminho de membro escritor; a virada do default traz esse caminho para a configuração padrão.
+- **`RootFolderQuotaRateLimitIT` não força o estágio** — usa o fixture admin porque o default é `A`; a virada **não** altera esse IT. *(Correção de 2026-10-16: detectada na conferência de código do RESEARCH.)*
 - **L1 × L2 não se substituem**: L1 é **papel → código**; L2 é **ACL de nó** (§13).
 
 ## 4. Público e impacto
@@ -125,7 +126,7 @@ Impacto negativo explícito: nenhuma permissão de **gestão** é ampliada — `
 ## 15. PICCO (prompt da demanda)
 
 <task>Habilitar o stage B do L1 como default de produto, de modo que um COMPANY_MEMBER crie pasta e suba documento com isolamento por tenant e ACL de nó provados por IT, com rollback por variável de ambiente.</task>
-<context>Onda 0 do roadmap `.doc/roadmap-produto.md` (C-01, C-02). Config: `application.properties:26` (`atlas.acl.l1.stage=${ATLAS_ACL_L1_STAGE:A}`). Catálogo: `PermissionCatalog` (`backend/security/impl/.../permission/`, 28 códigos, helper `withMember`). Comportamento atual: `L1EnforcementIT:240`. ITs que já forçam stage B: `RootMemberFolderCreationIT`, `AclMemberRootPersonalSecMatrixIT`, `RootFolderQuotaRateLimitIT`. L2 decidido pelo `NodePermissionResolver`; raiz `ROOT_BASELINE` node-local (ADR-024).</context>
+<context>Onda 0 do roadmap `.doc/roadmap-produto.md` (C-01, C-02). Config: `application.properties:26` (`atlas.acl.l1.stage=${ATLAS_ACL_L1_STAGE:A}`). Catálogo: `PermissionCatalog` (`backend/security/impl/.../permission/`, 27 códigos, helper `withMember`). Comportamento atual: `L1EnforcementIT:240`. ITs que já forçam stage B: `RootMemberFolderCreationIT`, `AclMemberRootPersonalSecMatrixIT`. L2 decidido pelo `NodePermissionResolver`; raiz `ROOT_BASELINE` node-local (ADR-024).</context>
 
 ## 16. Aprovação [obrigatória]
 

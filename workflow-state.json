@@ -953,7 +953,29 @@
       "sem_decisao_de_adr": "mecanica da virada, destino do teste L1EnforcementIT:240 e rollback por tenant ficaram como Q-01..Q-03 em perguntas abertas, sem resposta",
       "prd_01": "FAIL - e apenas por 'secao 16 sem veredito' e 'secao 16 sem data', que e exatamente o estado exigido antes do portao humano. Todas as demais checagens estruturais passaram. ADR-01 e ADR-02 PASS vacuous-safe (sem ADR-INDEX ainda)",
       "proximo_portao": "aprovacao humana do PRD prd-habilitacao-acl-l1; depois RESEARCH (alternativas da mecanica da virada, com fonte), depois ADR-INDEX e ADR",
-      "verificacao_do_orquestrador": "confirmado por leitura: roadmap secao 16 com Veredito aprovado / Data 2026-10-16 / Portao P0->P1 e nota explicita de que o secao 16 de cada PRD e portao separado; PRD com as 16 secoes e as 7 obrigatorias; PRD secao 16 vazio; git status com o roadmap, o workflow-state e .spec/prd/ novo"
+      "verificacao_do_orquestrador": "confirmado por leitura: roadmap secao 16 com Veredito aprovado / Data 2026-10-16 / Portao P0->P1 e nota explicita de que o secao 16 de cada PRD e portao separado; PRD com as 16 secoes e as 7 obrigatorias; PRD secao 16 vazio; git status com o roadmap, o workflow-state e .spec/prd/ novo",
+      "research_2026_10_16": {
+        "arquivo": ".spec/prd/prd-habilitacao-acl-l1/RESEARCH.md (159 linhas, novo)",
+        "delegado_a": "architect",
+        "alternativas": "4 (piso era 2): A virar o DEFAULT para B mantendo ATLAS_ACL_L1_STAGE como rollback [ACEITA]; B manter A e conceder os 3 codigos por configuracao/dado [descartada nesta onda, registrada para C-19]; C manter A em definitivo e remover os codigos de escrita [descartada - contradiz o PRD]; D mover a decisao para dado, tornando o estagio obsoleto [descartada, reconhecida como destino estrutural de C-19/onda 6]",
+        "fontes": "14 declaracoes de fonte, 23 ocorrencias do literal https:// (o ADR-01 conta pelo menos 1). 9 URLs unicas, TODAS verificadas por fetch real com inspecao de conteudo, nao apenas HTTP 200",
+        "rigor_de_fonte": "uma URL foi DESCARTADA por nao sustentar o claim (a pagina indice do artigo do Saltzer nao contem o texto do principio; grep de fail-safe deu 0) e trocada pela Basic.html, que contem",
+        "q01": "virar o default de atlas.acl.l1.stage para B em application.properties:26; nenhum Java de producao muda; valor invalido continua caindo no lado restritivo A",
+        "q02": "reescrever L1EnforcementIT:240 (positivo sob o default B) + caso negativo com @TestPropertySource(A); o sweep e o probe de codigo desconhecido permanecem - nada removido",
+        "q03": "rollback por ambiente/processo (ATLAS_ACL_L1_STAGE=A) basta como contrato desta onda: sem deploy de codigo, MAS COM RESTART (a pesquisa recusa prometer sem restart); rollback por tenant adiado para C-19",
+        "desenho_L1StageBRollbackIT": "dois @Nested (DefaultStage sem override -> 201; StageAOverride com @TestPropertySource(A) -> 403), mesmo fixture e mesmo arranjo de L2, com assercao de que a linha node_grant do baseline e IGUAL nos dois contextos para o delta ser provadamente L1; constantes que nao mudam (MANAGE 403, codigo desconhecido 403, veto de area pessoal)",
+        "observacoes_extras": "O-1: a constante STAGE_B_MEMBER_WRITE e codigo morto (1 referencia = a propria declaracao). O-2: o metodo stage() nao e consumido em lugar nenhum, entao o estagio vivo NAO e observavel em runtime"
+      },
+      "errata_do_prd_aberta": {
+        "status": "CORRIGIDA em 2026-10-16 (aprovada pelo usuario)",
+        "causa": "ERRO DO ORQUESTRADOR no briefing do PRD, detectado pelo RESEARCH",
+        "erro_1": "o PRD afirma 'matriz hardcoded de 28 codigos' nas linhas 25 e 128; o catalogo tem 27 (contagem direta de catalog.put(\" = 27). O 28 veio de eu ter contado ocorrencias de @HasPermission, que inclui SOME_UNKNOWN_CODE - um fixture de teste em PermissionInterceptorTest.java:47, nao um codigo do catalogo",
+        "erro_2": "o PRD afirma na linha 27 que RootFolderQuotaRateLimitIT forca stage B via @TestPropertySource; ele NAO forca - o javadoc diz o oposto e ele usa o fixture admin porque o default e A. Logo a virada NAO muda esse IT",
+        "impacto_no_escopo": "nenhum - o resultado de produto (membro cria pasta e sobe documento) nao depende da contagem de codigos nem da lista de ITs que forcam o estagio",
+        "acao": "corrigidas as linhas 25, 27 e 128 do PRD, com nota de proveniencia da correcao"
+      },
+      "licao_registrada": "regras/projetos/atlas-ecm/orquestrador-fato-nao-verificado-vira-erro-no-artefato - fato escrito em artefato exige contagem direta da fonte (contar catalog.put(, nao @HasPermission) e leitura das linhas citadas; javadoc conta. Segunda ocorrencia na sessao",
+      "proximo_portao": "ADR-INDEX do prd-habilitacao-acl-l1 (ledger 1:1 com o disco) - AUTORIZADO pelo usuario em 2026-10-16"
     }
   },
   "prd_adr": {
