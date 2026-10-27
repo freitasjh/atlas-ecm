@@ -1148,7 +1148,16 @@
         "branch": "adr/prd-metadados-ricos/01-modelo-de-campo-e-validacao",
         "merge": "local 2ba6ec7 (sem remote)",
         "dir": ".spec/prd/prd-metadados-ricos/ADRs/ADR-001-modelo-de-campo-e-validacao/",
-        "merged_at": "2026-10-27"
+        "merged_at": "2026-10-27",
+        "adendos": [
+          {
+            "id": "ADENDO-01",
+            "tema": "codigo de erro da imutabilidade de field_key",
+            "status": "accepted",
+            "data": "2026-10-27",
+            "arquivo": ".spec/prd/prd-metadados-ricos/ADRs/ADR-001-modelo-de-campo-e-validacao/ADENDO-01-codigo-field-key.md"
+          }
+        ]
       },
       {
         "order": 2,
@@ -1174,7 +1183,7 @@
     "snapshots": [
       {
         "adr": "ADR-001",
-        "follow_ups_count": 0,
+        "follow_ups_count": 1,
         "escalations_count": 0,
         "at": "2026-10-27"
       },
