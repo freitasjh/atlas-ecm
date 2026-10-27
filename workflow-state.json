@@ -811,7 +811,7 @@
     },
     "plan_tasks": "PLAN 190l + TASKS 269l, 5 fases, 28 microtasks"
   },
-  "next_phase": "Fase 3 (Execution) de C-03: implementar BE-01..BE-37. Janela do roadmap: 2026-10-29 a 2026-11-10. NAO autorizado ainda",
+  "next_phase": "Fase 3 (Execution) de C-03 em 2026-10-29: Pre-Delegation Gate -> batches BE-01..BE-37",
   "previous_phase": "Completed",
   "type": "feature",
   "roadmap_program": {
@@ -5614,6 +5614,13 @@
       "R-07 required primitivo",
       "S-8 DocumentTypeSecurityIT so com -Pintegration"
     ],
-    "data": "2026-10-27"
+    "data": "2026-10-27",
+    "gate_p2_p3": {
+      "status": "APROVADO pelo owner em 2026-10-27",
+      "execucao_agendada_para": "2026-10-29 (janela do roadmap: 2026-10-29 a 2026-11-10)",
+      "escopo": "BE-01..BE-37, 152 microtasks, em batches com review por batch",
+      "primeiro_passo": "Pre-Delegation Gate: mvn clean install de backend/ com JAVA_HOME 21.0.8-zulu e Docker, registrando unit e IT como baseline antes de qualquer delegacao",
+      "nao_iniciado": "nenhuma linha de codigo escrita em 2026-10-27 - a aprovacao autoriza, a janela governa"
+    }
   }
 }
