@@ -152,6 +152,15 @@ O editor de tipos (`TypeFormModal.vue`) já tem campo com tipo e obrigatoriedade
 - **Q-02 (contradição de critério)** — C-04 exige "`MetadataControllerIT` (existente) verde" (`:399`), mas **não existe** classe com esse nome: o equivalente é `DocumentTypeControllerIT`, que é **mock-only** (`@MockitoBean`, `:45-46`) e não toca banco. Opções: renomear/reescrever para bater no banco real, ou emendar o critério.
 - **Q-03 (lacuna de consumidor do índice)** — C-05 exige provar "ausência do campo fora do filtro em campo não pesquisável" (`:400`), mas **não existe filtro por metadado**: `DocumentFilter` só tem `q/status/documentTypeId` (`DocumentFilter.java:7-9`) e a busca é C-13, onda 3. Proposta: filtro mínimo em `/internal/documents/filter` com pares `chave=valor` restritos a campos pesquisáveis do tipo; o contrato é do ADR (c). Sem consumidor, o índice não tem como ser provado.
 
+> **Errata 2026-10-27 — as duas perguntas acima foram decididas, e fora deste PRD.**
+> **Q-02** resolvida pelo **ADR-003** (o `DocumentTypeControllerIT` mock-only é reescrito para bater em
+> banco real; a citação do critério de C-04 é emendada). **Q-03** resolvida pelo **ADR-003 C4** (filtro
+> mínimo `chave=valor` com allowlist `searchable`) e pela **escalação `ESC-C05-JANELA`**, decidida pelo
+> owner no mesmo dia: **C-05 fatia em C-05a** (índice + prova de plano) e **C-05b** (filtro +
+> anti-oracle). As janelas ficam em `FU-ROADMAP-13`. O corpo de `§14` foi preservado como registro do
+> estado em 2026-10-26; as siglas `Q-02`/`Q-03` **não** são as mesmas usadas pela SPEC de C-03, que
+> renomeou as suas para `Q-06`/`Q-07` justamente por causa desta colisão.
+
 **Aberto para os 3 ADRs:**
 
 - **ADR (a) — modelos de campo e validação.** Lista fechada de tipos (BOOLEAN entra; multi-valor é array no JSONB ou chave repetida?); representação e validação do lookup; onde vivem default/regex/faixa (colunas × documento de schema); forma do erro (`{field, reason}`?); se o default é **materializado** no `metadata_json` pelo servidor ou só pré-preenche a UI (§6, decisão 3); se obrigatório pode ser ligado quando já existem documentos do tipo (bloquear × avisar).

@@ -416,3 +416,59 @@ itens que sustentam o veredito continuam abertos:
 entrada sem validação nos 9 campos, ou corpo de erro com eco de valor. Os eixos onde o ciclo poderia
 falhar de forma grave estão fechados; o que resta é **um** vazamento de status (N-3), **um** vazamento
 de mensagem (N-4) e **um** furo de guarda (N-6) — todos com correção localizada na SPEC.
+
+---
+
+# Rodada 3 (final) — 2026-10-27
+
+> **Artefato revisado**: `SPEC.md` **1149** linhas (`draft`, commit `c1c9522`), contra a régua
+> `.agents/rules/security-standard.md` (§3.1.x, §3.2.4, §3.1.11, §4, §5.2/EX-01).
+> **Escopo travado**: só o que a rodada 3 mexeu — `S-2` (§3.9), `S-6` (§3.4.1/§3.8/§4.4), o efeito
+> disso nos itens 2, 10 e 11 do checklist, e as duas perguntas que a rodada 2 deixou (`N-3`, `N-4`).
+> Nada de escopo novo: 3ª e última rodada.
+> **Método**: cada afirmação foi conferida no código. Onde o comportamento de regex estava em jogo,
+> o padrão foi **compilado em JDK 21** (`Pattern.compile`) além da leitura da regra — a denylist é
+> prosa até alguém medir.
+
+## R3.1 — Tabela de fechamento
+
+| item | fechado? | evidência (SPEC ↔ código) | residual |
+|---|---|---|---|
+| **S-2** — `regex` do cliente como arma de DoS persistente | **parcial** | §3.9 (`SPEC.md:694-732`) congelou **4 camadas** (200 chars · `Pattern.compile` · `MetadataRegexGuard.reject` · sonda com deadline de 50 ms) e a denylist passou a ter gatilho **e** corpo, ambos aceitando `?` e `{…}` (`:702-705`) — era exatamente o furo `N6`. **Conferência padrão a padrão (regra × JDK 21):** `(a?)+$` ⇒ corpo com `?` + `+` externo ⇒ **recusa** ✔ · `(a{2})+$` ⇒ corpo com `{2}` + `+` externo ⇒ **recusa** ✔ · `(a?){25}a{25}` ⇒ corpo com `?` + `{25}` externo (o `{…}` **exato** agora é gatilho) ⇒ **recusa** ✔. Medido: os três compilam, logo dependem mesmo da guarda. O residual foi **exposto, não escondido**: `.*.*.*=` compila, **passa** na denylist, e há teste que asserta que passa (`whenChainOfTopLevelQuantifiers_thenGuardAccepts_documentedResidual`, `SPEC.md:726-728`) + sonda `OVERLAP_CHAIN` (200×`a` + `!`) tentando pegá-lo (`:718-719`) | **Duas linhas da tabela de `SPEC.md:709-713` não são verdadeiras com a regra congelada.** (i) `(?:ab){3,}` (`:711`): o corpo `ab` não tem quantificador nem `\|`, então a guarda **aceita** — a linha diz "fechado (`N6`)". (ii) `(a)\1+` (`:713`): o grupo `(a)` não é seguido de quantificador ⇒ **aceita**, e a linha diz "já coberto". Ambos são **seguros** (lineares), então é erro de prosa, não buraco. Por outro lado `a**`/`a+?+` (`:712`) **são** recusados, mas pela camada 2 e não pela denylist (`PatternSyntaxException: Dangling meta character`, medido) — "já coberto" é verdade por outra via. (iii) "6 entradas, 5 formas, uma sonda por forma" (`:720-721`) não tem mapa forma→sonda declarado e, das 6 constantes (`:716-719`), nenhuma é identificável para as formas 4 e 5. Nada disso reabre o risco real: o que **é** perigoso está fechado e o que não está está declarado com teste que o expõe |
+| **S-6** — corpo neutro para **todas** as origens de `503` | **sim** | O corpo fixo está em §3.8 (`SPEC.md:685-689`: `{"message":"Service temporarily unavailable","status":503}`, sem `code`/`reason`/subsistema) e a decisão de §3.4.1 (`:421-423`) manda **todas** as origens O1..O4 virarem `MetadataLookupUnavailableException`. **O bloco faz isso:** `catch (BaseException e) { if (e.getHttpStatus() == SERVICE_UNAVAILABLE) throw new MetadataLookupUnavailableException(); return false; } catch (RuntimeException e) { throw new …; }` (`:425-433`) — cobre O2/O3/O4, que nascem como `BaseException(…, 503)` em `AclContextAssembler.java:216-218` / `AclGateImpl.java:190-192`; O1 lança direto. **Fim do caminho conferido:** a exceção **não** implementa `CodedException` (`SPEC.md:683`), então o ramo novo de §3.8 não a toca; `resolveStatus` devolve `getHttpStatus()` (`GlobalExceptionHandler.java:326-329`) e `body()` monta **só** `message`+`status` (`:339-344`) ⇒ o corpo é literalmente o prometido ✔ | Nenhum material. Nota de desenho (declarada, `SPEC.md:435-438`): o `catch` converte **qualquer** `BaseException` que não seja `503` (inclusive o `404` de snapshot) em `false` (deny) — é a escolha certa para `INV-F4` e está escrita |
+| **N-3** (segurança, rodada 2) — `404` determinístico para alvo soft-deleted | **sim** | A causa desapareceu por construção: `SPEC.md:399-401` **proíbe** `documentChain` (que resolve o alvo por `findActiveByIdAndCompany`, `AclContextAssembler.java:76-78`) e manda ler sem filtro (`:392-396`). O único `404` que sobra no caminho é `folderChain` com pasta-pai ausente (`AclContextAssembler.java:71-72`) — e ele é capturado e vira `false` (`:427-429`) ⇒ `406 LOOKUP_NOT_FOUND`, **nunca** `404` de recurso. `INV-F4` (`:946`) e §4.4 (`:841`) ficam coerentes | Nenhum **de segurança**. Registro para o outro parecer: a cadeia prescrita está funcionalmente errada (`REVIEW-SPEC.md` R3.1/N1) — e o erro **nega acesso**, não concede: não há oráculo nem escalada |
+| **N-4** (segurança, rodada 2) — origem extra de `503` fora do corpo neutro | **fechado por S-6** | Ver a linha `S-6`: as duas origens que a rodada 2 nomeou (`currentSubject` `AclContextAssembler.java:59,66`; cadeia `:76-79,181,222,233`) estão no inventário O2/O3 (`SPEC.md:417-418`) **e** no `catch` que as converte. Nenhuma leva mais a mensagem interna ao cliente | — |
+
+## R3.2 — Checklist dos 14 itens (recontagem final)
+
+| # | Item | R1 | R2 | **R3** | Motivo |
+|---|---|---|---|---|---|
+| 1 | Autorização por endpoint | pass | pass | **pass** | inalterado; as 5 rotas e o catálogo não mudaram nesta rodada |
+| 2 | Isolamento multi-tenant + 404 anti-oracle | partial | partial | **partial** | `N-3` fechado (sem `404`), mas EX-01 segue 🟠, a FK é global (Q-04) e a cadeia de ACL prescrita está errada — **fail-closed**, sem vazamento |
+| 3 | Validação de entrada server-side | partial | pass | **pass** | inalterado (9 campos com tipo/limite/status) |
+| 4 | Consultas parametrizadas | pass | pass | **pass** | a leitura nova é JPQL com bind (`SPEC.md:393-394`); nenhuma interpolação |
+| 5 | Hash de senha + política | pass | pass | **pass** | não afetado |
+| 6 | Ciclo de vida do token | pass | pass | **pass** | não afetado |
+| 7 | TLS/HSTS | n/v | n/v | **not verifiable** | não existe perfil de produção neste repositório |
+| 8 | Headers de segurança | pass | pass | **pass** | não afetado (mesmo `@RestControllerAdvice`) |
+| 9 | Frontend sem HTML não sanitizado | pass | pass | **pass** | ciclo não toca `.vue`/store |
+| 10 | Segredos fora de código/log/URL/resposta | pass | partial | **pass** | `S-6` fechado: **todas** as origens de `503` caem no corpo neutro; nenhuma mensagem de subsistema chega ao cliente |
+| 11 | Volume: rate limiting e quota | partial | partial | **partial** | avanço real (§3.9 com 4 camadas + residual exposto), mas a guarda tem duas linhas de prosa falsas (`(?:ab){3,}`, `(a)\1+`) e seguem sem teto campos/tipo e elementos/`multi` (Q-05) |
+| 12 | Dependências auditadas | n/v | n/v | **not verifiable** | sem plugin OWASP (D-15); nenhuma dependência nova entra nesta rodada |
+| 13 | Actuator/Swagger | pass | pass | **pass** | não afetado |
+| 14 | Mobile MASVS 2.x | N/A | N/A | **N/A** | sem cliente mobile neste repositório |
+
+**Contagem**: **14/14** itens contados individualmente. `pass` = **9** (1, 3, 4, 5, 6, 8, 9, 10, 13)
+· `partial` = **2** (2, 11) · `not verifiable` = **2** (7, 12) · `N/A` = **1** (14).
+R1 → 5 `pass`; R2 → 8; R3 → **9** (o item 10 volta a `pass`, que era exatamente a dívida de `N-4`).
+
+**Veredito de segurança: `partial`** — pela régua, qualquer `partial`/`not verifiable` rebaixa `pass`
+e nomeia o motivo. Os dois `partial` são: (2) garantia 🟠 herdada da EX-01 + FK global declarada em
+Q-04; (11) volume por requisição sem teto de campos/elementos e com duas afirmações imprecisas na
+tabela da denylist — **não** um furo alcançável: os padrões perigosos conhecidos são recusados e o
+residual verdadeiro (`.*.*.*=`) está declarado **com teste que o expõe**, que é o oposto de escondido.
+
+**Nenhum item falha por**: `@HasPermission` ausente, query concatenada, segredo em código/log/URL,
+entrada sem validação, corpo de erro com eco, `403` onde a régua exige `404`/`406`, ou mensagem interna
+em `503`. Os eixos que a rodada 2 deixou abertos — `S-6`/`N-4` (mensagem) e `N-3` (status) — estão
+fechados com mecanismo verificado.

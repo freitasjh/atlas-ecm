@@ -645,3 +645,93 @@ passar como escrito.
 `ADR.md:296-298`; (ii) §3.4 com o caminho de cadeia para alvo inativo (ou emenda declarada);
 (iii) §3.4/§4.4 enumerando **todas** as origens de `503` (ou provando que as extras viram
 `MetadataLookupUnavailableException`); (iv) "Antes"/passo 2 de `E6` corrigidos.
+
+---
+
+# Rodada 3 (final) — 2026-10-27
+
+> **Artefato revisado**: `.spec/backend/metadata-rich-fields/SPEC.md` — **1149** linhas (era 1286),
+> `status: draft`, commit `c1c9522`.
+> **Escopo travado**: os 5 achados da rodada 2 (`N1..N5`), a poda (§0.3 → referências) e a checagem
+> de contradição nova. **Não** reabro `C1..C5`, `A1..A6`, `S1..S5` (rodada 1) nem os 6 🟠 da rodada 2
+> — reconferidos por amostragem e sem sinal de regressão.
+> **Método**: cada linha da §0.2 (`SPEC.md:1138-1149`) foi conferida **no código-fonte e no ADR**,
+> não na declaração do autor. Regra de veredito: `sim` = o mecanismo existe **e** produz o efeito
+> prometido; `parcial` = metade do mecanismo está certa e a outra metade não; `não` = o defeito da
+> rodada 2 persiste.
+> **Limite do loop**: 3ª e última rodada. O que exigisse desenho novo **não** entra; o que entra é
+> erro de contrato com correção mecânica, e é escalado ao humano.
+
+## R3.1 — Tabela de fechamento
+
+| item | fechado? | evidência (SPEC ↔ código) | residual |
+|---|---|---|---|
+| **N1** — alvo soft-deleted sem `404` | **parcial** | **Passo 1 — correto:** `SPEC.md:392-396` cria `findByIdAndCompanyIncludingDeleted` "JPQL parametrizada, sem `deletedAt IS NULL`". Confirmado que **não existe** hoje: `grep -rn IncludingDeleted backend --include='*.java'` ⇒ **1** hit, `AbstractRepository.java:209` (`findByIdIncludingDeleted(J id)`, native query **sem** `company_id` — não serve, e a SPEC não o cita). O filtro que a SPEC manda evitar está onde ela diz: `DocumentRepository.java:19-27`, condição `d.deletedAt IS NULL` em `:21`. **Passo 3 — errado:** `SPEC.md:399-404` proíbe `documentChain` (correto: `AclContextAssembler.java:76-78` usa `findActiveByIdAndCompany`) e prescreve `acl.folderChain(parentFolderId, companyId)` afirmando que é a cadeia **"idêntica"** à de `documentChain` `:84-86` ("pasta + ancestrais"). **Não é.** `AclContextAssembler.java:70-74` chama `chainFromPath(self.getPath(), folderId, …)` e `parseAncestorIds` **remove o próprio nó** (`:236` `all.removeIf(id -> id.equals(selfId))`), devolvendo **só os ancestrais da pasta**. `documentChain` só fica igual porque **acrescenta** o nó da pasta explicitamente em `:85`. Do outro lado, `AclChainBuilder.assemble` (`:100-118`, `nodes.add(new PathNode(targetId…))` em `:102`) monta `[alvo] + ancestrais recebidos` e **não** consulta o banco para completar a cadeia — a lista passada é autoritativa. ⇒ com `folderChain(parent)` a cadeia efetiva vira `[documento, avô…]` e **o nó da pasta-pai desaparece**: todo grant node-local na pasta imediata (o layout normal de ACL deste produto) deixa de ser avaliado, e o lookup passa a responder `LOOKUP_NOT_FOUND` para quem **tem** READ | **Bloqueante (1 erro de contrato, correção de 2 linhas).** Contradiz `ADR.md:223` ("o ator tem READ (L2) no documento alvo") e `ADR.md:235` ("**o mesmo L2 já usado na leitura de documento**" — que é `documentChain`, `DocumentServiceImpl.java:523,538`). Errata: §3.4 passo 3 = `List<PathNode> chain = [new PathNode(pasta.getId(), pasta.getDepth(), pasta.isInheritPermissions())] + acl.folderChain(pasta.getId(), companyId)`; §8.1 (`SPEC.md:967`) idem. **Agrava:** a prova planejada **não** distingue o erro — no IT o ator é o criador do documento e `DocumentServiceImpl.java:513-514` já lhe deu grant node-local (`ensureCreatorManage`) no **próprio documento**, logo `201` sai mesmo com a cadeia errada. *Fail-closed (nega acesso legítimo): não é buraco de segurança, é defeito funcional* |
+| **N2** — origens de `503` e `NodeSubject` 1× | **parcial** | **Origens — todas reais e nos pontos citados:** O1 `DocumentServiceImpl.java:735-739` (`requireAclAvailable`, `!enforcementEnabled \|\| permissionService == null \|\| acl == null`) ✔; O2 `AclContextAssembler.java:59` e `:66` + helper `:216-218` ✔; O3 `:222`, `:233`, `:181` ✔; O4 `AclGateImpl.java:146-151`, `:67-72`, `:199-201`, `:190-192` ✔ (`SPEC.md:414-419`). A enumeração "duas — e só duas" **desapareceu**: o inventário tem 4 e cada uma tem contraparte medida. **Cache viável:** `RequestContextHolder` já é usado neste stack (`CompanyServiceImpl.java:398`), escopo request é por requisição (sem estado entre requisições) e o "holder delega direto sem request ativo" é implementável (`SPEC.md:445-448`). **Prova de 1× — inconsistente:** `SPEC.md:448-449` manda provar no **unit** (`DocumentLookupResolverTest`, 3 elementos ⇒ `times(1)`), mas a frase imediatamente anterior diz que **sem request ativo não há cache** — num unit sem MVC não há `RequestContextHolder` e `canReference` é chamado por elemento ⇒ `times(1)` **não passa**. O IT que a SPEC nomeia (`SPEC.md:979`, 3 elementos de lookup ⇒ `201`) prova **correção**, não **contagem** | Prova de contagem inexequível como escrita. Errata: ou o unit liga `RequestContextHolder.setRequestAttributes(...)` explicitamente, ou a contagem vira asserção de IT com `@MockitoSpyBean GroupMembershipQuery` + `verify(times(1))` (o precedente F30 já é usado em `MetadataLookupUnavailableIT`, `SPEC.md:981`). Mecanismo e desenho: **ok** |
+| **N3** — `DocumentTypeUsageProvider` Noop / "Antes" de `E6` | **sim** | `grep -rn "implements DocumentTypeUsageProvider" backend --include='*.java'` ⇒ **1** hit: `NoopDocumentTypeUsageProvider.java:9-14` (`return 0`), exatamente o que `SPEC.md:609-611` declara. O "Antes" de `E6` (`SPEC.md:772`) deixou de vender `409`: diz `500` genérico nos dois casos de referência, com a FK nomeada (`documents_document_type_id_fkey`, auto-gerada em `V20260910003:28`) e o passo 2 como **código morto** (`DocumentTypeServiceImpl.java:217-219`). **Confirmação independente do 500:** não existe `@ExceptionHandler` para `DataIntegrityViolationException` em `GlobalExceptionHandler` (só `Exception.class` em `:312`) ⇒ 500 mesmo. **`E6` pós-correção é prova não vácuo:** o bloco (h2) (`SPEC.md:978`) asserta `409` + `code` + **ausência** de `documentCount` + tipo sobrevivendo + `204` após remover o campo + auto-referência ⇒ `204`; sem a feature o `DELETE` bate a FK nova e sai `500`, logo o teste fica vermelho | **Código morto nomeado é aceitável** (não é fachada): está declarado em `E6`, em §3.6.3 passo 2, em `R-14` (`SPEC.md:1046`) e — decisivo — §8.2 (h2) diz explicitamente que **não** prova o `409 TypeInUseException`. Nenhum RF ou IT depende dele (`RF-MR-15`, `SPEC.md:888`, só depende do passo 4) |
+| **N4** — `POST` aditivo × `PUT` exigente (validation groups) | **sim** | ADR confere: `ADR.md:296-298` ("campo novo nasce … **salvo o que o DTO declare**", linha 298 = "`salvo o que o DTO declare`"). SPEC agora separa por verbo: `SPEC.md:543-546` ("a omissão é resolvida **no mapper** … `ADENDO-02` **não** foi necessário"), `:554-558` (grupo `Update extends Default`; `PUT` `@Validated(FieldSaveGroups.Update.class)`, `POST` `@Valid`), `:806-811` (§4.2) e `INV-F6` (`:948`). **Tecnicamente viável:** `@Validated(<grupo>)` em parâmetro de `@RequestBody` é o caminho suportado pelo Spring MVC 6 (hints de validação por grupo) e `Update extends Default` preserva as constraints existentes; `POST` com `@Valid` valida só `Default` e portanto **não** dispara `@NotNull(groups = Update.class)`. **Onde os defaults caem:** o mapper existe e é o lugar natural — `DocumentTypeWebMapper.toFieldDomain(FieldSaveDTO)` em `DocumentTypeWebMapper.java:91-102`; `@Valid @RequestBody` do `POST` em `DocumentTypeController.java:192-194`. `required` continua primitivo (`FieldSaveDTO.java:28`) e está declarado como residual em `R-07` (`SPEC.md:1039`) — pré-existente, não regressão | Nenhum bloqueante. Cosmético: §1.2 (`SPEC.md:106`) ainda escreve "`MetadataRegexGuard` … `metadata/api` (a interface em `commons/api`)" na mesma célula (a §3.8 é a fonte correta) |
+| **N5** — durabilidade das decisões `Q-02`/`Q-03` | **parcial** | A subseção existe e tem a forma pedida: `SPEC.md:1103-1109` = `ID \| Decisão \| Data \| Quem decidiu \| Efeito neste contrato`, com 2026-10-27 e efeito rastreável (§3.4.1/§3.8/§4.4/`RF-MR-16` e §3.6.3/§4.1 `E6`/`RF-MR-15`). **Mas:** (a) **não é artefato externo** — o `N5` pedia `ADENDO-02` **ou** citação de onde a decisão foi registrada; o estado durável **não** contém nenhuma das duas: `workflow-state.json` não tem `LOOKUP_TARGET_IN_USE` nem decisão de `503` (`grep` ⇒ 0), e as entradas `Q-02`/`Q-03` do próprio arquivo (`workflow-state.json:1215-1216`) são **outras perguntas**; (b) **colisão de namespace:** `PRD.md:182` (§16, aprovado) declara "**Q-02 e Q-03 permanecem abertas**" e as define em `PRD.md:152-153` (`MetadataControllerIT` inexistente; filtro de C-05 inexistente). A SPEC reusa os mesmos IDs para 503/409 e os marca **RESOLVIDA** ⇒ quem ler PRD §16 e SPEC §13 lê estados opostos para o mesmo identificador. "Quem decidiu" = "owner" sem identidade, ao contrário do `ADENDO-01`, que tem proveniência (§5 do adendo) | Renomear para `Q-06`/`Q-07` (ou `Q-02b`/`Q-03b`) **e** registrar a decisão em artefato com proveniência (`ADENDO-02` + entrada em `workflow-state.json.prd_adr.adendos`, o mesmo mecanismo que a `Q-01` usou). Não invalida `RF-MR-15/16` (as provas são executáveis); invalida a **rastreabilidade** que `§9` (`SPEC.md:1020`) vende ("decisões do owner (§13)") |
+| **Poda** (`§0.3` removida, 18 repetições → referência) | **sim** | `grep -n "§0\.3" SPEC.md` ⇒ **1** ocorrência, e é o changelog (`:1149`, "§0.3 removida") — **nenhum ponteiro órfão** para texto inexistente. Definições alcançáveis: par `422/409` em §3.6.1 (`SPEC.md:514-524`) + §3.8 (`:675-683`); `503`/origens em §3.4.1 (`:410-433`). Quem cita aponta para lá: §4.4 (`:843,846,849`), `RF-MR-08` (`:881`), §8.2 (g1/g2/g3, `:978`), §13 (`:1107`). **Citação do catch unificada e correta:** as 4 ocorrências (`:54`, `:230`, `:580`, `:1149`) usam **`:251-258`**, e `251` é o `try` / `258` o fim do `catch` em `DocumentTypeServiceImpl.java:251-258` — o recorte certo (o `250` citado antes era `entity.setDocumentTypeId`). Contagem final 1149 linhas, −137 líquidas | Cosmético: a seção nova é `## §0.2` **no fim do documento** (`:1138`), depois da §14; e existe `### 11.5` sem `11.1..11.4`. Numeração, não conteúdo |
+
+## R3.2 — `spec-gate` 1..4 no estado final
+
+| # | Critério | Veredito | Nota |
+|---|---|---|---|
+| 1 | Integridade arquitetural | **✅** | §1.1 (`:84-95`) remete ao `ADENDO-01` sem recriar decisão; §1.2 (`:100-114`) aloca `api/impl/web` e a interface em `commons/api` — dependência conferida dos dois lados: `document/api/pom.xml:37` e `metadata/api/pom.xml:37` já dependem de `atlas-ecm-commons-api`; §1.3 (`:116-136`) cobre as 5 rotas |
+| 2 | Modelo de dados e eventos | **✅** | §2.1 (`:162-196`) em 6 `ALTER TABLE` — necessário, reexecutado: regex `ALTER_ADD_COLUMN` `SchemaAlignmentTest.java:546-547` + parse `:628-634`; pino `:99` intacto; JSONB pin `:353-357` cobre `addressJson/settings/subjectMetadata` e **não** `valueRules`, como a SPEC declara (`:330-332`). §2.5 "não aplicável" confere: `publisher` só em `DocumentTypeServiceImpl.java:94` e `:135`; `addField`/`removeField` (`:234-286`) não publicam; `schemaHash` `:308-316` deriva de `key:type:required` |
+| 3 | Qualidade e testabilidade | **❌** | A estratégia §8 é executável e os 18 RF têm prova nomeada, **mas** o mecanismo de `RF-MR-03` (`:876`) está errado (N1): a cadeia prescrita não é a "mesma L2" do ADR (`ADR.md:235`) e a prova planejada (`:967`, `:978`) passa **com** a cadeia errada. Critério de aceite que não distingue "certo" de "errado" não é critério |
+| 4 | Estrutura e escopo | **✅** | Arquivo único (o diretório tem `SPEC.md` + os 2 `REVIEW-*.md`); domínio em `:7-8` e §1.2; escopo negativo em §12 (`:1076-1089`). Ressalva só de numeração (R3.1, linha "Poda") |
+
+## R3.3 — Contradições com `ADR-001` / `ADENDO-01`
+
+**Uma** (a de N1), e é a que bloqueia:
+
+1. `SPEC.md:399-404` × `ADR.md:223` e `ADR.md:235`. A SPEC afirma que `folderChain(pasta)` é "idêntica"
+   à cadeia de `documentChain`; não é (`AclContextAssembler.java:70-74` + `:236` removem o próprio nó;
+   `:85` o acrescenta só em `documentChain`). O ADR exige "o **mesmo** L2 já usado na leitura de
+   documento" — e a leitura usa `documentChain` (`DocumentServiceImpl.java:523,538`).
+
+**Nenhuma** nas demais frente que a rodada tocou: par `422 FIELD_KEY_IMMUTABLE` × `409 FIELD_IMMUTABLE`
+transcrito exatamente como `ADENDO-01:24-30` (e `ADR.md:285,441` conferem); `POST` com defaults =
+`ADR.md:296-298`; `deleted_at` fora do predicado = `ADR.md:224`; corpo do `406` (com `code`) =
+`ADR.md §3.5`. Fora do ADR, uma contradição de **governança** registrada em N5 (`PRD.md:182` ×
+`SPEC.md:1098-1099`).
+
+## R3.4 — Provas vácuas entre `RF-MR-01..18`
+
+**Nenhuma** no sentido estrito (RF que passa com a feature ausente). Os 18 foram relidos; os que
+poderiam ser fracos têm controle: `RF-MR-12` separa explicitamente mock (a) de banco real (b);
+`RF-MR-13` é o próprio gate; `RF-MR-16` tem controle `201` sem lookup e recusa a flag global (F29);
+`RF-MR-17` asserta contagem por JDBC inalterada e ausência do `409` falso; `RF-MR-14` não compila sem
+as colunas.
+
+Duas **provas que não distinguem** — não são vácuas, são cegas ao defeito, e vão para o PLAN:
+
+1. `RF-MR-03` (soft-deleted ⇒ `201`): no IT o ator é o criador e tem grant node-local no próprio
+   documento (`DocumentServiceImpl.java:513-514`), logo o `201` sai **com ou sem** a pasta na cadeia.
+2. `RNF-MR-01(b)` (`times(1)` do `NodeSubject`): inexequível no unit como escrito (N2).
+
+## R3.5 — Autocrítica (achado meu da rodada 2 **retirado**)
+
+- **Retirado:** em `R2.7/P1` eu usei como prova de *drift* que "`findByCompany` é citado como `:48-81`
+  quando o método vai até `:89`". **Está errado.** `DocumentTypeRepository.findByCompany` fecha em
+  `:81`; `:83-90` é `bindFilterParams`, outro método. A citação da SPEC (`:741`) está **correta** e a
+  minha observação não vale como evidência de drift. Os outros dois exemplos de drift daquela lista
+  (três recortes do `catch`, `findByCompany`) caem um; o do `catch` se confirmou e foi corrigido.
+- Mantido: os 5 🔴 e 6 🟠 da rodada 1 (reconferidos por amostragem: `:251-258`, `:212-231`,
+  `:288-294`, `:296-306`, `:735-739`) e `N2/N3/N4/N5` da rodada 2.
+
+## R3.6 — Veredito da rodada 3
+
+**REPROVADO — 1 bloqueante, correção mecânica, sem redesenho.**
+
+Fecharam-se, com prova nos dois lados, **N3** e **N4** (e a poda). Ficaram **parciais** **N1** (o
+passo 1 está certo; o passo 3 prescreve a cadeia errada e a prova não a distingue), **N2** (origens
+certas e completas; a prova de contagem é inexequível como escrita) e **N5** (registro existe, mas não
+é artefato com proveniência e colide com `PRD.md:182`).
+
+O bloqueio é **um** e é de contrato: `SPEC.md:399-404` manda montar a cadeia de ACL sem a pasta-pai —
+o que contradiz `ADR.md:223/235` e faria `RF-MR-03` negar READ legítimo em produção, **passando** nos
+testes previstos. Como o loop está no limite, **não** peço rodada nova: a errata é de duas linhas
+(§3.4 passo 3 + §8.1) e o portão humano pode aplicá-la e seguir para P2 com conferência de diff.
+`N2`/`N5` são residuais declarados, corrigíveis no PLAN sem reabrir a SPEC.

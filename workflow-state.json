@@ -1215,7 +1215,33 @@
       "Q-02 MetadataControllerIT inexistente (equivalente mock-only)",
       "Q-03 criterio de C-05 pressupoe filtro por metadado inexistente"
     ],
-    "checker": "runPrdChecks => ok:true, PRD-01/ADR-01/ADR-02 PASS"
+    "checker": "runPrdChecks => ok:true, PRD-01/ADR-01/ADR-02 PASS",
+    "decisoes_do_ciclo": [
+      {
+        "id": "Q-01",
+        "tema": "codigo de erro da imutabilidade de field_key",
+        "decisao": "422 FIELD_KEY_IMMUTABLE (corpo x path) / 409 FIELD_IMMUTABLE (field_type, is_multi, lookup_type_id)",
+        "data": "2026-10-27",
+        "quem": "owner",
+        "artefato": "ADRs/ADR-001-.../ADENDO-01-codigo-field-key.md"
+      },
+      {
+        "id": "Q-02",
+        "tema": "ACL indisponivel no lookup",
+        "decisao": "503 com corpo neutro; false so para sem-READ e causas de negocio",
+        "data": "2026-10-27",
+        "quem": "owner",
+        "artefato": ".spec/backend/metadata-rich-fields/SPEC.md §3.8/§13 + esta entrada"
+      },
+      {
+        "id": "Q-03",
+        "tema": "DELETE de tipo alvo de lookup",
+        "decisao": "409 LOOKUP_TARGET_IN_USE (codigo novo, sem documentCount)",
+        "data": "2026-10-27",
+        "quem": "owner",
+        "artefato": ".spec/backend/metadata-rich-fields/SPEC.md §3.6.3/§13 + esta entrada"
+      }
+    ]
   },
   "follow_ups": [
     {

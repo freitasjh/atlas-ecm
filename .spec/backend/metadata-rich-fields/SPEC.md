@@ -8,7 +8,7 @@
 >
 > **`Q-01` — RESOLVIDA pelo ADENDO-01** (2026-10-27), fonte única do par `422 FIELD_KEY_IMMUTABLE`
 > (corpo × path) × `409 FIELD_IMMUTABLE` (os três imutáveis). Esta SPEC **transcreve** (§3.6.1 e
-> blocos (g1)/(g2)/(g3) do `MetadataFieldTypeIT`); **não** decide nada sobre o par. `Q-02`/`Q-03`
+> blocos (g1)/(g2)/(g3) do `MetadataFieldTypeIT`); **não** decide nada sobre o par. `Q-06`/`Q-07`
 > estão em §13 ("Decisões tomadas neste ciclo").
 > **Status**: `draft` — correções das rodadas 1–3 de 2026-10-27 aplicadas (§0.2); aguardando revisão de
 > terceiro (`spec-review` / `security-review`) e portão humano.
@@ -399,9 +399,18 @@ ADR) fica no validador de valor (`TYPE_MISMATCH` sem tocar o banco, §3.5), porq
 3. **ACL pela cadeia da PASTA — `documentChain` é proibido aqui.** `acl.documentChain(id, companyId)`
    resolve o alvo por `findActiveByIdAndCompany` (`AclContextAssembler.java:76-78`) ⇒ `404`
    (`TenantResourceNotFoundException`) para alvo soft-deleted, o que quebraria `RF-MR-03` e `INV-F4`.
-   A cadeia é `acl.folderChain(document.getParentFolderId(), companyId)`
-   (`AclContextAssembler.java:70-74`, público) — **idêntica** à que `documentChain` monta para documento
-   vivo (`:84-86`: pasta + ancestrais; o documento não entra na própria cadeia).
+   A cadeia é **`[PathNode(pasta)] + acl.folderChain(pasta.id, companyId)`** — e **não** apenas
+   `folderChain(pasta)`. **ERRATA 2026-10-27 (rodada 3 da revisão):** a versão anterior deste passo
+   dizia que `folderChain(pasta)` era "idêntica" à cadeia que `documentChain` monta. **É falso:**
+   `chainFromPath` → `parseAncestorIds` **remove o próprio nó** (`AclContextAssembler.java:236`,
+   `removeIf(selfId)`), devolvendo **só os ancestrais**; `documentChain` só fica completo porque
+   **readiciona** a pasta em `:85`. Usar `folderChain(pasta)` puro **descarta a pasta-pai** da cadeia e
+   os grants **node-local na pasta imediata deixam de ser avaliados** — negacão indevida (fail-closed,
+   não vazamento), mas contradiz `ADR.md:223` e `ADR.md:235` ("o mesmo L2 já usado na leitura de
+   documento" = `documentChain`, `DocumentServiceImpl:523,538`). Por isso o nó da pasta é prependado
+   explicitamente. **A prova do IT não distingue sozinha** (o ator do caso é o criador e já tem grant
+   node-local no próprio documento, `DocumentServiceImpl:513-514`) ⇒ o `PLAN` deve acrescentar um caso
+   em que o grant está **só na pasta imediata**.
    `parentFolderId == null` ⇒ `503` (mesma semântica de `AclContextAssembler.java:79-81`).
 4. `permissionService.load(subject, DOCUMENT, id, chain)` e nível `>= READ` (precedente
    `DocumentServiceImpl.java:522-523,537-538`, `FolderServiceImpl.java:788`). `null` ⇒ **deny** (`false`),
@@ -600,7 +609,7 @@ da mensagem. `500` aqui é sinal de **bug** — o IT de `C5` prova que nenhum `o
 7. aplicar mutáveis (`label`, `is_required`, `options`, `value_rules`, `ordinal`, `group_key`,
    `searchable`), persistir, **não** publicar evento (§2.5), devolver o domínio.
 
-#### 3.6.3 `DELETE /internal/types/{id}` quando o tipo é alvo de lookup — `Q-03 = 409 LOOKUP_TARGET_IN_USE` (`C3`)
+#### 3.6.3 `DELETE /internal/types/{id}` quando o tipo é alvo de lookup — `Q-07 = 409 LOOKUP_TARGET_IN_USE` (`C3`)
 
 Contrato do serviço (`DocumentTypeServiceImpl.delete`, ordem vinculante):
 
@@ -707,10 +716,10 @@ no **write da definição** (`422`, nunca no upload):
    | Forma | Exemplo recusado | Estado |
    |---|---|---|
    | corpo com `*`/`+` + quantificador externo | `(a+)+$`, `(a\|aa)*`, `(\d*)*` | já coberto |
-   | corpo com `?` + quantificador externo | `(a?)+$`, `(a?){25}a{25}` | **fechado (`N6`)** |
-   | quantificador **exato** como gatilho externo | `(a{2})+$`, `(?:ab){3,}` | **fechado (`N6`)** |
-   | quantificador sobre quantificador | `a**`, `a+?+` | já coberto |
-   | backreference dentro de grupo quantificado | `(a)\1+` | já coberto |
+   | corpo com `?` + quantificador externo | `(a?)+$`, `(a?){25}a{25}` | **fechado** pela regra congelada |
+   | quantificador **exato** como gatilho externo | `(a{2})+$` **fechado** · `(?:ab){3,}` **NÃO fechado** (corpo sem quantificador/alternância; seguro, mas a prosa anterior dizia "fechado") | parcial |
+   | quantificador sobre quantificador | `a**`, `a+?+` | recusado pela **compilação** (`PatternSyntaxException`), **não** pela denylist |
+   | backreference dentro de grupo quantificado | `(a)\1+` | **NÃO fechado** (seguro na prática; declarado) |
 
 4. **Sonda com deadline — uma entrada por forma da tabela.** O padrão aceito é exercitado contra
    `PROBE_INPUTS` (constantes nomeadas; `PROBE_DEADLINE_MS = 50`; `CharSequence` que lança ao estourar):
@@ -769,8 +778,8 @@ estrutural. Regra congelada:
 | E3 | `GET /internal/types/filter` | `fieldCount` apenas | **inalterado** (não anexa `fields`; `DocumentTypeServiceImpl:170-178`) |
 | E4 | `POST /internal/types/{id}/fields` | aceita `key/label/fieldType/required/options` | aceita os 6 campos; os 4 novos são **opcionais** e caem no default do ADR §3.6 (`multi=false`, `searchable=false`, `ordinal=0`, `valueRules={}` — §3.6.1) ⇒ `201`; `422` para `value_rules`/lookup inválidos; `404` para lookup de outro tenant |
 | E5 | `DELETE /internal/types/{id}/fields/{key}` | `204` | **inalterado** |
-| E6 | `DELETE /internal/types/{id}` | `204` sem referências; **`500`** genérico nos dois casos de referência — documento (`documents_document_type_id_fkey`, `V20260910003:28`) e alvo de lookup (`fk_metadata_definition_lookup_type`) — porque a violação estoura no commit, fora do `try`. O `409 TypeInUseException` de `:216-219` **nunca** dispara: o provider é `Noop` (`N3`, R-14) | **`204`** sem referências; **`409` + `code = LOOKUP_TARGET_IN_USE`** (sem `documentCount`) quando for alvo de lookup — C3/Q-03 (§3.6.3); tipo **com documentos** continua **`500`** (passo 2 é código morto — R-14) |
-| E7 | `POST /internal/documents` | metadado validado por presença; recusa `422` | validação completa; recusa agora **`406`** (`METADATA_INVALID` + `violations`); **`503`** neutro se a ACL estiver indisponível no lookup (todas as origens de §3.4.1) — C4/Q-02 |
+| E6 | `DELETE /internal/types/{id}` | `204` sem referências; **`500`** genérico nos dois casos de referência — documento (`documents_document_type_id_fkey`, `V20260910003:28`) e alvo de lookup (`fk_metadata_definition_lookup_type`) — porque a violação estoura no commit, fora do `try`. O `409 TypeInUseException` de `:216-219` **nunca** dispara: o provider é `Noop` (`N3`, R-14) | **`204`** sem referências; **`409` + `code = LOOKUP_TARGET_IN_USE`** (sem `documentCount`) quando for alvo de lookup — C3/Q-07 (§3.6.3); tipo **com documentos** continua **`500`** (passo 2 é código morto — R-14) |
+| E7 | `POST /internal/documents` | metadado validado por presença; recusa `422` | validação completa; recusa agora **`406`** (`METADATA_INVALID` + `violations`); **`503`** neutro se a ACL estiver indisponível no lookup (todas as origens de §3.4.1) — C4/Q-06 |
 | E8 | `POST /internal/documents/{documentId}/versions` | idem | idem (2 call sites: com e sem `file`), inclusive `406` e `503` |
 
 > `E1..E8` seguem a renumeração da rodada 2 (o `E6` estava duplicado). §4.4 e §8 citam `E6`/`E7`/`E8`.
@@ -885,8 +894,8 @@ Formato: **ID — enunciado — critério de aceite verificável — arquivo de 
 | **RF-MR-12** | Suíte de tipo não regride e passa a exercitar o contrato real (PRD RF-12) | **dividido (era prova de mock vendida como real):** (a) **o que o mock prova** — `DocumentControllerIT:118-128` (mock de `DocumentService` em `:54-57`) assere **apenas** o mapeamento exceção→status e, com o corpo enriquecido, `code`+`violations`; atualizado de `422` para **`406`** e com `MetadataInvalidException` construída na **forma real** (lista vazia ou 2 violações); (b) **o que o mock NÃO prova** — que o validador lança, que o corpo tem `violations` reais, e que os 3 caminhos concordam; isso é prova **de banco real** em `MetadataValidationIT` (RF-MR-10); (c) `DocumentTypeSecurityIT.EXPECTED` ganha `updateField -> TYPE_WRITE` e roda em `-Pintegration` (S-8, §1.3) | `DocumentControllerIT` (a) + `MetadataValidationIT` (b) + `DocumentTypeSecurityIT` (c) |
 | **RF-MR-13** | Gate coluna×migration verde para as 6 colunas, pino preservado (PRD RF-09; ADR §8) | `SchemaAlignmentTest` verde; pino `metadata_definition(field_key, field_type, is_required)` (`:99`) intacto; nenhuma migration aplicada editada | o próprio gate |
 | **RF-MR-14** | Compatibilidade retroativa do schema e da leitura (PRD decisão 2/3) | definição existente lida após a migration ⇒ `multi=false`, `ordinal=0`, `groupKey=null`, `searchable=false`, `lookupTypeId=null`, `valueRules={}`; versão antiga lida com os mesmos bytes e **nenhuma** validação no read | `MetadataFieldTypeIT` + `MetadataValidationIT` |
-| **RF-MR-15** | `DELETE /internal/types/{id}` de tipo **alvo de lookup** responde `409` com `code` preciso (Q-03; C3) | `DELETE` de tipo B referenciado por campo de A ⇒ **`409`** + `code = LOOKUP_TARGET_IN_USE` + **ausência** da chave `documentCount` no corpo + tipo B **continua existindo** (`GET` = `200`); depois de `DELETE /types/A/fields/{key}`, o mesmo `DELETE /types/B` ⇒ **`204`**; caso auto-referente (campo de B aponta B) ⇒ `204` (a auto-referência é apagada no passo 3 de §3.6.3) | `MetadataFieldTypeIT` (bloco **h2**) |
-| **RF-MR-16** | ACL indisponível no lookup ⇒ `503` **neutro**, nunca `406` (Q-02; C4; S-6) | com `AclGate.load` forçado a `503` **só para o documento alvo** (`@MockitoSpyBean`, F30): `POST /internal/documents` com valor de lookup ⇒ **`503`**, corpo **exatamente** `{"message":"Service temporarily unavailable","status":503}` (sem `code`, sem `violations`, sem `ACL`/`acl`/nome de exceção por substring); controle na mesma classe, mesmo payload **sem** valor de lookup ⇒ **`201`**. Cobre **todas** as origens de §3.4.1: o mesmo corpo é assertado para O2 (grupos indisponíveis: spy em `GroupMembershipQuery` devolvendo `null`) e O3/O4 (cadeia/gate indisponíveis) | `MetadataLookupUnavailableIT` (novo, §8.2) |
+| **RF-MR-15** | `DELETE /internal/types/{id}` de tipo **alvo de lookup** responde `409` com `code` preciso (Q-07; C3) | `DELETE` de tipo B referenciado por campo de A ⇒ **`409`** + `code = LOOKUP_TARGET_IN_USE` + **ausência** da chave `documentCount` no corpo + tipo B **continua existindo** (`GET` = `200`); depois de `DELETE /types/A/fields/{key}`, o mesmo `DELETE /types/B` ⇒ **`204`**; caso auto-referente (campo de B aponta B) ⇒ `204` (a auto-referência é apagada no passo 3 de §3.6.3) | `MetadataFieldTypeIT` (bloco **h2**) |
+| **RF-MR-16** | ACL indisponível no lookup ⇒ `503` **neutro**, nunca `406` (Q-06; C4; S-6) | com `AclGate.load` forçado a `503` **só para o documento alvo** (`@MockitoSpyBean`, F30): `POST /internal/documents` com valor de lookup ⇒ **`503`**, corpo **exatamente** `{"message":"Service temporarily unavailable","status":503}` (sem `code`, sem `violations`, sem `ACL`/`acl`/nome de exceção por substring); controle na mesma classe, mesmo payload **sem** valor de lookup ⇒ **`201`**. Cobre **todas** as origens de §3.4.1: o mesmo corpo é assertado para O2 (grupos indisponíveis: spy em `GroupMembershipQuery` devolvendo `null`) e O3/O4 (cadeia/gate indisponíveis) | `MetadataLookupUnavailableIT` (novo, §8.2) |
 | **RF-MR-17** | Os 6 campos novos têm validação **antes** do banco, com status definido (C5; S-1; N4) | `POST`/`PUT` com `ordinal=-1` ⇒ **`400`**; `ordinal` ausente **no `PUT`** ⇒ **`400`**; `groupKey="X"` ⇒ **`400`**; `groupKey` de 61 chars ⇒ **`400`**; `valueRules` ausente **no `PUT`** ⇒ **`400`**; `valueRules` com chave desconhecida ⇒ **`422`**; `multi` ausente **no `PUT`** ⇒ **`400`** e **no `POST`** ⇒ **`201`** com `multi=false`; em **nenhum** caso chega linha nova em `metadata_definition` (contagem por JDBC inalterada) e **nenhum** caso responde `409 "field key already exists"` | `MetadataFieldTypeIT` (bloco **j**) + `DocumentTypeServiceImplTest` (§3.6.1) |
 | **RF-MR-18** | `regex` do cliente não pode ser arma de DoS persistente (S-2) | definição com `regex="(a+)+$"` ⇒ **`422`** e campo **não** criado; `201` chars ⇒ `422`; `a**` ⇒ `422`; **`(a?)+$` ⇒ `422`** e **`(a{2})+$` ⇒ `422`** (formas fechadas da denylist, §3.9); `regex` que não compila ⇒ `422`; controle `"^[0-9]{11}$"` ⇒ `201`; a recusa acontece **na definição** (nenhum upload nos casos negativos) | `MetadataFieldTypeIT` (bloco **i**) + `MetadataRegexGuardTest` (4 camadas + 1 sonda por forma de §3.9 + residual exposto) |
 
@@ -910,7 +919,7 @@ Formato: **ID — enunciado — critério de aceite verificável — arquivo de 
 | **Fixture** | tipo com **20** campos, todos `searchable=false`, nenhum lookup, nenhuma regra cara; segundo request idêntico **sem** `documentTypeId` (permitido: `documents.document_type_id` é anulável, `V20260910003:28`; e `typeValidator` retorna cedo, `MetadataDocumentTypeValidator:31-33`) |
 | **Baseline** | `METADATA_STATEMENT_BASELINE = 2` — **derivado e citado**, não estimado: `DocumentTypeRepository.findByIdAndCompany` (1) + `MetadataDefinitionRepository.findByType` (1), exatamente o que `findById` executa hoje (`DocumentTypeServiceImpl:147-159` + `:296-306`) |
 | **O que é comparado** | `statements(com tipo) − statements(sem tipo) == 2`. O controle "sem tipo" remove o ruído fixo (rate limit, magic bytes, storage, dedup de conteúdo, ACL de pasta, inserção de versão) — é isso que torna a igualdade **falsificável** e não tautológica |
-| **Com 1 campo de lookup** | o mesmo delta passa a `2 + 1 + k` e o IT assere `verify(aclGate, times(1)).load(...)` (1 chamada por alvo distinto, não por elemento), com o **valor exato** gravado em `DELTA_WITH_ONE_LOOKUP` na primeira execução verde; divergência futura, para mais **ou para menos**, quebra o IT. `k` = statements da resolução de ACL **medidos**, não estimados: `currentSubject` (1, `GroupMemberRepository:89-95`) + `folderChain` (1 em `FolderRepository.findByIdAndCompany` + N em `findByIds` dos ancestrais, `AclContextAssembler:70-74,168-186`) + `AclGate.load` (≥1). Como `k` depende da profundidade da pasta, o IT usa **pasta raiz** (0 ancestrais) e congela `k = 3` |
+| **Com 1 campo de lookup** | o mesmo delta passa a `2 + 1 + k` e o IT assere `verify(aclGate, times(1)).load(...)` (1 chamada por alvo distinto, não por elemento), com o **valor exato** gravado em `DELTA_WITH_ONE_LOOKUP` na primeira execução verde; divergência futura, para mais **ou para menos**, quebra o IT. `k` = statements da resolução de ACL **medidos**, não estimados: `currentSubject` (1, `GroupMemberRepository:89-95`) + `folderChain` (1 em `FolderRepository.findByIdAndCompany` + N em `findByIds` dos ancestrais, `AclContextAssembler:70-74,168-186`) + `AclGate.load` (≥1). Como `k` depende da profundidade da pasta, o IT usa **pasta raiz** (0 ancestrais) e congela `k = 3` | **CORREÇÃO (rodada 3):** o `times(1)` do `NodeSubject` **não** é provável no teste **unitário**: sem request ativo não existe cache (`RequestContextHolder` vazio) e a contagem não se aplica. A prova de resolução única é de **IT** (uma requisição, 3 elementos, `verify(membershipQuery, times(1))`); o unit prova só que o resolver **não** re-resolve quando recebe o `NodeSubject` no argumento.
 | **Custo que NÃO é medido aqui** | CPU: N campos × M elementos × `regex` do cliente (S-2). O teto desse custo é de `RNF-MR-05` + §3.9, não de contagem de statements — declarado, não silenciado |
 | **Wall-clock** | **p95 não é critério** (flaky em CI). Nenhuma asserção de tempo de parede entra na suíte |
 
@@ -1017,7 +1026,7 @@ paridade dos 3 caminhos (isso é do `MetadataValidationIT`, RF-MR-12b).
 | 07, 10 (D2, D6) | ADR §3.5, §3.7 — `MetadataValidationIT`, `MetadataDocumentTypeValidatorTest` |
 | 11 (D5 / EX-01) | ADR §4 + §3.10 — `MetadataDefinitionTenantIT`, `DocumentTypeServiceImplTest` |
 | 12, 13 (consequências declaradas) | ADR §6, §9 — `DocumentControllerIT`, `MetadataValidationIT`, `DocumentTypeSecurityIT`, `SchemaAlignmentTest` |
-| 15 (**Q-03**), 16 (**Q-02**) | decisões do owner (§13) — `MetadataFieldTypeIT` (h2), `MetadataLookupUnavailableIT` |
+| 15 (**Q-07**), 16 (**Q-06**) | decisões do owner (§13) — `MetadataFieldTypeIT` (h2), `MetadataLookupUnavailableIT` |
 | 17, 18 (travas de entrada) | `security-standard.md` §3.1.9/§3.1.8, aplicadas a campo do ADR — `MetadataFieldTypeIT` (i, j), `DocumentTypeServiceImplTest`, `MetadataRegexGuardTest` |
 
 **Nenhum RF sem âncora.** 12/13 são consequências que o próprio ADR declara; 15/16 são decisões do owner
@@ -1034,7 +1043,7 @@ para os campos que o ADR criou — nenhuma delas cria decisão de contrato nova.
 | **R-02** | O gate compara **coluna**, não `CHECK`/FK/índice ⇒ DDL divergente do ADR (`CHECK` errado, FK ausente, índice trocado) passaria **verde** | `MetadataFieldTypeIT` exercita `BOOLEAN`, multi e lookup **em runtime** — se um `CHECK`/FK não existir, o caso que deveria ser recusado pelo banco é o que falha. Nenhuma constraint é assertada por texto: a garantia é comportamental, e está declarada como tal |
 | **R-03** | **Divergência UI×API medida** (F24): `TypeFormModal.vue:123` envia `schema`, `DocumentFormModal.vue:50` lê `schema.fields`, o DTO expõe `fields`, e `documentType.ts:3` não conhece `BOOLEAN`/multi/lookup | Frontend **fora de escopo** (§12). Envelope de §4.2 é backend-only; as chaves novas são aditivas na resposta, mas o front não envia os campos novos — reconciliação (`schema` × `fields`, `type` × `fieldType`) é do ciclo de frontend. **RF-MR-05 não está completo para o usuário** até lá — API verde ≠ tela pronta |
 | **R-04** | Mudança 422 → 406 quebra expectativa de teste verde e muda contrato de erro de cliente | Declarada no PRD §16 e no ADR §6; `DocumentControllerIT:118-128` atualizado na **mesma** task (RF-MR-12a) |
-| **R-05** | FK `ON DELETE RESTRICT` nova: `DELETE /internal/types/{id}` de um tipo alvo de lookup estoura `DataIntegrityViolationException` — e `AbstractRepository.delete` **não faz flush** (`:161-165`), então hoje a violação escapa do `try/catch` (`DocumentTypeServiceImpl:224-229`) e vira **500** | **Fechado por Q-03 com mecanismo explícito (§3.6.3):** `existsByLookupTypeId` **depois** de `deleteByType` ⇒ `409 LOOKUP_TARGET_IN_USE`; `flush()` **dentro** do bloco vigiado; catch discriminado por `fk_metadata_definition_lookup_type`. `TypeInUseException` não é reusada (carrega `documentCount`, `:14`, e mentiria com `0`) |
+| **R-05** | FK `ON DELETE RESTRICT` nova: `DELETE /internal/types/{id}` de um tipo alvo de lookup estoura `DataIntegrityViolationException` — e `AbstractRepository.delete` **não faz flush** (`:161-165`), então hoje a violação escapa do `try/catch` (`DocumentTypeServiceImpl:224-229`) e vira **500** | **Fechado por Q-07 com mecanismo explícito (§3.6.3):** `existsByLookupTypeId` **depois** de `deleteByType` ⇒ `409 LOOKUP_TARGET_IN_USE`; `flush()` **dentro** do bloco vigiado; catch discriminado por `fk_metadata_definition_lookup_type`. `TypeInUseException` não é reusada (carrega `documentCount`, `:14`, e mentiria com `0`) |
 | **R-06** | Lookup consome READ do ator ⇒ usuário não referencia documento que não pode ler (restrição de produto aceita) | Declarado no ADR §6 (negativas). Nenhuma mitigação de código; a alternativa reabre o oráculo |
 | **R-07** | Corpo do `PUT` é `FieldSaveDTO` (full replacement) ⇒ o cliente **precisa** reenviar `key`, `fieldType`, `multi`, `searchable`, `ordinal`, `valueRules`; omissão dá `400`, nunca mutação silenciosa nem `409` espúrio | Declarado em §3.6.1/§4.2 e coberto por RF-MR-17 (IT). **Residual declarado:** `required` continua `boolean` primitivo (`FieldSaveDTO:28`) — omiti-lo no `PUT` desmarca obrigatoriedade; corrigir muda a borda já existente de `POST` e sai do escopo desta rodada (seria uma quinta decisão de contrato sem PRD) |
 | **R-08** | `schemaHash` (`DocumentTypeServiceImpl:308-316`) ignora as 6 colunas ⇒ dois schemas diferentes produzem o mesmo hash no `TypeChanged` | **Não** corrigir aqui: ADR §7.3 diz que ajustar `schemaHash` é do ADR-002. Declarado como estado real, consumido por C-04 |
@@ -1095,18 +1104,30 @@ Nenhuma outra linha de `.agents/rules/**` afirma coisa que este ciclo torne fals
 | # | Situação | Onde está a decisão | Efeito neste documento |
 |---|---|---|---|
 | **Q-01** | ~~aberta~~ **RESOLVIDA pelo ADENDO-01** (2026-10-27) | `.spec/prd/prd-metadados-ricos/ADRs/ADR-001-modelo-de-campo-e-validacao/ADENDO-01-codigo-field-key.md` (`accepted`) — **fonte única** do par. ADR-001 §3.6 **intacto**; §8(g) recebeu ponteiro | transcrito em §3.6 (tabela), no `RF-MR-08` e no bloco (g1/g2/g3) do `MetadataFieldTypeIT`. **Nada** é decidido aqui; a SPEC apenas cumpre |
-| **Q-02** | ~~aberta~~ **RESOLVIDA (2026-10-27, owner)** — ACL indisponível no `canReference` ⇒ **`503`**, `false` só para "sem READ"/"não existe"/"tipo errado"/"outro tenant" | decisão do owner — registrada na subseção "Decisões tomadas neste ciclo" abaixo (`N5`) | §3.4.1 (origens O1..O4), §3.8 (`MetadataLookupUnavailableException`, corpo neutro), §4.4 (linha `503`), `RF-MR-16` e o IT próprio |
-| **Q-03** | ~~aberta~~ **RESOLVIDA (2026-10-27, owner)** — tipo alvo de lookup ⇒ `DELETE` responde **`409 LOOKUP_TARGET_IN_USE`**, código novo, **sem** `documentCount` | idem subseção abaixo | §3.6.3 (passos do `delete`), §4.1 `E6`, §4.4 (linha `409`), `RF-MR-15`, `MetadataFieldTypeIT` (h2), R-05 |
+| **Q-06** | ~~aberta~~ **RESOLVIDA (2026-10-27, owner)** — ACL indisponível no `canReference` ⇒ **`503`**, `false` só para "sem READ"/"não existe"/"tipo errado"/"outro tenant" | decisão do owner — registrada na subseção "Decisões tomadas neste ciclo" abaixo (`N5`) | §3.4.1 (origens O1..O4), §3.8 (`MetadataLookupUnavailableException`, corpo neutro), §4.4 (linha `503`), `RF-MR-16` e o IT próprio |
+| **Q-07** | ~~aberta~~ **RESOLVIDA (2026-10-27, owner)** — tipo alvo de lookup ⇒ `DELETE` responde **`409 LOOKUP_TARGET_IN_USE`**, código novo, **sem** `documentCount` | idem subseção abaixo | §3.6.3 (passos do `delete`), §4.1 `E6`, §4.4 (linha `409`), `RF-MR-15`, `MetadataFieldTypeIT` (h2), R-05 |
 | **Q-04** (nova, **não bloqueante**) | `lookup_type_id` tem FK **global** (`C8`) ⇒ o banco não amarra o alvo ao mesmo tenant; fechar exige `UNIQUE (company_id, id)` em `document_type` + FK composta — **mudança do DDL congelado no ADR-001 §3.1** | **não decido**: é emenda de ADR (§1.1, "o ADR vence") | garantia fica 🟠 como EX-01; validação de aplicação com `404` anti-oráculo (§3.4, `INV-E10`); risco R-11 |
 | **Q-05** (nova, **não bloqueante** — dívida declarada) | (a) normalizar o oráculo de latência de `S-5`; (b) teto de campos por tipo e de elementos por `multi` no valor | **não decido**: (a) muda a semântica do `AclGate`; (b) é limite de produto não previsto no PRD | declarado em R-10/R-12 e `RNF-MR-05`; nenhuma promessa de fechamento neste ciclo |
 
-#### Decisões tomadas neste ciclo (`N5` — sobrevivem a reescrita do documento)
+#### Decisões tomadas neste ciclo
+
+> **Nota de namespace (rodada 3 da revisão) — as siglas colidiam.** As perguntas **deste SPEC** eram
+> rotuladas `Q-02`/`Q-03`, **as mesmas siglas** de perguntas **diferentes** do PRD
+> (`.spec/prd/prd-metadados-ricos/PRD.md:152-153`, que tratam de `MetadataControllerIT` inexistente e do
+> consumidor do índice). Para eliminar a colisão, as perguntas desta SPEC passaram a ser **`Q-06`** (ACL
+> indisponível no lookup ⇒ `503`) e **`Q-07`** (tipo alvo de lookup ⇒ `409 LOOKUP_TARGET_IN_USE`),
+> decididas em **2026-10-27** pelo owner. Registro durável:
+> `workflow-state.json` → `prd_adr.decisoes_do_ciclo` + esta subseção.
+>
+> **Correção de um erro meu:** a primeira versão desta nota afirmou que as duas siglas eram "as mesmas
+> perguntas do PRD". **Não eram** — eu não abri o PRD §14 antes de escrever. A colisão era real e é o
+> que a revisão apontou. (`N5` — sobrevivem a reescrita do documento)
 
 | ID | Decisão | Data | Quem decidiu | Efeito neste contrato |
 |---|---|---|---|---|
 | **Q-01** | `422 FIELD_KEY_IMMUTABLE` (corpo × path) × `409 FIELD_IMMUTABLE` (`field_type`/`is_multi`/`lookup_type_id`) | 2026-10-27 | owner, via `ADENDO-01-codigo-field-key.md` (`accepted`) — artefato durável | §3.6.1 (tabela do par), `RF-MR-08`, `MetadataFieldTypeIT` (g1/g2/g3) |
-| **Q-02** | ACL indisponível no lookup ⇒ `503` **neutro** (`MetadataLookupUnavailableException`), nunca `406`; `load == null` ⇒ deny | 2026-10-27 | owner (aprovou a recomendação do `architect` no portão da rodada 1; PRD §16 não a cobre) | §3.4.1 (todas as origens), §3.8 (corpo fixo), §4.4, `RF-MR-16`, `MetadataLookupUnavailableIT` |
-| **Q-03** | tipo alvo de lookup ⇒ `DELETE` responde `409 LOOKUP_TARGET_IN_USE`, **sem** `documentCount` | 2026-10-27 | owner (mesma sessão; rejeitou reusar `TypeInUseException` com contagem falsa) | §3.6.3, §4.1 `E6`, §4.4, `RF-MR-15`, `MetadataFieldTypeIT` (h2), R-05 |
+| **Q-06** | ACL indisponível no lookup ⇒ `503` **neutro** (`MetadataLookupUnavailableException`), nunca `406`; `load == null` ⇒ deny | 2026-10-27 | owner (aprovou a recomendação do `architect` no portão da rodada 1; PRD §16 não a cobre) | §3.4.1 (todas as origens), §3.8 (corpo fixo), §4.4, `RF-MR-16`, `MetadataLookupUnavailableIT` |
+| **Q-07** | tipo alvo de lookup ⇒ `DELETE` responde `409 LOOKUP_TARGET_IN_USE`, **sem** `documentCount` | 2026-10-27 | owner (mesma sessão; rejeitou reusar `TypeInUseException` com contagem falsa) | §3.6.3, §4.1 `E6`, §4.4, `RF-MR-15`, `MetadataFieldTypeIT` (h2), R-05 |
 
 **Decisão declarada, não-lacuna** (para o PLAN não reabrir): campo fora do schema no `metadata_json` é
 **aceito e ignorado** (§3.3) — recusar exigiria um 8º motivo, e o enum é fechado por decisão do ADR.
@@ -1143,7 +1164,7 @@ Nenhuma outra linha de `.agents/rules/**` afirma coisa que este ciclo torne fals
 | **N2** origens de `503` / `NodeSubject` N+1 | §3.4.1 (O1..O4) + §3.4.2 (`AclSubjectRequestCache`), §3.8, §4.4, `RF-MR-16`, §8.2 |
 | **N3** "Antes" de `E6` falso (provider Noop) | §3.6.3 passo 2, §4.1 `E6`, R-14, §8.2 (h2) |
 | **N4** `POST` obrigatório × ADR §3.6 | §3.6.1 (*validation groups*, `FieldSaveGroups.Update`), §4.1 `E4`, §4.2, `RF-MR-06/17`, `INV-F6`, R-13 |
-| **N5** Q-02/Q-03 sem artefato durável | §13, subseção "Decisões tomadas neste ciclo" |
+| **N5** Q-06/Q-07 sem artefato durável | §13, subseção "Decisões tomadas neste ciclo" |
 | **S-2** furo da denylist (`?`-em-grupo, `{n}` exato) | §3.9 (5 formas, 6 sondas, residual com teste), `RF-MR-18` |
 | **S-6** corpo neutro só em parte das origens | §3.8 ("vale para O1..O4"), §4.4 |
 | **Poda** | §0.3 removida; par `422/409` e `503` passam a referenciar §3.6.1/§3.4.1; citação do catch unificada em `:251-258` |
