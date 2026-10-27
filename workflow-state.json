@@ -1118,7 +1118,20 @@
         "4_decisao_FU04_registrada": "OK"
       },
       "desvio_declarado": "C-02 fecha com 3 arquivos exigidos, 2 entregues (PRD, RESEARCH) e 1 deliberadamente adiado (ADR-INDEX) ate existir o primeiro ADR real - exige ratificacao humana",
-      "testes": "nenhum teste afetado; nenhum arquivo de src/ tocado"
+      "testes": "nenhum teste afetado; nenhum arquivo de src/ tocado",
+      "ratificacao_humana": {
+        "data": "2026-10-26",
+        "decisao": "desvio RATIFICADO pelo owner - ADR-INDEX do atlas-ecm-beta nasce junto com o primeiro ADR real, nunca vazio",
+        "resposta_textual": "Ratificar desvio + iniciar C-03",
+        "efeito": "C-02 encerrado com 3/4 criterios + 1 desvio ratificado; onda 0 encerrada formalmente",
+        "proximo": "C-03 via prd-metadados-ricos (PRD #2 do roadmap §12.2: C-03 + C-04 + C-05, 3 ADRs)"
+      }
+    },
+    "onda0_fechamento_2026_10_26": {
+      "C-01": "fechado - stage B do L1 como default; 5 ITs nomeados verdes no H1 + L1StageBRollbackIT",
+      "C-02": "fechado com desvio ratificado - PRD do programa + RESEARCH materializados; ADR-INDEX adiado por convencao (ledger vazio reprova ADR-02)",
+      "capacidades_restantes_onda0": 0,
+      "proxima_onda": "onda 1 (2026-10-29 a 2026-11-30): C-03, C-04, C-05, C-06, C-07 - PRD #2 prd-metadados-ricos cobre C-03/C-04/C-05"
     }
   },
   "prd_adr": {
