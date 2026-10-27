@@ -8,10 +8,12 @@
 > **Domínio**: `metadata` (schema do tipo) + `document` (validação do valor no write). Dois módulos,
 > um contrato.
 >
-> **Correção de fato (2026-10-27, orquestrador):** a lacuna `Q-01` desta SPEC nasceu de uma citação
-> **fabricada** ao ADR-001 (§8 "linha g", que não existe). O ADR §3.6 é coerente e decide os dois
-> códigos (409 para campo imutável, 422 para chave divergente). A Q-01 foi **retirada**, não
-> respondida — e a linha da tabela §0.1 está marcada como retirada, não apagada.
+> **RETRATAÇÃO (2026-10-27, orquestrador).** Uma correção anterior deste documento afirmava que a
+> citação ao "ADR-001 §8, linha g" era **fabricada** e retirava a `Q-01`. **Isso estava errado, e o
+> erro foi meu:** o `g` **não é** uma linha da tabela — é o **sub-item (g)** dentro da linha do
+> `MetadataFieldTypeIT`, em `ADR.md:441`: *"`updateField` recusa `field_key`/`field_type`/`is_multi`/
+> `lookup_type_id` (409 `FIELD_IMMUTABLE`)"*. Eu li o ADR com a linha **truncada** (`cut -c1-200`) e
+> concluí que o sub-item não existia. **A `Q-01` é uma divergência real** e está reaberta em §13.
 > **Status**: `draft` — aguardando revisão de terceiro (`spec-review`) e portão humano.
 > **Base de verificação**: fatos medidos em **2026-10-27** por comando, com saída colada em §0. Onde a
 > delegação ou o PRD citavam linha divergente, a divergência está declarada (§0.1) — número de linha
@@ -69,7 +71,7 @@ EXISTS` × 6" — a mudança é de forma, não de contrato.
 |---|---|---|
 | PRD fato 11 e a delegação citam `DocumentFormModal.vue:57` | `selectedType.value?.schema.fields` está em **`:50`** | nenhum; a divergência UI×API é real (F24) |
 | ADR-001 F14 cita `deleted_at` em `:35` | está em **`:34`** | nenhum |
-| ~~ADR-001 §8 (tabela de ITs, linha "g") diz `field_key` ⇒ 409~~ **RETIRADO em 2026-10-27: a linha "g" não existe.** §8 (`ADR.md:434-447`) tem 3 linhas de IT (`MetadataFieldTypeIT`, `MetadataValidationIT`, `MetadataDefinitionTenantIT`) e **nenhuma** afirma 409. A citação foi fabricada pelo autor desta SPEC | ADR §3.6 (`ADR.md:283-290`) é a única fonte: imutável genérico ⇒ **409 `FIELD_IMMUTABLE`**; `key` do corpo divergente do path ⇒ **422 `FIELD_KEY_IMMUTABLE`** | **nenhum** — Q-01 deixa de existir (§13) |
+| ADR-001 **§8**, sub-item **(g)** da linha `MetadataFieldTypeIT` (`ADR.md:441`): "recusa `field_key`/`field_type`/`is_multi`/`lookup_type_id` (**409** `FIELD_IMMUTABLE`)" | ADR-001 **§3.6** (`ADR.md:287-289`): `key` do corpo divergente do path ⇒ **422** `FIELD_KEY_IMMUTABLE` | **bloqueante** — Q-01 (§13). A mesma chave tem dois códigos. Citado como "linha g" por engano: é sub-item (g) |
 
 ---
 
@@ -379,6 +381,9 @@ boolean canReference(UUID targetDocumentId, UUID lookupTypeId, UUID companyId);
   e comparar o nível com `PermissionLevel.READ` (precedente de leitura booleana em
   `DocumentServiceImpl:522,537`, `FolderServiceImpl:788`). **Nunca** `require(...)` aqui: o caminho
   booleano não lança e não vira `403`.
+- **ACL indisponível** (Q-02, decidida em 2026-10-27) **não** colapsa em `LOOKUP_NOT_FOUND`: propaga
+  **`503`** pelo mesmo envelope de `aclUnavailable` do caminho de leitura. `false` fica reservado a
+  "sem READ" e às causas de negócio.
 - **As quatro causas colapsam** num único `406` + `LOOKUP_NOT_FOUND`, corpo byte-idêntico: não existe ×
   outro tenant × tipo errado × sem READ. É o fechamento do oráculo de existência
   (`.agents/rules/security-standard.md` §3.2.4).
@@ -436,10 +441,10 @@ MetadataDefinition updateField(UUID typeId, String key, MetadataDefinition field
   imutáveis: o cliente **reenvia** os valores atuais. Cliente novo que omita ⇒ `400` do
   `handleValidation` (`GlobalExceptionHandler:224-231`), não `409`/`422`.
 - `key` do corpo é normalizado por `FieldKey.normalize` e comparado ao `{key}` do path. Divergência ⇒
-  **`422 FIELD_KEY_IMMUTABLE`**, conforme `ADR-001` §3.6 (`ADR.md:287-289`). A tabela de ITs do §8
-  (`ADR.md:434-447`) **não** afirma 409 — a citação anterior desta SPEC ("§8, linha g") era
-  **inexistente** e foi retirada em 2026-10-27 (ver cabeçalho e §13 Q-01). Mudança de `field_type`,
-  `is_multi` ou `lookup_type_id` ⇒ **`409 FIELD_IMMUTABLE`**.
+  **`422 FIELD_KEY_IMMUTABLE`** (§3.6, `ADR.md:287-289`) **ou** **`409 FIELD_IMMUTABLE`** (§8 sub-item
+  **(g)**, `ADR.md:441`)? **Q-01 está ABERTA** (§13) — esta SPEC **não** decide. Mudança de
+  `field_type`, `is_multi` ou `lookup_type_id` ⇒ **`409`** nos dois textos (não há divergência nesses
+  três).
 
 **Ponto único (D2 / §3.7 do ADR)** — inalterado e obrigatório:
 
@@ -481,6 +486,7 @@ void validate(UUID documentTypeId, String metadataJson, UUID companyId);   // do
 | E3 | `GET /internal/types/filter` | `fieldCount` apenas | **inalterado** (não anexa `fields`; `DocumentTypeServiceImpl:170-178`) |
 | E4 | `POST /internal/types/{id}/fields` | aceita `key/label/fieldType/required/options` | aceita **também** os 6 campos; `201`; `422` para `value_rules`/lookup inválidos |
 | E5 | `DELETE /internal/types/{id}/fields/{key}` | `204` | **inalterado** |
+| E6 | `DELETE /internal/types/{id}` (tipo **alvo de lookup**) | `409` + `code=LOOKUP_TARGET_IN_USE` | **novo** — Q-03 decidida 2026-10-27; `TypeInUseException`/`documentCount` **não** se aplica |
 | E6 | `POST /internal/documents` | metadado validado por presença | validação completa; recusa agora **406** (era 422) |
 | E7 | `POST /internal/documents/{documentId}/versions` | idem | idem (2 call sites: com e sem `file`) |
 
@@ -715,7 +721,7 @@ RF-MR-13) derivam de consequências que o próprio ADR declara (§6 e §9).
 | **R-02** | O gate compara **coluna**, não `CHECK`/FK/índice ⇒ DDL divergente do ADR (`CHECK` errado, FK ausente, índice trocado) passaria **verde** | `MetadataFieldTypeIT` exercita `BOOLEAN`, multi e lookup **em runtime** — se um `CHECK`/FK não existir, o caso que deveria ser recusado pelo banco é o que falha. Nenhuma constraint é assertada por texto: a garantia é comportamental, e está declarada como tal |
 | **R-03** | **Divergência UI×API medida** (F24): `TypeFormModal.vue:123` envia `schema`, `DocumentFormModal.vue:50` lê `schema.fields`, o DTO expõe `fields`, e `documentType.ts:3` não conhece `BOOLEAN`/multi/lookup | Frontend **fora de escopo** (§12). O envelope de §4.2 é backend-only e **aditivo**; a reconciliação (`schema` × `fields`, `type` × `fieldType`) é ciclo de frontend. Declarar que **RF-MR-05 não está completo para o usuário** até lá — API verde ≠ tela pronta |
 | **R-04** | Mudança 422 → 406 quebra expectativa de teste verde e muda contrato de erro de cliente | Declarada no PRD §16 e no ADR §6; `DocumentControllerIT:119-127` atualizado na **mesma** task (RF-MR-12) |
-| **R-05** | FK `ON DELETE RESTRICT` nova: `DELETE /internal/types/{id}` de um tipo que é alvo de lookup passa a estourar `DataIntegrityViolationException` ⇒ hoje cairia no catch-all e viraria **500** (`DocumentTypeServiceImpl:226-228`) | **Q-03** (§13). Proposta declarada: `409` via `TypeInUseException` (`:216-219`, já `CONFLICT`). Não implementar sem resposta |
+| **R-05** | FK `ON DELETE RESTRICT` nova: `DELETE /internal/types/{id}` de um tipo que é alvo de lookup passa a estourar `DataIntegrityViolationException` ⇒ hoje cairia no catch-all e viraria **500** (`DocumentTypeServiceImpl:226-228`) | **Fechado por Q-03 (2026-10-27):** interceptar a violação da FK de lookup **antes** do catch-all e responder **`409 LOOKUP_TARGET_IN_USE`** (exceção nova). `TypeInUseException` (`:216-219`) **não** é reusada: ela carrega `documentCount`, que mentiria com `0` |
 | **R-06** | Lookup consome READ do ator ⇒ usuário não referencia documento que não pode ler (restrição de produto aceita) | Declarado no ADR §6 (negativas). Nenhuma mitigação de código; a alternativa reabre o oráculo |
 | **R-07** | Corpo do `PUT` é `FieldSaveDTO` ⇒ cliente **precisa** reenviar `key` e `fieldType` (bean validation); omissão dá `400`, não `409` | Declarado em §3.6; coberto por caso de IT; evita "campo imutável" virar `400` surpresa |
 | **R-08** | `schemaHash` (`DocumentTypeServiceImpl:308-316`) ignora as 6 colunas ⇒ dois schemas diferentes produzem o mesmo hash no `TypeChanged` | **Não** corrigir aqui: ADR §7.3 diz que ajustar `schemaHash` é do ADR-002. Declarado como estado real, consumido por C-04 |
@@ -791,9 +797,9 @@ F22). Após este ciclo, o próximo livre é `V20261030001` (ou o primeiro não u
 
 | # | Lacuna | Por que não decido | Custo de cada opção |
 |---|---|---|---|
-| ~~**Q-01**~~ **RESOLVIDA (2026-10-27)** | `field_key` divergente no `PUT` ⇒ **`422 FIELD_KEY_IMMUTABLE`**; qualquer outro campo imutável (`field_type`, `is_multi`, `lookup_type_id`) ⇒ **`409 FIELD_IMMUTABLE`**. Ambos em `ADR.md:283-290` (§3.6), que é a interface congelada | Não era lacuna: a suposta contradição vinha de uma citação **inexistente** ("§8, linha g"). O ADR é internamente coerente — divergência corpo×path é validação de forma (422); mudança de estado conflitante é 409 | 0 — ver RF-MR-08, que já transcreve os dois códigos |
-| **Q-02** (bloqueante para §3.4) | ACL indisponível (`atlas.acl.enforcement.enabled=false` ou `requireAclAvailable` falharia) ⇒ `canReference` devolve **`false`** (⇒ todo valor de lookup vira `406 LOOKUP_NOT_FOUND`, upload de documento com lookup fica impossível) **ou** propaga a indisponibilidade (`503`, como a leitura faz, `DocumentServiceImpl:493-495`)? | O ADR §3.4 diz "sem READ ⇒ `false`, sem exceção", mas não cobre o estado **indisponível**, que é diferente de "sem READ". O default de produto hoje é `atlas.acl.enforcement.enabled=true` (`application.properties:27`), então o caso é de degradação, não de operação normal (`requireAclAvailable`, `DocumentServiceImpl:735-739`) | `false` = fail-closed, 1 caso de IT, upload com lookup indisponível em ambiente com ACL off; `503` = fail-closed com diagnóstico, 1 caso de IT, reusa `aclUnavailable` |
-| **Q-03** (bloqueante para a tabela de erros de `DELETE /internal/types/{id}`) | Tipo que é **alvo de lookup** não pode ser apagado (FK `RESTRICT`, ADR §3.1). Hoje `repository.delete` estoura e cai no catch-all ⇒ **`500`**. Vira `409` (`TYPE_IN_USE`, reusando `TypeInUseException:16`) ou um código novo? | O ADR congela a FK, não a superfície HTTP. Reusar `TYPE_IN_USE` mistura duas causas ("tem documentos" × "é alvo de lookup") no mesmo `documentCount` — que é `long` e não tem valor para a segunda | `409 TYPE_IN_USE` com `documentCount=0`: 1 caso de IT, contrato impreciso; `409 LOOKUP_TARGET_IN_USE` novo: 1 exceção + 1 caso de IT + 1 linha de contrato, preciso |
+| **Q-01** (bloqueante para RF-MR-08) — **REABERTA em 2026-10-27** | `field_key` divergente no `PUT` (após `FieldKey.normalize`) ⇒ **`422 FIELD_KEY_IMMUTABLE`** (§3.6, `ADR.md:287-289`) ou **`409 FIELD_IMMUTABLE`** (§8 sub-item (g), `ADR.md:441`)? | Duas passagens do **mesmo** ADR `accepted` dão códigos diferentes para a **mesma** chave. Nenhuma das leituras é absurda: 422 trata divergência corpo×path como validação de forma; 409 trata como conflito de estado. Escolher **emenda** o ADR-001 (ou o §3.6, ou o §8(g)) — e emenda de ADR `accepted` não é do autor da SPEC | **(a) 422**: emenda só a redação de §8(g), preserva a interface congelada · **(b) 409**: unifica com os outros 3 imutáveis, exige emendar §3.6 (interface congelada) · **(c) emendar o ADR-001 com um adendo datado** que declare o par definitivo e mande os dois textos apontarem para ele. Qualquer opção custa 1 caso de IT |
+| ~~**Q-02**~~ **RESOLVIDA (2026-10-27 — decisão do owner)** | ACL **indisponível** no `canReference` ⇒ propaga **`503`** (`aclUnavailable`, o mesmo envelope da leitura, `DocumentServiceImpl:493-495`); `false` **só** para "sem READ" e para "não existe / tipo errado / outro tenant". Base: falha de infraestrutura **não** é resposta negativa de negócio — devolver `406 LOOKUP_NOT_FOUND` para todo valor de lookup tornaria o upload impossível e esconderia a causa | Decidido: infra ≠ negócio. Fail-closed nas duas opções, mas só o `503` é diagnosticável e consistente com o caminho de leitura | 1 caso de IT (`MetadataFieldTypeIT` (c2): ACL off ⇒ 503, não 406) |
+| ~~**Q-03**~~ **RESOLVIDA (2026-10-27 — decisão do owner)** | Tipo alvo de lookup ⇒ `DELETE` responde **`409 LOOKUP_TARGET_IN_USE`** (código **novo**), **não** `TYPE_IN_USE`. Base: `TYPE_IN_USE` carrega `documentCount` (`long`), que existe para dizer "tem documentos"; usá-lo com `0` para outra causa **mente no contrato** | Decidido: código preciso > reúso que engana. Custo aceito | 1 exceção + 1 caso de IT + 1 linha de contrato |
 
 **Decisão declarada, não-lacuna** (para o PLAN não reabrir): campo fora do schema no `metadata_json` é
 **aceito e ignorado** (§3.3) — recusar exigiria um 8º motivo, e o enum é fechado por decisão do ADR.
