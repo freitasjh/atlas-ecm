@@ -1102,6 +1102,23 @@
         "natureza": "pre-existente, nao e do diff - aparece antes e depois da correcao",
         "acao": "candidato a item proprio do security-standard.md - credencial gerada aparecendo em log de boot"
       }
+    },
+    "c02_residual_2026_10_26": {
+      "motivo": "o criterio de aceite de C-02 (roadmap:395) nunca entrou no escopo de BE-01..BE-20; o ciclo fechou com 3 de 4 criterios e eu declarei a onda 0 fechada sem verificar o roadmap",
+      "prd": "criado - .spec/prd/atlas-ecm-beta/PRD.md (606 linhas), materializacao verbatim de .doc/roadmap-produto.md (diff byte-identico do corpo 13-591), §16 com proveniencia explicita de que a aprovacao e do roadmap e NAO se estende a PRD de dominio",
+      "research": "criado - .spec/prd/atlas-ecm-beta/RESEARCH.md (508 linhas): Q1 multi-tenant (3 alternativas, 6 fontes), Q2 licenciamento on-prem (3 alternativas, 4 fontes), Q3 instalacao offline (3 alternativas, 5 fontes); 15 URLs verificadas por fetch com inspecao de conteudo; 1 URL descartada por 404",
+      "adr_index": "NAO criado - desvio consciente do criterio literal. Motivo: o ADR-02 reprova ledger vazio ('no parsed rows') e o INV-3 proibe ADRs/ antes de §16; a convencao deste repo esta escrita no ADR-INDEX do prd-habilitacao-acl-l1 ('nasce junto com a 1a linha real e o dir dela... um ledger sem linhas reprova o ADR-02'). Cria-lo vazio seria teatro de artefato",
+      "runner": "runPrdChecks(raiz) executado com node 26.7.0 => ok:true; PRD-01 PASS / ADR-01 PASS / ADR-02 PASS (estes dois ultimos vacuous-safe para atlas-ecm-beta, avaliados de fato sobre prd-habilitacao-acl-l1)",
+      "fu_04": "FECHADO - decisao: corrigir a prosa (rota 'criar o runner' rejeitada); aplicada em BE-16 e ratificada no archive",
+      "achaado_novo": "FU-ROADMAP-12 - roadmap §3.1 diz 28 codigos, o catalogo tem 27",
+      "criterio_de_aceite": {
+        "1_prd": "OK",
+        "2_runPrdChecks_ok_true_PRD01_ADR01_ADR02_PASS": "OK (ADR-01/02 vacuous-safe para este PRD)",
+        "3_AGENTS_e_especificacao_sem_afirmacao_refutada": "OK (2026-10-22)",
+        "4_decisao_FU04_registrada": "OK"
+      },
+      "desvio_declarado": "C-02 fecha com 3 arquivos exigidos, 2 entregues (PRD, RESEARCH) e 1 deliberadamente adiado (ADR-INDEX) ate existir o primeiro ADR real - exige ratificacao humana",
+      "testes": "nenhum teste afetado; nenhum arquivo de src/ tocado"
     }
   },
   "prd_adr": {
@@ -1141,8 +1158,13 @@
       "created_at": "2026-10-16",
       "achado": "a regra .agents/rules/prd-adr-pipeline.md afirma que PRD-01/ADR-01/ADR-02 rodam neste repo via scripts/static-checks.mjs no commands.suiteFull; scripts/ esta AUSENTE e harness.config.json commands.suiteFull = mvn clean install",
       "sev": "governanca",
-      "evidencia": "ls scripts/ vazio; harness.config.json:14; .opencode/plugins/__tests__ ausente",
-      "acao": "corrigir a prosa da regra ou criar o runner"
+      "evidencia": ".agents/rules/gate-contract.md (tabela §1 rebaixada) + .agents/rules/prd-adr-pipeline.md §2 e §5 (\"execucao manual do checker\") + commit 5088375",
+      "acao": "corrigir a prosa da regra ou criar o runner",
+      "decisao": "corrigir a prosa (rota \"criar o runner\" REJEITADA)",
+      "decidido_em": "2026-10-22",
+      "decidido_por": "aplicacao no ciclo l1-stage-b-default (BE-16), ratificada no archive em 2026-10-26",
+      "justificativa": "o runner scripts/static-checks.mjs nao existe neste destino, nao ha CI (.github/ ausente) nem pre-commit; criar o runner seria construir infraestrutura de CI que o repo nao tem, e a prosa foi rebaixada para o nivel honesto (🟡 processo). .agents/rules/gate-contract.md e .agents/rules/prd-adr-pipeline.md passaram a declarar que os checks NAO rodam automaticamente neste repo e que a execucao do checker .agents/skills/prd-adr-pipeline/checks.mjs e manual",
+      "status": "closed"
     },
     {
       "id": "FU-ROADMAP-05",
@@ -1194,6 +1216,14 @@
       "evidencia": "calculo do orquestrador sobre as janelas do .doc/roadmap-produto.md (571 linhas). Se a cadencia real for semana de 5 dias uteis, 222,5u de esforco exigem 222,5/7 x 7/5 = 44,5 semanas de calendario, contra 36,6 semanas disponiveis ate 2027-07-02 -> estouro de ~8 semanas e o marco NAO cabe",
       "acao": "declarar a premissa de cadencia explicitamente na secao 3.2 (nao apenas na secao 6.1) e publicar o efeito no marco sob a leitura alternativa de semana uteis",
       "resolucao_2026_10_16": "usuario decidiu: cadencia de 5 dias uteis. A rodada 5 revelou que o defeito real nao era a cadencia, e sim DUAS definicoes incompatveis de 1u no mesmo documento: a secao 3.2 dizia 1 semana ~ 7u (implicando 1u = 1 dia de calendario) e a legenda da secao 9.1 dizia M = 4u ~ 1 semana (implicando 1u = 1 dia util, ~5u por semana util). Taxa unica fixada: 1u = 1 dia util; a leitura de 7u por semana de calendario foi descartada e permanece apenas como narrativa de reconciliacao marcada como descartada. Grade redesenhada em dias uteis (pulando sabado, domingo e os 5 feriados: 2026-12-25, 2027-01-01, 2027-02-08 e 2027-02-09 Carnaval, 2027-03-26 Sexta-feira Santa)"
+    },
+    {
+      "id": "FU-ROADMAP-12",
+      "created_at": "2026-10-26",
+      "achado": "o roadmap de programa (.doc/roadmap-produto.md §3.1) declara PermissionCatalog com 28 codigos; o catalogo tem 27 (catalog.put( = 27) e o prd-habilitacao-acl-l1 ja foi corrigido para 27 em 2026-10-16 (errata). A materializacao do PRD atlas-ecm-beta preservou o corpo verbatim, logo o numero errado agora existe em DOIS documentos.",
+      "sev": "governanca",
+      "evidencia": "grep -c 'catalog.put(' backend/security/impl/src/main/java/br/com/fusionlf/ecm/security/impl/permission/PermissionCatalog.java => 27; .spec/prd/atlas-ecm-beta/PRD.md §3.1; mesma familia do erro de contagem ja corrigido no prd-habilitacao-acl-l1 (contar @HasPermission em vez de catalog.put()",
+      "acao": "corrigir 28 -> 27 no roadmap e no PRD materializado, com nota de proveniencia; nunca reescrever em silencio um documento aprovado"
     }
   ],
   "follow_ups_created_at_basis": "sessao de planejamento de 2026-10-16, registrada no Brain em estudos/projetos/atlas-ecm/estado-do-produto-2026-10-16",
