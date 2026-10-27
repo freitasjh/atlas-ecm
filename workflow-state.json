@@ -129,7 +129,7 @@
     }
   },
   "current_feature": "prd-metadados-ricos",
-  "current_phase": "Discovery",
+  "current_phase": "Planning",
   "harness_final": "B7.3-UX-A APPROVED (sub-batch A). 745 testes / 93 arquivos / 0 falhas; build limpo; harness 17/18 com o unico FAIL sendo o UX-B83-P1-01 aberto e medido (alvos 44x44 mas left=505..601 em viewport 375, inalcancaveis). O P1-09 do parecer foi REFUTADO por medicao e a recusa a corrigir as cegas evitou um stopPropagation que quebraria Esc nos outros 3 overlays; o defeito real (aria-modal duplicado por ConfirmDialog sem Teleport) foi corrigido e o bug doc reescrito. O stub Teleport que fabricava o bug foi removido. P1-05/06/07/08 + P2-05/06 corrigidos e medidos em browser real (backend + Postgres), com a captura-gate de P2-12 em 375. Proximo: sub-batch B (BaseDataTable + Drive). Brain MCP restaurado; H5.2 e H6 satisfeitos.",
   "archive_folder_management": {
     "archived_at": "2026-09-11",
@@ -806,7 +806,7 @@
     },
     "plan_tasks": "PLAN 190l + TASKS 269l, 5 fases, 28 microtasks"
   },
-  "next_phase": "RESEARCH do prd-metadados-ricos (architect) -> ADR-INDEX -> ADR (a) modelos de campo e validacao. NAO autorizado ainda",
+  "next_phase": "merge humano do ADR-001 (branch adr/prd-metadados-ricos/01-modelo-de-campo-e-validacao) -> ADR (b) versionamento+heranca -> ADR (c) GIN. NAO autorizado ainda",
   "previous_phase": "Completed",
   "type": "feature",
   "roadmap_program": {
@@ -1138,9 +1138,26 @@
   "prd_adr": {
     "prd_id": "prd-metadados-ricos",
     "prd_status": "approved",
-    "active_adr": null,
-    "adr_order": [],
-    "snapshots": [],
+    "active_adr": "ADR-001-modelo-de-campo-e-validacao",
+    "adr_order": [
+      {
+        "order": 1,
+        "id": "ADR-001",
+        "title": "Modelo de campo e validação",
+        "status": "in-progress",
+        "branch": "adr/prd-metadados-ricos/01-modelo-de-campo-e-validacao",
+        "merge": null,
+        "dir": ".spec/prd/prd-metadados-ricos/ADRs/ADR-001-modelo-de-campo-e-validacao/"
+      }
+    ],
+    "snapshots": [
+      {
+        "adr": "ADR-001",
+        "follow_ups_count": 0,
+        "escalations_count": 0,
+        "at": "2026-10-27"
+      }
+    ],
     "approved_at": "2026-10-26",
     "onda": 1,
     "capacidades": [
