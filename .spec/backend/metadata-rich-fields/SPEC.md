@@ -439,9 +439,11 @@ O texto anterior ("duas — e só duas") era **falso**. Inventário medido, todo
 
 | # | Origem | `arquivo:linha` | Como nasce |
 |---|---|---|---|
+| **O0** | **`§3.4` L-1** — falha de infraestrutura na **leitura do passo 1** (`findByIdAndCompanyIncludingDeleted`), fora do bloco que converte em `503` | hoje cairia no catch-all (`GlobalExceptionHandler:312-319`) ⇒ **`500`** | o passo 1 é **envolvido** pelo mesmo bloco de `§3.4.1`; sem isso a matriz fica incompleta (achado da revisão de segurança do `ADENDO-03`, ressalva 4) |
 | O1 | predicado estrutural `!enforcementEnabled \|\| permissionService == null \|\| acl == null` | copiado de `DocumentServiceImpl.java:735-739` | o resolvedor lança `MetadataLookupUnavailableException` |
 | O2 | `currentSubject()`: snapshot de grupos nulo / dependência fora | `AclContextAssembler.java:59` e `:66` | `BaseException(503)` via helper `:216-218` |
 | O3 | `folderChain` → `chainFromPath` → `parseAncestorIds`: `path` nulo (`:222`), inválido (`:233`), ancestral fora do snapshot (`:181`) | idem | idem |
+| — | **estado "pasta órfã" é inalcançável pela API**: `parent_folder_id` é `NOT NULL` (`V20260910003:37`) e as duas FKs de pasta são `ON DELETE RESTRICT` (`V20260910006:31-32`, `V20260910005:14`) | — | não é origem de `503`; declarado para o `PLAN` não fabricar fixture impossível |
 | O4 | `AclGate.loadIncludingDeletedTarget`: dependências ausentes (`:146-151`), catch de dependência (`:67-72`), `targetInherits` (`:199-201`), helper (`:190-192`) | `AclGateImpl.java` | `BaseException(503)` |
 | O5 | `inheritPermissionsIncludingDeleted` não honrado pelo leitor (`default` lança) | `NodeInheritanceReader` (`access-control/api`), `ADENDO-03` §3.1(2) | `UnsupportedOperationException` → `catch (Exception)` de `targetInherits` (`:199-201`) ⇒ `503` |
 
