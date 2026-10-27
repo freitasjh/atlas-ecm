@@ -232,8 +232,12 @@ Regras congeladas:
   Nunca `403`, nunca `404` de recurso.
   - **Onde**: dentro do validador de valor, no adapter `document/impl` (que já conhece
     `documents` e o resolvedor de ACL de nó) — **não** em controller, **não** em `metadata`.
-  - **Mecanismo**: o mesmo L2 já usado na leitura de documento (nenhum caminho de autorização
-    novo); sem READ ⇒ `false`, sem exceção.
+  - **Mecanismo**: o mesmo L2 já usado na leitura de documento — **com a remissão do
+    [ADENDO-03](ADENDO-03-acl-alvo-soft-deleted.md)**: para alvo **soft-deleted** existe **um** caminho
+    aditivo (`AclGate.loadIncludingDeletedTarget` + `documentChainIncludingDeleted`), porque a leitura
+    padrão do alvo filtra `deleted_at` e devolveria `404`. A política não muda (mesmo gate, mesmo
+    builder, mesma matriz de `503`); "nenhum caminho novo" passa a significar "nenhuma **política**
+    nova". Sem READ ⇒ `false`, sem exceção.
 - **Leitura**: a resolução do **rótulo** do alvo só acontece se o leitor tiver READ no alvo; sem
   READ, devolve o **id opaco** — nunca `404`/`403` (mesma regra anti-oráculo). Referência
   histórica não é revalidada (PRD decisão 2).

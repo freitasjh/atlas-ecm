@@ -10,8 +10,12 @@
 > (corpo × path) × `409 FIELD_IMMUTABLE` (os três imutáveis). Esta SPEC **transcreve** (§3.6.1 e
 > blocos (g1)/(g2)/(g3) do `MetadataFieldTypeIT`); **não** decide nada sobre o par. `Q-06`/`Q-07`
 > estão em §13 ("Decisões tomadas neste ciclo").
-> **Status**: `draft` — correções das rodadas 1–3 de 2026-10-27 aplicadas (§0.2); aguardando revisão de
-> terceiro (`spec-review` / `security-review`) e portão humano.
+> **`N1` — RESOLVIDO pelo ADENDO-03** (2026-10-27, `proposed`): alvo soft-deleted é avaliado pela
+> semântica **(ii)** — cadeia + grants node-local do alvo, cuja linha é lida **sem** o predicado
+> `deleted_at` — por variante **aditiva** `AclGate.loadIncludingDeletedTarget`. Esta SPEC **transcreve**
+> (§3.4, §3.4.1, `RF-MR-03`, §8.1/§8.2); **não** decide, e **não** toca `AclGate.load`.
+> **Status**: `draft` — correções das rodadas 1–4 de 2026-10-27 aplicadas (§0.2/§0.3); aguardando revisão
+> de terceiro (`spec-review` / `security-review`) e portão humano.
 > **Base de verificação**: fatos medidos em **2026-10-27** por comando (§0); divergências de linha
 > declaradas em §0.1 — número de linha de prosa não é fato até ser conferido. DDL e assinaturas aqui
 > são **contrato**, não implementação.
@@ -396,11 +400,20 @@ ADR) fica no validador de valor (`TYPE_MISMATCH` sem tocar o banco, §3.5), porq
    Vazio ⇒ `LOOKUP_NOT_FOUND`. Alvo soft-deleted **é aceito** (ADR §3.4).
 2. **Tipo comparado em Java:** `documentTypeId != lookupTypeId` ⇒ **mesma** falha. Comparar fora da
    query garante que "tipo errado" e "não existe" percorram o mesmo caminho.
-3. **ACL pela cadeia da PASTA — `documentChain` é proibido aqui.** `acl.documentChain(id, companyId)`
-   resolve o alvo por `findActiveByIdAndCompany` (`AclContextAssembler.java:76-78`) ⇒ `404`
-   (`TenantResourceNotFoundException`) para alvo soft-deleted, o que quebraria `RF-MR-03` e `INV-F4`.
+3. **ACL pela cadeia da PASTA, e o ALVO lido sem o filtro de soft-delete (`ADENDO-03`).** Dois pontos
+   leem o alvo, **não um**: (a) `acl.documentChain(id, companyId)` — `AclContextAssembler.java:76-78`;
+   (b) o `AclGate` relê o alvo para o **flag de herança** — `AclGateImpl.java:63-64` → `:194-196`
+   (`targetInherits`) → `DocumentNodeInheritanceReader.java:52-53` → `AclContextAssembler.java:96-100`
+   (`findActiveByIdAndCompany` em `:97`, `404` em `:99`). **Os dois filtram `deleted_at`**; corrigir só
+   (a) mantém `406` para todo alvo deletado (§3.4.1 converte o `404` em `false`). Por isso o caminho
+   congelado é **`AclContextAssembler.documentChainIncludingDeleted`** + **`AclGate.loadIncludingDeletedTarget`**
+   (interface no `ADENDO-03` §3); `documentChain` e `AclGate.load` ficam **proibidos aqui** e **intocados**
+   para todos os outros chamadores.
    A cadeia é **`[PathNode(pasta)] + acl.folderChain(pasta.id, companyId)`** — e **não** apenas
-   `folderChain(pasta)`. **ERRATA 2026-10-27 (rodada 3 da revisão):** a versão anterior deste passo
+   `folderChain(pasta)`. A **forma não muda**; quem a materializa é `documentChainIncludingDeleted`
+   (`ADENO-03` §3.1(3)), que é `documentChain` (`AclContextAssembler.java:84-86`) com **a única** troca
+   da leitura do documento — e assim a pasta-pai é lida **uma** vez, não duas.
+   **ERRATA 2026-10-27 (rodada 3 da revisão):** a versão anterior deste passo
    dizia que `folderChain(pasta)` era "idêntica" à cadeia que `documentChain` monta. **É falso:**
    `chainFromPath` → `parseAncestorIds` **remove o próprio nó** (`AclContextAssembler.java:236`,
    `removeIf(selfId)`), devolvendo **só os ancestrais**; `documentChain` só fica completo porque
@@ -409,12 +422,16 @@ ADR) fica no validador de valor (`TYPE_MISMATCH` sem tocar o banco, §3.5), porq
    não vazamento), mas contradiz `ADR.md:223` e `ADR.md:235` ("o mesmo L2 já usado na leitura de
    documento" = `documentChain`, `DocumentServiceImpl:523,538`). Por isso o nó da pasta é prependado
    explicitamente. **A prova do IT não distingue sozinha** (o ator do caso é o criador e já tem grant
-   node-local no próprio documento, `DocumentServiceImpl:513-514`) ⇒ o `PLAN` deve acrescentar um caso
-   em que o grant está **só na pasta imediata**.
-   `parentFolderId == null` ⇒ `503` (mesma semântica de `AclContextAssembler.java:79-81`).
-4. `permissionService.load(subject, DOCUMENT, id, chain)` e nível `>= READ` (precedente
-   `DocumentServiceImpl.java:522-523,537-538`, `FolderServiceImpl.java:788`). `null` ⇒ **deny** (`false`),
-   **nunca** `503` (o alvo já foi lido no passo 1); **nunca** `require(...)` (não há `403`).
+   node-local no próprio documento, `DocumentServiceImpl:513-514`; o `COMPANY_ADMIN` tem nível 4 na raiz,
+   `RootGrantSeederImpl:167-187`, presente nas duas cadeias) ⇒ ator, controle negativo e `ArgumentCaptor`
+   são congelados no `ADENDO-03` §5 e transcritos em `RF-MR-03`/§8.1/§8.2.
+   `parentFolderId == null` **ou** pasta-pai ausente ⇒ `503` (mesma semântica de
+   `AclContextAssembler.java:79-83`; `documentChainIncludingDeleted` **não** usa `folderChain`, que
+   responde `404` em `:72`).
+4. **`acl.loadIncludingDeletedTarget(subject, DOCUMENT, id, chain)`** e nível `>= READ` (mesmo fold do
+   precedente `DocumentServiceImpl.java:522-523,537-538`). `null` ⇒ **deny** (`false`), **nunca** `503`
+   (o alvo já foi lido no passo 1); **nunca** `require(...)` (não há `403`); **nunca** `load(...)` (relê o
+   alvo com filtro, `:194-196`).
 
 #### 3.4.1 As origens reais de `503` (`N2a` / `S-6`)
 
@@ -425,11 +442,12 @@ O texto anterior ("duas — e só duas") era **falso**. Inventário medido, todo
 | O1 | predicado estrutural `!enforcementEnabled \|\| permissionService == null \|\| acl == null` | copiado de `DocumentServiceImpl.java:735-739` | o resolvedor lança `MetadataLookupUnavailableException` |
 | O2 | `currentSubject()`: snapshot de grupos nulo / dependência fora | `AclContextAssembler.java:59` e `:66` | `BaseException(503)` via helper `:216-218` |
 | O3 | `folderChain` → `chainFromPath` → `parseAncestorIds`: `path` nulo (`:222`), inválido (`:233`), ancestral fora do snapshot (`:181`) | idem | idem |
-| O4 | `AclGate.load`: dependências ausentes (`:146-151`), catch de dependência (`:67-72`), `targetInherits` (`:199-201`), helper (`:190-192`) | `AclGateImpl.java` | `BaseException(503)` |
+| O4 | `AclGate.loadIncludingDeletedTarget`: dependências ausentes (`:146-151`), catch de dependência (`:67-72`), `targetInherits` (`:199-201`), helper (`:190-192`) | `AclGateImpl.java` | `BaseException(503)` |
+| O5 | `inheritPermissionsIncludingDeleted` não honrado pelo leitor (`default` lança) | `NodeInheritanceReader` (`access-control/api`), `ADENDO-03` §3.1(2) | `UnsupportedOperationException` → `catch (Exception)` de `targetInherits` (`:199-201`) ⇒ `503` |
 
-**Decisão congelada:** **todas** as origens O1..O4 viram `MetadataLookupUnavailableException`
+**Decisão congelada:** **todas** as origens O1..O5 viram `MetadataLookupUnavailableException`
 (`"Service temporarily unavailable"`, `503`, corpo neutro de §3.8) — é isso que faz `S-6` valer para o
-caminho inteiro, e não só para `AclGate.load`. Um bloco, cobrindo os passos 3-4:
+caminho inteiro, e não só para a variante do gate. Um bloco, cobrindo os passos 3-4:
 
 ```java
 try { /* passos 3 e 4 */ }
@@ -461,7 +479,8 @@ sem MVC) não há cache — o holder delega direto, não inventa escopo. Prova:
   outro tenant × tipo errado × sem READ (`.agents/rules/security-standard.md` §3.2.4).
 - **Oráculo de latência (`S-5`) — risco declarado, não fechado.** "Não existe/outro tenant/tipo errado"
   pára no passo 1 (**1** query); "existe sem READ" executa o passo 3 (**+1** resolução). Mitigações
-  mensuráveis: `DocumentLookupResolverTest` fixa `times(1)`/`times(0)` do `AclGate.load`; o upload tem
+  mensuráveis: `DocumentLookupResolverTest` fixa `times(1)`/`times(0)` de `loadIncludingDeletedTarget`
+  (e `never()` de `load`); o upload tem
   rate limit antes da validação (`DocumentServiceImpl:167`); `RNF-MR-01` recusa p95. Registro em R-10/Q-05.
 - **Na definição** (`addField`/`updateField`) — `S-4`: `lookup_type_id` só é aceito se o tipo apontado
   for do **mesmo tenant**, validado **no serviço** via
@@ -693,7 +712,7 @@ if (ex instanceof CodedException coded) {
 
 - **`S-6` — corpo do `503` congelado:** `{"message":"Service temporarily unavailable","status":503}`
   e **nada mais**. Sem nome de exceção, sem `reason`, sem subsistema (`ACL…`), sem nome de tabela ou
-  dependência. **Vale para todas as origens O1..O4 de §3.4.1** — é o motivo de as extras serem mapeadas,
+  dependência. **Vale para todas as origens O1..O5 de §3.4.1** — é o motivo de as extras serem mapeadas,
   e não herdadas. Alinhado ao comentário do handler (`:210-214`: "a plain infrastructure 503 stays
   anonymous").
 - **Anti-eco:** nenhuma das 5 mensagens concatena valor, chave ou id submetidos (§4.3).
@@ -855,7 +874,7 @@ Regras:
 | `422` | `FIELD_KEY_IMMUTABLE` | `key` do corpo do `PUT` divergente do `{key}` do path, após `FieldKey.normalize` (§3.6.1) | não ecoa a chave submetida |
 | `422` | — (mensagem de `MetadataSchemaException`) | erro de **definição**: chave desconhecida em `value_rules`, `min > max`, `regex` fora de `TEXT`/com lookup, `regex` recusada por §3.9, `default` de tipo errado, lookup declarado em não-`TEXT`, `options` fora de `ENUM`, ENUM sem `options`, `ordinal`/`group_key` inválidos para chamador que não passou pela borda | não revela dado de valor |
 | `500` | — | não mapeado (inclui tipo **com documentos** cujo `DELETE` bate a FK — R-14) | genérico (`security-standard.md` §3.1.11) |
-| `503` | — (**nenhum** `code`) | ACL indisponível durante a resolução de lookup no upload/versão (`E7`/`E8`) — **todas** as origens O1..O4 de §3.4.1 | corpo fixo `{"message":"Service temporarily unavailable","status":503}`; **não** nomeia subsistema, exceção, tabela ou dependência (§3.8, S-6) |
+| `503` | — (**nenhum** `code`) | ACL indisponível durante a resolução de lookup no upload/versão (`E7`/`E8`) — **todas** as origens O1..O5 de §3.4.1 | corpo fixo `{"message":"Service temporarily unavailable","status":503}`; **não** nomeia subsistema, exceção, tabela ou dependência (§3.8, S-6) |
 
 Critério de não-vazamento (verificável): o corpo de `404` de "não existe" e de "é de outro tenant" é
 **literalmente igual** no mesmo verbo; o de `406` não contém nenhum valor submetido (assert por substring).
@@ -882,7 +901,7 @@ Formato: **ID — enunciado — critério de aceite verificável — arquivo de 
 |---|---|---|---|
 | **RF-MR-01** | `BOOLEAN` é tipo de campo de primeira classe (PRD RF-01; ADR D1) | `POST /fields` com `fieldType=BOOLEAN` ⇒ `201`; valor `{"ATIVO":"sim"}` (string) no write ⇒ `406 TYPE_MISMATCH`; `{"ATIVO":true}` ⇒ aceito | `MetadataFieldTypeIT` |
 | **RF-MR-02** | Multi-valor é array JSONB sob a chave, **sem coerção** (ADR D3/§3.3) | campo `multi=true`: `{"TAGS":["a","b"]}` aceito, `{"TAGS":"a"}` ⇒ `406 SHAPE_INVALID`; campo simples + array ⇒ mesmo `406 SHAPE_INVALID`; lista vazia em campo não obrigatório aceita | `MetadataFieldTypeIT` |
-| **RF-MR-03** | Lookup: definição aponta tipo do **mesmo tenant**; valor é UUID do documento alvo com READ (PRD RF-02; ADR §3.4) | `lookup_type_id` de outro tenant ⇒ `404`; valor não-UUID ⇒ `TYPE_MISMATCH`; alvo inexistente/de tipo errado/sem READ ⇒ `406 LOOKUP_NOT_FOUND` com **corpo byte-idêntico** nos três; **alvo soft-deleted ⇒ `201` (aceito)** — a leitura do passo 1 **não** filtra `deleted_at` (`findByIdAndCompanyIncludingDeleted`, §3.4). **Como o IT distingue:** o caso "soft-deleted" asserta `201`; o caso "inexistente" asserta `406` com `code=METADATA_INVALID` + `motivo=LOOKUP_NOT_FOUND` e corpo byte-idêntico ao de "tipo errado"/"sem READ"; e o unit assere `verify(documentRepository).findByIdAndCompanyIncludingDeleted(...)` + `verify(documentRepository, never()).findActiveByIdAndCompany(...)` — se o caminho voltasse ao filtro, o `201` vira `406` e o IT fica vermelho | `MetadataFieldTypeIT` + `MetadataDefinitionTenantIT` + `DocumentLookupResolverTest` |
+| **RF-MR-03** | Lookup: definição aponta tipo do **mesmo tenant**; valor é UUID do documento alvo com READ (PRD RF-02; ADR §3.4; `ADENDO-03`) | `lookup_type_id` de outro tenant ⇒ `404`; valor não-UUID ⇒ `TYPE_MISMATCH`; alvo inexistente/de tipo errado/sem READ ⇒ `406 LOOKUP_NOT_FOUND` com **corpo byte-idêntico** nos três; **alvo soft-deleted ⇒ `201` (aceito)** — nenhuma das **duas** leituras do alvo filtra `deleted_at` (§3.4 passos 1 e 3). **Como o IT distingue (`ADENDO-03` §5.2):** ator = **segundo membro ativo** (não criador, não `COMPANY_ADMIN`) com `READ` **só na pasta-pai imediata**; `(c3-i)` alvo vivo ⇒ `201`; `(c3-ii)` alvo deletado, mesmo ator ⇒ `201`; `(c3-iii)` **controle negativo** com o grant movido para **pasta irmã** ⇒ `406` `motivo=LOOKUP_NOT_FOUND` byte-idêntico ao de UUID inexistente; `(c3-iv)` alvo deletado **sem** READ ⇒ `406`. **A asserção que fecha de fato** é de unidade: `ArgumentCaptor<List<PathNode>>` em `loadIncludingDeletedTarget` (§8.1) — o IT sozinho passa com a cadeia errada | `MetadataFieldTypeIT` + `MetadataDefinitionTenantIT` + `DocumentLookupResolverTest` + `DocumentNodeInheritanceReaderTest` |
 | **RF-MR-04** | `default`/`regex`/`min`/`max` são validados na definição e aplicados ao valor (PRD RF-03; ADR §3.2) | definição com chave desconhecida ou `min > max` ⇒ `422`; `default` de tipo errado ⇒ `422`; valor fora de `regex` ⇒ `REGEX_MISMATCH`; abaixo/acima ⇒ `BELOW_MIN`/`ABOVE_MAX`; `regex` em multi aplica a **cada** elemento | `MetadataFieldTypeIT` + `MetadataValidationIT` |
 | **RF-MR-05** | Ordem e agrupamento declarados são devolvidos na ordem declarada (PRD RF-04; ADR §3.1) | `GET /internal/types/{id}` devolve `fields[]` em `(ordinal, field_key)` e `groupKey` por campo; empate de `ordinal` desfeito por `field_key` (mesmo resultado de hoje) | `MetadataFieldTypeIT` |
 | **RF-MR-06** | `searchable` existe por campo, default `false`, mutável (PRD RF-05; ADR D7) | `addField` **sem** `searchable` ⇒ **`201`** e nasce `false` (default do ADR §3.6, não `400`); `addField` com `searchable=false` ⇒ idem; `updateField` liga ⇒ `200` e passa a ler `true`; `PUT` **sem** `searchable` ⇒ `400` (§3.6.1); **não** filtra nada nesta onda | `MetadataFieldTypeIT` |
@@ -895,7 +914,7 @@ Formato: **ID — enunciado — critério de aceite verificável — arquivo de 
 | **RF-MR-13** | Gate coluna×migration verde para as 6 colunas, pino preservado (PRD RF-09; ADR §8) | `SchemaAlignmentTest` verde; pino `metadata_definition(field_key, field_type, is_required)` (`:99`) intacto; nenhuma migration aplicada editada | o próprio gate |
 | **RF-MR-14** | Compatibilidade retroativa do schema e da leitura (PRD decisão 2/3) | definição existente lida após a migration ⇒ `multi=false`, `ordinal=0`, `groupKey=null`, `searchable=false`, `lookupTypeId=null`, `valueRules={}`; versão antiga lida com os mesmos bytes e **nenhuma** validação no read | `MetadataFieldTypeIT` + `MetadataValidationIT` |
 | **RF-MR-15** | `DELETE /internal/types/{id}` de tipo **alvo de lookup** responde `409` com `code` preciso (Q-07; C3) | `DELETE` de tipo B referenciado por campo de A ⇒ **`409`** + `code = LOOKUP_TARGET_IN_USE` + **ausência** da chave `documentCount` no corpo + tipo B **continua existindo** (`GET` = `200`); depois de `DELETE /types/A/fields/{key}`, o mesmo `DELETE /types/B` ⇒ **`204`**; caso auto-referente (campo de B aponta B) ⇒ `204` (a auto-referência é apagada no passo 3 de §3.6.3) | `MetadataFieldTypeIT` (bloco **h2**) |
-| **RF-MR-16** | ACL indisponível no lookup ⇒ `503` **neutro**, nunca `406` (Q-06; C4; S-6) | com `AclGate.load` forçado a `503` **só para o documento alvo** (`@MockitoSpyBean`, F30): `POST /internal/documents` com valor de lookup ⇒ **`503`**, corpo **exatamente** `{"message":"Service temporarily unavailable","status":503}` (sem `code`, sem `violations`, sem `ACL`/`acl`/nome de exceção por substring); controle na mesma classe, mesmo payload **sem** valor de lookup ⇒ **`201`**. Cobre **todas** as origens de §3.4.1: o mesmo corpo é assertado para O2 (grupos indisponíveis: spy em `GroupMembershipQuery` devolvendo `null`) e O3/O4 (cadeia/gate indisponíveis) | `MetadataLookupUnavailableIT` (novo, §8.2) |
+| **RF-MR-16** | ACL indisponível no lookup ⇒ `503` **neutro**, nunca `406` (Q-06; C4; S-6) | com `AclGate.loadIncludingDeletedTarget` forçado a `503` **só para o documento alvo** (`@MockitoSpyBean`, F30): `POST /internal/documents` com valor de lookup ⇒ **`503`**, corpo **exatamente** `{"message":"Service temporarily unavailable","status":503}` (sem `code`, sem `violations`, sem `ACL`/`acl`/nome de exceção por substring); controle na mesma classe, mesmo payload **sem** valor de lookup ⇒ **`201`**. Cobre **todas** as origens de §3.4.1: o mesmo corpo é assertado para O2 (grupos indisponíveis: spy em `GroupMembershipQuery` devolvendo `null`), O3/O4 (cadeia/gate indisponíveis) e O5 (leitor sem `inheritPermissionsIncludingDeleted`) | `MetadataLookupUnavailableIT` (novo, §8.2) |
 | **RF-MR-17** | Os 6 campos novos têm validação **antes** do banco, com status definido (C5; S-1; N4) | `POST`/`PUT` com `ordinal=-1` ⇒ **`400`**; `ordinal` ausente **no `PUT`** ⇒ **`400`**; `groupKey="X"` ⇒ **`400`**; `groupKey` de 61 chars ⇒ **`400`**; `valueRules` ausente **no `PUT`** ⇒ **`400`**; `valueRules` com chave desconhecida ⇒ **`422`**; `multi` ausente **no `PUT`** ⇒ **`400`** e **no `POST`** ⇒ **`201`** com `multi=false`; em **nenhum** caso chega linha nova em `metadata_definition` (contagem por JDBC inalterada) e **nenhum** caso responde `409 "field key already exists"` | `MetadataFieldTypeIT` (bloco **j**) + `DocumentTypeServiceImplTest` (§3.6.1) |
 | **RF-MR-18** | `regex` do cliente não pode ser arma de DoS persistente (S-2) | definição com `regex="(a+)+$"` ⇒ **`422`** e campo **não** criado; `201` chars ⇒ `422`; `a**` ⇒ `422`; **`(a?)+$` ⇒ `422`** e **`(a{2})+$` ⇒ `422`** (formas fechadas da denylist, §3.9); `regex` que não compila ⇒ `422`; controle `"^[0-9]{11}$"` ⇒ `201`; a recusa acontece **na definição** (nenhum upload nos casos negativos) | `MetadataFieldTypeIT` (bloco **i**) + `MetadataRegexGuardTest` (4 camadas + 1 sonda por forma de §3.9 + residual exposto) |
 
@@ -905,7 +924,7 @@ Formato: **ID — enunciado — critério de aceite verificável — arquivo de 
 
 | ID | Requisito | O que é **medido** e **onde** |
 |---|---|---|
-| **RNF-MR-01** | **Performance da validação** — o upload não degrada | (a) **1** carga de definição por validação: `verify(typeService, times(1)).findById(...)` em `MetadataDocumentTypeValidatorTest` (`MetadataDocumentTypeValidator:36`) — insuficiente sozinha (1 chamada = **2** statements), então vale (a2): `verify(aclGate, times(1)).load(...)` no caso "existe" e `times(0)` nos três casos de falha do passo 1 (`DocumentLookupResolverTest`); (b) ≤ **1** consulta de existência + ≤ **1** resolução de ACL por **alvo distinto** da requisição (contador no fake da porta, unit) **e `NodeSubject` resolvido 1× por requisição** — `verify(membershipQuery, times(1)).findActiveGroupIds(...)` com 3 elementos multi (§3.4.2); (c) **baseline fixado e comparado**, bloco abaixo. |
+| **RNF-MR-01** | **Performance da validação** — o upload não degrada | (a) **1** carga de definição por validação: `verify(typeService, times(1)).findById(...)` em `MetadataDocumentTypeValidatorTest` (`MetadataDocumentTypeValidator:36`) — insuficiente sozinha (1 chamada = **2** statements), então vale (a2): `verify(aclGate, times(1)).loadIncludingDeletedTarget(...)` no caso "existe" e `times(0)` nos três casos de falha do passo 1 (`DocumentLookupResolverTest`), mais `verify(aclGate, never()).load(...)` — a variante é o único caminho de ACL do lookup (`ADENDO-03` §3); (b) ≤ **1** consulta de existência + ≤ **1** resolução de ACL por **alvo distinto** da requisição (contador no fake da porta, unit) **e `NodeSubject` resolvido 1× por requisição** — `verify(membershipQuery, times(1)).findActiveGroupIds(...)` com 3 elementos multi (§3.4.2); (c) **baseline fixado e comparado**, bloco abaixo. |
 | **RNF-MR-05** | **Teto de volume da definição** (fecha o item 11 do checklist no eixo "trabalho por requisição") | Ficam congelados e testados: `regex` ≤ **200** chars com as 4 camadas de §3.9; `value_rules` ≤ **4** chaves, profundidade 1, ≤ **4096 bytes** serializados, `default` array ≤ **100** elementos e string ≤ **1000** chars (§3.3); `lookup_type_id` exige tipo do tenant (§3.4). **Fora deste ciclo** (declarado): teto de **campos por tipo** e de **elementos por multi no valor** — não há limite hoje e criá-lo é mudança de contrato de produto (registrado em R-12). |
 | **RNF-MR-02** | **Compatibilidade retroativa** | (a) migration só adiciona e usa defaults ⇒ nenhuma linha existente viola `CHECK` (ADR §3.1, declarado); (b) `GET /internal/types/{id}` é **aditivo** (chaves novas; nenhuma removida/renomeada) — verificado por teste de contrato em `DocumentTypeControllerIT`; (c) documento existente: leitura não valida (RF-MR-14); (d) 5 literais ⊃ 4 antigos ⇒ nenhum valor de `field_type` existente fica órfão. |
 | **RNF-MR-03** | **Segurança do contrato de erro** | (a) `406` nunca contém valor submetido (assert por substring negativa com o valor enviado) nem PII; (b) `404` byte-idêntico entre "não existe" e "outro tenant" (`MetadataDefinitionTenantIT`); (c) nenhum valor de metadado em log (`grep` no caminho + revisão de `security-review` §4 item 10); (d) `@HasPermission` em toda rota (item 1 do checklist). |
@@ -919,7 +938,7 @@ Formato: **ID — enunciado — critério de aceite verificável — arquivo de 
 | **Fixture** | tipo com **20** campos, todos `searchable=false`, nenhum lookup, nenhuma regra cara; segundo request idêntico **sem** `documentTypeId` (permitido: `documents.document_type_id` é anulável, `V20260910003:28`; e `typeValidator` retorna cedo, `MetadataDocumentTypeValidator:31-33`) |
 | **Baseline** | `METADATA_STATEMENT_BASELINE = 2` — **derivado e citado**, não estimado: `DocumentTypeRepository.findByIdAndCompany` (1) + `MetadataDefinitionRepository.findByType` (1), exatamente o que `findById` executa hoje (`DocumentTypeServiceImpl:147-159` + `:296-306`) |
 | **O que é comparado** | `statements(com tipo) − statements(sem tipo) == 2`. O controle "sem tipo" remove o ruído fixo (rate limit, magic bytes, storage, dedup de conteúdo, ACL de pasta, inserção de versão) — é isso que torna a igualdade **falsificável** e não tautológica |
-| **Com 1 campo de lookup** | o mesmo delta passa a `2 + 1 + k` e o IT assere `verify(aclGate, times(1)).load(...)` (1 chamada por alvo distinto, não por elemento), com o **valor exato** gravado em `DELTA_WITH_ONE_LOOKUP` na primeira execução verde; divergência futura, para mais **ou para menos**, quebra o IT. `k` = statements da resolução de ACL **medidos**, não estimados: `currentSubject` (1, `GroupMemberRepository:89-95`) + `folderChain` (1 em `FolderRepository.findByIdAndCompany` + N em `findByIds` dos ancestrais, `AclContextAssembler:70-74,168-186`) + `AclGate.load` (≥1). Como `k` depende da profundidade da pasta, o IT usa **pasta raiz** (0 ancestrais) e congela `k = 3` | **CORREÇÃO (rodada 3):** o `times(1)` do `NodeSubject` **não** é provável no teste **unitário**: sem request ativo não existe cache (`RequestContextHolder` vazio) e a contagem não se aplica. A prova de resolução única é de **IT** (uma requisição, 3 elementos, `verify(membershipQuery, times(1))`); o unit prova só que o resolver **não** re-resolve quando recebe o `NodeSubject` no argumento.
+| **Com 1 campo de lookup** | o mesmo delta passa a `2 + 1 + k` e o IT assere `verify(aclGate, times(1)).loadIncludingDeletedTarget(...)` (1 chamada por alvo distinto, não por elemento), com o **valor exato** gravado em `DELTA_WITH_ONE_LOOKUP` na primeira execução verde; divergência futura, para mais **ou para menos**, quebra o IT. `k` = statements da resolução de ACL **medidos**, não estimados: `currentSubject` (1, `GroupMemberRepository:89-95`) + `documentChainIncludingDeleted` (1 linha do alvo inclusive-deleted + 1 da pasta-pai + N dos ancestrais) + a variante do gate (1 linha do alvo para o flag + ≥1 de grants). **O `k = 3` anterior não vale** (subestimava o flag de herança): o valor é medido na primeira execução verde, com pasta-pai **raiz** (0 ancestrais) | **CORREÇÃO (rodada 3):** o `times(1)` do `NodeSubject` **não** é provável no teste **unitário**: sem request ativo não existe cache (`RequestContextHolder` vazio) e a contagem não se aplica. A prova de resolução única é de **IT** (uma requisição, 3 elementos, `verify(membershipQuery, times(1))`); o unit prova só que o resolver **não** re-resolve quando recebe o `NodeSubject` no argumento. **Rodada 4 (`ADENDO-03`):** o alvo é lido **duas** vezes por desenho (passo 1 + flag no gate, +1 `SELECT`) — custo aceito e declarado no `ADENDO-03` §8.2 |
 | **Custo que NÃO é medido aqui** | CPU: N campos × M elementos × `regex` do cliente (S-2). O teto desse custo é de `RNF-MR-05` + §3.9, não de contagem de statements — declarado, não silenciado |
 | **Wall-clock** | **p95 não é critério** (flaky em CI). Nenhuma asserção de tempo de parede entra na suíte |
 
@@ -956,7 +975,7 @@ throughput, memória, plano de execução do filtro (C-05) e métricas de índic
 | **INV-F5** | `406` não ecoa valor submetido; log não recebe valor de metadado |
 | **INV-F6** | Campo novo nasce com os defaults do ADR §3.6 (`multi=false`, `searchable=false`, `ordinal=0`, `value_rules='{}'`, `is_required=false`, `options=null`) **salvo o que o corpo declare** — no `POST`, omitir não é erro; no `PUT`, os 4 campos são exigidos (`400`) porque o `PUT` é substituição total. `default` **não** é materializado (D9) |
 | **INV-F7** | `removeField` continua sendo DELETE físico nesta onda (C-04 substitui) |
-| **INV-F8** | Qualquer origem de `503` do caminho de lookup (O1..O4, §3.4.1) ⇒ `MetadataLookupUnavailableException` com o corpo fixo de §3.8 — **nunca** `406 LOOKUP_NOT_FOUND` e **nunca** `403`. `permissionService.load` devolvendo `null` ⇒ **deny** (`LOOKUP_NOT_FOUND`), nunca `503` |
+| **INV-F8** | Qualquer origem de `503` do caminho de lookup (O1..O5, §3.4.1) ⇒ `MetadataLookupUnavailableException` com o corpo fixo de §3.8 — **nunca** `406 LOOKUP_NOT_FOUND` e **nunca** `403`. `loadIncludingDeletedTarget` devolvendo `null`/`< READ` ⇒ **deny** (`LOOKUP_NOT_FOUND`), nunca `503` |
 | **INV-F9** | Todo erro com código declarado em §4.4 carrega `code` no corpo, emitido pelo ramo único `CodedException` de `handleBase` (§3.8) — nenhum código é "combinado" sem mecanismo |
 | **INV-F10** | `DELETE /internal/types/{id}` **nunca** devolve `409` para tipo de outro tenant (`404` antes) e **nunca** devolve `409` para tipo auto-referente sem outra referência (a auto-referência é apagada no passo 3 de §3.6.3) |
 
@@ -973,7 +992,8 @@ throughput, memória, plano de execução do filtro (C-05) e métricas de índic
 | `MetadataDocumentTypeValidator` | `MetadataDocumentTypeValidatorTest` (novo, `document/impl`) | JSON malformado ⇒ 406 com lista vazia; 1 `findById` por validação (RNF-MR-01a); delegação à `MetadataValueValidator`; tipo de outro tenant ⇒ 404 |
 | `DocumentTypeServiceImpl.updateField` | `DocumentTypeServiceImplTest` (existente) | imutáveis recusados; mutáveis aplicados; `lookup_type_id` de outro tenant ⇒ 404; campo inexistente ⇒ 404; nada de `publisher`; **ordem** dos passos de §3.6; **argumento** entregue ao `definitionRepository` é o `id` do tipo escopado (RF-MR-11b); discriminação do `catch` de integridade (só `uq_metadata_definition_type_key` ⇒ 409; demais ⇒ relança) |
 | `MetadataRegexGuard` (`metadata/api`, novo) | `MetadataRegexGuardTest` (novo) | camadas de §3.9: 200/201 chars, `PatternSyntaxException`, as **5 formas** da denylist (`(a+)+$`, `(a\|aa)*`, `a**`, **`(a?)+$`**, **`(a{2})+$`**), 1 sonda por forma (`PROBE_INPUTS`, `PROBE_DEADLINE_MS`) e **a asserção do residual**: `.*.*.*=` é aceito (teste que expõe o furo declarado) |
-| `DocumentLookupResolver` (`document/impl`, novo) | `DocumentLookupResolverTest` (novo) | passo 1 lê por `findByIdAndCompanyIncludingDeleted` e **nunca** `findActiveByIdAndCompany` (soft-deleted ⇒ `true`); tipo divergente ⇒ `false` **sem** ACL (`times(0)`); READ ⇒ `true` com `times(1)`; sem READ ⇒ `false`; `load == null` ⇒ `false` (**não** 503); cadeia montada por `folderChain(parentFolderId, …)` e **não** `documentChain`; **O1** (predicado estrutural), **O2** (`currentSubject` 503), **O3** (cadeia 503) e **O4** (`AclGate` 503) ⇒ `MetadataLookupUnavailableException`; **404** de `AclContextAssembler`/`AclGate` ⇒ `false` (nunca relançado); `NodeSubject` resolvido 1× em 3 elementos (`AclSubjectRequestCache`) |
+| `DocumentLookupResolver` (`document/impl`, novo) | `DocumentLookupResolverTest` (novo) | passo 1 lê por `findByIdAndCompanyIncludingDeleted` e **nunca** `findActiveByIdAndCompany` (soft-deleted ⇒ `true`); tipo divergente ⇒ `false` **sem** ACL (`times(0)`); READ ⇒ `true`; sem READ / `null` ⇒ `false` (**não** 503); **`ArgumentCaptor<List<PathNode>>` sobre `AclGate.loadIncludingDeletedTarget`**: `ancestors.get(0).id()` = `parentFolderId`, `ancestors.get(0).inheritPermissions()` = `pasta.isInheritPermissions()` e `ancestors.get(0).depth()` = `pasta.getDepth()` — **única** asserção que falha de forma determinística com a cadeia sem a pasta (ADENDO-03 §5.1); `verify(aclContextAssembler).documentChainIncludingDeleted(...)` + `never().documentChain(...)` + `verify(aclGate, never()).load(...)`; **O1..O5** ⇒ `MetadataLookupUnavailableException`; **404** de `AclContextAssembler`/`AclGate` ⇒ `false` (nunca relançado); `NodeSubject` resolvido 1× em 3 elementos (`AclSubjectRequestCache`) |
+| `DocumentNodeInheritanceReader` (`document/impl`) | `DocumentNodeInheritanceReaderTest` (novo, ADENDO-03 §5.1) | `inheritPermissionsIncludingDeleted(DOCUMENT, …)` usa `findByIdAndCompanyIncludingDeleted` e **nunca** `findActiveByIdAndCompany`; linha ausente ⇒ `404`; `FOLDER` ⇒ delega a `inheritPermissions` |
 
 Proibido no unitário (regra da casa): `@SpringBootTest`, `@WebMvcTest`, H2, `Thread.sleep`.
 
@@ -984,10 +1004,10 @@ arquivo, `DocumentTypeControllerIT`).
 
 | IT (novo) | Blocos mínimos |
 |---|---|
-| `MetadataFieldTypeIT` | RF-MR-01, 02, 03 (definição **e** `(c3)` alvo soft-deleted ⇒ `201` vs inexistente ⇒ `406`), 04 (definição), 05, 06, 08, 14(a), **15**, **17**, **18**; bloco (h) do ADR §8: `addField`/`removeField` seguem funcionando com DELETE físico. Blocos nomeados: **(g1)** `PUT` com `key` divergente do path ⇒ `422` + `code=FIELD_KEY_IMMUTABLE` + campo inalterado; **(g2)** `PUT` com `fieldType` alterado ⇒ `409` + `code=FIELD_IMMUTABLE` + campo inalterado; **(g3)** `PUT` com `isMulti` e depois com `lookupTypeId` alterados ⇒ `409` + **mesmo corpo** de (g2). Os três são obrigatórios (ADENDO-01 §4: "um IT que prove só um dos códigos **não** satisfaz este adendo"); **(h2)** `DELETE /types/{id}` alvo de lookup ⇒ `409` + `code=LOOKUP_TARGET_IN_USE` + sem `documentCount` + tipo sobrevive, e `204` depois de remover o campo (RF-MR-15) — **não** prova o `409 TypeInUseException` (código morto, R-14); **(i)** guarda de regex (RF-MR-18); **(j)** validação de entrada dos 6 campos (RF-MR-17) |
-| `MetadataValidationIT` | RF-MR-02 (valor), 03 (valor), 04 (valor), 07, 09, 10, 14(b); bloco (h) do ADR §8: `422` de definição continua `422`; **RNF-MR-01(c)** (janela, controle "sem tipo", `k = 3`, `DELTA_WITH_ONE_LOOKUP`); RNF-MR-03(a) sem eco; RNF-MR-04 determinismo; caso multi com **3** elementos de lookup no mesmo payload ⇒ `201` (prova que o `NodeSubject` é 1× por requisição). **Este é o IT que prova o `406` de ponta a ponta em banco real** (RF-MR-12b) |
+| `MetadataFieldTypeIT` | RF-MR-01, 02, 03 (definição **e** `(c3-i..iv)` conforme `ADENDO-03` §5.2: ator = segundo membro ativo, `READ` só na pasta-pai, controle negativo em pasta irmã, alvo deletado sem READ), 04 (definição), 05, 06, 08, 14(a), **15**, **17**, **18**; bloco (h) do ADR §8: `addField`/`removeField` seguem funcionando com DELETE físico. Blocos nomeados: **(g1)** `PUT` com `key` divergente do path ⇒ `422` + `code=FIELD_KEY_IMMUTABLE` + campo inalterado; **(g2)** `PUT` com `fieldType` alterado ⇒ `409` + `code=FIELD_IMMUTABLE` + campo inalterado; **(g3)** `PUT` com `isMulti` e depois com `lookupTypeId` alterados ⇒ `409` + **mesmo corpo** de (g2). Os três são obrigatórios (ADENDO-01 §4: "um IT que prove só um dos códigos **não** satisfaz este adendo"); **(h2)** `DELETE /types/{id}` alvo de lookup ⇒ `409` + `code=LOOKUP_TARGET_IN_USE` + sem `documentCount` + tipo sobrevive, e `204` depois de remover o campo (RF-MR-15) — **não** prova o `409 TypeInUseException` (código morto, R-14); **(i)** guarda de regex (RF-MR-18); **(j)** validação de entrada dos 6 campos (RF-MR-17) |
+| `MetadataValidationIT` | RF-MR-02 (valor), 03 (valor), 04 (valor), 07, 09, 10, 14(b); bloco (h) do ADR §8: `422` de definição continua `422`; **RNF-MR-01(c)** (janela, controle "sem tipo", `DELTA_WITH_ONE_LOOKUP` **medido** — o `k = 3` de §6.1 não vale mais, ver a correção lá); RNF-MR-03(a) sem eco; RNF-MR-04 determinismo; caso multi com **3** elementos de lookup no mesmo payload ⇒ `201` (prova que o `NodeSubject` é 1× por requisição **e** que o caminho novo escala por elemento). **Este é o IT que prova o `406` de ponta a ponta em banco real** (RF-MR-12b) |
 | `MetadataDefinitionTenantIT` | RF-MR-11 (a/c) — **mitigação compensatória nomeada pela EX-01**, não IT de cortesia; `S-3` (§3.10): leitura/escrita de tipo de outro tenant ⇒ `404` byte-idêntico |
-| `MetadataLookupUnavailableIT` (**novo, `C4`/`RF-MR-16`**) | `@MockitoSpyBean AclGate` e `@MockitoSpyBean GroupMembershipQuery` (precedente F30): (a) `load(...)` do alvo forçado a `BaseException(…, 503)` ⇒ upload com lookup ⇒ `503` corpo **exato** de §3.8; (b) `findActiveGroupIds` devolvendo `null` (origem **O2**) ⇒ **mesmo** corpo; (c) cadeia indisponível (**O3**) ⇒ idem. Controle em cada caso: mesmo payload **sem** lookup ⇒ `201`. **Por que não `atlas.acl.enforcement.enabled=false`:** com a flag false **toda** rota de conteúdo responde `503` (F29), então a asserção seria vácuo — o `503` viria de qualquer lugar |
+| `MetadataLookupUnavailableIT` (**novo, `C4`/`RF-MR-16`**) | `@MockitoSpyBean AclGate` e `@MockitoSpyBean GroupMembershipQuery` (precedente F30): (a) **`loadIncludingDeletedTarget(...)`** forçado a `BaseException(…, 503)` ⇒ upload com lookup ⇒ `503` corpo **exato** de §3.8 (espiar `load` tornaria o caso **vácuo**: o lookup não chama mais `load`); (b) `findActiveGroupIds` devolvendo `null` (origem **O2**) ⇒ **mesmo** corpo; (c) cadeia indisponível (**O3**) ⇒ idem; (d) leitor sem `inheritPermissionsIncludingDeleted` (**O5**) ⇒ idem. Controle em cada caso: mesmo payload **sem** lookup ⇒ `201`. **Por que não `atlas.acl.enforcement.enabled=false`:** com a flag false **toda** rota de conteúdo responde `503` (F29), então a asserção seria vácuo — o `503` viria de qualquer lugar |
 
 `MetadataDefinitionTenantIT` precisa de **dois** tenants: `AbstractIT` já oferece
 `bearerForCompany(...)`/`bearerForCompany(userId, companyId, companyUser, roles)` e
@@ -1104,7 +1124,7 @@ Nenhuma outra linha de `.agents/rules/**` afirma coisa que este ciclo torne fals
 | # | Situação | Onde está a decisão | Efeito neste documento |
 |---|---|---|---|
 | **Q-01** | ~~aberta~~ **RESOLVIDA pelo ADENDO-01** (2026-10-27) | `.spec/prd/prd-metadados-ricos/ADRs/ADR-001-modelo-de-campo-e-validacao/ADENDO-01-codigo-field-key.md` (`accepted`) — **fonte única** do par. ADR-001 §3.6 **intacto**; §8(g) recebeu ponteiro | transcrito em §3.6 (tabela), no `RF-MR-08` e no bloco (g1/g2/g3) do `MetadataFieldTypeIT`. **Nada** é decidido aqui; a SPEC apenas cumpre |
-| **Q-06** | ~~aberta~~ **RESOLVIDA (2026-10-27, owner)** — ACL indisponível no `canReference` ⇒ **`503`**, `false` só para "sem READ"/"não existe"/"tipo errado"/"outro tenant" | decisão do owner — registrada na subseção "Decisões tomadas neste ciclo" abaixo (`N5`) | §3.4.1 (origens O1..O4), §3.8 (`MetadataLookupUnavailableException`, corpo neutro), §4.4 (linha `503`), `RF-MR-16` e o IT próprio |
+| **Q-06** | ~~aberta~~ **RESOLVIDA (2026-10-27, owner)** — ACL indisponível no `canReference` ⇒ **`503`**, `false` só para "sem READ"/"não existe"/"tipo errado"/"outro tenant" | decisão do owner — registrada na subseção "Decisões tomadas neste ciclo" abaixo (`N5`) | §3.4.1 (origens O1..O5), §3.8 (`MetadataLookupUnavailableException`, corpo neutro), §4.4 (linha `503`), `RF-MR-16` e o IT próprio |
 | **Q-07** | ~~aberta~~ **RESOLVIDA (2026-10-27, owner)** — tipo alvo de lookup ⇒ `DELETE` responde **`409 LOOKUP_TARGET_IN_USE`**, código novo, **sem** `documentCount` | idem subseção abaixo | §3.6.3 (passos do `delete`), §4.1 `E6`, §4.4 (linha `409`), `RF-MR-15`, `MetadataFieldTypeIT` (h2), R-05 |
 | **Q-04** (nova, **não bloqueante**) | `lookup_type_id` tem FK **global** (`C8`) ⇒ o banco não amarra o alvo ao mesmo tenant; fechar exige `UNIQUE (company_id, id)` em `document_type` + FK composta — **mudança do DDL congelado no ADR-001 §3.1** | **não decido**: é emenda de ADR (§1.1, "o ADR vence") | garantia fica 🟠 como EX-01; validação de aplicação com `404` anti-oráculo (§3.4, `INV-E10`); risco R-11 |
 | **Q-05** (nova, **não bloqueante** — dívida declarada) | (a) normalizar o oráculo de latência de `S-5`; (b) teto de campos por tipo e de elementos por `multi` no valor | **não decido**: (a) muda a semântica do `AclGate`; (b) é limite de produto não previsto no PRD | declarado em R-10/R-12 e `RNF-MR-05`; nenhuma promessa de fechamento neste ciclo |
@@ -1126,7 +1146,7 @@ Nenhuma outra linha de `.agents/rules/**` afirma coisa que este ciclo torne fals
 | ID | Decisão | Data | Quem decidiu | Efeito neste contrato |
 |---|---|---|---|---|
 | **Q-01** | `422 FIELD_KEY_IMMUTABLE` (corpo × path) × `409 FIELD_IMMUTABLE` (`field_type`/`is_multi`/`lookup_type_id`) | 2026-10-27 | owner, via `ADENDO-01-codigo-field-key.md` (`accepted`) — artefato durável | §3.6.1 (tabela do par), `RF-MR-08`, `MetadataFieldTypeIT` (g1/g2/g3) |
-| **Q-06** | ACL indisponível no lookup ⇒ `503` **neutro** (`MetadataLookupUnavailableException`), nunca `406`; `load == null` ⇒ deny | 2026-10-27 | owner (aprovou a recomendação do `architect` no portão da rodada 1; PRD §16 não a cobre) | §3.4.1 (todas as origens), §3.8 (corpo fixo), §4.4, `RF-MR-16`, `MetadataLookupUnavailableIT` |
+| **Q-06** | ACL indisponível no lookup ⇒ `503` **neutro** (`MetadataLookupUnavailableException`), nunca `406`; `loadIncludingDeletedTarget` `null`/`< READ` ⇒ deny | 2026-10-27 | owner (aprovou a recomendação do `architect` no portão da rodada 1; PRD §16 não a cobre) | §3.4.1 (todas as origens), §3.8 (corpo fixo), §4.4, `RF-MR-16`, `MetadataLookupUnavailableIT` |
 | **Q-07** | tipo alvo de lookup ⇒ `DELETE` responde `409 LOOKUP_TARGET_IN_USE`, **sem** `documentCount` | 2026-10-27 | owner (mesma sessão; rejeitou reusar `TypeInUseException` com contagem falsa) | §3.6.3, §4.1 `E6`, §4.4, `RF-MR-15`, `MetadataFieldTypeIT` (h2), R-05 |
 
 **Decisão declarada, não-lacuna** (para o PLAN não reabrir): campo fora do schema no `metadata_json` é
@@ -1166,5 +1186,25 @@ Nenhuma outra linha de `.agents/rules/**` afirma coisa que este ciclo torne fals
 | **N4** `POST` obrigatório × ADR §3.6 | §3.6.1 (*validation groups*, `FieldSaveGroups.Update`), §4.1 `E4`, §4.2, `RF-MR-06/17`, `INV-F6`, R-13 |
 | **N5** Q-06/Q-07 sem artefato durável | §13, subseção "Decisões tomadas neste ciclo" |
 | **S-2** furo da denylist (`?`-em-grupo, `{n}` exato) | §3.9 (5 formas, 6 sondas, residual com teste), `RF-MR-18` |
-| **S-6** corpo neutro só em parte das origens | §3.8 ("vale para O1..O4"), §4.4 |
+| **S-6** corpo neutro só em parte das origens | §3.8 ("vale para O1..O5"), §4.4 |
 | **Poda** | §0.3 removida; par `422/409` e `503` passam a referenciar §3.6.1/§3.4.1; citação do catch unificada em `:251-258` |
+
+---
+
+## §0.3 Rodada 4 (2026-10-27) — fechamento do `N1` pelo `ADENDO-03`
+
+O `N1` **não** se fechava corrigindo a fórmula da cadeia (ela já estava certa): **dois** pontos leem o
+alvo e **ambos** filtram `deleted_at`. Fontes: `ADENDO-03` (`proposed`), §3.4, §3.4.1, `RF-MR-03`, §8.1.
+
+| Achado da rodada 3 | Onde corrigi |
+|---|---|
+| **4a** `§8.1` mandava unit provar `folderChain(parentFolderId, …)` — fórmula que `§3.4` rejeitou | §8.1: `ArgumentCaptor<List<PathNode>>` sobre `loadIncludingDeletedTarget` (id/inherit/depth da pasta) + `never().load(...)` |
+| **4b** `§3.4:399-401` dizia que só `documentChain` lê o alvo; `AclGate.load` **também** lê (`:194-196` → `:97`) | §3.4 passo 3 reescrito com os **dois** pontos (`arquivo:linha`) e a variante aditiva; passo 4 = `loadIncludingDeletedTarget` |
+| Flag de herança do alvo deletado — sem decisão explícita | `ADENDO-03` §2 (semântica (ii)) + §3 (três elementos aditivos) + §4 (fail-closed) |
+| Prova que o IT passa com a cadeia errada (criador com `MANAGE` local; admin com nível 4 na raiz) | `ADENDO-03` §5.2 + `RF-MR-03`: ator = segundo membro ativo, grant só na pasta-pai, controle negativo em pasta irmã, 4 casos `(c3-i..iv)` |
+| `MetadataLookupUnavailableIT` espiaria `load` — caminho que o lookup não usa mais | §8.2: spy em `loadIncludingDeletedTarget` (senão o caso é vácuo) + origem **O5** |
+| `k = 3` (RNF-MR-01c) contava o caminho antigo | §6.1/§8.2: valor **medido** na primeira execução verde; o `3` não vale |
+
+**Fora de escopo nesta rodada (declarado):** emenda de uma linha no `ADR.md:236` (ponteiro para o
+`ADENDO-03` §7) — o corpo do ADR está congelado; o adendo fica `proposed` até o portão humano.
+
