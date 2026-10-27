@@ -1,11 +1,11 @@
 {
   "artifacts": {
     "roadmap_produto": ".doc/roadmap-produto.md",
-    "plan": ".spec/archive/20261014-acl-secure-by-default/PLAN.md",
-    "spec": ".spec/archive/20261014-acl-secure-by-default/SPEC.md",
-    "tasks": ".spec/archive/20261014-acl-secure-by-default/TASKS.md",
-    "verify": ".spec/archive/20261014-acl-secure-by-default/VERIFY.md",
-    "proposal": ".spec/archive/20261014-acl-secure-by-default/PROPOSAL.md",
+    "plan": ".spec/archive/20261026-l1-stage-b-default/PLAN.md",
+    "spec": ".spec/archive/20261026-l1-stage-b-default/SPEC.md",
+    "tasks": ".spec/archive/20261026-l1-stage-b-default/TASKS.md",
+    "verify": ".spec/archive/20261026-l1-stage-b-default/VERIFY.md",
+    "proposal": ".spec/archive/20261026-l1-stage-b-default/PROPOSAL.md",
     "contract": ".spec/frontend/auth-onboarding/CONTRACT.md",
     "bug_tasks": ".spec/bugs/acl-root-everyone-permissao-perdida/TASKS.md",
     "refactor_plan": ".spec/backend/registration-extraction/PLAN.md",
@@ -33,7 +33,13 @@
     "ux_parecer": ".spec/frontend/acl-panel/UX-PARECER-ROOT-EVERYONE.md",
     "bug_harness": ".spec/bugs/acl-root-everyone-permissao-perdida/harness/",
     "bug_group_delete_tasks": ".spec/bugs/acl-root-group-delete-lockout/TASKS.md",
-    "bug_last_admin_tasks": ".spec/bugs/acl-last-admin-removable/TASKS.md"
+    "bug_last_admin_tasks": ".spec/bugs/acl-last-admin-removable/TASKS.md",
+    "l1_spec_review": ".spec/archive/20261026-l1-stage-b-default/REVIEW-SPEC.md",
+    "l1_security_review": ".spec/archive/20261026-l1-stage-b-default/REVIEW-SECURITY.md",
+    "l1_review_confirmation": ".spec/archive/20261026-l1-stage-b-default/REVIEW-CONFIRMATION.md",
+    "l1_harness": "harness/l1-stage-b-default.json",
+    "l1_tech_debts_security": ".spec/tech-debts/l1-stage-b-default-security/TASKS.md",
+    "l1_tech_debts_skip_switch": ".spec/tech-debts/integration-test-skip-switch/TASKS.md"
   },
   "code_review": {
     "last_invoked_at": "2026-10-01",
@@ -122,7 +128,7 @@
     }
   },
   "current_feature": "l1-stage-b-default",
-  "current_phase": "Testing",
+  "current_phase": "Completed",
   "harness_final": "B7.3-UX-A APPROVED (sub-batch A). 745 testes / 93 arquivos / 0 falhas; build limpo; harness 17/18 com o unico FAIL sendo o UX-B83-P1-01 aberto e medido (alvos 44x44 mas left=505..601 em viewport 375, inalcancaveis). O P1-09 do parecer foi REFUTADO por medicao e a recusa a corrigir as cegas evitou um stopPropagation que quebraria Esc nos outros 3 overlays; o defeito real (aria-modal duplicado por ConfirmDialog sem Teleport) foi corrigido e o bug doc reescrito. O stub Teleport que fabricava o bug foi removido. P1-05/06/07/08 + P2-05/06 corrigidos e medidos em browser real (backend + Postgres), com a captura-gate de P2-12 em 375. Proximo: sub-batch B (BaseDataTable + Drive). Brain MCP restaurado; H5.2 e H6 satisfeitos.",
   "archive_folder_management": {
     "archived_at": "2026-09-11",
@@ -799,8 +805,8 @@
     },
     "plan_tasks": "PLAN 190l + TASKS 269l, 5 fases, 28 microtasks"
   },
-  "next_phase": "Fase 6 Archive (VERIFY APROVADO 2026-10-26; falta commit com trailer Harness-Gate-Change + delta specs + move para .spec/archive/)",
-  "previous_phase": "Completed",
+  "next_phase": "Onda 0 concluida (C-01 + C-02). Proxima capacidade do roadmap_program a autorizar pelo usuario - nao iniciar sem aprovacao explicita",
+  "previous_phase": "Testing",
   "type": "feature",
   "roadmap_program": {
     "demand": "roadmap de produto do Atlas ECM ate o Beta completo",
@@ -5311,5 +5317,45 @@
       "conferir delta specs do SPEC.md contra o que BE-16..18 ja re-baselined",
       "mover .spec/backend/l1-stage-b-default/ -> .spec/archive/20261026-l1-stage-b-default/"
     ]
+  },
+  "archive_l1_stage_b_default": {
+    "archived_at": "2026-10-26",
+    "archive_path": ".spec/archive/20261026-l1-stage-b-default/",
+    "contents": [
+      "PROPOSAL.md",
+      "SPEC.md",
+      "PLAN.md",
+      "TASKS.md",
+      "VERIFY.md",
+      "REVIEW-SPEC.md",
+      "REVIEW-SECURITY.md",
+      "REVIEW-CONFIRMATION.md",
+      "harness/ (7 png + logs + h1-counts.json + REPORT.md)"
+    ],
+    "commit_ciclo": "5088375",
+    "verify": "APPROVED - 3/3 dimensoes, 0 bloqueadores absolutos",
+    "security_verify": "partial com 0 falhas bloqueantes (itens 6/8/11/13 partial por divida pre-existente; 7/12 nao verificaveis; 14 N/A)",
+    "delta_aplicado": {
+      "aplicado": [
+        "14.1 .agents/rules/backend-coding-standards.md (ADDED, secao Default do estagio do L1)",
+        "14.6 JIRA_BOARD.md:237 (MODIFIED - 27/27 + default B desde a onda 0)"
+      ],
+      "ja_aplicado_antes": [
+        "14.3 .doc/especificacao-requisitos-ecm.md (4 linhas, REBASELINE 2026-10-16)",
+        "14.4 .doc/roadmap-mvp-beta.md (2 blocos, 2026-10-22)",
+        "14.5 .doc/arquitetura-backend.md:119 (2026-10-22)"
+      ],
+      "superado_e_nao_aplicado": [
+        "14.2 AGENTS.md - BE-17 (2026-10-22) ja entregou versao mais correta (105/106 ITs, Failsafe dentro do mvn clean install, -Pintegration no-op); aplicar o texto do delta regrediria o documento para 104 ITs e para a afirmacao de que os ITs rodam com -Pintegration"
+      ]
+    },
+    "dividas_abertas": [
+      "TD-SEC-D13-L2 P2",
+      "TD-SEC-RATE-MEMBER-IT P2",
+      "TD-01/02/03 integration-test-skip-switch"
+    ],
+    "rollback": "ATLAS_ACL_L1_STAGE=A + restart, sem deploy de codigo, sem hot-swap, sem rollback por tenant",
+    "duracao": "2026-10-16 a 2026-10-26",
+    "diff": "80 arquivos, +12015/-188; producao = 3 arquivos; zero migration; zero frontend"
   }
 }

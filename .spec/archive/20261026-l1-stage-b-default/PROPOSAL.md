@@ -1,7 +1,7 @@
 # Change Proposal: L1 Stage B como default de produto (onda 0 — C-01 + C-02)
 
 > **ID**: `l1-stage-b-default`
-> **Status**: `Draft`
+> **Status**: `Archived` — ciclo encerrado em 2026-10-26
 > **Author**: architect (subagente) — onda 0 do roadmap
 > **Date**: 2026-10-16
 > **Source**: PRD aprovado `.spec/prd/prd-habilitacao-acl-l1/PRD.md` (§16 preenchido em 2026-10-16) → `RESEARCH.md` → **`ADRs/ADR-001-default-stage-b-por-configuracao/ADR.md`** (interface congelada).
@@ -360,3 +360,26 @@ barreira L1 nos 6 endpoints de gestão não declarada) estão **corrigidas no te
 apenas admitidas. O que **não** faço é dizer que o veredito dele estava errado: estava certo para a R1.
 **Este documento é declaração; o enforcement é do processo** (a skill do gate não é um gate de runtime
 — `.agents/rules/gate-contract.md` §1: o único primitivo de deny é `gate.js`).
+
+
+---
+
+## Metadados de conclusão (archive, 2026-10-26)
+
+| Campo | Valor |
+|---|---|
+| **Status final** | `Archived` |
+| **Abertura** | 2026-10-16 (PROPOSAL/SPEC/PLAN do mesmo dia) |
+| **Encerramento** | 2026-10-26 |
+| **Duração** | 11 dias corridos (≈ 6 dias úteis de execução) |
+| **Commits** | `5088375` (ciclo completo) + commit de archive deste diretório |
+| **Arquivos alterados no ciclo** | **80** arquivos, +12015 / −188 |
+| **Produção alterada** | **3** arquivos — `application.properties` (1 linha), `PermissionCatalog.java` (8+ / 4−), `backend/pom.xml` (enforcer JDK 21) |
+| **Migrations** | **zero** |
+| **Frontend** | **zero** mudanças |
+| **Testes** | 2929 (1159 unit + 838 IT + 932 frontend), 0 falha / 0 skip |
+| **Gates** | G1 ✅ · G2 ✅ · G3 ✅ · H1/H2/H3/H4/H5 ✅ · Fase 4.5 security verify `partial` com **0** falhas bloqueantes · Fase 5 VERIFY `APPROVED` (3/3 dimensões) |
+| **Desvios declarados** | `L1StageAOverrideIT` top-level em vez de `@Nested` (fallback SPEC §9.5); 11ª refusal (L1 anchor) no `AclSecuritySweepIT` |
+| **Delta aplicado no archive** | §14.1 (`backend-coding-standards.md`, ADDED) e §14.6 (`JIRA_BOARD.md:237`, MODIFIED). §14.2 **superado** por BE-17 (AGENTS.md já declara Failsafe-no-install e 105/106 ITs — aplicar o texto do delta regrediria o documento). §14.3/14.4/14.5 já aplicados em 2026-10-22. |
+| **Dívidas abertas** | `TD-SEC-D13-L2` (P2), `TD-SEC-RATE-MEMBER-IT` (P2) em `.spec/tech-debts/l1-stage-b-default-security/`; `TD-01/02/03` em `.spec/tech-debts/integration-test-skip-switch/` |
+| **Rollback** | `ATLAS_ACL_L1_STAGE=A` no ambiente + restart (**sem** deploy de código). Não é hot-swap e não existe rollback por tenant |
