@@ -806,7 +806,7 @@
     },
     "plan_tasks": "PLAN 190l + TASKS 269l, 5 fases, 28 microtasks"
   },
-  "next_phase": "merge humano do ADR-003 + decisao da escalacao ESC-C05-JANELA -> SDD scoped de C-03 (implementacao). NAO autorizado ainda",
+  "next_phase": "SDD scoped de C-03 (SPEC -> PLAN -> TASKS -> implementacao) com base no ADR-001 accepted. NAO autorizado ainda",
   "previous_phase": "Completed",
   "type": "feature",
   "roadmap_program": {
@@ -1138,7 +1138,7 @@
   "prd_adr": {
     "prd_id": "prd-metadados-ricos",
     "prd_status": "approved",
-    "active_adr": "ADR-003-indice-gin-e-consumidor",
+    "active_adr": null,
     "adr_order": [
       {
         "order": 1,
@@ -1164,10 +1164,11 @@
         "order": 3,
         "id": "ADR-003",
         "title": "Índice GIN do metadado e consumidor do filtro",
-        "status": "in-progress",
+        "status": "merged",
         "branch": "adr/prd-metadados-ricos/03-indice-gin-e-consumidor",
-        "merge": null,
-        "dir": ".spec/prd/prd-metadados-ricos/ADRs/ADR-003-indice-gin-e-consumidor/"
+        "merge": "local 1de1bc0 (sem remote)",
+        "dir": ".spec/prd/prd-metadados-ricos/ADRs/ADR-003-indice-gin-e-consumidor/",
+        "merged_at": "2026-10-27"
       }
     ],
     "snapshots": [
@@ -1303,6 +1304,14 @@
       "sev": "governanca",
       "evidencia": "grep -c 'catalog.put(' backend/security/impl/src/main/java/br/com/fusionlf/ecm/security/impl/permission/PermissionCatalog.java => 27; .spec/prd/atlas-ecm-beta/PRD.md §3.1; mesma familia do erro de contagem ja corrigido no prd-habilitacao-acl-l1 (contar @HasPermission em vez de catalog.put()",
       "acao": "corrigir 28 -> 27 no roadmap e no PRD materializado, com nota de proveniencia; nunca reescrever em silencio um documento aprovado"
+    },
+    {
+      "id": "FU-ROADMAP-13",
+      "created_at": "2026-10-27",
+      "achado": "C-05 fatida em C-05a (indice GIN + prova de plano) e C-05b (filtro por metadado + anti-oracle); as janelas e a recascata das ondas seguintes nao existem ainda",
+      "sev": "governanca",
+      "evidencia": ".spec/prd/prd-metadados-ricos/ADRs/ADR-003-indice-gin-e-consumidor/ADR.md secao Resolucao da escalacao; workflow-state escalacoes[0]",
+      "acao": "product-manager recalcular 6.1/12.3 com C-05a+C-05b e propagar a cascata (1u = 1 dia util, serial, 5 feriados), antes do inicio de C-05"
     }
   ],
   "follow_ups_created_at_basis": "sessao de planejamento de 2026-10-16, registrada no Brain em estudos/projetos/atlas-ecm/estado-do-produto-2026-10-16",
@@ -5497,8 +5506,11 @@
         "mover a janela de C-05",
         "emendar o criterio de C-05"
       ],
-      "status": "aguardando decisao humana",
-      "data": "2026-10-27"
+      "status": "resolvida em 2026-10-27",
+      "data": "2026-10-27",
+      "decisao": "fatiar C-05 em C-05a (indice GIN + MetadataIndexPlanIT) e C-05b (filtro + anti-oracle + ITs de recusa)",
+      "pendente": "janelas de C-05a/C-05b e recascata das ondas seguintes -> FU-ROADMAP-13 (product-manager), antes do inicio de C-05",
+      "nao_afeta": "C-03 e C-04"
     }
   ]
 }

@@ -34,7 +34,7 @@
   conversão de valor, SQL congelado, assinaturas de repositório e shape de erro).
 - **Fora desta decisão**: **§10** (A\* — modelo de campo/validação; B\* — schema versionado e
   herança; busca full-text, facetas, múltiplos critérios, busca em versão histórica, UI).
-- **Status**: `proposed`
+- **Status**: `accepted` (merge local em 2026-10-27, commit 1de1bc0)
 
 ---
 
@@ -583,3 +583,24 @@ a marca de tumba; não muda o histórico nem a cascata de bump.
   reabre e não a estende a `document_versions` (que também segue sem `company_id`, F1).
 - **Datas, esforços, confiança e ordem de ondas** do roadmap: nenhuma janela é alterada aqui (§9
   apenas **escala**).
+
+
+---
+
+## Resolução da escalação `ESC-C05-JANELA` (2026-10-27)
+
+O owner decidiu **fatiar C-05** em duas entregas, em vez de mover a janela ou emendar o critério:
+
+| Capacidade | Escopo | Custo declarado |
+|---|---|---|
+| **C-05a** | índice `GIN (metadata_json jsonb_path_ops)` + `idx_documents_current_version_id` + `MetadataIndexPlanIT` (a prova de plano por `EXPLAIN` parseado, com mutação por `DROP INDEX`) | dentro do que cabe na janela original |
+| **C-05b** | filtro `metadataField`+`metadataValue`+`documentTypeId`, allowlist `searchable`, anti-oracle e os ITs de recusa | excedente dos 2 dias úteis |
+
+**O que fica pendente — e não foi inventado aqui:** as **janelas** de C-05a e C-05b e a
+**recascata** das ondas seguintes (C-06 em diante). O roadmap §6.1/§12.3 tem aritmética auditada
+(`1u = 1 dia útil`, encadeamento serial, 5 feriados nomeados) e mexer em uma data sem recalcular
+todas as arestas reabriria a auditoria de 24 arestas. Registrado como `FU-ROADMAP-13`, dono
+`product-manager`, antes do início de C-05.
+
+**O que esta resolução NÃO muda:** o escopo de C-03 (ADRs 001/002) e o de C-04 (ADR-002). Nada do
+que está planejado para outubro e a primeira quinzena de novembro depende desta data.

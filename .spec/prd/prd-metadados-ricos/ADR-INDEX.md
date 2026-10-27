@@ -15,7 +15,7 @@
 |---|---|---|---|---|---|---|---|
 | 1 | ADR-001 | Modelo de campo rico e validação de metadado (C-03) | merged | — | ADRs/ADR-001-modelo-de-campo-e-validacao/ | adr/prd-metadados-ricos/01-modelo-de-campo-e-validacao | local 2ba6ec7 (sem remote) |
 | 2 | ADR-002 | Schema versionado, herança entre tipos e tombstone de campo (C-04) | merged | ADR-001 | ADRs/ADR-002-schema-versionado-e-heranca/ | adr/prd-metadados-ricos/02-schema-versionado-e-heranca | local 9e9a24f (sem remote) |
-| 3 | ADR-003 | Índice GIN do metadado e consumidor do filtro (C-05) | in-progress | ADR-001, ADR-002 | ADRs/ADR-003-indice-gin-e-consumidor/ | adr/prd-metadados-ricos/03-indice-gin-e-consumidor | |
+| 3 | ADR-003 | Índice GIN do metadado e consumidor do filtro (C-05) | merged | ADR-001, ADR-002 | ADRs/ADR-003-indice-gin-e-consumidor/ | adr/prd-metadados-ricos/03-indice-gin-e-consumidor | local 1de1bc0 (sem remote) |
 
 > **Nota de realidade — o rito "1 ADR = 1 branch = 1 PR" é adaptado, e está declarado.**
 > Este repositório **não tem remote** (`git remote -v` vazio): não há push, PR nem URL de compare
