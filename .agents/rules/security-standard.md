@@ -628,6 +628,29 @@ Registrado para impedir que a régua seja citada com fato falso:
 | "Concatenção de entrada em query" | varredura por interpolação: 0 ocorrências; a única concatenação é fragmento literal + `ORDER BY` com allowlist | **não confirmado**; item 4 é verificação contínua |
 | "`v-html` no frontend" | `grep` em `frontend/src`: ocorrências apenas em `*.spec.ts` | **não confirmado**; item 9 é verificação contínua |
 
+### 5.2 Exceções registradas (§1.3)
+
+Cada exceção nomeia **quem decidiu**, **item afetado**, **motivo**, **mitigação compensatória** e
+**data de revisão**. Exceção não apaga o desvio — ela o move para cá com nota de aceite, e o item
+do checklist passa a `partial`, nunca `pass`.
+
+#### EX-01 — `metadata_definition` sem `company_id` (aceita em 2026-10-27)
+
+| Campo | Conteúdo |
+|---|---|
+| **Item afetado** | §3.2.1 — "toda tabela corporativa carrega `company_id UUID NOT NULL` com FK e índice" |
+| **Estado do código** | `metadata_definition` (`backend/metadata/dbupdate/.../V20260910002__create_metadata.sql:28-39`) tem `document_type_id` + FK `ON DELETE CASCADE`, **sem** `company_id`. O isolamento de tenant é **derivado**: `metadata_definition → document_type.company_id` |
+| **Quem decidiu** | owner do produto, em 2026-10-27, ao ratificar a recomendação **A5** do RESEARCH de `prd-metadados-ricos` (`.spec/prd/prd-metadados-ricos/RESEARCH.md`), no portão de abertura do ADR (a) |
+| **Motivo** | é tabela **filha** de `document_type`, cuja linha já carrega o tenant; duplicar `company_id` cria uma segunda fonte de verdade para o mesmo fato e uma obrigação de mantê-la consistente em toda escrita (risco de divergência silenciosa entre o pai e o filho) |
+| **Mitigação compensatória** | (1) **proibido** consultar `metadata_definition` sem join por `document_type_id` que carregue `company_id`; (2) IT de isolamento dedicado provando que tipo de outro tenant não expõe definições — a ser criado no ADR (a) como `MetadataDefinitionTenantIT`; (3) índice existente em `document_type_id` sustenta o join (`V20260910002:45`) |
+| **Garantia declarada** | 🟠 **parcial** — a garantia é de **processo + teste**, não estrutural. Não há `NOT NULL company_id` no banco impedindo escrita cross-tenant por bug de aplicação |
+| **Condição de revisão** | **obrigatória** na onda 7 (`prd-schema-per-tenant`, C-21): com schema por tenant, a pergunta "esta tabela precisa de `company_id`?" muda de resposta, e esta exceção **não** se estende automaticamente ao novo regime. Revisar antes do primeiro ADR daquela onda — **até 2027-06-17** |
+| **Onde nasceu** | `.spec/prd/prd-metadados-ricos/RESEARCH.md` A5 (alternativas e trade-off); decisão registrada em `workflow-state.json` → `excecoes_seguranca` |
+
+> Se a onda 7 não chegar até a data de revisão, a exceção **revisa mesmo sem a onda**: ausência de
+> revisão na data converte a aceitação em desvio aberto (`D-nn`) e o item correspondente do §4 volta
+> a ser `partial` com o motivo nomeado.
+
 ---
 
 ## 6. Fontes

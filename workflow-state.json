@@ -676,7 +676,7 @@
     },
     "status": "passed"
   },
-  "last_update": "2026-10-26",
+  "last_update": "2026-10-27",
   "code_review_status": "passed",
   "harness_status": "passed",
   "ratification_2026_09_16": {
@@ -5417,5 +5417,24 @@
     "rollback": "ATLAS_ACL_L1_STAGE=A + restart, sem deploy de codigo, sem hot-swap, sem rollback por tenant",
     "duracao": "2026-10-16 a 2026-10-26",
     "diff": "80 arquivos, +12015/-188; producao = 3 arquivos; zero migration; zero frontend"
-  }
+  },
+  "excecoes_seguranca": [
+    {
+      "id": "EX-01",
+      "item_afetado": "security-standard §3.2.1 - tabela corporativa com company_id",
+      "tabela": "metadata_definition",
+      "estado": "sem company_id; isolamento derivado por document_type_id -> document_type.company_id (V20260910002:28-39)",
+      "decidido_por": "owner do produto",
+      "data": "2026-10-27",
+      "origem": "ratificacao da recomendacao A5 do RESEARCH de prd-metadados-ricos",
+      "motivo": "tabela filha de document_type; duplicar company_id criaria segunda fonte de verdade do mesmo fato",
+      "mitigacao": [
+        "proibido consultar metadata_definition sem join que carregue company_id",
+        "MetadataDefinitionTenantIT a criar no ADR (a)",
+        "indice existente em document_type_id sustenta o join (V20260910002:45)"
+      ],
+      "garantia": "parcial - processo + teste, nao estrutural",
+      "revisao_obrigatoria": "onda 7 (prd-schema-per-tenant, C-21) - ate 2027-06-17; sem revisao na data, vira desvio aberto"
+    }
+  ]
 }
