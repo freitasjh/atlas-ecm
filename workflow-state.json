@@ -1138,7 +1138,7 @@
   "prd_adr": {
     "prd_id": "prd-metadados-ricos",
     "prd_status": "approved",
-    "active_adr": "ADR-002-schema-versionado-e-heranca",
+    "active_adr": null,
     "adr_order": [
       {
         "order": 1,
@@ -1154,10 +1154,11 @@
         "order": 2,
         "id": "ADR-002",
         "title": "Schema versionado, herança entre tipos e tombstone de campo",
-        "status": "in-progress",
+        "status": "merged",
         "branch": "adr/prd-metadados-ricos/02-schema-versionado-e-heranca",
-        "merge": null,
-        "dir": ".spec/prd/prd-metadados-ricos/ADRs/ADR-002-schema-versionado-e-heranca/"
+        "merge": "local 9e9a24f (sem remote)",
+        "dir": ".spec/prd/prd-metadados-ricos/ADRs/ADR-002-schema-versionado-e-heranca/",
+        "merged_at": "2026-10-27"
       }
     ],
     "snapshots": [

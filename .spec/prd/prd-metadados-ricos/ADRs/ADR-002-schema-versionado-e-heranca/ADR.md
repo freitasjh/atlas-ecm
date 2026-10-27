@@ -40,7 +40,7 @@
 - **Fora desta decisão**: **§9** (A\* — modelo de campo/validação; C\* — índice GIN, `jsonb_ops` ×
   `jsonb_path_ops`, filtro e semântica de "versão corrente"; reescrita de `metadata_json`; UI;
   permissões; datas do roadmap).
-- **Status**: `proposed`
+- **Status**: `accepted` (merge local em 2026-10-27, commit 9e9a24f)
 
 ---
 
