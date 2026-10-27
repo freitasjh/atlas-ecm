@@ -69,9 +69,12 @@ fronteira de quem lê o quê.
 
 **Quem tinha grant direto no documento deletado continua referenciável — e isso é desejado.** O ator
 podia ler o documento antes da deleção; a deleção não revoga grant (nunca revogou) e o ADR trata a
-referência como histórica. Nenhuma parte **nova** ganha conhecimento: o conjunto de avaliados é
-exatamente o de antes da deleção, e o documento não passa a ser **legível** — nenhuma rota serve conteúdo
-de documento deletado (`DocumentServiceImpl` carrega ativo antes de qualquer ACL).
+referência como histórica. Nenhuma parte **nova** ganha conhecimento — mas o invariante correto **não** é
+"o conjunto é o de antes da deleção": é **"o conjunto é o que valeria se o documento estivesse vivo
+agora"**. A diferença importa: um grant concedido **na pasta-pai depois** da deleção passa a valer para o
+alvo deletado (comportamento correto e desejado, mas diferente da frase anterior). E o documento **não**
+passa a ser legível: nenhuma rota serve conteúdo de documento deletado (`DocumentServiceImpl` carrega
+ativo antes de qualquer ACL). **Correção de 2026-10-27** (apontada pela revisão de segurança).
 
 **O que a deleção passa a significar:** ela remove o documento da navegação/leitura, **não** invalida
 referências já gravadas nem revoga grants. Quem quiser cortar a referência remove o grant; deletar não é
@@ -137,7 +140,9 @@ boolean canReference = p != null && p.level() != null && p.level().isAtLeast(Per
 | ACL indisponível: enforcement desligado, `permissionService`/`acl` nulos, snapshot de grupos nulo, cadeia inválida (`path` nulo/ilegível, ancestral fora do snapshot), qualquer `RuntimeException` | **`503` neutro** (`MetadataLookupUnavailableException`, corpo de §3.8 da SPEC) | O1..O3 + O4 (`AclGateImpl.java:146-151`, `:190-192`, `:67-72`, `:199-201`) |
 | **inconsistência de cadeia** com o documento já lido: `parentFolderId` nulo, pasta-pai ausente, ancestral ausente | **`503` neutro** — é snapshot inconsistente, **não** negativa | (3), `:79-83` e `chainFromPath` (`:181`) |
 | leitor que **não** implementa (2) (`default` que lança) | **`503` neutro** — nunca cai para a leitura filtrada | `targetInherits` `catch (Exception)` |
-| `404` de `AclContextAssembler`/`AclGate` que sobreviva ao passo 1 (só corrida com remoção física, que não existe para documento; ou sujeito sem escopo de tenant) | `false` (deny) — **não** relança | bloco único de §3.4.1 da SPEC |
+| `404` de `AclContextAssembler`/`AclGate` que sobreviva ao passo 1 — **estado inalcançável pela API** porque `parent_folder_id` é `NOT NULL` (`V20260910003:37`) e as duas FKs de pasta são `ON DELETE RESTRICT` (`V20260910006:31-32`, `V20260910005:14`); sobra só sujeito sem escopo de tenant | `false` (deny) — **não** relança | bloco único de §3.4.1 da SPEC |
+
+| **O0** — falha de infraestrutura na **leitura do passo 1** (`findByIdAndCompanyIncludingDeleted`), fora do bloco congelado de `§3.4.1` da SPEC | hoje cairia no `catch-all` ⇒ **`500`** (`GlobalExceptionHandler:312-319`), **contra** a regra abaixo | o passo 1 tem de ser **envolvido** pelo mesmo bloco que converte em `503` neutro; sem isso a matriz fica incompleta |
 
 **Regra em uma linha:** negativa ⇒ `406` mascarado; **qualquer dúvida do servidor ⇒ `503` neutro**; nunca
 `403`; nunca `404` de recurso; nunca `false` por estado inconsistente.
@@ -226,15 +231,17 @@ muda — mesmo gate, mesmo `AclChainBuilder`, mesmo `NodePermissionResolver`, me
 frase "nenhum caminho de autorização novo" **não previu** uma entrada adicional no port. Declaro a
 divergência em vez de lê-la como compatível.
 
-**Emenda mínima proposta (não aplicada — o corpo do ADR-001 está congelado):** acrescentar ao fim de
+**Emenda mínima proposta — APLICADA em 2026-10-27 (commit `e00fb7e`), na forma de remissão, sem reescrever o corpo congelado:** acrescentar ao fim de
 `ADR.md:236` a remissão
 
 > "(para alvo **soft-deleted**, a variante aditiva `AclGate.loadIncludingDeletedTarget` é o caminho: ver
 > [ADENDO-03](ADENDO-03-acl-alvo-soft-deleted.md); o policy é o mesmo, só o filtro `deleted_at` do alvo
 > sai)."
 
-Enquanto a emenda não for aplicada, este adendo é `proposed` e a SPEC **transcreve** a interface congelada
-em §3.4 — nenhum código nasce antes do portão humano.
+A remissão **foi aplicada** (`ADR.md:236-240`), e é por isso que este adendo está `accepted` com a decisão
+do owner de 2026-10-27. **Correção de 2026-10-27:** a versão anterior desta seção dizia "não aplicada" e
+"`proposed`" — ficou desatualizada no mesmo dia em que a remissão entrou. Nenhum código nasce antes do
+portão humano.
 
 ---
 
@@ -259,7 +266,7 @@ em §3.4 — nenhum código nasce antes do portão humano.
 |---|---|---|
 | 1 | Grant sobrevive à deleção: documento deletado continua referenciável por quem tinha READ | **desejado** (§2.4); cortar exige remover o grant, não deletar |
 | 2 | **+1 `SELECT`** por alvo distinto (o gate relê a linha do alvo para o flag) | custo aceito; a alternativa (flag vindo do chamador) é a proibição 5 |
-| 3 | Duas leituras do mesmo documento por alvo (passo 1 + flag no gate) | aceito e **medido** no `DELTA_WITH_ONE_LOOKUP` (`RNF-MR-01c`) |
+| 3 | **Três** leituras do mesmo documento por alvo — não duas: passo 1, `AclContextAssembler:77` (dentro de `documentChainIncludingDeleted`) e a flag em `AclGateImpl:194-196`. **Correção de 2026-10-27** (a revisão de segurança mediu 3) | aceito e **medido** no `DELTA_WITH_ONE_LOOKUP` (`RNF-MR-01c`) — o baseline tem de contar **3**, não 2 |
 | 4 | O `201` confirma existência/tipo para quem já tem READ | oráculo **pré-existente** do documento vivo; nenhuma causa nova |
 | 5 | **`DRAFT` não é considerado**: o lookup usa L2 puro e **não** aplica a regra de visibilidade de rascunho (`DocumentServiceImpl.java:517-530`, `:580`), que é do caminho de leitura | **pré-existente ao `N1` e igual para documento vivo** (RF-MR-03 congelou "READ (L2)"); declarado, não corrigido aqui — corrigir é mudança de contrato do RF |
 
@@ -273,3 +280,12 @@ em §3.4 — nenhum código nasce antes do portão humano.
   leitura que filtra `deleted_at`), e não adiar o RF.
 - Fatos de código conferidos em **2026-10-27** por leitura integral dos arquivos citados (nenhuma linha
   citada aqui veio de saída truncada).
+
+
+## 8. Nota de implementação (não vinculante ao contrato, mas pedida pela revisão de segurança)
+
+`load` e `loadIncludingDeletedTarget` **não devem duplicar** as guardas de tenant (`AclGateImpl:146-178`)
+nem o `try/catch` que converte falha em `503` (`:62-72`, `:190-192`). A forma recomendada é um único
+`private EffectivePermission resolve(NodeSubject, ResourceType, UUID, List<PathNode>, BooleanSupplier)` com
+a diferença reduzida ao `BooleanSupplier` da flag de herança — cópia das guardas é onde os dois caminhos
+divergem com o tempo. É recomendação de implementação; o contrato não depende dela.

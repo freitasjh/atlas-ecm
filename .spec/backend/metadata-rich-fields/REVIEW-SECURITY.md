@@ -472,3 +472,239 @@ residual verdadeiro (`.*.*.*=`) está declarado **com teste que o expõe**, que 
 entrada sem validação, corpo de erro com eco, `403` onde a régua exige `404`/`406`, ou mensagem interna
 em `503`. Os eixos que a rodada 2 deixou abertos — `S-6`/`N-4` (mensagem) e `N-3` (status) — estão
 fechados com mecanismo verificado.
+
+---
+
+# Revisão de segurança do ADENDO-03 (2026-10-27)
+
+> **Objeto**: `.spec/prd/prd-metadados-ricos/ADRs/ADR-001-modelo-de-campo-e-validacao/ADENDO-03-acl-alvo-soft-deleted.md`
+> (**275** linhas, `accepted` em 2026-10-27) + o que ele alterou na `SPEC.md` — §3.4 passo 3
+> (`SPEC.md:403-434`), `RF-MR-03` (`:904`), §3.4.1 (`:436-465`), §8.1 (`:995-996`), §8.2 (`:1007-1010`).
+> **Escopo estreito, declarado**: este parecer **não** reabre a decisão (semântica **(ii)**) e **não** refaz
+> os 14 itens do ciclo — os **9/14** da rodada 3 são pressuposto. Audita **uma** coisa: o caminho de
+> autorização **novo** que o adendo abre. Nenhum arquivo do ciclo foi editado; este parecer é
+> **parecer** — o gate é humano.
+> **Método**: leitura **integral** dos arquivos citados dos dois lados (`AclGate.java`,
+> `AclGateImpl.java`, `NodeInheritanceReader.java`, `DocumentNodeInheritanceReader.java`,
+> `AclContextAssembler.java`, `AclChainBuilder.java`, `NodePermissionResolver.java`,
+> `DocumentRepository.java`, `AbstractRepository.java`, `FolderServiceImpl.java`,
+> `DocumentServiceImpl.java`, `GlobalExceptionHandler.java`, `V20260912001`, `V20260910005`,
+> `V20260910006`). As afirmações que dependem de **medição** foram medidas por `grep`, não inferidas:
+> implementações de `NodeInheritanceReader` (**2**), implementações de `AclGate` (**1**) e ausência de FK
+> em `node_grant.resource_id`.
+> **Estado do código**: **nenhum** dos três elementos do adendo existe ainda —
+> `grep -rn 'loadIncludingDeletedTarget\|inheritPermissionsIncludingDeleted\|documentChainIncludingDeleted\|findByIdAndCompanyIncludingDeleted' backend --include='*.java'`
+> ⇒ **0** ocorrências. Todo veredito que dependa da implementação futura está marcado como tal, com o
+> que provaria depois.
+
+## A.1 — Os 8 pontos auditados
+
+| # | item | veredito | evidência (ADENDO ↔ código) | residual |
+|---|---|---|---|---|
+| **1** | reproduz **exatamente** `load`, mudando só a leitura? | **sim** | Guardas idênticas: `AclGateImpl.java:146-151` (`requireEnforcementAvailable`), `:168-172` (`requireTenantScope`), `:174-178` (`requireTarget`). Mesmo builder/fold: `AclChainBuilder.java:80-90` (supplier) → `:100-119` (`assemble`) → `NodePermissionResolver.java:37-61`; grants `AclChainBuilder.java:166-192`. Mesmo `try/catch` `AclGateImpl.java:62-72` (`BaseException` relança, resto → `503` `:190-192`). A única troca é o supplier (`ADENO:105-108`). `AclGate` tem **1** implementação (`grep` ⇒ `AclGateImpl.java:34`) | Sem falha hoje. **Invariante que impede divergência é mista** (§A.3) |
+| **2** | `default` que lança ⇒ risco de `500`? | **não no caminho prescrito** | `UnsupportedOperationException` é `RuntimeException` ⇒ morre em `AclGateImpl.java:199-201` (`catch (Exception)`) ⇒ `503` (`:190-192`). Compilação das 2 implementações preservada: `DocumentNodeInheritanceReader.java:31` e `NodePermissionIT.java:92` não são forçadas a sobrescrever (`NodeInheritanceReader.java:11-48`) | **Mock Mockito devolve `false`** em vez de lançar (§A.4) |
+| **3** | `company_id` em **todas** as leituras? alvo de outro tenant? | **sim** | Passo 1 com tenant (`SPEC.md:396-399`); pasta/ancestrais `AclContextAssembler.java:82` e `:174` (`findByIdAndCompany`/`findByIds(companyId, …)`); grants `AclChainBuilder.java:179`; fold filtra `grant.getCompanyId()` (`NodePermissionResolver.java:108-110`); sujeito de `CompanyContext` (`AclContextAssembler.java:51-52`) | Alvo deletado de outro tenant ⇒ passo 1 vazio ⇒ **`406` pelo mesmo caminho** do inexistente, **1** statement, sem `403`/`404` |
+| **4** | causa única? `7º` motivo? timing novo? | **sim / não / declarado (S-5)** | 4 causas colapsam (`SPEC.md:478-479`); enum fechado em 7 (`:505-507`). Timing: o ramo deleted passa a custar **~6 statements** (passo 1 + `AclContextAssembler.java:77` + `:174` + `AclGateImpl.java:194-196` + `AclChainBuilder.java:179`) contra **1** do inexistente — é o `S-5`/`R-10` (`SPEC.md:480-484`) | **Não é causa nova**, mas o `S-5` passa a cobrir população nova (soft-deleted sem READ): não está dito no adendo (§A.5) |
+| **5** | deleção não revoga grant — confirmado? | **sim (grep)** | `node_grant.resource_id` **sem FK**: `V20260912001:2-4` ("no FK … validated by the caller"), `:9`; `DocumentServiceImpl.java:311-327` só grava `deletedAt` e não toca `node_grant` | Seguro. Risco LGPD = **encadeamento condicional** (§A.6) |
+| **6** | matriz fail-closed completa? | **não — falta 1 origem** | O bloco congelado vigia **só** passos 3-4 (`SPEC.md:452-460`, comentário `:453`). Falha de JDBC no **passo 1** não é `BaseException` e está fora do `try` ⇒ `GlobalExceptionHandler.java:312-319` ⇒ `500 "Internal server error"` | Falha global de infra, **não** induzível por alvo e sem eco ⇒ não bloqueante, mas contradiz `ADENO:142-143` |
+| **7** | toca `metadata_definition`? atravessa `document_type`? | **não / não** | Passo 1 lê `documents`; passo 2 compara `documentTypeId` **em Java** (`SPEC.md:401-402`); passos 3-4 são ACL/folders. `lookup_type_id` vem do `MetadataDefinition` já lido fora deste caminho | EX-01 segue 🟠 e **intocada** (`V20260910002:28-39` sem `company_id`; só `document_type.company_id` `:8-10`) |
+| **8** | a remissão em `ADR.md:236` é honesta? | **sim, com 2 imprecisões** | `ADR.md:236-240` nomeia o caminho aditivo e diz "a política não muda"; `ADENO:224-227` declara a divergência em vez de lê-la como compatível | (a) a emenda **já está aplicada** — o adendo diz que não; (b) "política não muda" ≠ "conjunto avaliado não muda" (§A.7) |
+
+## A.2 — O que muda e o que **não** muda no caminho novo
+
+**Não muda** (verificado no código, não na prosa): a cadeia é montada no **único** ponto
+(`AclChainBuilder.java:100-119`, classe `final`); o vencedor é escolhido no **único** fold estático
+(`NodePermissionResolver.java:37-61`); grants são lidos por `company_id` numa janela
+(`AclChainBuilder.java:166-192`); o filtro `ROOT_BASELINE` node-local continua no fold
+(`NodePermissionResolver.java:104-107`) — logo o baseline da raiz **não** passa a valer para o alvo
+deletado por via de ancestral. Nenhuma dessas quatro decisões ganha variante.
+
+**Muda** (e é o que o adendo declara): para o par *(sujeito, alvo deletado)* a decisão passa de
+**negada por `404` do snapshot** para **a mesma que valeria se o documento estivesse vivo agora** — o que
+é exatamente o que `ADR.md:223` pede ("READ (L2) no documento alvo") e o que `(i)` não entregava
+(`ADENO:47-56`). A tabela de `ADENO:49-52` confere com `NodePermissionResolver.java:49-55` +
+`AclChainBuilder.java:102`: o fold **sempre** avalia o nó-alvo e o builder **sempre** o prepende, então
+"ignorar os grants do alvo" não é expressável hoje — a premissa de `(i)` está correta.
+
+**A decisão está correta; as ressalvas — todas de texto, medição ou manutenção — estão em §A.3–§A.9.**
+
+## A.3 — item 1: qual invariante impede divergência (e o que não impede)
+
+Impedem, **estruturalmente**:
+
+1. o flag de herança é lido **dentro** do gate — a proibição 5 (`ADENO:250-251`) fecha o caminho
+   "flag vindo do chamador", que permitiria `inherit=true` para acrescentar ancestrais por parâmetro;
+2. `AclChainBuilder` é `final` e o fold é `static`: os dois pontos onde "quem ganha" é decidido não têm
+   porta alternativa;
+3. `AclGate` tem **1** implementação (medido), então não há variante concorrente do port.
+
+**Não** impedem: as guardas `AclGateImpl.java:146-178` e o mapa de `catch` `:62-72`/`:194-203` vão ser
+**copiados** para o método novo. Nada — nem teste — impede que `load` receba amanhã uma guarda que a
+variante não receba (ex.: `requireActiveMembership`, que hoje só existe em `require` `:85` e
+`resolvePage` `:104`, **não** em `load` `:59-66`). A variante herda a **ausência** dessa guarda — o que é
+igual a `load` (portanto correto para este adendo), mas torna a duplicação um risco de manutenção real.
+
+**Recomendação para o `coder` (não bloqueante):** `load` e `loadIncludingDeletedTarget` delegarem a um
+`private EffectivePermission resolve(NodeSubject, ResourceType, UUID, List<PathNode>, BooleanSupplier)`.
+Com isso a invariante vira estrutural e o diff entre os dois caminhos passa a ser **um** supplier — não
+duas cópias de 15 linhas.
+
+## A.4 — item 2: `default` que lança, `mock` que não lança
+
+`UnsupportedOperationException` é `RuntimeException`; o `catch (Exception)` de
+`AclGateImpl.java:199-201` a converte em `503` neutro (`:190-192`). **Não há caminho para `500`** no
+desenho prescrito (`ADENO:110-114`; `SPEC.md:446`, `:1010`).
+
+Duas ressalvas medidas:
+
+1. **Mockito não executa `default`.** Um mock de `NodeInheritanceReader` devolve `false` (default de
+   `boolean`) em vez de lançar. Fail-closed (⇒ `406`, nunca `201`), mas **falha o objetivo da prova**:
+   o caso `(d)` de `MetadataLookupUnavailableIT` (`SPEC.md:1010`) precisa de um leitor **real/anônimo**
+   que não sobrescreva o método; com mock, o `503` nunca nasce e o teste passa vácuo.
+2. **No caminho de alvo único não existe checagem de flag ausente.** O `batch` rejeita flag faltante
+   (`AclChainBuilder.java:145-148`), mas `chain(..., BooleanSupplier)` só chama
+   `inheritFlag.getAsBoolean()` (`:89`) — um `boolean` não tem "ausente". Logo o **único** guarda contra
+   "unknown ⇒ herda" é o `404` da impl (`ADENO:123-125` → `AclContextAssembler.java:97-99`). É carga
+   estrutural, não decoração: uma impl futura que devolvesse `true` para id desconhecido abriria
+   herança para um alvo que ninguém provou existir. O texto do adendo está correto; a prova de unidade
+   de `DocumentNodeInheritanceReaderTest` (`SPEC.md:996`) é o que impede essa regressão.
+
+## A.5 — item 4: o `503` de cadeia e o timing — o que é refutado e o que fica
+
+**Refutado (por estrutura, não por prosa):** as três origens do `503` de "inconsistência de cadeia"
+(`ADENO:138`) são **inalcançáveis** hoje, e não por causa do adendo:
+`documents.parent_folder_id` é `NOT NULL` (`V20260910006:37`), a FK é `ON DELETE RESTRICT`
+(`V20260910006:31-32`) e `folders.parent_id` também é `ON DELETE RESTRICT` (`V20260910005:14`). Uma
+pasta com documento (vivo **ou** soft-deleted) **não pode** ser apagada — a tentativa estoura a FK.
+Consequência: o `503` "alvo deletado + pasta órfã" **não** é um terceiro status observável; é fail-closed
+de corrupção fora-de-banda. O adendo acerta em tratá-lo como `503`, mas **não cita** a FK que sustenta a
+afirmação — quem mudar aquela FK (onda de retenção, limpeza de tenant) reabre a discussão sem aviso.
+→ **Registrar a FK como dependência nomeada do `503` de cadeia.**
+
+**Fica (declarado, aceito, não novo em espécie):** o alvo soft-deleted **sem READ** passa a custar
+~6 statements em vez de 1 (inexistente) / ~2 (deletado sob o desenho pré-adendo, que morria em
+`documentChain`). Isso **não** é causa nova: é o `S-5`/`R-10` (`SPEC.md:480-484`) alcançando população
+nova. O ganho é real: o `404` determinístico (`N-3`) **desaparece** — status passa a ser uniforme.
+→ **Registrar no `S-5` que o soft-deleted entra na população do oráculo de latência**; senão a primeira
+medição de `RNF-MR-01(c)` "descobre" uma assimetria que ninguém declarou.
+
+**7º motivo: não.** O enum continua com 7 literais (`SPEC.md:505-507`) e o corpo do `406` continua um só.
+
+## A.6 — item 5: revogação × deleção, e o encadeamento com a onda 2
+
+Confirmado por `grep` (não por prosa): `node_grant` **não** tem FK para `documents` — `resource_id` é
+polimórfico e o comentário da migration diz que a existência é validada pelo chamador
+(`V20260912001:2-4`, `:9`). `DocumentServiceImpl.delete` (`:311-327`) grava `deletedAt` e **não** toca
+`node_grant`. **É seguro**: grant de recurso inexistente é inerte (o fold só o consulta pelo `id` do nó —
+`NodePermissionResolver.java:50`, `:111-113`), e a leitura de conteúdo/gestão de grant continua `404`
+porque `AclGate.load` está intocado (`ADENO:208`; consumidor real `NodeGrantServiceImpl.java:169`).
+
+**Risco de encadeamento (registrado, não refutável hoje):** o mecanismo só revive linha **soft**-deleted
+— com `company_id`, hard delete ⇒ passo 1 vazio ⇒ `406`. Logo a onda 2 **não** ganha caminho novo por
+aqui. O risco é o inverso: **se** `prd-retencao-lgpd` implementar erasure como *soft delete*, "deletado"
+deixa de significar "não referenciável" (título, `node_grant` e `metadata_json` seguem no banco). O
+adendo declara isso (`ADENO:76-78`), mas o PRD da onda 2 **não existe** neste repo
+(`ls .spec/prd` ⇒ `atlas-ecm-beta`, `prd-habilitacao-acl-l1`, `prd-metadados-ricos`) ⇒ **registro para a
+abertura daquela onda**, com uma pergunta obrigatória: *erasure é soft ou hard delete?* Segundo efeito a
+levar para lá: hard delete + `metadata_json` histórico ⇒ se o payload de uma nova versão reenviar o
+metadata histórico, a revalidação do valor cai em `LOOKUP_NOT_FOUND` (`ADR.md:220-221` — validação "nos 3
+pontos de F8", precedência em `SPEC.md:510-512`) e a versão nova é recusada — landmine **funcional**,
+não de segurança.
+
+## A.7 — item 8: a remissão é honesta? (sim, com duas imprecisões de fato)
+
+(a) **A emenda já está aplicada.** `ADR.md:236-240` contém a remissão, no mesmo commit do adendo
+(`git log -- ADR.md` ⇒ `e00fb7e docs(adr): ADENDO-03 autoriza leitura de alvo soft-deleted no lookup`),
+enquanto `ADENO:229-230` diz "**não** aplicada" e `:236-237` diz "enquanto a emenda não for aplicada,
+este adendo é `proposed`" — contra o header `accepted` (`:3`). Contradição **interna do artefato**;
+corrigir a prosa (§7 do adendo), porque hoje o leitor não sabe se o ADR está congelado ou emendado.
+
+(b) **"A política não muda" é verdadeiro para *quem lê*, incompleto para *o que muda*.** O gate, o
+builder, o fold e a matriz de `503` são os mesmos (verificado em §A.2). O que muda é o **conjunto
+avaliado**: `ADENO:72-73` diz "o conjunto de avaliados é exatamente o de antes da deleção" — **falso**
+quando um grant é criado na **pasta-pai depois** da deleção (grant novo em nó vivo; a gestão de grant no
+documento deletado continua `404`). O invariante verdadeiro é: *"a avaliação é a mesma que valeria se o
+documento estivesse vivo agora"*. Não é escalada — é a mesma semântica do vivo —, mas o argumento usado
+para justificar a decisão precisa dessa correção. O adendo **não esconde** a mudança
+(`:70-78`, `:256-264`); a remissão do ADR é honesta e aponta para cá. **Veredito: honesta, com as duas
+correções acima.**
+
+## A.8 — item 6: a origem que falta na matriz
+
+`ADENO:132-143` fecha O1..O5 + inconsistência + `404` residual. **Falta** a leitura do **passo 1**
+(`findByIdAndCompanyIncludingDeleted`): o bloco congelado envolve **só** "passos 3 e 4"
+(`SPEC.md:452-460`). Falha de banco ali não é `BaseException`, não está no `try`, e cai em
+`@ExceptionHandler(Exception.class)` ⇒ `500` (`GlobalExceptionHandler.java:312-319`), não no `503` neutro
+que `ADENO:142-143` promete ("qualquer dúvida do servidor ⇒ `503`"). **Não** vaza dado, **não** é
+induzível por alvo (é falha global) e **não** cria oráculo ⇒ **não bloqueante**; mas a matriz está
+incompleta. Correção de uma linha: incluir o passo 1 no mesmo bloco, ou declarar `500` como resposta
+aceita para falha de infra da leitura do alvo.
+
+## A.9 — erro de **contagem** que precisa ser corrigido antes do PLAN
+
+`ADENO:262` (risco 3) diz "*duas* leituras do mesmo documento por alvo (passo 1 + flag no gate)", e
+`SPEC.md:904` fala em "nenhuma das **duas** leituras do alvo". O desenho congelado custa **três**:
+
+1. passo 1 — `findByIdAndCompanyIncludingDeleted` (`SPEC.md:396-399`);
+2. passo 3 — `documentChainIncludingDeleted` é `documentChain` com a leitura trocada (`ADENO:116-118`),
+   e `documentChain` **lê o documento** em `AclContextAssembler.java:77-78`;
+3. passo 4 — o gate relê a linha para o flag (`AclGateImpl.java:194-196` → `ADENO:123-125`).
+
+Não é possível baixar para 2 sem mover a decisão de ACL para fora do gate — que é a proibição 5
+(`ADENO:250-251`) —, logo o custo é o preço certo; o **número declarado** é que está errado, e ele
+alimenta `RNF-MR-01(c)`/`DELTA_WITH_ONE_LOOKUP`, que são **medidos**. Corrigir `ADENO:262` e `SPEC.md:904`
+de "duas" para "três", e registrar que a 3ª é deliberada (flag dentro do gate).
+
+## A.10 — Checklist dos 14 itens, recontado **só no escopo do ADENDO**
+
+| # | Item | Veredito (escopo ADENDO) | Evidência | Residual |
+|---|---|---|---|---|
+| 1 | Autorização server-side por endpoint | **pass** | Nenhuma rota nova; `AclGate.java:14-28` inalterado; o port novo não é HTTP e tem chamador único por contrato (`ADENO:253-254`) | O conjunto de chamadores é fechado por **prosa**, não por compilação — não há checagem que impeça um 2º chamador |
+| 2 | Isolamento multi-tenant + anti-oracle | **partial** | Tenant correto em todas as leituras (§A.1/#3); `406` uniforme mantido; `N-3` (404) **fechado** | Herdados: EX-01 🟠 + FK de lookup global (Q-04); `S-5` passa a cobrir soft-deleted sem declaração (§A.5) |
+| 3 | Validação de entrada | **pass** | Nenhuma entrada nova; `UUID` já tipado na porta (`SPEC.md:389-390`) | — |
+| 4 | Consultas parametrizadas | **pass** | Método novo prescrito como JPQL com bind (`SPEC.md:396-399`); o adendo **proíbe** `AbstractRepository.findByIdIncludingDeleted` (nativo, sem `company_id`, `AbstractRepository.java:209-220`) — controle real contra vazamento de tenant (`ADENO:126-128`) | — |
+| 5 | Hash de senha + política | **pass** | não afetado | — |
+| 6 | Ciclo de vida do token | **pass** | não afetado | `load` não checa membership ativa (`:59-66` vs `:85`/`:104`) — herdado, **não** introduzido aqui |
+| 7 | TLS/HSTS | **not verifiable** | não existe perfil de produção neste repo | — |
+| 8 | Headers | **pass** | não afetado (mesmo `@RestControllerAdvice`) | — |
+| 9 | Frontend sem HTML não sanitizado | **pass** | não afetado | — |
+| 10 | Segredos fora de código/log/URL/resposta | **pass** | Os `catch` novos reusam log sem valor (`AclGateImpl.java:70`, `:200`) e o `503` neutro (`:190-192`) | — |
+| 11 | Volume: rate limiting e quota | **partial** | Rate limit antes da validação (`DocumentServiceImpl.java:167`); sem amplificação **nova** por alvo (vivo já custava o mesmo) | (a) custo declarado errado: **3** leituras, não 2 (§A.9); (b) sem teto de elementos por `multi` (Q-05, herdado) |
+| 12 | Dependências auditadas | **not verifiable** | nenhuma dependência nova (métodos em módulos existentes); sem plugin OWASP (D-15) | — |
+| 13 | Actuator/Swagger | **pass** | não afetado | — |
+| 14 | Mobile MASVS 2.x | **N/A** | sem cliente mobile neste repositório | — |
+
+**Contagem (escopo ADENDO): 14/14 contados · `pass` = 9 (1, 3, 4, 5, 6, 8, 9, 10, 13) · `partial` = 2
+(2, 11) · `not verifiable` = 2 (7, 12) · `N/A` = 1 (14).** Igual à rodada 3 em **número**, por motivos
+**diferentes**: o item 2 continua `partial` por dívida herdada (EX-01/Q-04) + o `S-5` ampliado, e o item
+11 por um **erro de contagem introduzido por este adendo** (§A.9), não pelo furo de regex do ciclo.
+
+## A.11 — Veredito e condições de acompanhamento
+
+**Nenhuma falha bloqueante** no caminho novo: não há expansão de privilégio (o modo (ii) é
+**extensionalmente** igual a `load` sobre a mesma linha; `ADENO:49-52` confere com o código), não há
+leitura cross-tenant, não há `403`, não há 7º motivo, e o `default` que lança **não** vira `500` no
+desenho prescrito. O adendo **fecha** o `N1` sem mover a fronteira de quem lê o quê.
+
+**Ressalvas nomeadas** (nenhuma exige mudar a decisão; todas exigem mudar **texto/medição** antes do
+`verify`):
+
+1. **`ADENO:262` / `SPEC.md:904`** — "duas leituras do alvo" ⇒ são **três** (§A.9). Afeta
+   `RNF-MR-01(c)`, que é medido.
+2. **`ADENO:229-237`** — diz que a emenda do ADR **não** foi aplicada; ela está (`ADR.md:236-240`,
+   commit `e00fb7e`). Corrigir, senão o adendo se declara `proposed` estando `accepted`.
+3. **`ADENO:72-73`** — "conjunto de avaliados exatamente o de antes da deleção" ⇒ o invariante correto é
+   "igual ao que valeria se o documento estivesse **vivo agora**" (grant novo em pasta-pai após a
+   deleção; §A.7b).
+4. **`ADENO:132-143` / `SPEC.md:452-460`** — matriz sem a origem **O0** (falha de leitura do passo 1 ⇒
+   `500`, não `503`).
+5. **`ADENO:138`** — o `503` de cadeia é seguro **porque** `fk_documents_parent_folder` é
+   `ON DELETE RESTRICT` (`V20260910006:31-32`); citar a FK como dependência e levá-la ao handoff da onda
+   2 (`prd-retencao-lgpd`, que **não existe** ainda — §A.6).
+6. **`coder`** — `load` e `loadIncludingDeletedTarget` devem compartilhar um `private resolve(…,
+   BooleanSupplier)`; sem isso, a única invariante contra divergência de guardas é disciplina (§A.3).
+
+**Parecer final: `APROVADO COM RESSALVA`** — ressalva principal: o caminho novo é correto e
+fail-closed, mas o **custo declarado** (2 leituras) e o **estado da emenda** (§7) estão factualmente
+errados, e a matriz de `503` omite a origem do passo 1; nada disso concede acesso, e nenhum item exige
+redesenho antes do PLAN.
