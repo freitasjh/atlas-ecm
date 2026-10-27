@@ -14,6 +14,7 @@
 | order | id | title | status | depends_on | dir | branch | merge |
 |---|---|---|---|---|---|---|---|
 | 1 | ADR-001 | Modelo de campo rico e validação de metadado (C-03) | merged | — | ADRs/ADR-001-modelo-de-campo-e-validacao/ | adr/prd-metadados-ricos/01-modelo-de-campo-e-validacao | local 2ba6ec7 (sem remote) |
+| 2 | ADR-002 | Schema versionado, herança entre tipos e tombstone de campo (C-04) | in-progress | ADR-001 | ADRs/ADR-002-schema-versionado-e-heranca/ | adr/prd-metadados-ricos/02-schema-versionado-e-heranca |  |
 
 > **Nota de realidade — o rito "1 ADR = 1 branch = 1 PR" é adaptado, e está declarado.**
 > Este repositório **não tem remote** (`git remote -v` vazio): não há push, PR nem URL de compare

@@ -806,7 +806,7 @@
     },
     "plan_tasks": "PLAN 190l + TASKS 269l, 5 fases, 28 microtasks"
   },
-  "next_phase": "merge humano do ADR-001 (branch adr/prd-metadados-ricos/01-modelo-de-campo-e-validacao) -> ADR (b) versionamento+heranca -> ADR (c) GIN. NAO autorizado ainda",
+  "next_phase": "merge humano do ADR-002 -> ADR (c) GIN + consumidor (resolve Q-02 e Q-03). NAO autorizado ainda",
   "previous_phase": "Completed",
   "type": "feature",
   "roadmap_program": {
@@ -1138,7 +1138,7 @@
   "prd_adr": {
     "prd_id": "prd-metadados-ricos",
     "prd_status": "approved",
-    "active_adr": null,
+    "active_adr": "ADR-002-schema-versionado-e-heranca",
     "adr_order": [
       {
         "order": 1,
@@ -1149,11 +1149,26 @@
         "merge": "local 2ba6ec7 (sem remote)",
         "dir": ".spec/prd/prd-metadados-ricos/ADRs/ADR-001-modelo-de-campo-e-validacao/",
         "merged_at": "2026-10-27"
+      },
+      {
+        "order": 2,
+        "id": "ADR-002",
+        "title": "Schema versionado, herança entre tipos e tombstone de campo",
+        "status": "in-progress",
+        "branch": "adr/prd-metadados-ricos/02-schema-versionado-e-heranca",
+        "merge": null,
+        "dir": ".spec/prd/prd-metadados-ricos/ADRs/ADR-002-schema-versionado-e-heranca/"
       }
     ],
     "snapshots": [
       {
         "adr": "ADR-001",
+        "follow_ups_count": 0,
+        "escalations_count": 0,
+        "at": "2026-10-27"
+      },
+      {
+        "adr": "ADR-002",
         "follow_ups_count": 0,
         "escalations_count": 0,
         "at": "2026-10-27"
