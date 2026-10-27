@@ -29,7 +29,7 @@ NIST SP 800-63B, CWE Top 25 (2024).
    fail-closed]`
 3. **Menor privilégio.** Papel não recebe código de permissão por conveniência. A matriz
    papel→código é hardcoded e auditável, não configurável em runtime.
-   `[projeto: backend/security/impl/.../permission/PermissionCatalog.java:84-131]`
+   `[projeto: backend/security/impl/.../permission/PermissionCatalog.java:88-135]`
 4. **Defesa em profundidade.** Autorização em **duas camadas que não se substituem** (§3.1.3), mais
    guarda de tenant, mais validação de tipo de arquivo, mais sanitização de resposta.
 5. **Auditoria.** Ação de segurança relevante (mudança de ACL, autenticação, negação) é registrada

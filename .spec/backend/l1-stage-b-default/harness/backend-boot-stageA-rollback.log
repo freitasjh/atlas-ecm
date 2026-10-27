@@ -1,0 +1,76 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-10-22T10:11:47.020-03:00  INFO 1821996 --- [atlas-ecm] [           main] b.com.fusionlf.ecm.AtlasEcmApplication   : Starting AtlasEcmApplication using Java 21.0.8 with PID 1821996 (/home/joao/fusionlf/wsProjeto/atlas-ecm/backend/bootstrap/target/classes started by joao in /home/joao/fusionlf/wsProjeto/atlas-ecm/backend)
+2026-10-22T10:11:47.025-03:00  INFO 1821996 --- [atlas-ecm] [           main] b.com.fusionlf.ecm.AtlasEcmApplication   : No active profile set, falling back to 1 default profile: "default"
+2026-10-22T10:11:48.966-03:00  INFO 1821996 --- [atlas-ecm] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-10-22T10:11:49.021-03:00  INFO 1821996 --- [atlas-ecm] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 42 ms. Found 0 JPA repository interfaces.
+2026-10-22T10:11:50.636-03:00  INFO 1821996 --- [atlas-ecm] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+out. 22, 2026 10:11:50 AM org.apache.coyote.AbstractProtocol init
+INFORMAÇÕES: Initializing ProtocolHandler ["http-nio-8080"]
+out. 22, 2026 10:11:50 AM org.apache.catalina.core.StandardService startInternal
+INFORMAÇÕES: Starting service [Tomcat]
+out. 22, 2026 10:11:50 AM org.apache.catalina.core.StandardEngine startInternal
+INFORMAÇÕES: Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-10-22T10:11:50.903-03:00  INFO 1821996 --- [atlas-ecm] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 3811 ms
+2026-10-22T10:11:51.941-03:00  INFO 1821996 --- [atlas-ecm] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-10-22T10:11:52.147-03:00  INFO 1821996 --- [atlas-ecm] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@41026e5c
+2026-10-22T10:11:52.150-03:00  INFO 1821996 --- [atlas-ecm] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-10-22T10:11:52.187-03:00  INFO 1821996 --- [atlas-ecm] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:5433/atlas_l1qa (PostgreSQL 16.13)
+2026-10-22T10:11:52.368-03:00  INFO 1821996 --- [atlas-ecm] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 34 migrations (execution time 00:00.083s)
+2026-10-22T10:11:52.398-03:00  INFO 1821996 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 20261014004
+2026-10-22T10:11:52.402-03:00  INFO 1821996 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-22T10:11:52.579-03:00  INFO 1821996 --- [atlas-ecm] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-10-22T10:11:52.659-03:00  INFO 1821996 --- [atlas-ecm] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.5.Final
+2026-10-22T10:11:53.093-03:00  INFO 1821996 --- [atlas-ecm] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-10-22T10:11:53.242-03:00  INFO 1821996 --- [atlas-ecm] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://127.0.0.1:5433/atlas_l1qa]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 16.13
+	Default catalog/schema: atlas_l1qa/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-10-22T10:11:54.863-03:00  INFO 1821996 --- [atlas-ecm] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-10-22T10:11:54.874-03:00  INFO 1821996 --- [atlas-ecm] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-10-22T10:11:55.999-03:00  INFO 1821996 --- [atlas-ecm] [           main] b.c.f.e.s.i.p.PermissionCatalog          : ACL L1 stage resolved: property=atlas.acl.l1.stage stage=A
+2026-10-22T10:11:56.670-03:00  WARN 1821996 --- [atlas-ecm] [           main] .s.a.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: d6449baf-c1ab-4bd6-b59f-1a8e368359e4
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-10-22T10:11:56.691-03:00  INFO 1821996 --- [atlas-ecm] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-10-22T10:11:58.235-03:00  INFO 1821996 --- [atlas-ecm] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+out. 22, 2026 10:11:58 AM org.apache.coyote.AbstractProtocol start
+INFORMAÇÕES: Starting ProtocolHandler ["http-nio-8080"]
+2026-10-22T10:11:58.368-03:00  INFO 1821996 --- [atlas-ecm] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-10-22T10:11:58.382-03:00  INFO 1821996 --- [atlas-ecm] [           main] b.com.fusionlf.ecm.AtlasEcmApplication   : Started AtlasEcmApplication in 11.965 seconds (process running for 12.345)
+out. 22, 2026 10:11:59 AM org.apache.catalina.core.ApplicationContext log
+INFORMAÇÕES: Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-10-22T10:11:59.305-03:00  INFO 1821996 --- [atlas-ecm] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-10-22T10:11:59.308-03:00  INFO 1821996 --- [atlas-ecm] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
+2026-10-22T10:12:08.370-03:00  WARN 1821996 --- [atlas-ecm] [nio-8080-exec-2] b.c.f.e.i.impl.infra.jwt.JwtProvider     : JWT validation failed: The Token's Signature resulted invalid when verified using the Algorithm: SHA256withRSA
+2026-10-22T10:12:33.582-03:00  INFO 1821996 --- [atlas-ecm] [nio-8080-exec-3] b.c.f.e.i.impl.service.AuthServiceImpl   : Login success userId=18d42513-4a22-46ab-8716-2b9cd22ac88b companyId=6cb27d56-936d-423d-b428-c169a9ad4b74
+2026-10-22T10:12:34.125-03:00  INFO 1821996 --- [atlas-ecm] [nio-8080-exec-4] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=6cb27d56-936d-423d-b428-c169a9ad4b74 windows=1 candidates=5 visible=3 elapsed_ms=74
+2026-10-22T10:12:49.331-03:00  WARN 1821996 --- [atlas-ecm] [nio-8080-exec-7] b.c.f.e.s.i.i.PermissionInterceptor      : Forbidden: access to /internal/folders required permission=FOLDER_WRITE
+2026-10-22T10:13:04.702-03:00  INFO 1821996 --- [atlas-ecm] [nio-8080-exec-8] b.c.f.e.i.impl.service.AuthServiceImpl   : Login success userId=18d42513-4a22-46ab-8716-2b9cd22ac88b companyId=6cb27d56-936d-423d-b428-c169a9ad4b74
+2026-10-22T10:13:04.977-03:00  WARN 1821996 --- [atlas-ecm] [io-8080-exec-10] b.c.f.e.s.i.i.PermissionInterceptor      : Forbidden: access to /internal/folders required permission=FOLDER_WRITE
+2026-10-22T10:13:05.041-03:00  WARN 1821996 --- [atlas-ecm] [nio-8080-exec-2] b.c.f.e.s.i.i.PermissionInterceptor      : Forbidden: access to /internal/documents required permission=DOCUMENT_WRITE
+2026-10-22T10:13:05.107-03:00  INFO 1821996 --- [atlas-ecm] [nio-8080-exec-6] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=6cb27d56-936d-423d-b428-c169a9ad4b74 windows=1 candidates=5 visible=3 elapsed_ms=19
+2026-10-22T10:13:10.758-03:00  INFO 1821996 --- [atlas-ecm] [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-10-22T10:13:10.763-03:00  INFO 1821996 --- [atlas-ecm] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-10-22T10:13:10.780-03:00  INFO 1821996 --- [atlas-ecm] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-10-22T10:13:10.784-03:00  INFO 1821996 --- [atlas-ecm] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-10-22T10:13:10.788-03:00  INFO 1821996 --- [atlas-ecm] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.

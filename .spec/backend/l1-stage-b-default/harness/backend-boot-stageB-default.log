@@ -1,0 +1,87 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-10-22T10:13:20.570-03:00  INFO 1824799 --- [atlas-ecm] [           main] b.com.fusionlf.ecm.AtlasEcmApplication   : Starting AtlasEcmApplication using Java 21.0.8 with PID 1824799 (/home/joao/fusionlf/wsProjeto/atlas-ecm/backend/bootstrap/target/classes started by joao in /home/joao/fusionlf/wsProjeto/atlas-ecm/backend)
+2026-10-22T10:13:20.576-03:00  INFO 1824799 --- [atlas-ecm] [           main] b.com.fusionlf.ecm.AtlasEcmApplication   : No active profile set, falling back to 1 default profile: "default"
+2026-10-22T10:13:22.657-03:00  INFO 1824799 --- [atlas-ecm] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-10-22T10:13:22.717-03:00  INFO 1824799 --- [atlas-ecm] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 44 ms. Found 0 JPA repository interfaces.
+2026-10-22T10:13:24.473-03:00  INFO 1824799 --- [atlas-ecm] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+out. 22, 2026 10:13:24 AM org.apache.coyote.AbstractProtocol init
+INFORMAÇÕES: Initializing ProtocolHandler ["http-nio-8080"]
+out. 22, 2026 10:13:24 AM org.apache.catalina.core.StandardService startInternal
+INFORMAÇÕES: Starting service [Tomcat]
+out. 22, 2026 10:13:24 AM org.apache.catalina.core.StandardEngine startInternal
+INFORMAÇÕES: Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-10-22T10:13:24.833-03:00  INFO 1824799 --- [atlas-ecm] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 4169 ms
+2026-10-22T10:13:25.888-03:00  INFO 1824799 --- [atlas-ecm] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-10-22T10:13:26.106-03:00  INFO 1824799 --- [atlas-ecm] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@26d7cb0d
+2026-10-22T10:13:26.109-03:00  INFO 1824799 --- [atlas-ecm] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-10-22T10:13:26.148-03:00  INFO 1824799 --- [atlas-ecm] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:5433/atlas_l1qa (PostgreSQL 16.13)
+2026-10-22T10:13:26.331-03:00  INFO 1824799 --- [atlas-ecm] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 34 migrations (execution time 00:00.077s)
+2026-10-22T10:13:26.365-03:00  INFO 1824799 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 20261014004
+2026-10-22T10:13:26.371-03:00  INFO 1824799 --- [atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-22T10:13:26.545-03:00  INFO 1824799 --- [atlas-ecm] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-10-22T10:13:26.616-03:00  INFO 1824799 --- [atlas-ecm] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.5.Final
+2026-10-22T10:13:27.020-03:00  INFO 1824799 --- [atlas-ecm] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-10-22T10:13:27.142-03:00  INFO 1824799 --- [atlas-ecm] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://127.0.0.1:5433/atlas_l1qa]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 16.13
+	Default catalog/schema: atlas_l1qa/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-10-22T10:13:28.723-03:00  INFO 1824799 --- [atlas-ecm] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-10-22T10:13:28.738-03:00  INFO 1824799 --- [atlas-ecm] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-10-22T10:13:29.861-03:00  INFO 1824799 --- [atlas-ecm] [           main] b.c.f.e.s.i.p.PermissionCatalog          : ACL L1 stage resolved: property=atlas.acl.l1.stage stage=B
+2026-10-22T10:13:30.790-03:00  WARN 1824799 --- [atlas-ecm] [           main] .s.a.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 3c28305a-fd97-422a-a6ee-fb596a12c054
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-10-22T10:13:30.812-03:00  INFO 1824799 --- [atlas-ecm] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-10-22T10:13:32.572-03:00  INFO 1824799 --- [atlas-ecm] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+out. 22, 2026 10:13:32 AM org.apache.coyote.AbstractProtocol start
+INFORMAÇÕES: Starting ProtocolHandler ["http-nio-8080"]
+2026-10-22T10:13:32.730-03:00  INFO 1824799 --- [atlas-ecm] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-10-22T10:13:32.756-03:00  INFO 1824799 --- [atlas-ecm] [           main] b.com.fusionlf.ecm.AtlasEcmApplication   : Started AtlasEcmApplication in 12.787 seconds (process running for 13.168)
+out. 22, 2026 10:13:32 AM org.apache.catalina.core.ApplicationContext log
+INFORMAÇÕES: Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-10-22T10:13:32.887-03:00  INFO 1824799 --- [atlas-ecm] [nio-8080-exec-2] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-10-22T10:13:32.890-03:00  INFO 1824799 --- [atlas-ecm] [nio-8080-exec-2] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
+2026-10-22T10:13:41.016-03:00  WARN 1824799 --- [atlas-ecm] [nio-8080-exec-1] b.c.f.e.i.impl.infra.jwt.JwtProvider     : JWT validation failed: The Token's Signature resulted invalid when verified using the Algorithm: SHA256withRSA
+2026-10-22T10:13:41.089-03:00  WARN 1824799 --- [atlas-ecm] [nio-8080-exec-3] b.c.f.e.i.impl.infra.jwt.JwtProvider     : JWT validation failed: The Token's Signature resulted invalid when verified using the Algorithm: SHA256withRSA
+2026-10-22T10:13:41.089-03:00  WARN 1824799 --- [atlas-ecm] [nio-8080-exec-4] b.c.f.e.i.impl.infra.jwt.JwtProvider     : JWT validation failed: The Token's Signature resulted invalid when verified using the Algorithm: SHA256withRSA
+2026-10-22T10:13:48.128-03:00  INFO 1824799 --- [atlas-ecm] [nio-8080-exec-5] b.c.f.e.i.impl.service.AuthServiceImpl   : Login success userId=18d42513-4a22-46ab-8716-2b9cd22ac88b companyId=6cb27d56-936d-423d-b428-c169a9ad4b74
+2026-10-22T10:13:48.531-03:00  INFO 1824799 --- [atlas-ecm] [nio-8080-exec-7] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=6cb27d56-936d-423d-b428-c169a9ad4b74 windows=1 candidates=5 visible=3 elapsed_ms=63
+2026-10-22T10:14:03.267-03:00  INFO 1824799 --- [atlas-ecm] [nio-8080-exec-9] b.c.f.e.a.i.s.NodeGrantServiceImpl       : acl_action=CREATOR_GRANT actorCompanyId=6cb27d56-936d-423d-b428-c169a9ad4b74 actorCompanyUserId=0519032e-e5c9-40ab-a4ee-185a4e451446 resourceType=FOLDER resourceId=f32e2bf9-987f-4538-8b4e-a63782e07388 action=manage:auto-grant
+2026-10-22T10:14:03.277-03:00  INFO 1824799 --- [atlas-ecm] [nio-8080-exec-9] b.c.f.e.d.i.service.FolderServiceImpl    : folder_action=CREATE folder=f32e2bf9-987f-4538-8b4e-a63782e07388 parent=fda974d0-1840-4d4f-bb24-9c0c6a3f6666 company=6cb27d56-936d-423d-b428-c169a9ad4b74 by=18d42513-4a22-46ab-8716-2b9cd22ac88b
+2026-10-22T10:14:03.370-03:00  INFO 1824799 --- [atlas-ecm] [io-8080-exec-10] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=6cb27d56-936d-423d-b428-c169a9ad4b74 windows=1 candidates=6 visible=4 elapsed_ms=30
+2026-10-22T10:14:03.464-03:00  INFO 1824799 --- [atlas-ecm] [nio-8080-exec-2] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=6cb27d56-936d-423d-b428-c169a9ad4b74 windows=1 candidates=6 visible=4 elapsed_ms=21
+2026-10-22T10:14:22.243-03:00  INFO 1824799 --- [atlas-ecm] [nio-8080-exec-1] b.c.f.e.i.impl.service.AuthServiceImpl   : Login success userId=18d42513-4a22-46ab-8716-2b9cd22ac88b companyId=6cb27d56-936d-423d-b428-c169a9ad4b74
+2026-10-22T10:14:22.532-03:00  INFO 1824799 --- [atlas-ecm] [nio-8080-exec-5] b.c.f.e.a.i.s.NodeGrantServiceImpl       : acl_action=CREATOR_GRANT actorCompanyId=6cb27d56-936d-423d-b428-c169a9ad4b74 actorCompanyUserId=0519032e-e5c9-40ab-a4ee-185a4e451446 resourceType=FOLDER resourceId=13db1b63-d72e-4ba8-9048-95521197d166 action=manage:auto-grant
+2026-10-22T10:14:22.536-03:00  INFO 1824799 --- [atlas-ecm] [nio-8080-exec-5] b.c.f.e.d.i.service.FolderServiceImpl    : folder_action=CREATE folder=13db1b63-d72e-4ba8-9048-95521197d166 parent=fda974d0-1840-4d4f-bb24-9c0c6a3f6666 company=6cb27d56-936d-423d-b428-c169a9ad4b74 by=18d42513-4a22-46ab-8716-2b9cd22ac88b
+2026-10-22T10:14:22.739-03:00  INFO 1824799 --- [atlas-ecm] [nio-8080-exec-6] b.c.f.e.a.i.s.NodeGrantServiceImpl       : acl_action=CREATOR_GRANT actorCompanyId=6cb27d56-936d-423d-b428-c169a9ad4b74 actorCompanyUserId=0519032e-e5c9-40ab-a4ee-185a4e451446 resourceType=DOCUMENT resourceId=60816ca8-a73b-4b63-997b-def934bb42eb action=manage:auto-grant
+2026-10-22T10:14:22.740-03:00  INFO 1824799 --- [atlas-ecm] [nio-8080-exec-6] b.c.f.e.d.i.service.DocumentServiceImpl  : doc_action=CREATE doc=60816ca8-a73b-4b63-997b-def934bb42eb v=1 company=6cb27d56-936d-423d-b428-c169a9ad4b74 by=18d42513-4a22-46ab-8716-2b9cd22ac88b
+2026-10-22T10:14:22.897-03:00  INFO 1824799 --- [atlas-ecm] [nio-8080-exec-8] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=6cb27d56-936d-423d-b428-c169a9ad4b74 windows=1 candidates=7 visible=5 elapsed_ms=27
+2026-10-22T10:14:50.328-03:00  INFO 1824799 --- [atlas-ecm] [nio-8080-exec-9] b.c.f.e.i.impl.service.AuthServiceImpl   : Login success userId=b3a2ba51-6075-4083-88a8-0c4cde48b54c companyId=6cb27d56-936d-423d-b428-c169a9ad4b74
+2026-10-22T10:14:50.417-03:00  INFO 1824799 --- [atlas-ecm] [io-8080-exec-10] b.c.f.e.a.i.s.NodeGrantServiceImpl       : acl_action=CREATOR_GRANT actorCompanyId=6cb27d56-936d-423d-b428-c169a9ad4b74 actorCompanyUserId=118fc9a8-316c-4cd9-86aa-84bd73d40e73 resourceType=FOLDER resourceId=876ab93d-a2d9-41bf-876e-fdb1a867fa75 action=manage:auto-grant
+2026-10-22T10:14:50.422-03:00  INFO 1824799 --- [atlas-ecm] [io-8080-exec-10] b.c.f.e.d.i.service.FolderServiceImpl    : folder_action=CREATE folder=876ab93d-a2d9-41bf-876e-fdb1a867fa75 parent=fda974d0-1840-4d4f-bb24-9c0c6a3f6666 company=6cb27d56-936d-423d-b428-c169a9ad4b74 by=b3a2ba51-6075-4083-88a8-0c4cde48b54c
+2026-10-22T10:14:55.128-03:00  INFO 1824799 --- [atlas-ecm] [nio-8080-exec-4] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=6cb27d56-936d-423d-b428-c169a9ad4b74 windows=1 candidates=8 visible=5 elapsed_ms=23
+2026-10-22T10:15:04.558-03:00  INFO 1824799 --- [atlas-ecm] [nio-8080-exec-3] b.c.f.e.i.impl.service.AuthServiceImpl   : Login success userId=18d42513-4a22-46ab-8716-2b9cd22ac88b companyId=6cb27d56-936d-423d-b428-c169a9ad4b74
+2026-10-22T10:15:21.827-03:00  INFO 1824799 --- [atlas-ecm] [nio-8080-exec-9] b.c.f.e.i.impl.service.AuthServiceImpl   : Login success userId=18d42513-4a22-46ab-8716-2b9cd22ac88b companyId=6cb27d56-936d-423d-b428-c169a9ad4b74
+2026-10-22T10:15:21.908-03:00  INFO 1824799 --- [atlas-ecm] [io-8080-exec-10] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.filter company=6cb27d56-936d-423d-b428-c169a9ad4b74 windows=1 candidates=8 visible=5 elapsed_ms=16
+2026-10-22T10:15:22.158-03:00  INFO 1824799 --- [atlas-ecm] [nio-8080-exec-4] e.a.i.s.PermissionApplicationServiceImpl : acl_action=GRANT_REPLACE outcome=SUCCESS companyId=6cb27d56-936d-423d-b428-c169a9ad4b74 actorCompanyUserId=0519032e-e5c9-40ab-a4ee-185a4e451446 resourceType=FOLDER resourceId=857e1e56-6c3c-4e17-99a9-ffac13fc43cf grants=1 everyone=false
+2026-10-22T10:15:34.767-03:00  INFO 1824799 --- [atlas-ecm] [nio-8080-exec-6] b.c.f.e.d.i.service.FolderServiceImpl    : acl_projection operation=folders.tree company=6cb27d56-936d-423d-b428-c169a9ad4b74 windows=1 candidates=8 visible=5 elapsed_ms=13

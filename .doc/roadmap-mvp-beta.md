@@ -64,7 +64,7 @@ O detalhe técnico completo está em `.doc/arquitetura-backend.md` (delta ECM MV
 | Risco | Nível |
 |-------|-------|
 | Ligar L2 sem backfill de grants torna o conteúdo existente inacessível | 🔴 |
-| `@HasPermission` decorativo — G-19 (qualquer autenticado acessa qualquer endpoint) | 🔴 |
+| ~~`@HasPermission` decorativo — G-19~~ **fechado (2026-10-22)**: enforcement real por `PermissionEvaluator`/`PermissionInterceptor` — papel sem o código ⇒ 403, código desconhecido ⇒ 403 (fail-closed) | ✅ |
 | Callback OnlyOffice público (superfície de ataque) | 🔴 |
 | Move apaga grants silenciosamente | 🟡 |
 | Lixeira de pastas adiada | 🟡 |
@@ -83,7 +83,7 @@ O detalhe técnico completo está em `.doc/arquitetura-backend.md` (delta ECM MV
 
 | # | Decisão | Recomendação |
 |---|---------|--------------|
-| 1 | Enforcement real dos 25 codes de `@HasPermission` no MVP (L1) | **SIM** (hoje decorativo — G-19). Alternativa: manter decorativo e registrar débito |
+| 1 | Enforcement real dos 27 codes de `@HasPermission` no MVP (L1) | **FEITO** (implementado e provado por IT; a matriz tem 27 codes) **[REBASELINE 2026-10-22]** — *histórico: a decisão anotava "hoje decorativo — G-19"* |
 | 2 | Backfill da ACL: `EVERYONE→READ` + `COMPANY_ADMIN→MANAGE` na root vs `CREATOR→MANAGE` owner-only | **Primeiro + auto-grant MANAGE ao criador** (testável; não amarra acesso) |
 | 3 | Sujeito de ACL = `company_user` (membership) | Confirmar |
 | 4 | `PLATFORM_SUPPORT` com bypass L2 somente READ | Confirmar |

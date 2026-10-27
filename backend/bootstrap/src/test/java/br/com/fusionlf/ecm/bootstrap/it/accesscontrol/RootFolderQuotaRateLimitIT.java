@@ -17,10 +17,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * collaborative root ({@code POST /internal/folders} with {@code parentId = null}).
  *
  * <p>The admin fixture is used: the endpoint carries {@code @HasPermission("FOLDER_WRITE")}, and the
- * permission catalog's member write is gated by {@code atlas.acl.l1.stage} (default {@code A}), which
- * is orthogonal to this guard. The guard itself is subject-agnostic — it applies to any caller with
- * WRITE on the root — so the HTTP contract is exercised with a subject that can reach the endpoint in
- * the default stage.</p>
+ * permission catalog grants member write under the product default (stage B).
+ * The guard itself is subject-agnostic — it applies to any caller with WRITE on the root — so the
+ * HTTP contract is exercised with a subject that can reach the endpoint. Under the default the
+ * member is a new caller of the same guard; the member path has no dedicated IT in this wave.</p>
  */
 class RootFolderQuotaRateLimitIT extends AbstractIT {
 

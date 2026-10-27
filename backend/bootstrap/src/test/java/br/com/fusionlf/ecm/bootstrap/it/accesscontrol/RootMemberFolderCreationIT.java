@@ -6,7 +6,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MvcResult;
 
 import java.util.UUID;
@@ -19,14 +18,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /**
  * RF-01 / C7 (ADR-024) — a <b>member</b> with the root baseline creates a first-level folder.
  *
- * <p>The {@code RootFolderQuotaRateLimitIT} exercises the create contract with the admin fixture
- * because the L1 catalog gates member write behind {@code atlas.acl.l1.stage}. This IT opens that
- * gate for its own context ({@code stage = B}) so a real {@code COMPANY_MEMBER} reaches the endpoint
- * and its node {@code WRITE} comes <b>only</b> from the root baseline — the very property ADR-024
- * grants. The create answers {@code 201} and the creator receives {@code MANAGE} on the folder it
- * created (C7).</p>
+ * <p>The {@code RootFolderQuotaRateLimitIT} exercises the create contract with the admin fixture.
+ * This IT runs under the product default (stage B) with <b>no</b> override, so a
+ * real {@code COMPANY_MEMBER} reaches the endpoint and its node {@code WRITE} comes <b>only</b> from
+ * the root baseline — the very property ADR-024 grants. The create answers {@code 201} and the
+ * creator receives {@code MANAGE} on the folder it created (C7).</p>
  */
-@TestPropertySource(properties = "atlas.acl.l1.stage=B")
 class RootMemberFolderCreationIT extends AbstractIT {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();

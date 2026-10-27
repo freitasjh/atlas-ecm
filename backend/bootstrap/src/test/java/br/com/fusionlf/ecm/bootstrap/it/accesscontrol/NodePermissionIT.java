@@ -14,6 +14,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.TestPropertySource;
 
 import java.util.List;
 import java.util.Map;
@@ -30,6 +31,14 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+/**
+ * Pinned to stage A: the subject of
+ * {@code whenPutWithoutWriteCode_then403} <b>is</b> the denial of L1. Under the product default (B)
+ * the member holds {@code FOLDER_WRITE}, clears L1 and meets the L2 anti-oracle {@code 404} (the
+ * {@code @Primary TestReader} answers an empty chain for {@code FOLDER_A}), so the old 403 premise
+ * no longer holds there.
+ */
+@TestPropertySource(properties = "atlas.acl.l1.stage=A")
 class NodePermissionIT extends AbstractIT {
 
     private static final UUID COMPANY_A = UUID.fromString("00000000-0000-0000-0000-0000000000c1");
@@ -182,7 +191,7 @@ class NodePermissionIT extends AbstractIT {
     }
 
     @Test
-    @DisplayName("P2 without FOLDER_WRITE code -> 403 (L1 stage A)")
+    @DisplayName("P2 without FOLDER_WRITE code -> 403 by L1 (class pinned to stage A)")
     void whenPutWithoutWriteCode_then403() throws Exception {
         mockMvc.perform(put("/internal/folders/" + FOLDER_A + "/permissions").header("Authorization", memberA())
                         .contentType(MediaType.APPLICATION_JSON).content(grantsJson(everyoneGrant("READ"))))

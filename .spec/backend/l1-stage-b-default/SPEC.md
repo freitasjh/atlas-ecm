@@ -23,14 +23,14 @@
 > evidência foram **removidas**, não mantidas com ressalva.
 >
 > **Revisão R3 (2026-10-16) — escopo devolvido ao congelado.** A R2 havia absorvido **dois desvios de
-> segurança** do inventário do `.agents/rules/security-standard.md` (D-13, ausência de log de segurança
+> segurança** do inventário do `.agents/rules/security-standard.md` (D-13, **fechado na origem para as 6 rejeições** pelo ciclo `security-login-hardening`; remanescentes (a)/(b) abertos — ver §5 do standard; D-14, mensagem interna na cadeia de login — parcial)
 > na falha de login; D-14, mensagem interna vazando na cadeia de login) como itens de engenharia desta
 > onda. Eles **saíram** desta SPEC: são **defeitos de segurança** e corrigi-los exige mudar Java de
 > produção **além** do efeito do default, o que **excede** a interface congelada do `ADR-001` —
 > mantê-los aqui, e depois corrigi-los, seria cometer na correção exatamente a classe de defeito que a
 > revisão reprovou em `SEC-01` (alcance não declarado). Os dois vivem agora no **ciclo de bugfix
 > próprio** `.spec/bugs/security-login-hardening/` (`.agents/rules/workflow-rules.md` §4), aguardando o
-> portão humano B1→B2. O escopo desta SPEC volta a ser o que o `ADR-001` congelou: a virada continua
+> portão humano B1→B2 — ciclo verificado em `.spec/bugs/security-login-hardening/VERIFY.md`; D-13 fechado na origem para as 6 rejeições, remanescentes (a)/(b) abertos; D-14 parcial. O escopo desta SPEC volta a ser o que o `ADR-001` congelou: a virada continua
 > sendo default por configuração, três códigos sensíveis, fail-closed preservado, rollback por env +
 > restart, nenhum endpoint novo — mais os **cinco** itens de engenharia `FU-ROADMAP-04..08` (§10), que
 > são documentação/esteira e **não** alteram comportamento observável do produto.
@@ -147,7 +147,7 @@ caminho e contrato:
 > 1. **não é escalação acima do L2** — a decisão continua sendo `MANAGE` no nó, que o membro só tem
 >    onde já o tinha (posse do nó que ele mesmo criou — `FolderServiceImpl.java:211` →
 >    `autoGrantCreator` (`:934-943`) → `NodeGrantServiceImpl.ensureCreatorManage` (`:208-232`,
->    `level = MANAGE` — ou concessão de admin). Nenhuma rota concede `MANAGE`; não existe código
+>    `level = MANAGE` — ou concessão de admin). Nenhum **código do catálogo** concede `MANAGE`; o nível 4 só é **gravável** por quem já o detém no nó (posse ou concessão de admin); não existe código
 >    `MANAGE` no catálogo (`PermissionCatalog.java:84-135`);
 > 2. **é a semântica correta do nível** — `MANAGE(4)` é, por definição do domínio, "gerir permissões"
 >    (`PermissionLevel.java:11-14`);
@@ -201,7 +201,7 @@ caminho e contrato:
 - **Anti-oracle / PII**: `AclSecuritySweepIT` é gate e **não** tem expectativa alterada. Precisão de
   rótulo (achado `SUG-01` da `REVIEW-SPEC.md`): ele **não** é "todo 403 de ACL" — ele exige que cada
   recusa do conjunto `{400,401,403,404,409,422,503}` (`AclSecuritySweepIT.java:97-100`) projete corpo
-  fechado. É um **sweep anti-PII/anti-oracle**, e nesta onda **4 das suas recusas trocam de camada**
+  fechado. É um **sweep anti-PII/anti-oracle**, e nesta onda **7 das suas recusas trocam de camada (4 de `folders.*`, 3 de `documents.*`)**
   (de L1 para L2) sem que o veredito mude — o javadoc `:186-190` passa a declarar a camada real de
   cada estágio (`T3-11`).
 - **Estado intermediário (tenant sem raiz / raiz sem baseline)**: falha **fechada** e a SPEC agora
@@ -219,7 +219,7 @@ caminho e contrato:
   `aclReadiness` (que deriva de `atlas.acl.enforcement.enabled`) **não** é tocado. O valor do estágio
   **não** ecoa em resposta, header ou corpo (§16.2 item 10, achado `SEC-05`).
 - **Desvios de segurança conhecidos — declarados e fora desta onda**: o inventário do
-  `security-standard.md` (§5) registra **D-13** (sem log de segurança na falha de login, 🔴) e **D-14**
+  `security-standard.md` (§5) registra **D-13** (log de segurança na falha de login — 🟢 fechado na origem para as 6 rejeições pelo ciclo `security-login-hardening`; remanescentes (a)/(b) abertos) e **D-14** (parcial)
   (mensagem interna vazando na cadeia de login, 🟠). Nenhum dos dois é item desta SPEC: ambos
   **alteram comportamento observável** — log novo e resposta visível ao cliente — e exigem mudar Java de
   produção **além** do efeito do default, que é precisamente o que a interface congelada do `ADR-001`
@@ -389,9 +389,9 @@ journey
 | **SR-12** | **Rollback** = `ATLAS_ACL_L1_STAGE=A` no ambiente do deploy **+ restart**; **sem deploy de código**; **não** hot-swap; **não** por tenant | (P) RF-07 · (A) §2-e | `L1StageBRollbackIT` (novo) — dois contextos, **arquivo `node_grant` idêntico** |
 | **SR-13** | Com o default, `COMPANY_MEMBER` ativo **cria pasta na raiz** ⇒ **201** | (P) RF-01 | `RootMemberFolderCreationIT.whenMemberCreatesInRoot_then201AndCreatorManage` (**sem** o override); `L1StageBRollbackIT` `@Nested DefaultStage` |
 | **SR-14** | Com o default, `COMPANY_MEMBER` ativo **sobe documento** em pasta onde o L2 lhe concede escrita ⇒ **201** | (P) RF-02 | `L1StageBRollbackIT` `@Nested DefaultStage` (pasta criada na raiz → `POST /internal/documents` multipart) — **única prova do caminho de membro**, ver precisão abaixo |
-| **SR-15** | `L1EnforcementIT:239-248` deixa de esperar 403 para `FOLDER_WRITE` e passa a provar que o L1 **não** nega sob o default — com **asserção positiva** (o corpo **não** é o literal de deny do L1 e o status observado **não** é 403) e, no caso **negativo** complementar com `@TestPropertySource(properties = "atlas.acl.l1.stage=A")` (só em `@Nested`/método), o **403** do L1 | (P) RF-05 · (A) §3.1, §3.2 | `L1EnforcementIT` — ver §9.3 `T3-03` e `T3-04` (contrato exato das asserções) |
+| **SR-15** | `L1EnforcementIT:239-248` deixa de esperar 403 para `FOLDER_WRITE` e passa a provar que o L1 **não** nega sob o default — com **asserção positiva** (o corpo **não** é o literal de deny do L1 e o status é o **400** derivado de §9.7/§12.2 (não 403)) e, no caso **negativo** complementar com `@TestPropertySource(properties = "atlas.acl.l1.stage=A")` (só em `@Nested`/método), o **403** do L1 | (P) RF-05 · (A) §3.1, §3.2 | `L1EnforcementIT` — ver §9.3 `T3-03` e `T3-04` (contrato exato das asserções) |
 | **SR-16** | Novo `L1StageBRollbackIT` conforme o desenho do RESEARCH: estende `AbstractIT`, mesmo fixture de membro, `@Nested DefaultStage` (201 + `MANAGE` **de posse** do criador no nó criado) e `@Nested StageAOverride` (**403**), com a linha do baseline L2 conferida **idêntica**; e, nos **dois** contextos: **operação de gestão** (endpoint com código de gestão, ex. `FOLDER_DELETE`) ⇒ 403; código desconhecido ⇒ 403; veto de área pessoal ⇒ ativo | (P) RF-07 · (A) §3.5 | `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/security/L1StageBRollbackIT.java` (novo) |
-| **SR-17** | **Regra de override de teste**: depois da virada, **nenhum** teste força `atlas.acl.l1.stage=B` para provar o default — override só é admitido forçando `A`. IT que mantiver `B` tem justificativa **declarada**. Conjunto fechado de overrides `A` admitidos: `L1StageBRollbackIT @Nested StageAOverride`, `L1EnforcementIT` (caso negativo), `DeniedResponseProjectionIT`, `AclHttpContractIT` | (A) §3.6 | verificação mecânica, **escopada e com resultado exato** (R2 — era falso por construção): `grep -rn "atlas.acl.l1.stage=B" backend --include='*.java'` ⇒ **exatamente 2 linhas**, ambas em `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/accesscontrol/AclMemberRootPersonalSecMatrixIT.java` (`:41` javadoc declarado, `:44` anotação); `grep -rn "atlas.acl.l1.stage=A" backend --include='*.java'` ⇒ só as 4 classes acima |
+| **SR-17** | **Regra de override de teste**: depois da virada, **nenhum** teste força `atlas.acl.l1.stage=B` para provar o default — override só é admitido forçando `A`. IT que mantiver `B` tem justificativa **declarada**. Conjunto fechado de overrides `A` admitidos: `L1StageBRollbackIT @Nested StageAOverride`, `L1EnforcementIT` (caso negativo), `DeniedResponseProjectionIT`, `AclHttpContractIT` | (A) §3.6 | verificação mecânica, **escopada e com resultado exato** (R2 — era falso por construção): `grep -rn "atlas.acl.l1.stage=B" backend --include='*.java'` ⇒ **antes**: 3 linhas (`RootMemberFolderCreationIT.java:29` + `AclMemberRootPersonalSecMatrixIT.java:41,44`); **depois**: **exatamente 2 linhas**, ambas em `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/accesscontrol/AclMemberRootPersonalSecMatrixIT.java` (`:41` javadoc declarado, `:44` anotação) — a terceira (`RootMemberFolderCreationIT.java:29`) é removida por `T3-01`; `grep -rn "atlas.acl.l1.stage=A" backend --include='*.java'` ⇒ **4 classes** admitidas por padrão (`L1StageBRollbackIT @Nested StageAOverride`, `L1EnforcementIT` caso negativo, `DeniedResponseProjectionIT`, `AclHttpContractIT`); **5** se a opção (a) de `T3-10` for escolhida para `NodePermissionIT` (pin de classe). A escolha e a contagem resultante são fixadas no VERIFY e o `grep` recalculado |
 | **SR-18** | `RootMemberFolderCreationIT` **perde** o `@TestPropertySource(properties = "atlas.acl.l1.stage=B")` para se tornar prova do **default** | (P) RF-01 · (A) §3.6 | `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/accesscontrol/RootMemberFolderCreationIT.java:29` — linha removida |
 | **SR-19** | **Intocados** (nenhuma expectativa muda): `RootFolderQuotaRateLimitIT` (não força estágio) e o par ortogonal `atlas.acl.enforcement.enabled` / `aclReadiness`. **Exceção declarada (R2)**: o **javadoc** `:19-23` do `RootFolderQuotaRateLimitIT` afirma "(default `A`)" — cláusula que fica **falsa** após a virada; o texto passa a declarar o default `B` e a razão real do fixture admin (o guard é **subject-agnostic**). Nenhuma asserção é tocada | (A) §3.7 | inspeção do diff; `RootFolderQuotaRateLimitIT` e `AclRolloutReadinessIT` — asserções intocadas; "verdes" é critério do gate §16.2, **não** medido nesta rodada |
 | **SR-20** | O **delta do catálogo** é provado nos três códigos: efetivo de escrita do membro = `∅` em `A` e **exatamente** `{FOLDER_WRITE, FOLDER_MOVE, DOCUMENT_WRITE}` em `B` | (A) §3.9 | `PermissionCatalogTest` (**INV-03**) + `L1StageBRollbackIT` (comportamento observável 403 × 201) |
@@ -438,7 +438,7 @@ rastreabilidade em §16.
 |---|---|---|---|---|
 | **T3-01** | `test` | `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/accesscontrol/RootMemberFolderCreationIT.java:29` | SR-18, SR-13 | **Remover** o `@TestPropertySource`; o teste existente (`:44-69`, 201 + `MANAGE` do criador na pasta) passa a rodar sob o **default** e vira prova de **RF-01** |
 | **T3-02** | `test` | `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/security/L1StageBRollbackIT.java` (**novo**) | SR-16, SR-12, SR-13, SR-14, SR-08, SR-23, SR-07 (**INV-05**) | Ver §9.5 (desenho prescrito) |
-| **T3-03** | `test` | `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/security/L1EnforcementIT.java:239-248` (`whenMemberFolderWriteStageA_then403`) | SR-15 (**TR-05a**) | Reescrita: o L1 **não** nega `FOLDER_WRITE` para membro sob o default. Asserções **não triviais e positivas** prescritas (R2 — `SEC-03`): (a) o **status é fixado ao valor observado** na primeira execução, **com a proibição explícita de pinar `403`** — se o observado for 403 o caso **não** prova a virada e deve ser reescrito (não se pina tautologia do comportamento antigo); (b) é **proibido** `isNotForbidden()` sozinho; (c) **prova positiva** de que a resposta **não** é o deny do L1: o corpo **não** contém o literal `{"message":"Forbidden: authentication required","status":403}` (`PermissionInterceptor.java:95`); (d) o **`ListAppender`** (logback) da linha `log.warn` (`PermissionInterceptor.java:92`) é evidência **complementar**, **nunca** a prova principal (ausência de log é detector **negativo**: não distingue "aprovou" de "não foi alcançado"); o precedente de uso real do appender é `AclSecuritySweepIT.java:86-89` (bind/attach) e `:109-112` (detach/stop) — **não** `:7-9,40-42` (imports e prosa de javadoc, citação corrigida em R2); (e) o `@DisplayName` declara o status fixado **e** a proveniência ("resposta da camada de aplicação, não do L1") |
+| **T3-03** | `test` | `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/security/L1EnforcementIT.java:239-248` (`whenMemberFolderWriteStageA_then403`) | SR-15 (**TR-05a**) | Reescrita: o L1 **não** nega `FOLDER_WRITE` para membro sob o default. Asserções **não triviais e positivas** prescritas (R2 — `SEC-03`): (a) o **status é fixado ao valor derivado em §9.7/§12.2 — `400`** (validação `@Valid` do corpo `{}` no `FolderSaveDTO`), **com a proibição explícita de pinar `403`**; se a primeira execução divergir, o VERIFY fixa o observado **e declara a proveniência** (não se pina tautologia do comportamento antigo nem um `5xx`/`404` acidental); (b) é **proibido** `isNotForbidden()` sozinho; (c) **prova positiva** de que a resposta **não** é o deny do L1: o corpo **não** contém o literal `{"message":"Forbidden: authentication required","status":403}` (`PermissionInterceptor.java:95`); (d) o **`ListAppender`** (logback) da linha `log.warn` (`PermissionInterceptor.java:92`) é evidência **complementar**, **nunca** a prova principal (ausência de log é detector **negativo**: não distingue "aprovou" de "não foi alcançado"); o precedente de uso real do appender é `AclSecuritySweepIT.java:86-89` (bind/attach) e `:109-112` (detach/stop) — **não** `:7-9,40-42` (imports e prosa de javadoc, citação corrigida em R2); (e) o `@DisplayName` declara o status fixado **e** a proveniência ("resposta da camada de aplicação, não do L1") |
 | **T3-04** | `test` | `L1EnforcementIT.java` (**novo método**) | SR-15 (**TR-05b**) | Caso negativo complementar na **mesma classe**, com `@TestPropertySource(properties = "atlas.acl.l1.stage=A")` em `@Nested` (padrão do projeto — precedente `AclPerformanceIT.java:251-253`), afirmando **403** para a mesma requisição de membro, no formato dos 403 do L1 (`{"status":403}`). **Proibição explícita (R2 — `SEC-03`)**: `@TestPropertySource` **de classe** é **vetado** nesta classe — se a anotação for posta no nível da classe, **todo** o `L1EnforcementIT` roda em `A`, o caso de `T3-03` volta a receber 403 do L1 e o `@DisplayName` vira mentira **com a suíte verde**; o probe de código desconhecido (`:148-155`) continuaria passando (é independente do estágio) e mataria o sinal de alarme. O override vive no `@Nested`/método, e a classe **não** ganha anotação de estágio |
 | **T3-05** | `test` | `L1EnforcementIT.java:139-146` (`@DisplayName` de `whenMemberReads_thenNot403`) | SR-15 | Corrigir o rótulo: ele afirma "in stage A", mas **a classe não tem override** — após a virada seu contexto é o **default (B)**. A **asserção permanece** (`READ` é concedido nos dois estágios; o resultado esperado continua o 404 do serviço). Só o texto passa a dizer a verdade do contexto |
 | **T3-06** | `test` | `AclMemberRootPersonalSecMatrixIT.java:44` | SR-17 | **Mantém** `@TestPropertySource(properties = "atlas.acl.l1.stage=B")`, com justificativa declarada (ver nota abaixo). Nenhuma outra linha de `backend/**` pode forçar `B` |
@@ -463,9 +463,9 @@ na raiz), e por isso **perde** o override (`SR-18`).
 |---|---|---|---|---|
 | **T3-07** | `test` | `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/security/L1EnforcementIT.java:95,96,99` (método `matrix25`, **27** casos em `:78-107`) | SR-09 (**RED-01**) | As três linhas que hoje usam `member` **como "papel que NÃO tem o código"** passam a usar **`guest`** — porque sob `B` o membro **tem** os três códigos e a linha deixaria de ser 403: `:95` → `new Case("FOLDER_WRITE", "POST", "/internal/folders", guest)`; `:96` → `new Case("FOLDER_MOVE", "POST", "/internal/folders/" + id + "/move", guest)`; `:99` → `new Case("DOCUMENT_WRITE", "PUT", "/internal/documents/" + id, guest)`. A **asserção não muda** (`status().isForbidden()` + `jsonPath("$.status").value(403)`) e a matriz passa a ser **invariante ao estágio** para os 27 códigos. Justificativa completa em §9.7. **Precisão registrada**: o nome do método é legado (`matrix25`) e a matriz tem **27** casos (`L1EnforcementIT.java:78-107`) — não é renomeado aqui para não inflar o diff de um gate alheio ao estágio; o número fica declarado |
 | **T3-08** | `test` | `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/accesscontrol/DeniedResponseProjectionIT.java` | SR-17, SR-09 (**RED-02a**) | Ganha `@TestPropertySource(properties = "atlas.acl.l1.stage=A")` **no nível da classe** (aqui o nível de classe é **correto e desejado**: o sujeito do caso `whenL1Denies_then403ProjectsNothingSensitive` (`:92-104`) **é** o 403 do L1; todos os outros casos da classe usam `admin()` e são insensíveis ao estágio). Sem isso, o membro sem `READ` no `FIXTURE_FOLDER` faz o `AclManageGuard` responder **404** anti-oracle (`:71-73`) e o `isForbidden()` de `:99` falha. **Proibido** trocar por `is4xxClientError()`: isso apagaria a prova da projeção do 403 do L1 (`SEC-19`) |
-| **T3-09** | `test` | `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/accesscontrol/AclHttpContractIT.java` | SR-17, SR-09 (**RED-02b**) | Mesmo tratamento do `T3-08`, pelo mesmo motivo: `whenL1Missing_then403` (`:247-253`, `@DisplayName("403: L1 denial")`) perde o 403 sob o default. **Quatro** casos da classe usam `member()` e passam a ser **proveniência L1 declarada**: `:176` (`whenDocumentRoute_thenSameClassification` — o comentário "403 L1 before any resource resolution" passa a ser verdade sob `A`), `:251`, `:263` (`whenReadWithoutManage_then403` — L2, insensível ao estágio) e `:270/:276` (`whenNoReadOnNode_then404AntiOracle` — L2). Fixar `A` na classe mantém **todas** as quatro asserções exatamente como estão |
-| **T3-10** | `test` | `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/accesscontrol/NodePermissionIT.java:185` | SR-17 (**SEC-02**) | Corrigir o `@DisplayName("P2 without FOLDER_WRITE code -> 403 (L1 stage A)")` de `whenPutWithoutWriteCode_then403` (`:184-189`): sob o default o membro **tem** `FOLDER_WRITE`, a recusa passa a vir do **L2** (herda `READ` da raiz sem `MANAGE` ⇒ 403) e o rótulo fica **falso**. A **asserção permanece** (403); o rótulo passa a declarar a camada real ("403 pelo L2: `READ` sem `MANAGE` no nó") e a proveniência do caso que prova o "papel sem o código" (a linha `guest` de `T3-07` e o `@Nested StageAOverride`). O teste estava "verde por outro motivo": mantê-lo sem o rótulo correto é o mascaramento que o `SEC-02` acusa |
-| **T3-11** | `test` | `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/security/AclSecuritySweepIT.java:186-190` (javadoc do método `refusals()`) | SR-09 (**SEC-02a**) | O javadoc afirma que "o token de membro não tem MANAGE, então **toda** rota de ACL o recusa **no L2**". Isso é **falso hoje** para as rotas de escrita (a recusa vem do L1) e **passa a ser verdadeiro** depois da virada — 4 recusas (`:196-199` folders.replace, `:206-209` replace sem chave, `:214-215` folders.inheritance, `:218-219` folders.delete) **trocam de camada** e o sweep continua verde porque aceita `{400,401,403,404,409,422,503}` (`:97-100`). O javadoc passa a declarar a camada **por estágio** (L1 em `A`, L2 em `B`), para que a troca nunca mais seja silenciosa. **Nenhuma expectativa do sweep muda** |
+| **T3-09** | `test` | `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/accesscontrol/AclHttpContractIT.java` | SR-17, SR-09 (**RED-02b**) | Mesmo tratamento do `T3-08`, pelo mesmo motivo: `whenL1Missing_then403` (`:247-253`, `@DisplayName("403: L1 denial")`) perde o 403 sob o default. **Cinco** casos da classe usam `member()` e passam a ser **proveniência L1 declarada** (`:176`, `:251`, `:263`, `:270/:276` e `:303/:307` — o último, 404 em rota de conteúdo, insensível ao estágio, continua válido sob o pin de `A`): `:176` (`whenDocumentRoute_thenSameClassification` — o comentário "403 L1 before any resource resolution" passa a ser verdade sob `A`), `:251`, `:263` (`whenReadWithoutManage_then403` — L2, insensível ao estágio) e `:270/:276` (`whenNoReadOnNode_then404AntiOracle` — L2). Fixar `A` na classe mantém **todas** as asserções exatamente como estão (o caso 404 anti-oracle é insensível ao estágio) |
+| **T3-10** | `test` | `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/accesscontrol/NodePermissionIT.java:185` | SR-17 (**SEC-02**) | Corrigir `whenPutWithoutWriteCode_then403` (`:184-189`): sob o default o membro **tem** `FOLDER_WRITE`, e a recusa **não** vem do L2 como 403 — o `@Primary TestReader` (`:59-110`) devolve cadeia vazia para `FOLDER_A` (sem semear `ROOT_A`), logo `AclManageGuard.requireManage` (`:71-73`) responde **404 anti-oracle** (sem `READ` na cadeia). Duas correções admissíveis, nenhuma afrouxa a asserção: (a) `@TestPropertySource(properties = "atlas.acl.l1.stage=A")` **de classe** (o sujeito do caso **é** a negação do L1), como em `T3-08`/`T3-09`; ou (b) semear `reader.ancestors(COMPANY_A, FOLDER, FOLDER_A, List.of(ROOT_A))` no `@BeforeEach` e declarar a proveniência L2-403. A asserção `status().isForbidden()` de `:189` **permanece** em (a); em (b) o caso passa a provar 403 pelo L2 (`READ` sem `MANAGE`). O rótulo `@DisplayName` é corrigido em ambos. A premissa anterior ("herda `READ` da raiz sem `MANAGE` ⇒ 403") era falsa contra o código — o `TestReader` `@Primary` devolve cadeia vazia neste teste; a correção real é o 404, não o 403 |
+| **T3-11** | `test` | `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/security/AclSecuritySweepIT.java:186-190` (javadoc do método `refusals()`) | SR-09 (**SEC-02a**) | O javadoc afirma que "o token de membro não tem MANAGE, então **toda** rota de ACL o recusa **no L2**". Isso é **falso hoje** para as rotas de escrita (a recusa vem do L1) e **passa a ser verdadeiro** depois da virada — 7 recusas trocam de camada: 4 de `folders.*` (`:196` folders.replace, `:206` replace sem chave, `:214` folders.inheritance, `:218` folders.delete) e 3 de `documents.*` (`:200` documents.replace, `:216` documents.inheritance, `:220` documents.delete) e o sweep continua verde porque aceita `{400,401,403,404,409,422,503}` (`:97-100`). O javadoc passa a declarar a camada **por estágio** (L1 em `A`, L2 em `B`), para que a troca nunca mais seja silenciosa. **Nenhuma expectativa do sweep muda** |
 | **T3-12** | `test` | `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/accesscontrol/RootFolderQuotaRateLimitIT.java:19-23` (javadoc) | SR-19 | O javadoc diz que o membro está atrás do estágio **"(default `A`)"** — cláusula que fica **falsa** após a virada. O texto passa a declarar: o guard é **subject-agnostic** e o fixture é admin; sob o default `B` o membro passa a ser um **chamador novo** do mesmo guard (`FolderServiceImpl.java:186-189`). **Nenhuma asserção muda** — o item nasce desta revisão (`R2`), não das duas revisões independentes |
 
 ### 9.4 Contrato de implementação da linha de log (`SR-10`) — prescritivo, não genérico
@@ -612,11 +612,11 @@ na raiz), e por isso **perde** o override (`SR-18`).
 
 | IT / classe (caminho) | Papel nesta onda | Ação exigida |
 |---|---|---|
-| `security/L1EnforcementIT.java` — matriz `matrix25` (**27** casos, `:78-107`), sweep (`:157-187`), probe de código desconhecido (`:148-155`), casos de escopo (`:250-…`) | gate que prova, por código, "papel sem o código ⇒ 403" — **não** mede o estágio | **Muda, e mudava errado se não mudasse**: 3 linhas da matriz (`:95,:96,:99`) trocam `member` por `guest` (`T3-07`, RED-01). O caso `whenMemberFolderWriteStageA_then403` (`:239-248`) é reescrito com asserção **positiva** + caso negativo em `@Nested` com `A` (`T3-03`/`T3-04`). O `@DisplayName` de `:139-146` deixa de afirmar "in stage A" (`T3-05`). Sweep e probe de código desconhecido: **inalterados** |
+| `security/L1EnforcementIT.java` — matriz `matrix25` (**27** casos, `:78-107`), sweep (`:157-187`), probe de código desconhecido (`:148-155`), casos de escopo (`:250-270` aprox.) | gate que prova, por código, "papel sem o código ⇒ 403" — **não** mede o estágio | **Muda, e mudava errado se não mudasse**: 3 linhas da matriz (`:95,:96,:99`) trocam `member` por `guest` (`T3-07`, RED-01). O caso `whenMemberFolderWriteStageA_then403` (`:239-248`) é reescrito com asserção **positiva** + caso negativo em `@Nested` com `A` (`T3-03`/`T3-04`). O `@DisplayName` de `:139-146` deixa de afirmar "in stage A" (`T3-05`). Sweep e probe de código desconhecido: **inalterados** |
 | `accesscontrol/DeniedResponseProjectionIT.java` — `whenL1Denies_then403ProjectsNothingSensitive` (`:92-104`) | gate anti-PII/`SEC-19`: projeção fechada do **403 do L1** | **Muda**: `@TestPropertySource(properties = "atlas.acl.l1.stage=A")` na classe (`T3-08`, RED-02a). Sem isso o membro sem `READ` recebe **404** do L2 (`AbstractIT.seedSecureAclFixture()` concede `READ` só no documento `FIXTURE_DRAFT`) e o `isForbidden()` falha. **Proibido** afrouxar para `is4xxClientError()` |
-| `accesscontrol/AclHttpContractIT.java` — `whenL1Missing_then403` (`:247-253`), `whenDocumentRoute_thenSameClassification` (`:155-186`), `whenReadWithoutManage_then403` (`:257-265`), `whenNoReadOnNode_then404AntiOracle` (`:268-282`) | contrato HTTP das rotas de ACL (ADR-018), incl. o 403 do L1 | **Muda**: mesmo pin de `A` na classe (`T3-09`, RED-02b); os 4 casos com `member()` passam a ter **proveniência declarada** (L1 no `A`; L2 nos 404/403 de nível). Asserções **inalteradas** |
-| `accesscontrol/NodePermissionIT.java` — `whenPutWithoutWriteCode_then403` (`:184-189`) | prova de que "sem o código ⇒ 403" | **Muda (rótulo)**: o `@DisplayName` "no FOLDER_WRITE code -> 403 (**L1 stage A**)" fica **falso** — sob o default a recusa vem do L2 (herda `READ` da raiz sem `MANAGE`). Asserção **inalterada** (403), rótulo corrigido (`T3-10`, SEC-02). "Verde por outro motivo" é mascaramento |
-| `security/AclSecuritySweepIT.java` — sweep de recusas (`:93-120`) + javadoc `:186-190` | gate anti-PII/anti-oracle de **toda** recusa de ACL (conjunto `{400,401,403,404,409,422,503}`, `:97-100`) | **4 recusas trocam de camada** (L1 → L2) e o sweep **continua verde** com significado diferente; o javadoc passa a declarar a camada **por estágio** (`T3-11`, SEC-02a). **Nenhuma expectativa do sweep muda** |
+| `accesscontrol/AclHttpContractIT.java` — `whenL1Missing_then403` (`:247-253`), `whenDocumentRoute_thenSameClassification` (`:155-186`), `whenReadWithoutManage_then403` (`:257-265`), `whenNoReadOnNode_then404AntiOracle` (`:268-282`) | contrato HTTP das rotas de ACL (ADR-018), incl. o 403 do L1 | **Muda**: mesmo pin de `A` na classe (`T3-09`, RED-02b); os 5 casos com `member()` passam a ter **proveniência declarada** (L1 no `A`; L2 nos 404/403 de nível). Asserções **inalteradas** |
+| `accesscontrol/NodePermissionIT.java` — `whenPutWithoutWriteCode_then403` (`:184-189`) | prova de que "sem o código ⇒ 403" | **Muda**: sob o default o membro tem `FOLDER_WRITE`; a recusa **não** é 403 do L2 (o `@Primary TestReader` devolve cadeia vazia para `FOLDER_A` ⇒ `AclManageGuard` responde 404 anti-oracle). Duas correções admissíveis, nenhuma afrouxa asserção: (a) pin de classe `atlas.acl.l1.stage=A` (sujeito é a negação do L1); (b) semear `ROOT_A` no `TestReader` e declarar 403 pelo L2. Rótulo `@DisplayName` corrigido em ambos (`T3-10`, SEC-02). A premissa anterior ("herda READ ⇒ 403") era falsa contra o código |
+| `security/AclSecuritySweepIT.java` — sweep de recusas (`:93-120`) + javadoc `:186-190` | gate anti-PII/anti-oracle de **toda** recusa de ACL (conjunto `{400,401,403,404,409,422,503}`, `:97-100`) | **7 recusas trocam de camada** (4 de `folders.*`, 3 de `documents.*`, L1 → L2) e o sweep **continua verde** com significado diferente; o javadoc passa a declarar a camada **por estágio** (`T3-11`, SEC-02a). **Nenhuma expectativa do sweep muda** |
 | `accesscontrol/RootFolderQuotaRateLimitIT.java` — javadoc `:19-23` | quota/rate-limit da criação na raiz (fixture admin) | **Muda (prosa)**: "(default `A`)" fica falso; passa a declarar o default `B` e a razão real do fixture admin — o guard é **subject-agnostic** (`T3-12`). Asserções **intocadas** (`SR-19`). **Limite declarado**: o caminho do **membro** pelo guard **não** ganha IT nesta onda (§12.4) |
 | `accesscontrol/RootMemberFolderCreationIT.java` | prova de RF-01 sob o default | **Muda**: perde o override `stage=B` (`SR-18`/`T3-01`) |
 | `accesscontrol/AclMemberRootPersonalSecMatrixIT.java` | matriz de segurança raiz/área pessoal | **Intocado**: mantém `stage=B` com justificativa declarada (`T3-06`; javadoc `:41-44`) |
@@ -679,7 +679,7 @@ ofereceu:
 > (re-baseline de documentação/esteira, build e toolchain). Os **dois desvios de segurança** do
 > `security-standard.md` (D-13/D-14) que a R2 havia absorvido **saíram** desta SPEC: eles **são**
 > observáveis e excedem a interface congelada do `ADR-001`, então vivem no ciclo de bugfix próprio
-> `.spec/bugs/security-login-hardening/` (`workflow-rules.md` §4), aguardando o portão B1→B2.
+> `.spec/bugs/security-login-hardening/` (`workflow-rules.md` §4) — ciclo verificado em `.spec/bugs/security-login-hardening/VERIFY.md`; D-13 fechado na origem para as 6 rejeições, remanescentes (a)/(b) abertos; D-14 parcial.
 > `FU-ROADMAP-04..06` constam do bloco `follow_ups` de
 > `workflow-state.json` (dono: orquestrador); **`FU-ROADMAP-07` e `FU-ROADMAP-08` são itens novos
 > desta onda** e precisam ser registrados no bloco do dono — esta SPEC **não** escreve em
@@ -690,6 +690,12 @@ ofereceu:
 > (`harness.config.json.protectedPaths`). Toda alteração nesses caminhos **exige o trailer
 > `Harness-Gate-Change`** no commit (o CI reverte/falha commit sem ele). Quem executar o §10 isolado é
 > avisado **aqui**, não só no rodapé do §14.
+>
+> **Errata (2026-10-22, review P3 — `C-01`)**: `EN-04` **não altera** `harness.config.json` — a
+> premissa original (integração fora da contraprova) era **invertida** e foi medida. O que `EN-04` faz
+> agora é **corrigir a prosa** para o medido e registrar o **switch morto** `integration.test.skip`
+> como dívida técnica. `EN-01`/`EN-03` editam `.agents/rules/**` e `.doc/**` — o trailer
+> `Harness-Gate-Change` é exigido para os paths em `protectedPaths`.
 >
 > **Precondições de máquina (R2 — `ATT-04`)**: o `commands.suiteFull` selado é `mvn clean install`; com
 > `EN-05` (enforcer `[21,22)`) o comando passa a **exigir** `JAVA_HOME` apontando para o JDK 21 — nesta
@@ -740,6 +746,19 @@ ofereceu:
   - `.agents/rules/harness-config.md:13,15,16` — alinhar com os **valores reais** de
     `harness.config.json` (`stack.backend = "java+vue backend (declared via Q&A)"`;
     `commands.suiteFull = "mvn clean install"`; `commands.unit = "mvn clean install"`).
+  - **`.agents/rules/gate-contract.md` — extensão de escopo (errata 2026-10-22, review P3 `C-02`)**:
+    o arquivo de higiene de prosa **mantinha a mesma classe de claim falso** que `EN-01` existe para
+    eliminar — e é ele que §3 ("Higiene de prosa") exige. Afirmações a rebaixar para o **medido**
+    neste destino (o **texto de contrato do repo do harness** é preservado, marcado como
+    **"não aplicado neste destino"**):
+    | Linha | Claim | Realidade medida |
+    |---|---|---|
+    | `:31` (V15) | check `checkV15` em `scripts/static-checks.mjs` "roda em `commands.suiteFull` via `harness.config.json` + CI `harness-integrity.yml`" | `scripts/` **não existe**; `commands.suiteFull` = `mvn clean install` **não** o invoca; `harness-integrity.yml` **não existe** |
+    | `:16` (I3) | "🟢 **garantido via CI**" | **não há CI** (`.github/` ausente) **nem remote** (`git remote -v` vazio) → 🟢 apoiado em mecanismo inexistente ⇒ rebaixar |
+    | `:22` (I9) | "CI + pre-commit revertam/falham commit sem trailer" · "🟠 coberto por CI **após o passo 0** `git init` + remote + CI" | sem CI, sem pre-commit, sem remote → o "passo 0" nunca ocorreu |
+    | `:15` (I2) · `:20` (I7) | "coberto pelo CI" · "rede final = CI" | idem |
+    Nível de garantia a declarar explicitamente (gate-contract §1.2): **🟢 runtime · 🟠 parcial/CI-dependente ·
+    🟡 processo · 🔴 declarado-aberto**. Aqui: **⚠️ sem mecanismo neste destino** (🟡 processo).
 - **Caminho NÃO escolhido, registrado com o preço** (para não reaparecer como surpresa): criar
   `scripts/static-checks.mjs` (runner fino que invoca `runPrdChecks`/`runAdrChecks` de
   `.agents/skills/prd-adr-pipeline/checks.mjs`) e ligá-lo ao `commands.suiteFull` — **preço**:
@@ -752,6 +771,12 @@ ofereceu:
   `grep -n "node tests + static checks\|no Java/Maven backend" .agents/rules/harness-config.md` retorna
   **vazio**; e a decisão acima está registrada neste arquivo (a frase "**corrigir a prosa**" com o
   caminho NÃO escolhido).
+  **Acrescentado pela errata `C-02`**: em `.agents/rules/gate-contract.md`, nenhuma das linhas
+  `:15 :16 :20 :22 :31` pode afirmar `CI` / `pre-commit` / `harness-integrity.yml` /
+  `scripts/static-checks.mjs` como mecanismo **ativo neste destino** — cada uma ou declara a
+  inexistência (com o nível rebaixado) ou marca explicitamente "**não aplicado neste destino**".
+  Grep de aceitação: `grep -n "garantido via CI" .agents/rules/gate-contract.md` ⇒ **vazio**;
+  `grep -rn "harness-integrity.yml" .agents/rules/` ⇒ **vazio**.
 
 ### EN-02 · `FU-ROADMAP-05` — `AGENTS.md` descreve outro repositório
 
@@ -795,33 +820,59 @@ ofereceu:
   "histórico: estado até <data>"), e o texto novo nomeia `PermissionInterceptor` como o ponto de
   enforcement.
 
-### EN-04 · `FU-ROADMAP-07` — a contraprova declarada não roda nenhum `*IT`
+### EN-04 · `FU-ROADMAP-07` — a premissa original estava invertida: a contraprova **já executa** a camada de integração
 
-- **O que está errado hoje** (verificado): `harness.config.json:14` → `"suiteFull": "mvn clean install"`.
-  No reactor, o Surefire **inclui** `**/*Test*.java` e **exclui** `**/*IT.java`
-  (`backend/pom.xml:66-71`); os `*IT.java` só rodam pelo **Failsafe** no profile `integration`
-  (`backend/pom.xml:85-109`, `-Pintegration`, `-Dintegration.test.skip=false`). Consequência medida: a
-  prova de integração desta onda — e de todas as ondas — fica **fora** do comando declarado como
-  contraprova. Escala verificada: **104 classes `*IT`** (789 anotações `@Test`/`@ParameterizedTest`,
-  contadas por `grep -hoE "@(Test|ParameterizedTest)(\(|\s|$)"` sobre os `*IT.java`).
-  **Divergência declarada**: o pedido desta onda cita "819 ITs"; minha contagem não reproduz esse número
-  (obtive **789**); o **fato que importa** — centenas de ITs fora da contraprova declarada — está
-  confirmado. Não afirmo o número que não consegui reprodutizar.
-- **Correção**: `commands.suiteFull` passa a **incluir a camada de integração** —
-  `"mvn clean install -Dintegration.test.skip=false -Pintegration"` (Failsafe roda os `*IT`); e
-  `commands.unit` passa a `"mvn test"` (hoje é `mvn clean install`, que **não** é o comando de teste
-  unitário). **Precondição inegociável**: como a contraprova é **selada**
-  (`gate.js:638-651` + `seal.mjs:14-28`; selo ausente ⇒ `sealed-command-mismatch`, fail-closed), a
-  correção **só** é válida **com o selo re-publicado**; e `harness.config.json` é `protectedPath`
-  (trailer `Harness-Gate-Change`). Se o selo não for re-publicado, o valor correto é **manter o comando**
-  e declarar a lacuna na prosa (mesma família de EN-01) — **não** deixar o gate negando por selo
-  divergente.
-- **Como se verifica — dois critérios, separados (R2 — `ATT-06a`)**:
-  1. **Verificável pelo SDD, dentro deste repositório**: (a) leitura de `harness.config.json` —
-     `commands.suiteFull` contém `-Pintegration` e `integration.test.skip=false`; `commands.unit`
-     contém `mvn test`; (b) o comando executa de fato a suíte de IT — evidência: o relatório do Failsafe
-     (`target/failsafe-reports/`) lista os `*IT` executados (contagem > 0), anexado ao VERIFY;
-     (c) o trailer `Harness-Gate-Change` está no commit que toca `harness.config.json`.
+> ⚠️ **Errata (2026-10-22, review P3 — `C-01`)**: a redação original desta seção afirmava que
+> `mvn clean install` **não** roda nenhum `*IT`. Isso é **FALSO contra o repositório** — foi medido.
+> A seção foi **reescrita** para o estado real; o texto original fica preservado em §17.2 (histórico do
+> achado) e a premissa invertida fica **declarada como errada**, não apagada.
+
+- **Duas afirmações que precisam ser separadas** (ambas verificadas, com medição):
+  1. **O Surefire exclui `**/*IT.java`** da fase unitária (`backend/pom.xml:100-102`) — verdade.
+  2. **O Failsafe roda a camada de integração dentro de `mvn clean install`** — também verdade, e é
+     o que a redação original negava. O `maven-failsafe-plugin` declarado em
+     `backend/bootstrap/pom.xml:302-313` **não tem `<executions>` e não tem `<skipITs>`**; por isso é
+     ligado pelo **binding padrão do lifecycle do packaging `jar`** → `failsafe:integration-test`
+     (fase `integration-test`) + `failsafe:verify` (fase `verify`), ambas dentro de `install`. O
+     `<skipITs>${integration.test.skip}</skipITs>` só existe **dentro do profile `integration`**
+     (`backend/pom.xml:124-126`), de modo que a propriedade `integration.test.skip=true`
+     (`backend/pom.xml:31`) é **switch morto** no build default.
+     **Medição**: `JAVA_HOME=<jdk21> ./mvnw clean install` **sem** `-Pintegration` e **sem**
+     `-Dintegration.test.skip=false` → `failsafe:3.5.6:integration-test (default) @ atlas-ecm-bootstrap`
+     → `Tests run: 838, Failures: 0, Errors: 0, Skipped: 0` → `BUILD SUCCESS` (7:07) →
+     **104** classes concretas em `backend/bootstrap/target/failsafe-reports/` (**105** XMLs no
+     `bootstrap` — 104 classes + `failsafe-summary.xml`; **2** XMLs em `metadata/web/internal`;
+     **107** no total).
+     ⇒ **Não há lacuna de integração na contraprova declarada.** A "correção" original
+     (`-Pintegration -Dintegration.test.skip=false` em `suiteFull`) é **no-op**: a property não é
+     consumida fora do profile, e `-Pintegration` fixa `skipITs=false`, que já é o default.
+- **O que de fato está errado (o item que sobra)**:
+  1. **`integration.test.skip` é switch morto** — declarada `true` no default
+     (`backend/pom.xml:31`) mas **não lida** por nenhum plugin no build default; quem acredita que
+     `mvn clean install` "pula os ITs" está errado. **Correção**: registrar como **débito técnico**
+     (`.spec/tech-debts/`) — ou remover a propriedade, ou torná-la lida de fato. **Não** alterar
+     `commands.suiteFull` (é `protectedPath` **e** selado; a mudança seria no-op com risco de
+     `sealed-command-mismatch`).
+  2. **Precondições do comando selado não declaradas**: `commands.suiteFull` exige **Docker**
+     (Testcontainers PostgreSQL — a camada de integração sobe container) e **JDK 21** (`EN-05`). Sem
+     Docker, o comando selado **falha**. Precisa estar na prosa que descreve o comando
+     (`harness-config.md` Key map + `AGENTS.md`).
+  3. **`commands.unit` é `mvn clean install`** — não é um comando de teste unitário; roda também os
+     ITs (e por isso também exige Docker). O valor "correto" seria `mvn test`, mas **não** se altera
+     aqui: `harness.config.json` é selado e **não há selo publicado** neste destino (§10.1,
+     `ATT-06a`) — a troca exigiria republicar o selo (passo de operador) e é **no-op** quanto à
+     cobertura de integração.
+- **Decisão desta onda**: **`commands.suiteFull` e `commands.unit` ficam como estão.** O valor está
+  correto quanto ao que executa (build Maven + integração) e a prosa é corrigida para o medido.
+  O **switch morto** e as **precondições** viram dívida declarada + correção de prosa.
+- **Como se verifica — dois critérios, separados (R2 — `ATT-06a`, com a errata acima)**:
+  1. **Verificável pelo SDD, dentro deste repositório**: (a) leitura de `backend/bootstrap/pom.xml` —
+     Failsafe **sem** `<executions>`/`<skipITs>` (ligado pelo lifecycle padrão) — e de
+     `backend/pom.xml:124-126` — `<skipITs>` **apenas** dentro do profile `integration`;
+     (b) evidência de execução: `backend/bootstrap/target/failsafe-reports/` com contagem de XML
+     **> 0** após `mvn clean install` (sem `-Pintegration`), anexada ao VERIFY;
+     (c) a prosa (`harness-config.md`, `AGENTS.md`) declara as precondições **Docker** e **JDK 21** do
+     comando selado e **não** afirma que a integração está fora dele.
   2. **Verificável apenas pelo operador (passo de rollout, fora do SDD)**: `verifySealOrDeny(commands,
      seal)` retorna ok (`verifySeal` de `.opencode/plugins/lib/seal.mjs:20-29` sem `mismatches`) com o
      selo **vigente**. **Limite declarado**: `loadPublishedSeal` (`gate.js:638-651`) só enxerga
@@ -867,7 +918,7 @@ ofereceu:
 | `FU-ROADMAP-04` | prosa declara 🟢 para um runner que não existe (`scripts/` ausente); `harness-config.md` descreve outro repo | **decisão desta onda: corrigir a prosa** (nível 🟡 + estado real), com o runner registrado como caminho não escolhido e seu preço | `grep` prova que nenhuma linha promete o runner; a decisão e o preço estão registrados |
 | `FU-ROADMAP-05` | `AGENTS.md:36` "sem `integration-test` e sem `frontend`"; real: 104 `*IT` e 37 `.vue` em `frontend/src/modules` | re-baseline com os números e caminhos reais; `:76` aponta o local real (bootstrap) | `grep -c` da frase antiga = `0`; números do texto novo == saída dos `find` |
 | `FU-ROADMAP-06` | `.doc/**` declara ACL inexistente e `@HasPermission` decorativo (`:51,:53,:67,:86-88,:119,:160`) | re-baseline para o estado real (BC existe; enforcement real; G-19 fechado) | `grep` das alegações antigas vazio (ou só históricas datadas) |
-| `FU-ROADMAP-07` | `suiteFull = "mvn clean install"`; Surefire exclui `**/*IT.java` (`backend/pom.xml:70`) ⇒ 104 classes de IT fora da contraprova | `suiteFull` passa a incluir `-Pintegration -Dintegration.test.skip=false`; `unit` → `mvn test`; **com o selo re-publicado** | **pelo SDD**: JSON confere + relatório do Failsafe lista os `*IT` (contagem > 0) + trailer `Harness-Gate-Change`. **pelo operador**: `verifySeal(...).ok == true` com o selo vigente |
+| `FU-ROADMAP-07` | **Errata (review P3 `C-01`)**: a premissa original ("Surefire exclui `**/*IT.java` ⇒ 104 classes de IT fora da contraprova") era **invertida** — o Failsafe de `backend/bootstrap/pom.xml` **sem** `<executions>`/`<skipITs>` é ligado pelo lifecycle padrão e **roda** os `*IT` dentro de `mvn clean install` (medido: 838 testes, 104 relatórios, BUILD SUCCESS). **Não há lacuna de integração na contraprova** | **O que fica**: (a) `integration.test.skip` é **switch morto** → **débito técnico** (`.spec/tech-debts/`); (b) declarar as **precondições** do comando selado (**Docker** + **JDK 21**) na prosa; (c) `commands.suiteFull`/`unit` **permanecem** (selado, sem selo publicado, e a troca seria no-op) | **pelo SDD**: leitura dos dois `pom.xml` (Failsafe ligado pelo lifecycle; `skipITs` só no profile `integration`) + contagem de XML em `backend/bootstrap/target/failsafe-reports/` (> 0) + prosa com as precondições. **pelo operador**: `verifySeal(...).ok == true` com o selo vigente |
 | `FU-ROADMAP-08` | PATH `java` = 25.0.2; projeto exige 21 (`dependencies/pom.xml:19`); sem `.sdkmanrc` e sem enforcer | `maven-enforcer-plugin` `[21,22)` + `.sdkmanrc` (`java=21.0.8-zulu`) | sob JDK 25 o `mvn validate` falha nomeando a versão; sob 21 passa (precondição do §16.2) |
 
 > **Escopo da onda 0 — de volta ao congelado (R3).** A onda nasceu de **C-01** com o escopo "1 linha de
@@ -1124,7 +1175,7 @@ tabela):
   **6 rotas de gestão de grants** (`PUT`/`DELETE` de `/internal/{folders,documents}/{id}/permissions`
   e `…/permissions/inheritance`); com o default `B` a barreira L1 desaparece nessas rotas e a
   decisão passa a ser **só** do L2 `MANAGE` — alcançável pelo membro **onde ele já tem `MANAGE`**
-  (posse do nó criado ou concessão de admin). Nenhuma rota concede `MANAGE`; os vetos de área
+  (posse do nó criado ou concessão de admin). Nenhum **código do catálogo** concede `MANAGE` (o nível 4 só é gravável por quem já o detém no nó); os vetos de área
   pessoal (403/404/422) continuam nos dois estágios.
   **Adicionar um quarto código sensível ao estágio exige novo ADR** (e, para repor o L1 na frente
   das 6 rotas de gestão, um código novo — também ADR novo).
@@ -1379,9 +1430,11 @@ veio de fora do assert.
 
 **A. Build e suíte**
 - [ ] `JAVA_HOME=<…>/21.0.8-zulu` **explícito** + `mvn clean install -Dintegration.test.skip=false -Pintegration`
-      com **0 falhas** (a prova desta onda é de **IT**; `EN-04`/`FU-ROADMAP-07` corrige o
-      `commands.suiteFull`, que hoje é `mvn clean install` e **não** roda `*IT.java`). **Precondição**:
-      sem o `JAVA_HOME` de 21, o enforcer de `EN-05` faz o build **falhar de propósito** (§10).
+      com **0 falhas** (a prova desta onda é de **IT**). **Precondições do comando**: `JAVA_HOME` de 21
+      (sem isso o enforcer de `EN-05` faz o build **falhar de propósito** — §10) **e Docker**
+      (Testcontainers — a camada de integração sobe container). **Nota (errata `C-01`)**: o
+      `commands.suiteFull` **já executa** os `*IT` (Failsafe ligado pelo lifecycle padrão) — a
+      forma explícita acima é a mesma suíte com o profile `integration` declarado.
 - [ ] `L1StageBRollbackIT` verde nos **dois** contextos, com o **detector de contexto** (§9.5 item 1) e
       a prova por mutação registrada (a suíte **falha** quando a mesma propriedade é posta nos dois
       `@Nested`).
@@ -1389,21 +1442,29 @@ veio de fora do assert.
       **positiva** e caso negativo com override `A` em `@Nested` (nunca de classe).
 - [ ] `DeniedResponseProjectionIT`, `AclHttpContractIT`, `NodePermissionIT`, `AclSecuritySweepIT`,
       `RootFolderQuotaRateLimitIT` verdes com os ajustes de `T3-08`…`T3-12` (nenhuma asserção
-      afrouxada; zero troca de `isForbidden()` por `is4xxClientError()`).
+      afrouxada; zero troca de `isForbidden()` por `is4xxClientError()`). Para `NodePermissionIT`,
+      o ajuste é o pin de classe `atlas.acl.l1.stage=A` (sujeito é a negação do L1) **ou** o
+      semeador de `ROOT_A` no `TestReader` com 403 pelo L2 — a escolha é declarada no SPEC e o
+      resultado observado é fixado no VERIFY.
 - [ ] `RootMemberFolderCreationIT` verde **sem** override.
 
 **B. Verificações mecânicas (com o resultado esperado exato — critérios corrigidos)**
-- [ ] `grep -rn "atlas.acl.l1.stage=B" backend --include='*.java'` ⇒ **exatamente 2 linhas**
+- [ ] `grep -rn "atlas.acl.l1.stage=B" backend --include='*.java'` ⇒ **antes**: 3 linhas (`RootMemberFolderCreationIT.java:29` + `AclMemberRootPersonalSecMatrixIT.java:41,44`); **depois**: **exatamente 2 linhas**, ambas em `AclMemberRootPersonalSecMatrixIT.java` (`:41`, `:44`)
       (`AclMemberRootPersonalSecMatrixIT.java:41` javadoc, `:44` anotação — justificativa em §9.3);
-      `grep -rn "atlas.acl.l1.stage=A" backend --include='*.java'` ⇒ só as **4** classes admitidas
-      (`SR-17`). **Escopado em `--include='*.java'`** para não capturar `target/**` nem binários.
+      `grep -rn "atlas.acl.l1.stage=A" backend --include='*.java'` ⇒ **4** classes admitidas por padrão
+      (`L1StageBRollbackIT @Nested StageAOverride`, `L1EnforcementIT` caso negativo, `DeniedResponseProjectionIT`,
+      `AclHttpContractIT`), ou **5** se a opção (a) de `T3-10` for escolhida para `NodePermissionIT`
+      (pin de classe). A escolha e a contagem resultante são fixadas no VERIFY (`SR-17`). **Escopado em
+      `--include='*.java'`** para não capturar `target/**` nem binários.
 - [ ] `grep -rn "STAGE_B_MEMBER_WRITE" backend/*/*/src` ⇒ **vazio** (antes: **só** a declaração em
       `PermissionCatalog.java:24`; **cláusula de contenção do ADR §4 não acionada**) e `mvn compile` limpo.
 - [ ] Linha de log de boot capturada e afirmada (ou o limite declarado no VERIFY, com a conferência no
       boot do harness) — com o campo `stage=(A|B)`, nunca a mensagem inteira.
 - [ ] **`SEC-05`** — nenhuma rota nova contém `stage` e nenhum handler ecoa a propriedade:
-      `grep -rn "atlas.acl.l1.stage" backend --include='*.java' | grep -v 'PermissionCatalog.java'` ⇒
-      **vazio**; `grep -rn "l1.stage" backend/*/*/src/main/java/**/web/**` ⇒ **vazio**.
+      `grep -rn "atlas.acl.l1.stage" backend/*/*/src/main --include='*.java' | grep -v 'PermissionCatalog.java'` ⇒
+      **vazio** (escopo de produção; os overrides de teste em `T3-08`/`T3-09`/`T3-10` são ocorrências
+      esperadas e declaradas por `SR-17`, não contam como violação); `grep -rn "l1.stage" backend/*/*/src/main/java/**/web/**` ⇒
+      **vazio**.
 
 **C. Segurança (`.agents/rules/security-standard.md` — régua criada nesta rodada, §4 desta SPEC)**
 - [ ] Item **1** (autorização server-side): matriz `PermissionCatalogTest` (INV-03/INV-04) verde; nenhum
@@ -1479,9 +1540,9 @@ veio de fora do assert.
 | 🟡 **ATT-03** — o "detector" de `OP-3` não detecta | **Detector substituído**: asserção **positiva** do estágio resolvido por contexto (`catalog.stage()` = `B` no default, `A` no override) **mais** efeito de código sensível (`grantsRole("FOLDER_WRITE","COMPANY_MEMBER")` = `true`×`false`), com valores esperados **diferentes** nos dois contextos; inclui **prova por mutação** (a suíte tem de ficar vermelha com a mesma propriedade nos dois `@Nested`). A leitura do baseline passou a ser rotulada como garantia **negativa** | **§12.3** (reescrito), **§9.5 item 1**, **§7.1 `INV-05`**, **§16.2 A** |
 | 🟡 **ATT-04** — `EN-05` torna a contraprova falha nesta máquina sem precondição declarada | Precondição declarada **onde importa**: `JAVA_HOME=<…>/21.0.8-zulu` como parte do critério de suíte; e registrado que o selo **não** muda (só o ambiente do operador) | **§10 `EN-05`** (bullet novo), **§16.2 A**, **§10 cabeçalho** |
 | 🟡 **ATT-05** — §16.2 alega H6, omite itens do H6 e ignora a escalada por `riskPaths` | §16.2 **reescrito em quatro blocos**: build/suíte, verificações mecânicas, itens do `security-standard.md`, e **H6 restante + governança** (H4, H5.1/H5.2, `harness_status`/`code_review_status`) **com a escalada de E2E por `riskPaths`** e a exigência de **waiver explícito** se o dono não executar (silêncio ≠ waiver) | **§16.2 D**, **§12.4** (linha nova sobre `riskPaths`) |
-| 🟡 **ATT-06a** — metade do critério de `EN-04` não é verificável no repo | Critério **separado em dois**: (1) verificável pelo SDD (JSON + relatório do Failsafe + trailer) e (2) verificável **só pelo operador** (selo vigente), declarado como precondição de rollout — nunca como "verificado" por quem não pode executar | **§10 `EN-04`**, **§10.1** (linha `FU-ROADMAP-07`) |
+| 🟡 **ATT-06a** — metade do critério de `EN-04` não é verificável no repo | Critério **separado em dois**: (1) verificável pelo SDD (JSON + relatório do Failsafe + trailer) e (2) verificável **só pelo operador** (selo vigente), declarado como precondição de rollout — nunca como "verificado" por quem não pode executar. **Errata `C-01`**: o critério (1) muda de forma — o Failsafe **já roda** os `*IT` no comando selado, então a verificação passa a ser a **leitura dos dois `pom.xml`** + a contagem de XML em `failsafe-reports/` | **§10 `EN-04`**, **§10.1** (linha `FU-ROADMAP-07`) |
 | 🟡 **ATT-06b** — `EN-01`/`EN-04` escrevem em `protectedPaths` sem exigir o trailer no §10 | Aviso da exigência do trailer `Harness-Gate-Change` **no cabeçalho do §10** (não só em §14.8) | **§10 cabeçalho**, **§10.1** |
-| 🟢 **SUG-01** — `AclSecuritySweepIT` descrito como "todo 403 de ACL" | Rótulo corrigido: é sweep anti-PII/anti-oracle do conjunto `{400,401,403,404,409,422,503}` (`:97-100`), e a SPEC agora declara que **4 recusas trocam de camada** | **§4** (bullet anti-oracle), **§9.6** |
+| 🟢 **SUG-01** — `AclSecuritySweepIT` descrito como "todo 403 de ACL" | Rótulo corrigido: é sweep anti-PII/anti-oracle do conjunto `{400,401,403,404,409,422,503}` (`:97-100`), e a SPEC agora declara que **7 recusas trocam de camada** (4 de `folders.*`, 3 de `documents.*`) | **§4** (bullet anti-oracle), **§9.6** |
 | 🟢 **SUG-02** — citação errada do precedente `ListAppender` (`:7-9,40-42` são imports/javadoc) | Uso real citado: **`:86-89`** (bind/attach) e **`:109-112`** (detach/stop), sem faixa enganosa | **§9.3 `T3-03`**, **§9.6** |
 | 🟢 **SUG-03** — `T1-04` com reticências; classes sem caminho em §9.6; `matrix25` com 27 casos não registrado | Caminho completo em `T1-04`; §9.6 com caminho por classe; **27 casos** declarados e o nome legado registrado (não renomeado, para não inflar o diff) | **§9.1 `T1-04`**, **§9.6**, **§9.3.1** |
 | §5.1 divergências de assert (2.1 / 2.3 / 3.3) | Tabela §15 refeita: 2.1 = **passou** (o mermaid existe); 2.3 = **⚠️ não satisfeito pela letra** (o assert não tem cláusula "se aplicável"); 3.3 = **passou** com a ressalva de R1 **endereçada** e ressalva **residual** de execução declarada | **§15** (tabela + bloco de divergências) |
@@ -1495,7 +1556,7 @@ veio de fora do assert.
 | Achado | O que mudou no texto | Onde |
 |---|---|---|
 | 🟡 **SEC-01** — as 6 rotas de gestão de ACL passam a ser alcançáveis e a SPEC dizia "nunca de gestão" | **Afirmação falsa removida.** As 6 rotas estão **nomeadas** (com arquivo:linha), o guard que permanece é **`AclManageGuard` (L2 `MANAGE`)**, o aceite está **argumentado** (não há escalação acima do L2; `MANAGE` é a semântica do nível; vetos de área pessoal intactos; ADR-024 não violado) e a aceitação tem **condição de prova** (200 com posse / 404-403 sem MANAGE). Registrado também o caminho "se inaceitável" (código novo não sensível ao estágio ⇒ **ADR novo**), sem inventar requisito | **§3** (matriz + bloco "Alcance declarado"), **`SR-07`**, **§13 item 2**, **§9.5 item 3**, **§14.1 delta** |
-| 🟡 **SEC-02** — mascaramento: 4 asserções do sweep trocam de camada e seguem verdes; 2 ITs irmãos quebram | (a) javadoc `:186-190` passa a declarar a camada **por estágio** (`T3-11`); (b) `DeniedResponseProjectionIT` e `AclHttpContractIT` **pinados em `A`** (`T3-08`/`T3-09`); (c) **asserção de proveniência** prescrita: mesma rota, dois estágios, 404 (L2) × 403 (L1) no IT novo — a troca de camada deixa de ser silenciosa | **§9.6**, **§9.3.1 `T3-08`/`T3-09`/`T3-11`**, **§9.5 item 3**, **§4** |
+| 🟡 **SEC-02** — mascaramento: 7 recusas trocam de camada (4 de `folders.*`, 3 de `documents.*`) e seguem verdes; 2 ITs irmãos quebram | (a) javadoc `:186-190` passa a declarar a camada **por estágio** (`T3-11`); (b) `DeniedResponseProjectionIT` e `AclHttpContractIT` **pinados em `A`** (`T3-08`/`T3-09`); (c) **asserção de proveniência** prescrita: mesma rota, dois estágios, 404 (L2) × 403 (L1) no IT novo — a troca de camada deixa de ser silenciosa | **§9.6**, **§9.3.1 `T3-08`/`T3-09`/`T3-11`**, **§9.5 item 3**, **§4** |
 | 🟡 **SEC-03** — `T3-04` pode rebaixar a classe para `A`; detector negativo insuficiente | **Proibição explícita** de `@TestPropertySource` **de classe** no `L1EnforcementIT` (o efeito é descrito: 403 volta, `@DisplayName` vira mentira com suíte verde, probe de código desconhecido mascara o alarme); **asserção positiva** substitui o detector negativo (corpo ≠ literal de deny de `PermissionInterceptor.java:95`; status observado ≠ 403; proibido pinar 403); `ListAppender` rebaixado a evidência **complementar** | **§9.3 `T3-03`/`T3-04`**, **§9.5** (nota final), **§12.2** |
 | 🟡 **SEC-04** — estado intermediário fecha em **503** (não 403/404) e não tinha caso no §9 | Status **declarado** (`503 ROOT_REPAIR_REQUIRED / ROOT_MISSING`; 404 para raiz sem grant; 503 para enforcement indisponível) com arquivo:linha; **caso novo** no IT (`@Nested RootMissingSubState`), com asserções de `code`/`reason`/`status` **e zero escrita** (contagens antes/depois); contrato virou requisito próprio | **§4**, **§7.2**, **`SR-25`**, **§9.5 item 5**, **§16.1** |
 | 🟢 **SEC-05** — nada prova que o valor do estágio não vaza em resposta | Item de gate novo, por comando: nenhuma rota nova contém `stage`, nenhum handler ecoa a propriedade | **§16.2 B** |

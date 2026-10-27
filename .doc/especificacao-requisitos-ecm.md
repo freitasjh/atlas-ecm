@@ -14,7 +14,7 @@
 
 | Módulo (doc cliente) | Bounded Context(s) Maven reais | Status |
 |----------------------|-------------------------------|--------|
-| Mód.1 Auth / Authz / Governança | `identity` + `security` + **[NOVO] access-control** | Parcial |
+| Mód.1 Auth / Authz / Governança | `identity` + `security` + `access-control` (BC **existente** — ver RF04/RF05/RF08) | Parcial |
 | Mód.2 Hierarquia (árvore de pastas) | `document` (Folder) | Existente |
 | Mód.3 Documentos core (tipo, metadado, versão, upload) | `document` + `metadata` | Existente |
 | Mód.4 Ciclo de vida / versão / edição colaborativa | `document` + **[NOVO] lock/check-out** + **[NOVO] integração OnlyOffice** | Parcial |
@@ -48,13 +48,13 @@ Módulos Maven por BC (padrão `api/impl/dbupdate/web`): `company` (api/impl/dbu
 | ID | Requisito | Veredito | Evidência/Lacuna |
 |---|---|---|---|
 | RF01 | Login JWT + sessões centralizadas | 🟡 | JWT RS256 com claim `company_id` + lockout 423 + rate 429 ok em `identity/impl`; **sem Redis**, logout no-op (`AuthController.java:54-61`), sem refresh token |
-| RF02 | RBAC global de sistema | 🟡 | **25 codes** distintos via `@HasPermission`; **concedido em código mas não aplicado em runtime** (ver §6 gap G-19). **[DIV]** briefing cita "24 codes"; grep confirma 25 distintos |
+| RF02 | RBAC global de sistema | ✅ | **27 codes** distintos via `@HasPermission`, **enforçados em runtime** por `PermissionEvaluator`/`PermissionInterceptor` (`security/impl`): papel sem o código ⇒ 403; código desconhecido ⇒ 403 (fail-closed). Gap **G-19 fechado**. **[REBASELINE 2026-10-22]** — *histórico: até 2026-10-22 esta linha citava "25 codes" e o enforcement como "concedido em código mas não aplicado em runtime"* |
 | RF03 | Grupos N:N | ✅ | `organization` Group (`organization_group`) + `group_member` (`V20260909001__create_organization.sql:8,28`); `GroupType.SYSTEM/CUSTOM` (`V20260910001`). **[DIV]** não existe **seed** de grupos de sistema nas migrations de `organization` |
-| RF04 | ACL 3 sujeitos (usuário/grupo/everyone) | ❌ | Não existe BC `access-control` |
-| RF05 | Níveis cumulativos READ1/WRITE2/DELETE3/MANAGE4 | ❌ | Não existe modelo de nível |
-| RF06 | Resolução por maior privilégio | ❌ | Não existe resolução de grants |
-| RF07 | Política allow-only | ❌ | Não existe negação concedida |
-| RF08 | Herança + recálculo no move | ❌ | Move existe em `/internal/folders/{id}/move` (`FolderControllerV1.java:140`), sem ACL para recalcular |
+| RF04 | ACL 3 sujeitos (usuário/grupo/everyone) | ✅ | BC `access-control` implementado (`access-control/{api,impl,dbupdate,web}`; `node_grant` + herança) e provado por IT (`TenantIsolationACLIT`, `AclSecuritySweepIT`, `NoReadAccessIT`). **[REBASELINE 2026-10-22]** — *histórico: até 2026-10-22 esta linha dizia "Não existe BC `access-control`"* |
+| RF05 | Níveis cumulativos READ1/WRITE2/DELETE3/MANAGE4 | ✅ | `PermissionLevel` (`access-control/api`): READ(1) < WRITE(2) < DELETE(3) < MANAGE(4), cumulativos (`isAtLeast`). **[REBASELINE 2026-10-22]** — *histórico: "Não existe modelo de nível"* |
+| RF06 | Resolução por maior privilégio | ✅ | `NodePermissionResolver` (`access-control/impl`): `maxFor` sobre o nó + cadeia de ancestrais; o baseline da raiz é **node-local** (`ROOT_BASELINE`, ADR-024) e não propaga ao conteúdo. **[REBASELINE 2026-10-22]** — *histórico: "Não existe resolução de grants"* |
+| RF07 | Política allow-only | ✅ | o modelo é **allow-only por construção**: só há `node_grant` concessivos — o resolver não implementa negação. **[REBASELINE 2026-10-22]** — *histórico: "Não existe negação concedida"* |
+| RF08 | Herança + recálculo no move | ✅ | herança por `inherit_permissions`; no move, `FolderServiceImpl.resetSubtreeGrants` (`:543-567`) apaga os grants próprios da subárvore e volta a herança (`ADR-008`); `FolderControllerV1` expõe `POST /internal/folders/{id}/move`. **[REBASELINE 2026-10-22]** — *histórico: "sem ACL para recalcular"* |
 | RF09 | Árvore de pastas | ✅ | `V20260910005__create_folders.sql` (materialized path, depth 0-20, root por tenant via partial UQ, anti-ciclo); `documents.parent_folder_id` FK RESTRICT (`V20260910006__document_parent.sql`) |
 | RF10 | Tipos documentais | ✅ | `metadata` DocumentType (`document_type`) + MetadataDefinition (`metadata_definition`, `V20260910002__create_metadata.sql:8,28`) |
 | RF11 | Upload draft v0.1 vs publish v1.0 | 🟡 | Status `DRAFT/PUBLISHED` ok (`V20260910003:31-32`); numeração 0.1/1.0 inexistente (`version_number` inteiro denso, CHECK >= 1) |
@@ -157,7 +157,7 @@ Módulos Maven por BC (padrão `api/impl/dbupdate/web`): `company` (api/impl/dbu
 | G-11 | Refresh token ausente | 🔴 | Só `/internal/auth/login`; sem `/refresh`. Access token TTL 15 min (`JwtProvider.java:40`) |
 | G-12 | `jti` **presente**, mas denylist in-memory e não exercitada no logout | 🔴 | **[DIV]** briefing diz "jti ausente". Real: `JwtProvider.java:84,92` emite `jti`; `revoke()` (`:140`) e checagem (`:120-123`) usam `ConcurrentHashMap` local (`:49`); `logout` não invoca `revoke` |
 | G-13 | MFA ausente | 🔴 | Nenhum fluxo TOTP/WebAuthn |
-| G-19 | **`PermissionInterceptor` só valida `isAuthenticated()` — a string de `@HasPermission` NÃO é confrontada com as roles do usuário. Qualquer usuário autenticado acessa qualquer endpoint.** | 🔴 **(bloqueador: resolver ANTES ou JUNTO da ACL de nó)** | `security/impl/.../interceptor/PermissionInterceptor.java:40-42,52-55` — `required.value()` só é usado em log |
+| G-19 | ~~**`PermissionInterceptor` só valida `isAuthenticated()` — a string de `@HasPermission` NÃO é confrontada com as roles do usuário. Qualquer usuário autenticado acessa qualquer endpoint.**~~ **FECHADO (2026-10-22)** | ✅ | `PermissionInterceptor.java:54-64` confronta o código de `@HasPermission` com os papéis do principal e nega por papel sem o código e por código desconhecido; `L1EnforcementIT` + `AclSecuritySweepIT` provam. **[REBASELINE 2026-10-22]** |
 | G-20 | Sem job de limpeza física de binário | 🟡 | **[DIV]** briefing cita "CleanupJob só marca órfão". Real: **não existe `CleanupJob`**; `ContentRepository.decrementRefCount` (`:63`) apenas decrementa `ref_count`; `ContentStorage.delete` só é chamado em rollback de upload (`DocumentServiceImpl.java:336`). Binário órfão nunca é apagado |
 
 ---
@@ -167,7 +167,7 @@ Módulos Maven por BC (padrão `api/impl/dbupdate/web`): `company` (api/impl/dbu
 | RNF | Texto original | Texto corrigido | Status real |
 |-----|----------------|-----------------|-------------|
 | RNF01 | "Spring Boot 3" | Spring Boot 4.1.1 + Java 21 | ✅ BOM `backend/dependencies/pom.xml:8-9,19` |
-| RNF02 | RBAC / papéis | 4 roles fixos (PLATFORM_ADMIN, PLATFORM_SUPPORT, COMPANY_ADMIN, COMPANY_MEMBER) | 🟡 seed ok; enforcement real depende de G-19 |
+| RNF02 | RBAC / papéis | 4 roles fixos (PLATFORM_ADMIN, PLATFORM_SUPPORT, COMPANY_ADMIN, COMPANY_MEMBER) | ✅ seed ok; **enforcement real implementado e provado** (G-19 fechado — `PermissionEvaluator`/`PermissionInterceptor`) **[REBASELINE 2026-10-22]** |
 | RNF03 | PrimeVue + Sass/SCSS global (`_variables.scss`, `_mixins.scss`, `_document_preview.scss`) | shadcn-vue + Tailwind CSS 3.4 + Design System Pulse | ✅ `frontend/DESIGN.md`; ❌ doc proibido (PrimeVue/Vuetify) |
 | RNF04 | Redis para sessões e lock (SETNX) | Lock em PostgreSQL (ADR-009); Redis só em fase multi-instância | 🔴 Redis inexistente; decisão aberta §12-6 |
 | RNF05 | Camada de storage plugável | Strategy port `ContentStorage` + `LocalFileSystemContentStorage` | 🟡 FS local ok; adapters S3/Azure/GCP ausentes (Won't no MVP) |
@@ -266,7 +266,7 @@ cadastro → login → select company → criar pasta A/B → upload (DRAFT) →
 
 | # | Decisão | Recomendação |
 |---|---------|--------------|
-| 1 | Enforcement real dos 25 codes de `@HasPermission` no MVP (L1) | **SIM** (hoje decorativo — G-19; risco de segurança real). Alternativa: manter decorativo e registrar débito |
+| 1 | Enforcement real dos 27 codes de `@HasPermission` no MVP (L1) | **FEITO** — implementado e provado por IT (a matriz tem 27 codes; `L1EnforcementIT`). **[REBASELINE 2026-10-22]** — *histórico: a decisão anotava "hoje decorativo — G-19"* |
 | 2 | Backfill da ACL: `EVERYONE→READ` + `COMPANY_ADMIN→MANAGE` na root vs `CREATOR→MANAGE` owner-only | **Primeiro + auto-grant MANAGE ao criador** (Beta testável; não amarrar acesso) |
 | 3 | Sujeito de ACL = `company_user` (membership) | Confirmar |
 | 4 | `PLATFORM_SUPPORT` com bypass L2 somente READ | Confirmar |

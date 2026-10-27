@@ -319,11 +319,12 @@ O **estado canônico** é o de `sdd-workflow-standard.md` (é o que vive em
 
 Fluxo: PRD aprovado → RESEARCH → ADR-INDEX → ADR (unidade/branch) → SDD scoped.
 Contrato completo, limiar de isenção e níveis de garantia: `.agents/rules/prd-adr-pipeline.md`.
-Nível: `PRD-01`/`ADR-01`/`ADR-02` em `.agents/skills/prd-adr-pipeline/checks.mjs`,
-via `scripts/static-checks.mjs` no `suiteFull` (🟢 neste repo; 🟡 processo em repo-destino
-até F3). Bug fora do funil (§4). Limiar de isenção: mudança sem comportamento observável
-não gera PRD/ADR. Os rótulos `PRD`/`RESEARCH`/`ADR-INDEX`/`ADR` mapeiam para o canônico
-(tabela V17 acima) — **não** são valores novos de `current_phase`.
+Nível: `PRD-01`/`ADR-01`/`ADR-02` em `.agents/skills/prd-adr-pipeline/checks.mjs`
+(o **checker** existe; o **runner** `scripts/static-checks.mjs` **não existe** neste repo e o
+`commands.suiteFull` **não** o invoca — este repo não tem CI: 🟡 processo neste repo;
+🟡 processo em repo-destino até F3). Bug fora do funil (§4). Limiar de isenção: mudança sem
+comportamento observável não gera PRD/ADR. Os rótulos `PRD`/`RESEARCH`/`ADR-INDEX`/`ADR` mapeiam
+para o canônico (tabela V17 acima) — **não** são valores novos de `current_phase`.
 
 ---
 
@@ -420,7 +421,7 @@ Build+testes (suite completa 0 falhas; front test+build 0 erros) · H3 quando ap
 Suite por task/bug/feature (`developer-engineer`) · E2E por sub-fase/sprint/release (`qa-engineer`/`developer-engineer`, ~30–60min) · H4 por entrega UI · Brain por achado (2–5min) · saneamento quando débito > 0 · auditoria mensal (`architect`+`qa-engineer`).
 
 ### Anexo A — Comandos
-Resolver sempre de `harness.config.json`: `commands.suiteFull` (referência absoluta), `commands.unit`, e por stack `integration`/`frontendTest`/`frontendBuild`/`backendRun`/`frontendRun` (ausente com justificativa `N/A` quando a stack não existe). Infra: `infra.composeFile` + `infra.ports`. Neste repo: `node --test ".opencode/plugins/__tests__/*.spec.mjs" && node scripts/static-checks.mjs`.
+Resolver sempre de `harness.config.json`: `commands.suiteFull` (referência absoluta), `commands.unit`, e por stack `integration`/`frontendTest`/`frontendBuild`/`backendRun`/`frontendRun` (ausente com justificativa `N/A` quando a stack não existe). Infra: `infra.composeFile` + `infra.ports`. Neste repo a contraprova canônica é o **build Maven declarado em `harness.config.json`** (`commands.suiteFull`) — inclui a camada de integração (Failsafe no `bootstrap`); **exige Docker** (Testcontainers) e **JDK 21** (enforcer `backend/pom.xml` + `.sdkmanrc` na raiz). Este repo **não** tem suíte de testes Node nem runner de static checks (`.opencode/plugins/__tests__/` e `scripts/static-checks.mjs` **não existem**).
 
 ### Anexo B — Template de Relatório de Harness
 Retorno de developer/qa que executou H1/H3/H4 **DEVE** conter: H1 (comando, ✅/❌, counts unit/IT, falhas classe:linha); H2 (débito antes do dev + ação); H3 (wipe, UPs, 12 passos, Network/Console, screenshots, processos finalizados); H4 (telas/regras/lógica/perf); H5 (brain_store paths); conclusão + bloqueios.

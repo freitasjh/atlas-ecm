@@ -144,3 +144,32 @@ Dois padrões coexistem:
 - **Grant de sistema `ROOT_BASELINE`** é **node-local**: `NodePermissionResolver.maxFor` só o considera quando `node.id == chain.targetId()`. Nunca propaga por herança. `EVERYONE` de cliente na raiz é recusado (422).
 - **Porta invertida** `PersonalNodeAwareness` (`access-control/api`, impl em `document/impl`) — walk-up `isWithinPersonalArea` + `ownerOf: Optional<UUID>`. `access-control` não importa `document/impl`.
 - **Veto server-side** (dono-only) no `replaceAll`/`setInheritance`/`deleteGrant`/`move`; não-dono ⇒ 404 anti-oracle; dono concedendo a terceiro ⇒ 403.
+
+## Default do estágio do L1 (ADR-001, onda 0)
+
+- **Default de produto**: `atlas.acl.l1.stage` = `B` — congelado em
+  `backend/bootstrap/src/main/resources/application.properties:26` como
+  `atlas.acl.l1.stage=${ATLAS_ACL_L1_STAGE:B}`. O fallback inline do `@Value` em
+  `PermissionCatalog` **permanece `:A`** (defesa em profundidade no lado da negação).
+- **Alcance fechado**: o estágio controla **exatamente três** códigos do catálogo —
+  `FOLDER_WRITE`, `FOLDER_MOVE`, `DOCUMENT_WRITE` (helper `withMember` em `buildCatalog`).
+  Nenhum outro código dos 27 depende do estágio; deletes, publish/version-restore, `GROUP_*`,
+  `USER_*`, `COMPANY_WRITE` e `TYPE_*` seguem admin-only em qualquer estágio, e o nível `MANAGE`
+  do L2 (que **não** é código do catálogo) segue exclusivo de admin.
+  **Alcance efetivo (declarado, ADR-001 + onda 0)**: os mesmos três códigos guardam também as
+  **6 rotas de gestão de grants** (`PUT`/`DELETE` de `/internal/{folders,documents}/{id}/permissions`
+  e `…/permissions/inheritance`); com o default `B` a barreira L1 desaparece nessas rotas e a
+  decisão passa a ser **só** do L2 `MANAGE` — alcançável pelo membro **onde ele já tem `MANAGE`**
+  (posse do nó criado ou concessão de admin). Nenhum **código do catálogo** concede `MANAGE` (o nível 4 só é gravável por quem já o detém no nó); os vetos de área
+  pessoal (403/404/422) continuam nos dois estágios.
+  **Adicionar um quarto código sensível ao estágio exige novo ADR** (e, para repor o L1 na frente
+  das 6 rotas de gestão, um código novo — também ADR novo).
+- **Valor inválido** (ou ausente/`null`) resolve para `A` — o lado restritivo. Fail-closed
+  preservado: código de permissão **desconhecido** ⇒ **403** em `A` e em `B`
+  (`PermissionInterceptor` + `isKnownCode`).
+- **Rollback**: definir `ATLAS_ACL_L1_STAGE=A` no ambiente do deploy **e reiniciar**. Não há
+  deploy de código (o artefato é o mesmo) e **não** é hot-swap: o estágio é resolvido uma vez por
+  contexto, no construtor do `PermissionCatalog`. **Não** existe rollback por tenant.
+- **Observabilidade**: uma linha de log `INFO` por boot, emitida pelo `PermissionCatalog`,
+  declarando o estágio resolvido e o nome da propriedade. Expor o estágio por endpoint/actuator
+  é **proibido** por esta decisão.

@@ -24,8 +24,10 @@ Nenhum `ADRs/**` nasce antes do bloco §16 do PRD estar preenchido.
 
 Colunas: `order` `id` `title` `status` `depends_on` `dir` `branch` `merge`.
 
-- **Imposto por `ADR-01`/`ADR-02`** (mecanismo: `checks.mjs`; 🟢 neste repo via
-  `static-checks.mjs` no `commands.suiteFull`, 🟡 processo no repo-destino até F3):
+- **Imposto por `ADR-01`/`ADR-02`** (mecanismo: o checker
+  `.agents/skills/prd-adr-pipeline/checks.mjs` — **🟡 processo** neste repo: o runner
+  `scripts/static-checks.mjs` **não existe** e o `commands.suiteFull` **não** o invoca
+  (este repo não tem CI); execução é manual do checker. 🟡 processo no repo-destino até F3):
   `order` inteiro ≥1 e `status` no enum; `id` único; `dir` no padrão
   `ADRs/ADR-00N-{slug}/`; `branch` casando `^adr/[a-z0-9-]+/\d{2}-[a-z0-9-]+$`;
   `merge` preenchido quando `status=merged`; ≤1 `in-progress`; sem pulo de `order`.
@@ -56,24 +58,26 @@ exige `gh`; nenhum push automático.
 ## 5. Escopo de escrita e níveis de garantia
 
 - `product-manager`/`architect` escrevem apenas `.spec/prd/**` — **mitigação de
-  processo** do gap D11 (⚠️ lacuna aberta: sem `gate.js`, não há deny; `gate.js`
-  fica intocado — SPEC §12.1). O bloqueio é o PR humano.
+  processo** do gap D11 (⚠️ lacuna aberta: o `gate.js` deste repo **não** impõe escopo de
+  escrita em `.spec/prd/**` — não há deny; `gate.js` fica intocado — SPEC §12.1).
+  O bloqueio é o PR humano.
 - `prompt-optimizer` valida a **demanda** (E1..E6), **nunca** o PRD (fecha o
   parcial D13; `workflow-rules.md` §0).
 - `.agents/skills/prd-adr-pipeline/` é **path propagável** (installer). O
   enforcement da esteira no repo-destino é 🟡 processo até F3 — não há CI
-  prometido no destino; só neste repo o check roda.
+  prometido no destino; **neste repo o check também não roda automaticamente**
+  (o runner `scripts/static-checks.mjs` não existe): a execução é manual do checker.
 
 ## 6. O que cada afirmação prova (SPEC §5)
 
 | Check | Mecanismo citado | Nível |
 |---|---|---|
-| `PRD-01` | `checks.mjs` (`runPrdChecks`), via `static-checks.mjs` no `suiteFull` | 🟢 repo · 🟡 destino |
-| `ADR-01` | idem `checks.mjs` | 🟢 repo · 🟡 destino |
-| `ADR-02` | idem `checks.mjs` | 🟢 repo · 🟡 destino |
-| `V4`/`SDD-01..03`/`R-NODENY` | `scripts/sdd-checks.mjs` (CI + invocação explícita) | 🟠 CI (neste repo) · ⚠️ inexistente no destino (processo até F3) |
-| `V17` | idem `sdd-checks.mjs` — prova só o **marcador** da tabela, não o conteúdo das linhas | 🟠 CI (neste repo) · ⚠️ inexistente no destino (processo até F3) |
-| merge de path protegido | trailer `Harness-Gate-Change` (pre-commit + `harness-integrity.yml`) | 🟠 CI (neste repo) · ⚠️ inexistente no destino (processo até F3) |
+| `PRD-01` | o checker `checks.mjs` (`runPrdChecks`), em `.agents/skills/prd-adr-pipeline/checks.mjs` — **execução manual** (o runner `scripts/static-checks.mjs` não existe) | 🟡 repo · 🟡 destino |
+| `ADR-01` | idem `checks.mjs` | 🟡 repo · 🟡 destino |
+| `ADR-02` | idem `checks.mjs` | 🟡 repo · 🟡 destino |
+| `V4`/`SDD-01..03`/`R-NODENY` | `scripts/sdd-checks.mjs` — **não existe neste repo** (o script vive no repo do harness, não no destino) | ⚠️ inexistente neste repo (sem CI) · ⚠️ inexistente no destino (processo até F3) |
+| `V17` | idem `scripts/sdd-checks.mjs` — prova só o **marcador** da tabela, não o conteúdo das linhas | ⚠️ inexistente neste repo (sem CI) · ⚠️ inexistente no destino (processo até F3) |
+| merge de path protegido | trailer `Harness-Gate-Change` — **exigência de convenção** neste repo (sem pre-commit e sem CI aqui) | ⚠️ sem mecanismo neste repo · ⚠️ inexistente no destino (processo até F3) |
 
 Invariante **sem mecanismo** (🟡 processo): rótulo da esteira não cria valor novo
 de `current_phase` — `gate.js` só compara com `Completed`; a recusa é humana.

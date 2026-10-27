@@ -1,0 +1,21 @@
+# Evidencia de banco (PostgreSQL :5433/atlas_l1qa) — gerada em 2026-10-22T10:19:04-03:00
+
+## folders criados pelo MEMBRO (COMPANY_MEMBER) na RAIZ (depth=1, parent=root fda974d0-1840-4d4f-bb24-9c0c6a3f6666)
+                  id                  |             name             |                                    path                                     | depth 
+--------------------------------------+------------------------------+-----------------------------------------------------------------------------+-------
+ 857e1e56-6c3c-4e17-99a9-ffac13fc43cf | H3-Membro-Pasta-1010         | /fda974d0-1840-4d4f-bb24-9c0c6a3f6666/857e1e56-6c3c-4e17-99a9-ffac13fc43cf/ |     1
+ f32e2bf9-987f-4538-8b4e-a63782e07388 | H3-Membro-Pasta-STAGE-B-1018 | /fda974d0-1840-4d4f-bb24-9c0c6a3f6666/f32e2bf9-987f-4538-8b4e-a63782e07388/ |     1
+(2 rows)
+
+## documentos criados pelo MEMBRO
+                  id                  |         title          |           parent_folder_id           | status 
+--------------------------------------+------------------------+--------------------------------------+--------
+ 72150b71-66c2-4a27-912c-f07f2d5f5ca8 | H3 Documento Membro L1 | 857e1e56-6c3c-4e17-99a9-ffac13fc43cf | DRAFT
+(1 row)
+
+## papel do membro
+             email              |      code      
+--------------------------------+----------------
+ membro.l1qa.100514@atlas.local | COMPANY_MEMBER
+(1 row)
+

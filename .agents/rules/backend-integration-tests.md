@@ -80,13 +80,28 @@ public abstract class AbstractIT {
 - `@WebMvcTest` — usar `@SpringBootTest(webEnvironment = RANDOM_PORT)`
 - RestAssured — projeto usa MockMvc
 - `repository.deleteAll()` para limpeza entre testes — usar `DatabaseCleaner.reset()` ou `TRUNCATE ... CASCADE`
-- Testes de integração em módulos de domínio isolados — apenas em `integration-test/` ou `bootstrap/src/test` quando module ainda não tem harness
+- Testes de integração em módulos de domínio isolados — neste repo os ITs vivem em
+  `backend/bootstrap/src/test/java/**` (o módulo `backend/integration-test/` **não existe**:
+  `ls backend/integration-test` ⇒ inexistente). **Exceção já presente (1 classe)**:
+  `backend/metadata/web/internal/src/test/java/**` (`DocumentTypeSecurityIT`) — registrada por
+  herança do módulo, mas **não** pode ser replicada como padrão: aquele módulo **não** declara
+  `maven-failsafe-plugin`, logo a classe **não roda** no build padrão (só com `-Pintegration`),
+  e o `<include>**/*IT.java</include>` que ele coloca no Surefire **não** tem efeito — o
+  `<excludes>**/*IT.java</excludes>` do reactor (`backend/pom.xml`) vence.
+  (`.spec/tech-debts/integration-test-skip-switch/TASKS.md` — TD-03.)
 
 ## Localização
 
-- Preferencial: `backend/integration-test/src/test/java/br/com/fusionlf/ecm/integration/{domain}/`
-- Alternativo (curto prazo): `backend/bootstrap/src/test/java/` até `integration-test` ser scaffoldado
-- Organizado por domínio: `company/`, `identity/`, `document/`, `search/`, etc.
+- **Real neste repo** (medido): `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/`
+  — **105** arquivos `*IT.java` (`find backend/bootstrap/src/test -name '*IT.java' | wc -l`),
+  dos quais **104** são classes concretas (a 105ª é a base abstrata `AbstractIT`); **1** em
+  `backend/metadata/web/internal/src/test/java/` (`DocumentTypeSecurityIT`).
+  Total: `find backend -name '*IT.java' -path '*/src/test/*' | wc -l` ⇒ **106**.
+- `backend/integration-test/` é a localização **preferencial do repo do harness** — **não
+  existe** neste repo (`ls backend/integration-test` ⇒ inexistente); o alternativo real é
+  `backend/bootstrap/src/test/java/`.
+- Organizado por domínio: `company/`, `identity/`, `document/`, `search/`, etc. (dentro de
+  `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/`).
 
 ## Utilitários
 
@@ -96,13 +111,22 @@ public abstract class AbstractIT {
 ## Execução
 
 ```bash
-# Requer Docker rodando
-mvn verify -pl integration-test -Pintegration   # quando módulo existir
-mvn verify -Pintegration                         # fallback: roda ITs via Failsafe (IntegrationSuite)
+# Requer Docker rodando (Testcontainers PostgreSQL) e JDK 21 (enforcer no reactor)
+mvn verify                                  # roda os ITs via Failsafe (**/*IT.java) — binding padrão do lifecycle jar
+mvn verify -Dit.test=CompanyControllerIT    # IT específico
 
-# IT específico
-mvn verify -Dit.test=CompanyControllerIT -Pintegration
-
-# Build completo com ITs
-mvn clean install -Dintegration.test.skip=false -Pintegration
+# Build completo (fase unitária + camada de integração)
+mvn clean install
 ```
+
+> **`-Pintegration` / `-Dintegration.test.skip=false` são NO-OP** para a execução dos ITs:
+> a propriedade `integration.test.skip` só é consumida **dentro** do profile `integration`,
+> e o `bootstrap/pom.xml` **não** define `<skipITs>` ⇒ o Failsafe roda os `*IT.java` no
+> build padrão. Dívida registrada em `.spec/tech-debts/integration-test-skip-switch/TASKS.md`.
+> (O módulo `integration-test/` **não existe** neste repo — os ITs vivem em
+> `backend/bootstrap/src/test/java/**` e `backend/metadata/web/internal/src/test/java/**`.)
+>
+> **Exceção medida (1 classe):** `DocumentTypeSecurityIT`
+> (`backend/metadata/web/internal`) **não** roda no build padrão — aquele módulo **não**
+> declara `maven-failsafe-plugin` (só `bootstrap/pom.xml` e o profile `integration`
+> declaram) ⇒ ela só roda com `-Pintegration`. Mesma dívida (TD-03).

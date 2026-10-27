@@ -1,0 +1,156 @@
+{
+  "unit": {
+    "tests": 1159,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "it": {
+    "tests": 838,
+    "xmlSum": 835,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "countsNote": "EXECUTADO = 838 (sumario do Failsafe, h1-suite-full.log:6414: 'Tests run: 838, Failures: 0, Errors: 0, Skipped: 0'). SOMA DOS XML = 835: a contagem por atributo `tests` dos 104 XML deduplica nomes de teste repetidos em L1StageBRollbackIT (18 testcases executados, 15 nomes distintos: whenManagementOperation_then403 / whenBaseline_thenIdenticalRow / whenUnknownCode_then403 repetem-se entre DefaultStage e StageAOverride) => 835 + 3 = 838. Correcao de procedencia em 2026-10-26, apontada pela Fase 4.5 (security-review): o campo antes dizia 835 sem declarar o metodo. Autoridade = log do Maven + testcases executados, nunca a soma de *.txt (804, porque AclPerformanceIT e L1StageBRollbackIT imprimem 'Tests run: 0' nos .txt)."
+  },
+  "unit_per_module": {
+    "access-control/api": {
+      "tests": 80,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": 13
+    },
+    "access-control/impl": {
+      "tests": 283,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": 25
+    },
+    "access-control/web/internal": {
+      "tests": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": 2
+    },
+    "bootstrap": {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": 2
+    },
+    "commons/api": {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": 1
+    },
+    "commons/impl": {
+      "tests": 38,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": 6
+    },
+    "company/impl": {
+      "tests": 87,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": 4
+    },
+    "document/api": {
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": 2
+    },
+    "document/impl": {
+      "tests": 165,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": 17
+    },
+    "document/web/internal": {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": 1
+    },
+    "identity/impl": {
+      "tests": 207,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": 23
+    },
+    "metadata/api": {
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": 3
+    },
+    "metadata/impl": {
+      "tests": 26,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": 2
+    },
+    "organization/api": {
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": 3
+    },
+    "organization/impl": {
+      "tests": 33,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": 4
+    },
+    "registration/impl": {
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": 2
+    },
+    "registration/web": {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": 1
+    },
+    "security/impl": {
+      "tests": 123,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": 9
+    }
+  },
+  "it_per_module": {
+    "bootstrap": {
+      "tests": 838,
+      "xmlSum": 835,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": 104,
+      "nestedGroups": 5,
+      "countsNote": "104 classes de topo (104 XML) + 5 grupos @Nested que nao geram XML proprio; 109 linhas 'Tests run:' por classe somam 804 porque AclPerformanceIT (16) e L1StageBRollbackIT (15) imprimem 'Tests run: 0' nos .txt => 804 + 31 = 835 (soma dos XML) e 835 + 3 (nomes deduplicados) = 838 executados."
+    }
+  }
+}

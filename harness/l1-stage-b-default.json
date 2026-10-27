@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "demand": "l1-stage-b-default",
+  "agent": "qa-engineer",
+  "phase": "Testing",
+  "gitSha": "63e6ebebdf1626ba6d7cc6cece6a07736be377ca",
+  "commands": [
+    {
+      "cmd": "mvn clean install",
+      "exitCode": 0,
+      "durationMs": 357000,
+      "stdoutHash": "sha256:b684eac2b24fc7f6598cf4633f20b6f30badfeec4a1690659b0c5bb3ec0f1348"
+    },
+    {
+      "cmd": "npm run test:run",
+      "exitCode": 0,
+      "durationMs": 17500,
+      "stdoutHash": "sha256:a8a23eb0059f6eb60cf00b727378b6021743269f30d92161c5eec0f1355521db"
+    },
+    {
+      "cmd": "npm run build",
+      "exitCode": 0,
+      "durationMs": 8250,
+      "stdoutHash": "sha256:6504ed7239be4e430e108bb458cae48d3888d1f75d041b16063f3e5b6f47fea8"
+    }
+  ],
+  "commandsNote": "Executados de backend/ (mvn, com JAVA_HOME=/home/joao/.sdkman/candidates/java/21.0.8-zulu — o java do PATH e 25 e o enforcer reprova de proposito) e de frontend/ (npm). stdoutHash = sha256 do log capturado em .spec/backend/l1-stage-b-default/harness/ (h1-suite-full.log, frontend-test.log, frontend-build.log).",
+  "counts": {
+    "unit": { "passed": 1159, "failed": 0, "skipped": 0 },
+    "it": { "passed": 838, "failed": 0, "skipped": 0 },
+    "frontend": { "passed": 932, "failed": 0, "skipped": 0 }
+  },
+  "countsNote": "Metodo declarado. UNIT (Surefire): soma do atributo tests de **/target/surefire-reports/TEST-*.xml = 1159 em 120 classes de 18 modulos; igual a soma das 18 linhas 'Tests run:' do log do Maven. IT (Failsafe, dentro do mesmo mvn clean install): 838 executados = sumario do Failsafe, soma de 109 linhas por classe (104 de topo com 804 + 5 grupos @Nested com 34). O sumatorio dos atributos tests dos 104 XML da 835 porque o Surefire DEDUPLICA nomes de teste: L1StageBRollbackIT tem 18 testcases executados e 15 nomes distintos (whenManagementOperation_then403, whenBaseline_thenIdenticalRow e whenUnknownCode_then403 repetem-se entre DefaultStage e StageAOverride) => 835 + 3 = 838. Os .txt do Failsafe somam 804 porque AclPerformanceIT e L1StageBRollbackIT imprimem 'Tests run: 0' (16 + 15) => 804 + 31 = 835. FRONTEND (vitest): 932 testes em 100 arquivos. Total executado: 2929 (1159 + 838 + 932). H2 (pre-existente): a evidencia anterior neste repo (harness/acl-member-root-personal.json, commit db0e8a7) registrava unit 1096 / it 819 com 0 failed e 0 skipped => debito pre-existente ZERO; delta desta onda +63 unit / +19 IT.",
+  "e2e": {
+    "mode": "H3-browser-real",
+    "mcp": "chrome-devtools",
+    "frontend": "http://127.0.0.1:5173 (vite dev; proxy /api -> :8080)",
+    "backend": "http://127.0.0.1:8080 (AtlasEcmApplication real; classpath de runtime + jars de tomcat/logback do .m2 — o starter-tomcat e 'provided' em dependencies/pom.xml, achado de empacotamento pre-existente)",
+    "database": "PostgreSQL 16 do container 'postgres' do host, :5433/atlas_l1qa — banco DESCARTABLE criado do zero (greenfield), 25 migrations aplicadas no boot; DROP DATABASE no encerramento",
+    "actor": "COMPANY_MEMBER ativo (membro.l1qa.100514@atlas.local, company 6cb27d56-936d-423d-b428-c169a9ad4b74)",
+    "value_flow": "PASS na UI: login do membro -> Drive -> 'Nova pasta' na RAIZ (POST /api/internal/folders 201) -> 'Enviar arquivo' na pasta (POST /api/internal/documents multipart 201) -> documento 'H3 Documento Membro L1' v1 Rascunho visivel na UI e no banco",
+    "rollback": "PASS nos dois sentidos (ADR-001 §2-e): ATLAS_ACL_L1_STAGE=A + restart do MESMO jar => mesmo membro, mesma requisicao => 403 {'message':'Forbidden: authentication required','status':403} (claims do JWT conferidos: roles=['COMPANY_MEMBER']); default B => 201. Provado na UI (screenshot do 403 e do 201) e por API (evidence/member-flow-*.txt)",
+    "console": "ZERO [ERROR]/[WARN] da aplicacao no caminho de valor. Presentes apenas: [debug] do HMR do Vite; uma Issue do DevTools ('A form field element should have an id or name attribute') em todas as telas; e as linhas de rede do browser para os 403/401 esperados. No caminho 403 ha 1 [warn] do intlify (chave i18n ausente) — achado QA-P2-01",
+    "network": "32 xhr/fetch em 3 fases: 28 x 2xx, 4 x 4xx esperados (1x403 = prova do rollback; 3x401 = token do processo anterior apos restart, chave RSA efemera), ZERO 5xx. Load inicial: 42 requests de assets, todos 200, nenhuma rota duplicada (/api/api/ nunca apareceu)",
+    "i18n": "pt-BR em toda a UI percorrida",
+    "viewports": ["1280x800", "375x800"],
+    "screenshots": [
+      ".spec/backend/l1-stage-b-default/harness/qa-h3-01-drive-root-member-1280x800.png",
+      ".spec/backend/l1-stage-b-default/harness/qa-h3-02-upload-modal-member-1280x800.png",
+      ".spec/backend/l1-stage-b-default/harness/qa-h3-03-member-document-created-1280x800.png",
+      ".spec/backend/l1-stage-b-default/harness/qa-h3-04-member-document-created-375x800.png",
+      ".spec/backend/l1-stage-b-default/harness/qa-h3-05-stageA-403-member-folder-1280x800.png",
+      ".spec/backend/l1-stage-b-default/harness/qa-h3-06-stageB-201-after-rollback-1280x800.png",
+      ".spec/backend/l1-stage-b-default/harness/qa-h3-07-drive-root-member-375x800.png"
+    ],
+    "report": ".spec/backend/l1-stage-b-default/harness/REPORT.md",
+    "networkConsoleDetail": ".spec/backend/l1-stage-b-default/harness/h3-network-console.md"
+  },
+  "evaluation": {
+    "telas": "Drive como COMPANY_MEMBER: 'Sua area' (pessoal) + 'Area da empresa' + CTA 'Nova pasta'; estado vazio proprio; tabela Nome/Versao/Situacao/Publicado por/Atualizado em/Acoes; breadcrumb 'Raiz > <pasta>'; estados de rede com loading (status=Carregando), erro com retry e razao do botao desabilitado; filtro lista<->grade e busca. i18n 100% pt-BR, sem literal. Menu do membro NAO traz 'Empresas' (so PLATFORM_ADMIN). ACHADO P2 (QA-P2-01): no caminho 403 a tela mostra a chave i18n crua 'folders.errors.Forbidden: authentication required' (falta a chave em pt-BR.ts; o body 403 do backend nao traz 'code', e o FolderFormModal usa a message como chave). P3: Issue do DevTools sobre campo sem id/name em todas as telas (pre-existente).",
+    "negocio": "Escopo declarado (SPEC §3 SR-07 / ADR-001 §5.1) VERIFICADO: membro COM MANAGE de posse faz PUT /internal/folders/{minhaPasta}/permissions => 200; membro SEM MANAGE => 404 'Resource not found' (anti-oracle, nao 403); GET da pasta do admin => 404; a pasta do admin nao aparece na listagem do membro. O caminho do membro passa pelo mesmo RootFolderCreationGuard: 31 criacoes em rajada => 30x201 e a 31a 429 RATE_LIMIT_EXCEEDED, e o 429 renderiza i18n correto na UI ('Muitas criacoes em sequencia...') — fecha empiricamente a lacuna que a SPEC §12.4 declarava nao coberta. Headers na resposta: nosniff + X-Frame-Options DENY + cache-control no-store; SEM CSP (debito pre-existente security-standard.md D-09).",
+    "logica": "Sem N+1: arvore em 1 request (folders/tree?depth=1|2), subpastas em /children e documentos em /documents — 4 requests por navegacao. Recusa de cota acontece ANTES do insert (nada gravado). Nome duplicado recusado. Documento exige parentFolderId (raiz recusada pelo backend). Reinicio invalida o token (chave RSA efemera por boot) => 401 e recuperacao automatica para /login?redirect= (PRE-EXISTENTE, D-07; observado porque o rollback exige restart).",
+    "perf": "Sem regressao observada; criacao de pasta dispara 2 releituras de arvore (comportamento pre-existente do Drive). LIMITACAO DECLARADA: rate-limit de criacao na raiz e in-process (ConcurrentHashMap), sem Redis compartilhado — desvio ja declarado em RootFolderCreationGuard e alinhado com security-standard.md D-12; o limite nao e global entre instancias. Max 50 pastas de raiz por membro / 5000 por tenant exercitados pelo caminho do membro nesta rodada."
+  },
+  "findings": [
+    {
+      "id": "QA-P2-01",
+      "severity": "P2",
+      "where": "frontend/src/i18n/messages/pt-BR.ts (falta folders.errors.Forbidden) + frontend/src/modules/folders/components/FolderFormModal.vue:66-67",
+      "what": "No caminho 403 (o de rollback do ADR §2-e) a tela mostra a chave i18n crua e o console loga warn do intlify. Causa: body 403 sem 'code' => o front usa a 'message' como chave de i18n. Erros COM 'code' (429/409) renderizam certo.",
+      "action": "NÃO corrigido (QA não altera código de produção). Decisão do orquestrador: abrir .spec/bugs/ — (a) backend incluir code machine no 403 ou (b) front cair no erro genérico quando não há 'code'."
+    },
+    {
+      "id": "QA-SCOPE-01",
+      "severity": "observacao",
+      "where": "SPEC §3 (SR-07) / ADR-001 §5.1",
+      "what": "As 6 rotas de gestao de grants deixam de ter barreira de L1 e passam a depender so do L2 MANAGE para membros. Escopo JA declarado e aceito; condicao de prova atendida (200 com posse / 404 sem MANAGE). Nada escalou acima do L2.",
+      "action": "Nenhuma — registrado para o orquestrador e para o archive da onda."
+    },
+    {
+      "id": "QA-P3-01",
+      "severity": "P3",
+      "where": "frontend (DevTools Issue em todas as telas)",
+      "what": "'A form field element should have an id or name attribute' — pre-existente, fora do escopo da onda.",
+      "action": ".spec/tech-debts/"
+    },
+    {
+      "id": "QA-P3-02",
+      "severity": "P3",
+      "where": "backend/bootstrap/src/main/resources/application.properties:14-17 + JwtProvider",
+      "what": "Reinicio do processo invalida os tokens emitidos (chave RSA efemera) => 401 + volta ao login. Pre-existente e ja declarado (security-standard.md D-07).",
+      "action": "Nenhuma nesta onda."
+    },
+    {
+      "id": "QA-P3-03",
+      "severity": "P3",
+      "where": "backend/dependencies/pom.xml:53",
+      "what": "spring-boot-starter-tomcat como 'provided' => jar/mvn-run nao sobe como app web; o harness contorna com jars explicitas. Achado de empacotamento pre-existente, ja reportado em ciclos anteriores.",
+      "action": "Divida de empacotamento (D-xxx)."
+    }
+  ],
+  "blockers": [],
+  "gaps": [
+    "Nao ha suite E2E automatizada no repositorio (sem Playwright/Cypress): o H3 foi manual via MCP chrome-devtools; regressao de UI nao e barrada por automacao.",
+    "Este repositorio nao tem CI (.github/ ausente) nem pre-commit; o trailer Harness-Gate-Change e convencao, nao mecanismo. O selo HARNESS_SEAL_JSON nao esta publicado neste destino => a contraprova do gate nega por empty-seal (estado declarado no harness-config.md, nao e divida desta onda).",
+    "DocumentTypeSecurityIT (1 das 106 classes *IT do repo, em metadata/web/internal) NAO roda no comando selado: aquele modulo nao declara o Failsafe (debito TD-03 pre-existente). Rodaram as 104 classes do bootstrap.",
+    "Rollback por tenant nao existe (ADR §6-2): ATLAS_ACL_L1_STAGE e tudo-ou-nada por processo — verificado so no escopo de processo, como o ADR declara.",
+    "O rate-limit de criacao na raiz e in-process (nao global entre instancias) — limitacao declarada em RootFolderCreationGuard e em security-standard.md D-12.",
+    "H4 por amostragem: 1 tenant e 1 usuario fixture; nada mede desempenho com carga representativa."
+  ],
+  "brainStore": [
+    "regras/projetos/atlas-ecm/l1-stage-b-default-p7-qa",
+    "regras/projetos/atlas-ecm/qa-p2-01-403-sem-code-mostra-chave-i18n-crua"
+  ],
+  "cleanup": {
+    "ports": ["8080", "5173"],
+    "method": "lsof -nP -iTCP:PORT -sTCP:LISTEN -t -> ps -o pid,command (conferir o dono) -> kill POR PID. NUNCA pkill -f (workflow-rules.md §5 H5.1 / SPEC I7). Nenhum processo de outro projeto foi tocado.",
+    "processes": [
+      "8080 PID 1806555 (boot default B) — encerrado",
+      "8080 PID 1821996 (boot stage A) — encerrado",
+      "8080 PID 1824799 (boot default B final) — encerrado",
+      "5173 PID 1807415 (node …/atlas-ecm/frontend/node_modules/.bin/vite) — encerrado"
+    ],
+    "state": "PORT 8080 free (no listener); PORT 5173 free (no listener); nenhum processo AtlasEcmApplication ou vite do projeto remanescente.",
+    "docker": "banco descartavel atlas_l1qa DROPPED; bancos pre-existentes (atlas_ecm, atlas_admin, hive, taskflow, postgres) intactos. O container 'postgres' do host NAO foi parado (nao e do ciclo).",
+    "incidents": "1a versao do stop-by-port.sh (escrita por mim nesta rodada) usou 'lsof -ti :PORT' sem -sTCP:LISTEN, listando o socket conectado do Chrome do harness em :5173, e o laco de kill -9 subsequente nao respeitou o 'SKIPPED' — matou 2 processos utilitarios do Chrome do PROPRIO harness (nao de outro projeto; o MCP continuou vivo, verificado por list_pages). Script corrigido (usa -sTCP:LISTEN e so forca o que matou) e verificacao final limpa. Declarado por transparencia."
+  },
+  "selfReported": false,
+  "selfReportedNote": "Os exit codes foram observados diretamente (EXIT=0 gravado no log do mvn; TEST_EXIT=0 e BUILD_EXIT=0 nos logs do npm). As contagens sao as do proprio build, com metodo de contagem declarado e reconciliado."
+}

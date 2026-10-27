@@ -1,0 +1,8 @@
+label=stageB-default
+timestamp=2026-10-22T10:05:26-03:00
+member_login_http=200
+change_password_http=200
+create_folder_http=201
+folder_id=4572e10c-858e-4162-a008-e99ebbde3b83
+upload_document_http=201
+list_folders_http=200

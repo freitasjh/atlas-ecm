@@ -114,9 +114,15 @@ graph TD
 - **Lixeira de pastas**: adiada para Beta.
 - **Guards** `FOLDER_NOT_EMPTY`/`FOLDER_HAS_DOCUMENTS`/`TYPE_IN_USE` passam a contar só itens com `deleted_at IS NULL`.
 
-### 6. ⚠️ Gap crítico de segurança
+### 6. ✅ Gap crítico de segurança — **FECHADO** (rebaseline 2026-10-22)
 
-`security/impl/.../interceptor/PermissionInterceptor.java:40-42,52-55` valida apenas `isAuthenticated()`; **a string de `@HasPermission` não é confrontada com as roles do principal** (usada apenas em log). Logo a autorização coarse-grained (L1) é **decorativa** hoje — qualquer usuário autenticado acessa qualquer endpoint. **Bloqueador** do épico E1: resolver antes ou junto da ACL de nó. Referência: `.doc/especificacao-requisitos-ecm.md` gap **G-19**.
+`security/impl/.../interceptor/PermissionInterceptor.java:54-64` **confronta** o código de
+`@HasPermission` com os papéis do principal: papel sem o código ⇒ 403; código desconhecido ⇒ 403
+(`log.error` + deny, fail-closed). A autorização coarse-grained (L1) **é real** — o gap **G-19** está
+**fechado** (prova: `L1EnforcementIT`, `AclSecuritySweepIT`, `TenantIsolationACLIT`).
+Referência: `.doc/especificacao-requisitos-ecm.md` gap **G-19**.
+*Histórico: até 2026-10-22 esta seção afirmava que o `PermissionInterceptor` validava apenas
+`isAuthenticated()` e que a autorização L1 era decorativa.*
 
 ---
 

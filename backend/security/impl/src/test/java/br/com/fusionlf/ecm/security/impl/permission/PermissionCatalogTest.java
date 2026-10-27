@@ -82,4 +82,59 @@ class PermissionCatalogTest {
         assertThat(catalog.isKnownCode("NOPE")).isFalse();
         assertThat(catalog.grantsRole("NOPE", "COMPANY_ADMIN")).isFalse();
     }
+
+    @Test
+    void whenBothStages_thenSensitiveDeltaIsExactlyThreeCodes() {
+        PermissionCatalog stageA = new PermissionCatalog("A");
+        PermissionCatalog stageB = new PermissionCatalog("B");
+        Set<String> memberA = stageA.codesFor("COMPANY_MEMBER");
+        Set<String> memberB = stageB.codesFor("COMPANY_MEMBER");
+        Set<String> delta = new java.util.HashSet<>(memberB);
+        delta.removeAll(memberA);
+        assertThat(delta).containsExactlyInAnyOrder("FOLDER_WRITE", "FOLDER_MOVE", "DOCUMENT_WRITE");
+        Set<String> reverse = new java.util.HashSet<>(memberA);
+        reverse.removeAll(memberB);
+        assertThat(reverse).isEmpty();
+    }
+
+    @Test
+    void whenOtherCodes_thenGrantsIdenticalAcrossStages() {
+        PermissionCatalog stageA = new PermissionCatalog("A");
+        PermissionCatalog stageB = new PermissionCatalog("B");
+        Set<String> sensitive = Set.of("FOLDER_WRITE", "FOLDER_MOVE", "DOCUMENT_WRITE");
+        String[] roles = {"PLATFORM_ADMIN", "PLATFORM_SUPPORT", "COMPANY_ADMIN", "COMPANY_MEMBER"};
+        assertThat(stageA.allCodes()).hasSize(27);
+        assertThat(stageB.allCodes()).containsExactlyInAnyOrderElementsOf(stageA.allCodes());
+        for (String code : stageA.allCodes()) {
+            if (sensitive.contains(code)) {
+                continue;
+            }
+            for (String role : roles) {
+                assertThat(stageB.grantsRole(code, role))
+                        .as("%s x %s identical across stages", code, role)
+                        .isEqualTo(stageA.grantsRole(code, role));
+            }
+        }
+    }
+
+    @Test
+    void whenManagementCodes_thenNeverGrantedToMemberInEitherStage() {
+        PermissionCatalog stageA = new PermissionCatalog("A");
+        PermissionCatalog stageB = new PermissionCatalog("B");
+        Set<String> management = Set.of(
+                "COMPANY_WRITE", "COMPANY_SUSPEND",
+                "USER_WRITE", "USER_BLOCK", "USER_BLOCK_GLOBAL", "USER_CREATE_GLOBAL", "USER_INVITE",
+                "GROUP_WRITE", "GROUP_DELETE", "GROUP_BLOCK", "GROUP_MANAGE_MEMBERS",
+                "FOLDER_DELETE",
+                "DOCUMENT_DELETE", "DOCUMENT_PUBLISH", "DOCUMENT_VERSION_RESTORE",
+                "TYPE_WRITE", "TYPE_BLOCK", "TYPE_DELETE");
+        management.forEach(code -> {
+            assertThat(stageA.grantsRole(code, "COMPANY_MEMBER"))
+                    .as("%s denied to COMPANY_MEMBER in stage A", code)
+                    .isFalse();
+            assertThat(stageB.grantsRole(code, "COMPANY_MEMBER"))
+                    .as("%s denied to COMPANY_MEMBER in stage B", code)
+                    .isFalse();
+        });
+    }
 }

@@ -1,0 +1,8 @@
+label=stageB-after-rollback
+timestamp=2026-10-22T10:14:22-03:00
+member_login_http=200
+change_password_http=400
+create_folder_http=201
+folder_id=13db1b63-d72e-4ba8-9048-95521197d166
+upload_document_http=201
+list_folders_http=200

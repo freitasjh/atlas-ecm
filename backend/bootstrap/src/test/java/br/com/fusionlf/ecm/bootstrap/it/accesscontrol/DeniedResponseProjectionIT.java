@@ -16,6 +16,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.TestPropertySource;
 
 import java.util.List;
 import java.util.UUID;
@@ -36,7 +37,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * asserts, for each one, a closed set of body keys and the absence of every forbidden token. The
  * {@code 503} case is produced by the real audit infrastructure failure (the {@code acl_audit_event}
  * table is renamed away), so it exercises the genuine fail-closed branch.</p>
+ *
+ * <p>Pinned to stage A: the subject of
+ * {@code whenL1Denies_then403ProjectsNothingSensitive} <b>is</b> the 403 of L1. Under the product
+ * default (B) the member holds {@code FOLDER_WRITE}, clears L1 and meets the L2 anti-oracle
+ * {@code 404} instead, so the {@code isForbidden()} assertion would fail.</p>
  */
+@TestPropertySource(properties = "atlas.acl.l1.stage=A")
 class DeniedResponseProjectionIT extends AbstractIT {
 
     private static final String KEY = "denied-projection:";

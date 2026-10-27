@@ -2,12 +2,13 @@ package br.com.fusionlf.ecm.bootstrap.it.security;
 
 import br.com.fusionlf.atlas.ecm.security.api.permission.HasPermission;
 import br.com.fusionlf.ecm.bootstrap.it.AbstractIT;
+import br.com.fusionlf.ecm.security.impl.permission.PermissionCatalog;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.junit.jupiter.api.TestInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -92,11 +93,11 @@ class L1EnforcementIT extends AbstractIT {
                 new Case("GROUP_BLOCK", "PATCH", "/internal/groups/" + id + "/status", member),
                 new Case("GROUP_MANAGE_MEMBERS", "POST", "/internal/groups/" + id + "/members", member),
                 new Case("FOLDER_READ", "GET", "/internal/folders/" + id, guest),
-                new Case("FOLDER_WRITE", "POST", "/internal/folders", member),
-                new Case("FOLDER_MOVE", "POST", "/internal/folders/" + id + "/move", member),
+                new Case("FOLDER_WRITE", "POST", "/internal/folders", guest),
+                new Case("FOLDER_MOVE", "POST", "/internal/folders/" + id + "/move", guest),
                 new Case("FOLDER_DELETE", "DELETE", "/internal/folders/" + id, member),
                 new Case("DOCUMENT_READ", "GET", "/internal/documents/" + id, guest),
-                new Case("DOCUMENT_WRITE", "PUT", "/internal/documents/" + id, member),
+                new Case("DOCUMENT_WRITE", "PUT", "/internal/documents/" + id, guest),
                 new Case("DOCUMENT_DELETE", "DELETE", "/internal/documents/" + id, member),
                 new Case("DOCUMENT_PUBLISH", "PATCH", "/internal/documents/" + id + "/status", member),
                 new Case("DOCUMENT_VERSION_RESTORE", "POST",
@@ -137,7 +138,7 @@ class L1EnforcementIT extends AbstractIT {
     }
 
     @Test
-    @DisplayName("COMPANY_MEMBER keeps READ in stage A (GET -> 404 from service, not 403)")
+    @DisplayName("COMPANY_MEMBER keeps READ under the default stage B (GET -> 404 from service, not 403)")
     void whenMemberReads_thenNot403() throws Exception {
         UUID companyId = UUID.randomUUID();
         mockMvc.perform(get("/internal/companies/" + companyId)
@@ -237,14 +238,19 @@ class L1EnforcementIT extends AbstractIT {
     }
 
     @Test
-    @DisplayName("COMPANY_MEMBER FOLDER_WRITE in stage A -> 403 (transitory, documented)")
-    void whenMemberFolderWriteStageA_then403() throws Exception {
-        mockMvc.perform(post("/internal/folders")
+    @DisplayName("COMPANY_MEMBER FOLDER_WRITE under default stage B -> 400 from application validation, not L1 403")
+    void whenMemberFolderWriteDefaultStage_then400FromApplication() throws Exception {
+        String body = mockMvc.perform(post("/internal/folders")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}")
                         .header("Authorization", bearer("COMPANY_MEMBER")))
-                .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.status").value(403));
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(body)
+                .as("the answer must not be the L1 deny literal: L1 approved FOLDER_WRITE for the member")
+                .doesNotContain("{\"message\":\"Forbidden: authentication required\",\"status\":403}");
     }
 
     // =====================================================================================

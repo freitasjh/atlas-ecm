@@ -7,6 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.TestPropertySource;
 
 import java.util.List;
 import java.util.UUID;
@@ -26,7 +27,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * precedence between the categories, the conditional EVERYONE confirmation, the structured
  * EVERYONE warning and the anti-PII shape of every response. {@code 406} is never an ACL answer and
  * is asserted as such.</p>
+ *
+ * <p>Pinned to stage A: the subject of {@code whenL1Missing_then403} and of the
+ * member write in {@code whenDocumentRoute_thenSameClassification} <b>is</b> the 403 of L1 (provenance
+ * L1). Under the product default (B) the member holds the write codes, clears L1 and meets the L2
+ * answer instead. The 404 anti-oracle cases are stage-insensitive and stay valid under the pin.</p>
  */
+@TestPropertySource(properties = "atlas.acl.l1.stage=A")
 class AclHttpContractIT extends AbstractIT {
 
     private static final UUID COMPANY_B = UUID.fromString("00000000-0000-0000-0000-000000000d01");

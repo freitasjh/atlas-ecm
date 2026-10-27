@@ -1,5 +1,7 @@
 package br.com.fusionlf.ecm.security.impl.permission;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -13,6 +15,8 @@ import java.util.Set;
 @Component
 public class PermissionCatalog {
 
+    private static final Logger log = LoggerFactory.getLogger(PermissionCatalog.class);
+
     private static final String PLATFORM_ADMIN = "PLATFORM_ADMIN";
     private static final String PLATFORM_SUPPORT = "PLATFORM_SUPPORT";
     private static final String COMPANY_ADMIN = "COMPANY_ADMIN";
@@ -21,15 +25,15 @@ public class PermissionCatalog {
     private static final Set<String> READ_CODES = Set.of(
             "COMPANY_READ", "USER_READ", "GROUP_READ", "FOLDER_READ", "DOCUMENT_READ", "TYPE_READ");
 
-    private static final Set<String> STAGE_B_MEMBER_WRITE = Set.of(
-            "FOLDER_WRITE", "FOLDER_MOVE", "DOCUMENT_WRITE");
-
     private final Map<String, Set<String>> grantsByCode;
     private final String stage;
 
     public PermissionCatalog(@Value("${atlas.acl.l1.stage:A}") String stage) {
         this.stage = stage == null ? "A" : stage.trim().toUpperCase();
-        this.grantsByCode = buildCatalog("B".equals(this.stage));
+        boolean stageB = "B".equals(this.stage);
+        this.grantsByCode = buildCatalog(stageB);
+        log.info("ACL L1 stage resolved: property={} stage={}",
+                "atlas.acl.l1.stage", stageB ? "B" : "A");
     }
 
     public String stage() {

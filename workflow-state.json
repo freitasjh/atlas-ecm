@@ -121,8 +121,8 @@
       "note": "G9B PASS; 1 atencao resolvida (atribuicao/escopo), 1 justificada (perf write-path N+1)"
     }
   },
-  "current_feature": "atlas-ecm-roadmap-program",
-  "current_phase": "Discovery",
+  "current_feature": "l1-stage-b-default",
+  "current_phase": "Testing",
   "harness_final": "B7.3-UX-A APPROVED (sub-batch A). 745 testes / 93 arquivos / 0 falhas; build limpo; harness 17/18 com o unico FAIL sendo o UX-B83-P1-01 aberto e medido (alvos 44x44 mas left=505..601 em viewport 375, inalcancaveis). O P1-09 do parecer foi REFUTADO por medicao e a recusa a corrigir as cegas evitou um stopPropagation que quebraria Esc nos outros 3 overlays; o defeito real (aria-modal duplicado por ConfirmDialog sem Teleport) foi corrigido e o bug doc reescrito. O stub Teleport que fabricava o bug foi removido. P1-05/06/07/08 + P2-05/06 corrigidos e medidos em browser real (backend + Postgres), com a captura-gate de P2-12 em 375. Proximo: sub-batch B (BaseDataTable + Drive). Brain MCP restaurado; H5.2 e H6 satisfeitos.",
   "archive_folder_management": {
     "archived_at": "2026-09-11",
@@ -669,7 +669,7 @@
     },
     "status": "passed"
   },
-  "last_update": "2026-10-16",
+  "last_update": "2026-10-26",
   "code_review_status": "passed",
   "harness_status": "passed",
   "ratification_2026_09_16": {
@@ -799,7 +799,7 @@
     },
     "plan_tasks": "PLAN 190l + TASKS 269l, 5 fases, 28 microtasks"
   },
-  "next_phase": "RESEARCH do prd-habilitacao-acl-l1 (alternativas da mecanica da virada do stage B, com fonte e trade-off) -> ADR-INDEX -> ADR -> SDD",
+  "next_phase": "Fase 6 Archive (VERIFY APROVADO 2026-10-26; falta commit com trailer Harness-Gate-Change + delta specs + move para .spec/archive/)",
   "previous_phase": "Completed",
   "type": "feature",
   "roadmap_program": {
@@ -952,7 +952,7 @@
       "declarado_no_prd": "interacao L1 x L2 (L1 = papel->codigo, L2 = ACL de no; baseline ROOT_BASELINE node-local, membro ganha escrita e NAO MANAGE); rollback por variavel de ambiente ATLAS_ACL_L1_STAGE=A sem deploy; fail-closed preservado (codigo desconhecido continua 403); testes que provam nomeados (L1EnforcementIT, AclSecuritySweepIT, TenantScopedRouteSweepIT, AclMemberRootPersonalIT, AclMemberRootPersonalSecMatrixIT, RootMemberFolderCreationIT, RootBaselineScopeIT, RootEveryoneSystemOwnedIT, PersonalFolderVetoIT) + L1StageBRollbackIT novo",
       "sem_decisao_de_adr": "mecanica da virada, destino do teste L1EnforcementIT:240 e rollback por tenant ficaram como Q-01..Q-03 em perguntas abertas, sem resposta",
       "prd_01": "FAIL - e apenas por 'secao 16 sem veredito' e 'secao 16 sem data', que e exatamente o estado exigido antes do portao humano. Todas as demais checagens estruturais passaram. ADR-01 e ADR-02 PASS vacuous-safe (sem ADR-INDEX ainda)",
-      "proximo_portao": "aprovacao humana do PRD prd-habilitacao-acl-l1; depois RESEARCH (alternativas da mecanica da virada, com fonte), depois ADR-INDEX e ADR",
+      "proximo_portao": "ADR-INDEX do prd-habilitacao-acl-l1 (ledger 1:1 com o disco) - AUTORIZADO pelo usuario em 2026-10-16",
       "verificacao_do_orquestrador": "confirmado por leitura: roadmap secao 16 com Veredito aprovado / Data 2026-10-16 / Portao P0->P1 e nota explicita de que o secao 16 de cada PRD e portao separado; PRD com as 16 secoes e as 7 obrigatorias; PRD secao 16 vazio; git status com o roadmap, o workflow-state e .spec/prd/ novo",
       "research_2026_10_16": {
         "arquivo": ".spec/prd/prd-habilitacao-acl-l1/RESEARCH.md (159 linhas, novo)",
@@ -975,7 +975,6 @@
         "acao": "corrigidas as linhas 25, 27 e 128 do PRD, com nota de proveniencia da correcao"
       },
       "licao_registrada": "regras/projetos/atlas-ecm/orquestrador-fato-nao-verificado-vira-erro-no-artefato - fato escrito em artefato exige contagem direta da fonte (contar catalog.put(, nao @HasPermission) e leitura das linhas citadas; javadoc conta. Segunda ocorrencia na sessao",
-      "proximo_portao": "ADR-INDEX do prd-habilitacao-acl-l1 (ledger 1:1 com o disco) - AUTORIZADO pelo usuario em 2026-10-16",
       "revisao_independente_2026_10_16": {
         "revisor": "code-reviewer (independente do author, que foi o architect)",
         "relatorios": [
@@ -1054,7 +1053,8 @@
         "h1_suite": "BUILD SUCCESS, exit 0, 10:29 min, 0 falhas / 0 erros / 0 skips. UNIT 1105 (baseline 1096, +9) e IT 820 (baseline 819, +1), reconciliados por plugin (surefire = UNIT, failsafe = IT) e nao por posicao - metodo que evita a armadilha A_QUEDA_ERA_FALSA",
         "prova_por_mutacao": "revertidas as duas correcoes -> 9 falhas (7 de log ausente + 2 de mensagem interna)",
         "prova_de_api": "backend real em :8080 com PostgreSQL descartavel proprio em :55432 (NAO usou o atlas_ecm compartilhado). As duas falhas de credencial devolvem 401 com corpo IDENTICO byte-a-byte (cmp -s exit 0): {\"message\":\"Invalid email or password\",\"status\":401}",
-        "log_de_seguranca": "1 linha WARN por falha, reason=INVALID_CREDENTIALS companyId=null, sem PII (zero ocorrencia de e-mail, senha, token). O IP foi deliberadamente excluido por ser entrada controlada pelo atacante",        "diff_de_producao": "33 insercoes / 2 delecoes em UM arquivo (AuthServiceImpl.java) - 6 chamadas logAuthFailure (corrigido: eu registrei 5; a revisao B3 contou 6 em :93,97,103,109,114,122), 1 enum de motivo, TenantBlockedException generica, catch-all com causa preservada",
+        "log_de_seguranca": "1 linha WARN por falha, reason=INVALID_CREDENTIALS companyId=null, sem PII (zero ocorrencia de e-mail, senha, token). O IP foi deliberadamente excluido por ser entrada controlada pelo atacante",
+        "diff_de_producao": "33 insercoes / 2 delecoes em UM arquivo (AuthServiceImpl.java) - 6 chamadas logAuthFailure (corrigido: eu registrei 5; a revisao B3 contou 6 em :93,97,103,109,114,122), 1 enum de motivo, TenantBlockedException generica, catch-all com causa preservada",
         "correcao_do_orquestrador_2026_10_16": "o campo log_de_seguranca dizia 'sem PII, provado em unidade e na API real'. A revisao B3 mostrou que a metade API e PROSA: o teste de canal (assertNoInternalDetail:68-75) assere o CORPO, nao o log. O log foi provado em UNIDADE (com controle positivo) e observado a mao em B2; nao existe assercao automatizada do log pela API",
         "arquivos": "AuthServiceImpl.java (M), AuthServiceImplTest.java (M), AuthControllerIT.java (M), AuthServiceImplSecurityLogTest.java (novo). NENHUM arquivo do ciclo stage B tocado (verificado)",
         "h5": "backend encerrado por PID (nome conferido antes), :8080 livre; container descartavel removido, :55432 livre; :5173 (de outro projeto) intacta; nenhum pkill -f"
@@ -5172,6 +5172,144 @@
       "TD-ACL-P2-FILTER-N1 P2",
       "harness F2/F5",
       "nao commitado"
+    ]
+  },
+  "l1_stage_b_p1": {
+    "status": "done",
+    "gate": "G1 PASS (review APPROVED 0 criticos)",
+    "tasks": "BE-01..BE-06",
+    "suite": "security/impl 123 tests 0 fail (61 no modulo review)",
+    "atencao": "4 ambar, 1 must-fix-before-done (divergencia tab-B vs SPEC T2-01 declarar no VERIFY)",
+    "data": "2026-10-16"
+  },
+  "l1_stage_b_p2": {
+    "status": "done",
+    "gate": "G2 PASS (review APPROVED 0 criticos)",
+    "tasks": "BE-07..BE-15",
+    "suite": "bootstrap 120/120 + security 61/61",
+    "desvios": "Nested->top-level L1StageAOverrideIT (fallback SPEC 9.5); 11o refusal L1-anchor sweep",
+    "mecanicos": "B=2 linhas, A=5 classes, is4xx=0, STAGE_B=0",
+    "data": "2026-10-16"
+  },
+  "l1_stage_b_p3": {
+    "status": "done",
+    "gate": "G3 PASS (review APPROVED 0 criticos apos 2 loops)",
+    "tasks": "BE-16..BE-20",
+    "suite": "mvn clean install BUILD SUCCESS 838 ITs / 104 classes + unit",
+    "divergencias": [
+      "EN-04 premissa invertida -> corrigida: Failsafe roda integracao no binding padrao do lifecycle jar (sem -Pintegration)",
+      "integration.test.skip = switch morto -> divida TD-01/02/03 em .spec/tech-debts/integration-test-skip-switch/",
+      "gate-contract.md rebaixado (CI inexistente neste destino)",
+      "DocumentTypeSecurityIT nao roda no build padrao (modulo nao declara Failsafe)"
+    ],
+    "protected_touched": ".agents/rules/{harness-config,gate-contract,prd-adr-pipeline,workflow-rules,backend-integration-tests}.md -> trailer Harness-Gate-Change pendente no commit",
+    "data": "2026-10-22"
+  },
+  "l1_stage_b_harness": {
+    "status": "done",
+    "gate": "H1+H3+H4+H5 PASS",
+    "data": "2026-10-22",
+    "h1": "exit 0 05:57 BUILD SUCCESS 47/47; unit 1159 + IT 838 + frontend 932, 0 fail",
+    "h3": "Chrome real: membro cria pasta 201 + sobe documento 201 na UI; rollback A->403 / B->201 provado nos dois lados; 32 xhr 28x2xx 4x4xx zero 5xx; console 0 erro app; i18n pt-BR; 7 screenshots",
+    "h4": "1 P2 (403 sem code -> i18n cru no front) + 3 P3 pre-existentes; zero P1",
+    "h5": "8080/5173 livres, DB descartavel dropado, brain_store 2 notas",
+    "h2": "zero pre-existente (base 1096/819 -> +63 unit / +19 IT)",
+    "evidence": ".spec/backend/l1-stage-b-default/harness/ + harness/l1-stage-b-default.json (schema VALID)"
+  },
+  "l1_stage_b_reconciliacao_tasks_jira_2026_10_26": {
+    "motivo": "TASKS.md do l1-stage-b-default estava 20/20 em Todo apesar de G1/G2/G3 + P7 harness assinados; JIRA_BOARD.md nao tinha entrada do ciclo. Registro dizia uma coisa, artefatos diziam outra.",
+    "acoes": [
+      ".spec/backend/l1-stage-b-default/TASKS.md: coluna Status 20/20 Todo -> Done (G1|G2|G3); nova secao 2.1 com prova por task (grep/leitura direta em 2026-10-26) + pendencias",
+      "JIRA_BOARD.md: nova secao 'l1-stage-b-default (onda 0 - C-01 + C-02)' com G1/G2/G3, P7 H1/H3/H4/H5, divergencias nomeadas e 2 pendencias",
+      "workflow-state.json: este bloco + last_update 2026-10-26"
+    ],
+    "provas_verificadas": {
+      "BE-03": "backend/bootstrap/src/main/resources/application.properties:26 = atlas.acl.l1.stage=${ATLAS_ACL_L1_STAGE:B}",
+      "BE-04": "grep STAGE_B_MEMBER_WRITE em backend/**/*.java = 0 ocorrencias",
+      "BE-05": "PermissionCatalog.java:35 log.info ACL L1 stage resolved",
+      "BE-01_BE-06": "PermissionCatalogStageResolutionTest.java + PermissionCatalogStageLogTest.java existem em security/impl test",
+      "BE-07": "RootMemberFolderCreationIT sem TestPropertySource/l1.stage",
+      "BE-08": "L1StageBRollbackIT.java existe (top-level; desvio declarado via SPEC 9.5)",
+      "BE-09": "L1EnforcementIT.java:141 e :241 reescritos para o default stage B",
+      "BE-10_BE-11_BE-12": "DeniedResponseProjectionIT:46 e AclHttpContractIT:36 e NodePermissionIT:41 pinados em A",
+      "BE-15": "AclMemberRootPersonalSecMatrixIT:44 pinado em B (intencional)",
+      "BE-16_BE-17_BE-18": "rules/AGENTS.md/.doc com mtime 2026-10-22; premissa Failsafe-no-install corrigida",
+      "BE-19_BE-20": "backend/pom.xml + divida TD-01/02/03 + .sdkmanrc java=21.0.8-zulu"
+    },
+    "ressalva": "checkboxes de DoD dentro de cada task NAO foram marcados - a prova e por task (arquivo final), nao item a item; marcar 125 caixas sem verificar cada uma trocaria um registro falso por outro",
+    "nao_alterado": "nenhuma coluna de estimativa (Type/Priority/Risk/Complexity), nenhum texto de task, nenhum criterio de aceite, nenhum artefato de codigo",
+    "pendente": [
+      "Fase 4.5 Security Verify (14 itens) -> Fase 5 VERIFY.md",
+      "commit do ciclo (20 arquivos sujos) com trailer Harness-Gate-Change por tocar .agents/rules/**"
+    ],
+    "data": "2026-10-26"
+  },
+  "l1_stage_b_security_verify_p45": {
+    "status": "executado - aguardando portao humano P4.5->P5",
+    "delegado_a": "security-engineer",
+    "data": "2026-10-26",
+    "veredito": "partial (7 pass / 4 partial / 2 not verifiable / 1 N/A - 14/14 contados)",
+    "falhas_bloqueantes": 0,
+    "archive_bloqueado": false,
+    "motivo_do_partial": "itens 6 (D-03/04/06/07), 8 (D-09/10/11), 11 (D-02/12) e 13 (D-08) partial; itens 7 (sem perfil de producao) e 12 (sem tooling de auditoria) not verifiable; item 14 N/A sem cliente mobile",
+    "recomendacao": "proceed",
+    "provas_do_ciclo": {
+      "MANAGE_nao_ampliado": "delta do membro entre A e B = exatamente {FOLDER_WRITE, FOLDER_MOVE, DOCUMENT_WRITE}; 18 codigos de gestao negados ao membro nos DOIS estagios (PermissionCatalogTest, 61 testes executados)",
+      "nenhuma_rota_com_L1_sozinho": "11 rotas afetadas (6 de conteudo + 6 de grants); nas 6 de grants a barreira e exclusivamente L2 MANAGE (AclManageGuard:62-75)",
+      "override_downgrade_safe": "unico consumidor PermissionCatalog:31; so 'B' normalizado liga B; null/''/'C'/'xpto'/'BB' caem em A (PermissionCatalogStageResolutionTest 15 testes)",
+      "baseline_node_local": "NodePermissionResolver.maxFor (unico ponto de nao-propagacao); SEC-MR-01/06/07 verdes",
+      "veto_area_pessoal": "rejectPersonalSharing:398-423 antes de qualquer escrita; dono 403 / terceiro 404 (SEC-MR-03)",
+      "tenant_isolation": "findByIdAndCompany + existsInOtherCompany parametrizado; SEC-MR-09 corpo 404 generico",
+      "rate_limit_caminho_novo": "DocumentServiceImpl:167 + FolderServiceImpl:187 (RootFolderCreationGuard) antes do insert; guards subject-agnosticos"
+    },
+    "atencao_que_piorou_o_estado": {
+      "id": "D-13 estendido",
+      "fato": "10 recusas de autorizacao migraram de L1-logado (PermissionInterceptor.deny:96-97 WARN) para L2-nao-logado (NodeAccessDeniedException sem handler nem log em GlobalExceptionHandler)",
+      "nao_bloqueante": "D-13 ja era remanescente declarado para negacao de autorizacao; a falha de autenticacao continua logada",
+      "acao_recomendada": "WARN no caminho L2 (AclManageGuard/AclGateImpl) + registrar a extensao no D-13"
+    },
+    "atensoes": [
+      "sem IT que leve um MEMBRO a 429 de quota/rate da raiz (SEC-MR-08 usa token admin; RootFolderQuotaRateLimitIT admite 'no dedicated IT in this wave')",
+      "descricao de escopo imprecisa: backend/pom.xml tem SO maven-enforcer (JDK 21); Failsafe ja existia em bootstrap/pom.xml:304-313 e nao esta no diff - correcao a registrar",
+      "harness/h1-counts.json diz it.tests=835 x h1-suite-full.log diz Tests run: 838 - procedencia da evidencia",
+      "drift de linha na regua: security-standard.md:32 cita PermissionCatalog.java:84-131; a matriz esta em :88-135 apos o log novo e a remocao da constante morta",
+      "D-01 (NoOpMalwareScanner) agora tambem atingido pelo upload do membro - exposicao nominalmente maior, divida ja aberta"
+    ],
+    "nao_verificado_declarado": [
+      "item 7 TLS/HSTS - sem perfil de producao",
+      "item 12 CVE/alcançabilidade - sem OWASP Dependency-Check",
+      "battery do item 2 (GlobalRowScopeIT, AntiOracleResponseIT, DeniedResponseProjectionIT, InternalRouteNotFoundIT, GlobalBlockTenantBoundaryIT) nao executada pelo revisor",
+      "PasswordPolicyTest, ChangePasswordControllerIT, DocumentControllerIT (406/413/429) nao executados pelo revisor"
+    ],
+    "testes_executados_pelo_revisor": "36 testes, 0 falhas, BUILD SUCCESS (AclMemberRootPersonalSecMatrixIT 13 + AclSecuritySweepIT 3 + L1StageAOverrideIT 2 + L1StageBRollbackIT 18) + PermissionCatalogTest 61 + PermissionCatalogStageResolutionTest 15",
+    "processos": "nenhum iniciado; :8080 e :5173 livres (lsof vazio); nenhum pkill",
+    "brain": "regras/projetos/regras/projetos/atlas-ecm/l1-stage-b-default-security-verify-p45"
+  },
+  "l1_stage_b_verify_p5": {
+    "status": "APPROVED - aguardando portao humano P5->P6",
+    "data": "2026-10-26",
+    "artefato": ".spec/backend/l1-stage-b-default/VERIFY.md",
+    "dimensoes": {
+      "completude": "APROVADO - 20/20 tasks Done(G1|G2|G3); DoD 104/125 com os 21 restantes declarados (20 ordem TDD nao-verificavel a posteriori + 1 validacao JDK25 nao re-medida)",
+      "corretude": "APROVADO - build exit 0; 2929 testes (1159 unit + 838 IT + 932 frontend) 0 falha/0 skip; RF-01..RF-08 com prova nomeada",
+      "coerencia": "APROVADO - ADR-001 refletido (config, nao codigo: 1 linha + log); sem vazamento de camada; zero lombok/@Autowired"
+    },
+    "bloqueadores_absolutos": 0,
+    "declarado_nao_verificado": [
+      "cobertura JaCoCo - jacoco.version existe em dependencies/pom.xml:24 mas o plugin nao esta ligado e target/site/jacoco nao existe",
+      "ordem TDD de 20 tasks - proveniencia sem granularidade de commit",
+      "validacao em JDK 25 - nao re-medida neste ciclo",
+      "TLS/HSTS (item 7) e CVE/alcançabilidade (item 12) da Fase 4.5"
+    ],
+    "correcoes_de_evidencia_nesta_fase": [
+      "harness/h1-counts.json: it.tests 835 -> 838 com xmlSum 835 e countsNote declarando o metodo (soma dos XML deduplica 3 nomes repetidos em L1StageBRollbackIT)",
+      "security-standard.md:32: PermissionCatalog.java:84-131 -> :88-135"
+    ],
+    "follow_ups_registrados": ".spec/tech-debts/l1-stage-b-default-security/TASKS.md (TD-SEC-D13-L2 P2, TD-SEC-RATE-MEMBER-IT P2)",
+    "pendente_archive": [
+      "commit do ciclo com trailer Harness-Gate-Change (path protegido .agents/rules/**)",
+      "conferir delta specs do SPEC.md contra o que BE-16..18 ja re-baselined",
+      "mover .spec/backend/l1-stage-b-default/ -> .spec/archive/20261026-l1-stage-b-default/"
     ]
   }
 }

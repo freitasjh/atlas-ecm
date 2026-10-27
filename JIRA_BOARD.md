@@ -234,7 +234,7 @@
 - [x] BE-15a `NodePermissionService` core (`resolve`/`effective`/`has`/`require` + 5 exceções ACL, 403 uniforme)
 - [x] BE-15b flag `atlas.acl.enforcement.enabled` no-op + `resolveBatch` 1 query (cap 100) + 404 sem escopo (zero bypass)
 - [x] BE-16 unit suite F1 (fakes + borda: página vazia, sem grupos, profundidade 500)
-- [x] BE-17 `PermissionCatalog` 25/25 × 4 roles, estágios A/B (`atlas.acl.l1.stage`, default A)
+- [x] BE-17 `PermissionCatalog` 27/27 × 4 roles, estágios A/B (`atlas.acl.l1.stage`, **default `B` desde a onda 0 / ADR-001**; rollback por env `ATLAS_ACL_L1_STAGE=A` + restart, sem deploy)
 - [x] BE-18 `PermissionEvaluator` + `PermissionInterceptor` fail-closed (code desconhecido → 403 + `log.error`; `OPTIONS`/sem-handler pass)
 - [x] BE-19a `L1EnforcementIT` matriz 25 codes × roles (403 sem code; 404 com code via service)
 - [x] BE-19b varredura estática `@HasPermission` em `/internal/**` (allowlist: auth/registrations/accept)
@@ -797,3 +797,24 @@
 - [x] Incidente honesto — 1ª rodada da etapa 1 teve 200 errors (container Postgres do Testcontainers morreu); reexecução do módulo e da suíte verdes
 - [x] Escopo do closeout — governance-only; `workflow-state.json` + `JIRA_BOARD.md` + Brain; zero código
 - [x] Next stop gate — `G7B` **satisfeito**; B7.1/B7.2/B7.3 complete/review APPROVED; code review `passed`; harness frontend 710/710 + H3 55/55
+
+## l1-stage-b-default (onda 0 — C-01 stage B default + C-02 re-baseline) — P1/P2/P3 + P7
+> PRD `prd-habilitacao-acl-l1` aprovado 2026-10-16 · ADR-001 congelado · SPEC/PLAN/TASKS em `.spec/backend/l1-stage-b-default/`.
+> Resultado de produto: com a config padrão e **sem override**, `COMPANY_MEMBER` cria pasta e sobe documento (2xx onde antes era 403); rollback por env `ATLAS_ACL_L1_STAGE=A`, sem deploy, com restart.
+- [x] **G1 PASS** (BE-01..BE-06) — review `APPROVED`, 0 críticos; `security/impl` 123 testes, 0 falha; 1 must-fix-before-done (divergência tab-B vs SPEC T2-01) declarada para o VERIFY
+- [x] **G2 PASS** (BE-07..BE-15) — review `APPROVED`, 0 críticos; `bootstrap` 120/120 + `security` 61/61; desvios: `L1StageAOverrideIT` top-level (fallback SPEC §9.5) e 11ª refusal no sweep do L1-anchor
+- [x] **G3 PASS** (BE-16..BE-20) — review `APPROVED` após 2 loops; `mvn clean install` BUILD SUCCESS, **838 ITs / 104 classes** + unit
+- [x] **C-01 aplicado** — `application.properties:26` → `atlas.acl.l1.stage=${ATLAS_ACL_L1_STAGE:B}`; constante morta `STAGE_B_MEMBER_WRITE` removida (0 ocorrências); boot log `ACL L1 stage resolved: property=… stage=…` em `PermissionCatalog.java:35`
+- [x] **Testes que mudaram de expectativa, nomeados** — `L1EnforcementIT` (matriz reescrita para o default B: `:141`, `:241`), `DeniedResponseProjectionIT:46` e `AclHttpContractIT:36` pinados em A, `NodePermissionIT:41` pinado em A, `AclMemberRootPersonalSecMatrixIT:44` retido em B, javadocs de `AclSecuritySweepIT:191-193` e `RootFolderQuotaRateLimitIT:20` corrigidos
+- [x] **`L1StageBRollbackIT`** — prova dos dois lados (default B → 201; `@TestPropertySource(A)` → 403) com a linha `node_grant` do baseline igual nos dois contextos, para o delta ser provadamente L1
+- [x] **EN-04 corrigido na origem** — premissa invertida: o **Failsafe roda a integração dentro do `mvn clean install`** (binding padrão do lifecycle `jar`), sem `-Pintegration`; `-Pintegration`/`-Dintegration.test.skip=false` são **NO-OP**
+- [x] **Dívida registrada** — `.spec/tech-debts/integration-test-skip-switch/TASKS.md` (TD-01/02/03), incluindo `DocumentTypeSecurityIT` que **não** roda no build padrão (módulo sem Failsafe)
+- [x] **Governança re-baselined** — `harness-config.md`, `gate-contract.md` (CI inexistente neste destino), `prd-adr-pipeline.md`, `workflow-rules.md`, `backend-integration-tests.md`, `AGENTS.md`, `.doc/{arquitetura-backend,especificacao-requisitos-ecm,roadmap-mvp-beta}.md`, `.sdkmanrc` (`java=21.0.8-zulu`), `backend/pom.xml`
+- [x] **P7 H1** — `mvn clean install` exit 0 (05:57): unit **1159** + IT **838** + frontend **932**, 0 falha / 0 skip; H2 zero débito pré-existente (base 1096/819 → **+63 unit / +19 IT**)
+- [x] **P7 H3** — Chrome real: membro cria pasta **201** e sobe documento **201** na UI; rollback `A→403` / `B→201` provado nos dois lados; 32 xhr (28×2xx / 4×4xx / **zero 5xx**); console 0 erro de app; i18n pt-BR; 7 screenshots
+- [x] **P7 H4** — 1 achado **P2** (`403` sem `code` → i18n cru no front) + 3 **P3** pré-existentes; **zero P1**
+- [x] **P7 H5** — `:8080`/`:5173` livres; DB descartável `atlas_l1qa` dropado; `brain_store` de 2 notas
+- [x] **Evidência** — `.spec/backend/l1-stage-b-default/harness/` + `harness/l1-stage-b-default.json` (schema **válido**)
+- [x] **Reconciliação 2026-10-26** — `TASKS.md` estava 20/20 em `Todo` apesar de G1/G2/G3 + P7 assinados; status corrigido para `Done (Gx)` com prova por arquivo (grep/leitura direta), ver `TASKS.md` §2.1
+- [ ] **Fase 4.5** Security Verify (14 itens, skill `security-review`) → **Fase 5** `VERIFY.md` — `pending`
+- [ ] **Commit do ciclo** — 20 arquivos sujos; trailer `Harness-Gate-Change` **obrigatório** (toca `.agents/rules/**`, path protegido) — `pending`

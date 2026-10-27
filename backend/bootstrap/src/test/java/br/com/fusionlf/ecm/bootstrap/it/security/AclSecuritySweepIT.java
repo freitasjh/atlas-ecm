@@ -67,7 +67,11 @@ class AclSecuritySweepIT extends AbstractIT {
     }
 
     /** One refusal per ACL route, chosen to reach a different branch of the production code. */
-    private record Refusal(String label, String method, String path, String body, String contentType) {
+    private record Refusal(String label, String method, String path, String body, String contentType,
+                           String role) {
+        Refusal(String label, String method, String path, String body, String contentType) {
+            this(label, method, path, body, contentType, "COMPANY_MEMBER");
+        }
     }
 
     @BeforeEach
@@ -184,9 +188,17 @@ class AclSecuritySweepIT extends AbstractIT {
     }
 
     /**
-     * One refusal per route. The member token holds no MANAGE on the fixture folder, so every ACL
-     * route refuses it at L2 - which is the realistic production refusal and the one that must not
-     * leak the folder, the subject or the query.
+     * One refusal per route, plus the L1 anchor. Provenance by stage: under stage A the member
+     * write refusals below come from <b>L1</b> (the member lacks the write codes); under the
+     * product default (stage B) the member holds {@code FOLDER_WRITE}/{@code DOCUMENT_WRITE},
+     * clears L1 and the same seven refusals come from <b>L2</b> — 4 of {@code folders.*}
+     * (replace, replace without key, inheritance, delete) and 3 of {@code documents.*}
+     * (replace, inheritance, delete). The eleventh refusal (PLATFORM_SUPPORT replace) is the
+     * <b>L1 anchor</b>: support holds no write code in either stage, so it is refused by L1 —
+     * with its log line — in both, keeping the log-evidence assertion non-vacuous under the
+     * default. The sweep stays green either way because it accepts
+     * {@code {400,401,403,404,409,422,503}}; the layer swap must never be silent, hence this
+     * paragraph.
      */
     private List<Refusal> refusals() {
         String json = MediaType.APPLICATION_JSON_VALUE;
@@ -218,7 +230,18 @@ class AclSecuritySweepIT extends AbstractIT {
                 new Refusal("folders.permissions.delete refused", "DELETE",
                         folderPermissions() + "/" + FOLDER_GRANT_ID, null, null),
                 new Refusal("documents.permissions.delete refused", "DELETE",
-                        documentPermissions() + "/" + DOCUMENT_GRANT_ID, null, null));
+                        documentPermissions() + "/" + DOCUMENT_GRANT_ID, null, null),
+                // The L1 anchor, stable in every stage: PLATFORM_SUPPORT holds no write code in A
+                // nor in B, so this PUT is refused by L1 with its WARN log line in both. The ten
+                // refusals above moved from L1 to L2 with the default flip (the member now holds
+                // the write codes) and no L2/service refusal logs — without this anchor the "log
+                // evidence" assertion below would be vacuous under the default.
+                new Refusal("folders.permissions.replace refused at L1 in every stage", "PUT",
+                        folderPermissions(),
+                        "{\"idempotencyKey\":\"" + UUID.randomUUID()
+                                + "\",\"confirmPublicExposure\":false,\"grants\":["
+                                + "{\"subjectType\":\"EVERYONE\",\"permissions\":[\"READ\"]}]}", json,
+                        "PLATFORM_SUPPORT"));
     }
 
     private MvcResult perform(Refusal refusal) throws Exception {
@@ -230,7 +253,7 @@ class AclSecuritySweepIT extends AbstractIT {
         };
         request = request.header("Authorization",
                 bearerForCompany(FIXTURE_MEMBER_USER, FIXTURE_COMPANY, FIXTURE_MEMBER_MEMBERSHIP,
-                        "COMPANY_MEMBER"));
+                        refusal.role()));
         if (refusal.body() != null) {
             request = request.contentType(refusal.contentType()).content(refusal.body());
         }
