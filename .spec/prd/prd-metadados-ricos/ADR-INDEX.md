@@ -13,16 +13,21 @@
 
 | order | id | title | status | depends_on | dir | branch | merge |
 |---|---|---|---|---|---|---|---|
-| 1 | ADR-001 | Modelo de campo rico e validação de metadado (C-03) | in-progress | — | ADRs/ADR-001-modelo-de-campo-e-validacao/ | adr/prd-metadados-ricos/01-modelo-de-campo-e-validacao | |
+| 1 | ADR-001 | Modelo de campo rico e validação de metadado (C-03) | merged | — | ADRs/ADR-001-modelo-de-campo-e-validacao/ | adr/prd-metadados-ricos/01-modelo-de-campo-e-validacao | local 2ba6ec7 (sem remote) |
 
-> **Nota de realidade — `branch` é INTENÇÃO DECLARADA, `merge` está vazio porque não houve merge.**
-> Este repositório **não tem remote** (`git remote -v` vazio), então o rito do template ("1 ADR =
-> 1 branch = 1 PR, merge humano") **não é operável aqui**: não há push, PR nem URL de compare. A
-> coluna `branch` registra o nome **planejado** (válido pela regex `adr/<prd-id>/<nn>-<slug>`) para
-> o dia em que houver remote. Nenhuma linha deste ledger afirma que a branch existe no remoto.
+> **Nota de realidade — o rito "1 ADR = 1 branch = 1 PR" é adaptado, e está declarado.**
+> Este repositório **não tem remote** (`git remote -v` vazio): não há push, PR nem URL de compare
+> (`RF-09` não é operável aqui). O que existe de fato:
 >
-> `status` do ADR-001 é **in-progress**, não `merged`: o `ADR.md` correspondente declara
-> **`Status: proposed`** — o merge é humano e ainda não ocorreu.
+> - a branch `adr/prd-metadados-ricos/01-modelo-de-campo-e-validacao` **existe localmente** e contém
+>   o commit `786d5aa` com o ADR-001;
+> - a **revisão humana** ocorreu no portão de 2026-10-27 (o owner aprovou o merge);
+> - o **merge local** foi feito em `master` no commit `2ba6ec7` (`--no-ff`), que é o registro da
+>   aprovação enquanto não existir remote;
+> - o `ADR.md` passou de `proposed` para **`accepted`** no mesmo passo.
+>
+> A coluna `merge` registra `local 2ba6ec7 (sem remote)` — não é um ID de PR, e este ledger não
+> afirma nada sobre remoto. Se um remote for criado, a linha passa a apontar para o merge real.
 
 > Contrato das colunas (SPEC §4.2): `order` inteiro ≥1 · `status` ∈ todo|in-progress|merged|dropped ·
 > `depends_on` declarado (`—` quando não há) · `dir` = `ADRs/ADR-00N-{slug}/` ·

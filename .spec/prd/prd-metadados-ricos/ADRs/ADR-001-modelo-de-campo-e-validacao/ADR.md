@@ -34,7 +34,7 @@
   único de validação).
 - **Fora desta decisão**: **§7** (versionamento de schema e herança = ADR (b); índice GIN e filtro
   = ADR (c); reescrita de `metadata_json`; UI; permissões).
-- **Status**: proposed
+- **Status**: `accepted` (merge local em 2026-10-27, commit 2ba6ec7)
 
 ---
 

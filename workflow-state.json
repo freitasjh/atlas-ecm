@@ -1138,16 +1138,17 @@
   "prd_adr": {
     "prd_id": "prd-metadados-ricos",
     "prd_status": "approved",
-    "active_adr": "ADR-001-modelo-de-campo-e-validacao",
+    "active_adr": null,
     "adr_order": [
       {
         "order": 1,
         "id": "ADR-001",
         "title": "Modelo de campo e validação",
-        "status": "in-progress",
+        "status": "merged",
         "branch": "adr/prd-metadados-ricos/01-modelo-de-campo-e-validacao",
-        "merge": null,
-        "dir": ".spec/prd/prd-metadados-ricos/ADRs/ADR-001-modelo-de-campo-e-validacao/"
+        "merge": "local 2ba6ec7 (sem remote)",
+        "dir": ".spec/prd/prd-metadados-ricos/ADRs/ADR-001-modelo-de-campo-e-validacao/",
+        "merged_at": "2026-10-27"
       }
     ],
     "snapshots": [
