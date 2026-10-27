@@ -40,7 +40,12 @@
     "l1_harness": "harness/l1-stage-b-default.json",
     "l1_tech_debts_security": ".spec/tech-debts/l1-stage-b-default-security/TASKS.md",
     "l1_tech_debts_skip_switch": ".spec/tech-debts/integration-test-skip-switch/TASKS.md",
-    "prd_metadados_ricos": ".spec/prd/prd-metadados-ricos/PRD.md"
+    "prd_metadados_ricos": ".spec/prd/prd-metadados-ricos/PRD.md",
+    "metadata_rich_spec": ".spec/backend/metadata-rich-fields/SPEC.md",
+    "metadata_rich_plan": ".spec/backend/metadata-rich-fields/PLAN.md",
+    "metadata_rich_tasks": ".spec/backend/metadata-rich-fields/TASKS.md",
+    "metadata_rich_review_spec": ".spec/backend/metadata-rich-fields/REVIEW-SPEC.md",
+    "metadata_rich_review_security": ".spec/backend/metadata-rich-fields/REVIEW-SECURITY.md"
   },
   "code_review": {
     "last_invoked_at": "2026-10-01",
@@ -806,7 +811,7 @@
     },
     "plan_tasks": "PLAN 190l + TASKS 269l, 5 fases, 28 microtasks"
   },
-  "next_phase": "SDD scoped de C-03 (SPEC -> PLAN -> TASKS -> implementacao) com base no ADR-001 accepted. NAO autorizado ainda",
+  "next_phase": "Fase 3 (Execution) de C-03: implementar BE-01..BE-37. Janela do roadmap: 2026-10-29 a 2026-11-10. NAO autorizado ainda",
   "previous_phase": "Completed",
   "type": "feature",
   "roadmap_program": {
@@ -5562,5 +5567,53 @@
       "pendente": "janelas de C-05a/C-05b e recascata das ondas seguintes -> FU-ROADMAP-13 (product-manager), antes do inicio de C-05",
       "nao_afeta": "C-03 e C-04"
     }
-  ]
+  ],
+  "metadata_rich_fields": {
+    "capacidade": "C-03",
+    "onda": 1,
+    "janela": "2026-10-29 a 2026-11-10",
+    "spec_linhas": 1212,
+    "plan_linhas": 571,
+    "tasks_linhas": 1589,
+    "rf": 18,
+    "rnf": 5,
+    "invariantes": 15,
+    "fases": 8,
+    "tasks": 37,
+    "microtasks": 152,
+    "plan_gate": "8/8",
+    "tasks_gate": "todos os criterios verificados (37/37 em cada)",
+    "caminho_critico": [
+      "BE-01",
+      "BE-02",
+      "BE-03",
+      "BE-07",
+      "BE-08",
+      "BE-11",
+      "BE-14",
+      "BE-15",
+      "BE-16",
+      "BE-32",
+      "BE-37"
+    ],
+    "adendos": [
+      "ADENDO-01 codigo de field_key",
+      "ADENDO-03 ACL de alvo soft-deleted"
+    ],
+    "seguranca": "ADENDO-03 APROVADO COM RESSALVA (9/14 no escopo do adendo); 6 ressalvas aplicadas",
+    "revisoes": "3 rodadas de SPEC + 1 verificacao estreita + 1 security review do adendo",
+    "pendentes": [
+      "L-1 O0 exige envolver a leitura do passo 1 (microtask a criar)",
+      "L-2 cache por alvo nao congelado",
+      "L-3 ordem do addField nao congelada (opcao b: guarda mecanica)",
+      "S-2 regex nivel superior aceito com teste",
+      "R-12 sem teto de campos/multi",
+      "R-14 TypeInUseException morta",
+      "Q-04 FK de lookup tenant-cega",
+      "Q-05 oraculo de latencia",
+      "R-07 required primitivo",
+      "S-8 DocumentTypeSecurityIT so com -Pintegration"
+    ],
+    "data": "2026-10-27"
+  }
 }
