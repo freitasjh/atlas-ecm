@@ -300,3 +300,119 @@ SPEC não toma (§2.10, nota).
 
 **Nenhum item falha por ausência de `@HasPermission`, por query concatenada ou por segredo** — os três
 eixos onde este ciclo poderia ter sido pior estão limpos.
+
+---
+
+# Rodada 2 (2026-10-27)
+
+> **Artefato revisado**: `SPEC.md` **1286** linhas (`draft`, commit `0da7d02`), contra a régua
+> `.agents/rules/security-standard.md` (§3.1.x, §3.2.x, §4, §5.2/EX-01).
+> **Método**: cada `S-n` foi conferido no código-fonte citado **e** na SPEC; correção declarada sem
+> mecanismo verificável conta como `parcial`. Nenhum item foi aceito por declaração do autor.
+> **Escopo**: idêntico ao da rodada 1 — o checklist é aplicado **contra esta SPEC**, não contra o
+> repositório inteiro.
+
+## R2.1 — Achados de segurança da rodada 1
+
+| # | Achado | Corrigido? | Evidência (SPEC + código) | O que falta |
+|---|---|---|---|---|
+| **S-1** | 6 campos sem constraint; `CHECK` virava `409` falso ou `500` | **sim** | **SPEC**: `:550-563` (tabela por campo: tipo, obrigatoriedade por verbo, limite, formato e status de recusa para `key`/`label`/`fieldType`/`multi`/`searchable`/`ordinal`/`groupKey`/`lookupTypeId`/`valueRules`/`required`), `:379-390` (payload de `value_rules`: ≤4 chaves, profundidade 1, `default` array ≤100 / string ≤1000, serializado ≤4096 bytes, `regex` ≤200), `:578-588` (borda `400` × domínio `422`), `:942` (`RF-MR-17`). **Código**: `handleValidation` de fato responde `400` (`GlobalExceptionHandler.java:225-231`); `MetadataSchemaException` já é `422` (`MetadataSchemaException.java:14`); o catch a discriminar foi localizado exatamente (`DocumentTypeServiceImpl.java:251-258`) | **N4** (agora em `REVIEW-SPEC.md`): os 4 campos viraram **obrigatórios** no `POST`, contra `ADR.md:296-298` ("nasce …, salvo o que o DTO declare"). Não é falha de validação — é de contrato, e afeta a borda |
+| **S-2** | `regex` do cliente ⇒ ReDoS persistente | **parcial** | **SPEC**: `:737-765` (§3.9: teto 200, `Pattern.compile` com `PatternSyntaxException`, denylist estrutural, sonda com `CharSequence` e deadline 50 ms, `matches()` full match), `:404-407` (memo por requisição), `:943` (`RF-MR-18`), `:1112` (R-12 declara o residual). **Código**: nada herdado hoje (`MetadataSchemaValidator.java:34-53` só valida key/label/tipo/options) — a SPEC sabe disso (F35). **Verificação da denylist**: `(a+)+$` ✔ (corpo do grupo tem `+`, seguido de `+`), `(a\|aa)+$` ✔ (`\|` + `+`), `a**` ✔ (quantificador sobre quantificador) | **Furo conhecido fora da denylist**: a regra exige `*`, `+`, `{m,}` ou `\|` **dentro** do grupo, seguido de `*`, `+` ou `{m,}` — não cobre (i) `?` dentro do grupo (`(a?)+$`, `(a?){25}a{25}` — este último é o caso clássico exponencial em `java.util.regex`), nem (ii) quantificador **exato** como gatilho (`{25}` em vez de `{m,}`). A sonda mitiga parte (3 entradas fixas de 64/65/64 chars: `(a?){25}a{25}` com 64 chars de `"a"` chega a ~2²⁵ passos e estoura os 50 ms; com `N` menor — `(a?){10}a{10}` — não estoura), mas **não** é análise. Declarar o furo nomeadamente em §3.9/R-12 (o texto atual diz "não é analisador de complexidade", o que é honesto, porém não lista o caso `?`-em-grupo). Recomendação: adicionar `?` e `{n}` ao gatilho do grupo quantificado — custo de uma linha |
+| **S-3** | `metadata_definition` sem tenant na query; critério de prova inexequível | **sim** | **SPEC**: `:767-797` (§3.10: regra congelada + inventário de **8** linhas de consulta com chamador, origem do `typeId` e guarda) e `RF-MR-11(b)` reescrito (`:936`). **Verificação do inventário** (todas em `MetadataDefinitionRepository.java`): `findByType` `:20-26` ✔; `findByTypeAndKey` `:28-37` ✔; `existsByTypeAndKey` `:39-48` ✔; `countByType` `:50-58` ✔ (sem chamador de produção — `grep "countByType("` fora de teste ⇒ só a definição); `countByTypeIds` `:60-74` ✔; `deleteByType` `:76-81` ✔; **nova** `existsByLookupTypeId` (não existe hoje, declarada como nova) ✔. **Chamadores**: `:172`, `:220`, `:245`, `:252`(`save`), `:277`(`delete`), `:300`, `:309` — todos com `typeId` vindo de `loadScoped`/`findByCompany`; `create` **não** anexa campos (`DocumentTypeServiceImpl.java:97-99` seta `fields = List.of()`), como a SPEC afirma | Nada faltando no repositório. `save`/`delete` são herdados de `AbstractRepository` e não carregam `typeId` — fora do escopo da regra, corretamente |
+| **S-4** | FK de lookup tenant-cega | **sim (garantia 🟠 declarada)** | **SPEC**: valida **no serviço** por `DocumentTypeRepository.findByIdAndCompany(lookupTypeId, companyId)` (`:471-482`), com `404` anti-oráculo e ordem vinculante; `INV-E10` (`:989`); R-11 (`:1111`); Q-04 (`:1188`). **Código**: o método existe com **essa assinatura** — `DocumentTypeRepository.java:26-34`, JPQL com `:id` + `:companyId` e `setMaxResults(1)` | Fechamento estrutural (FK composta) segue fora, por emenda de DDL do ADR ⇒ `partial` **declarado**, não maquiado. **Mas** ver N-3 abaixo: o caminho que fecha a garantia em runtime devolve `404` para alvo soft-deleted |
+| **S-5** | Oráculo por latência | **sim (aberto, honesto)** | `SPEC.md:460-470` ("risco declarado, não fechado"; "esta SPEC **não** afirma que o canal está fechado"), `:1110` (R-10), `:1189` (Q-05), mitigação mensurável `:465-467` (`verify(aclGate, times(1))` no caso "existe", `times(0)` nos três casos do passo 2) + rate limit `DocumentServiceImpl.java:167` antes da validação (confirmado) + recusa de p95 `:967` | Nada. O risco continua **aberto** e está escrito como aberto — é o que a régua pede |
+| **S-6** | `503` com mensagem interna | **parcial** | **SPEC**: `:729-732` e `:896` congelam `{"message":"Service temporarily unavailable","status":503}` — sem `code`, `reason`, subsistema, exceção ou tabela; `MetadataLookupUnavailableException` **não** implementa `CodedException` (`:727`) e a mensagem não concatena valor submetido (`:733`). Está alinhado ao comentário do próprio handler (`GlobalExceptionHandler.java:210-214`, verificado) | **N-4 abaixo**: a enumeração "duas — e só duas — origens" (`:448-456`) é **falsa**. `AclContextAssembler.currentSubject()` lança `BaseException("ACL group membership snapshot is unavailable", 503)` (`AclContextAssembler.java:56-66`) e `documentChain()` lança `"Document inheritance snapshot is unavailable"` (`:76-79`) — nenhuma das duas vira `MetadataLookupUnavailableException`, então o corpo neutro **não** é garantido em todo o caminho do lookup |
+| **S-7** | `code` sem mecanismo | **sim** (= `C2` do `REVIEW-SPEC`) | `SPEC.md:676-735` (§3.8: `CodedException` em `commons/api`, um ramo entre `GlobalExceptionHandler` `:220` e `:221`, 5 exceções congeladas). Verificação de camadas: `commons/api` não depende de `metadata` (`commons/api/pom.xml:21-45`); `security/impl` depende de `commons-api` (`security/impl/pom.xml:35`); `body()` monta só `message`+`status` (`:339-344`) ⇒ sem chave duplicada | Nada. `handleBase` está em `:203-222` e o ramo novo entra depois de `CountedConflict` (`:218-220`) — os 3 `instanceof` não mudam |
+| **S-8** | `DocumentTypeSecurityIT` só roda com `-Pintegration` | **sim (declarado, não corrigido)** | `SPEC.md:142-151` (§1.3, bloco S-8 com os dois motivos e o débito TD-03), `:937(c)` (`RF-MR-12c`), `:1051` (§8.4). Código: `DocumentTypeSecurityIT:25-33` tem `Map.of(...)` com 8 entradas e o teste itera o `Map` (`:36-48`) — a rota nova **não** seria pega sem a linha `updateField` | Nada a corrigir aqui; o débito é pré-existente e está nomeado |
+
+## R2.2 — Achados novos de segurança (introduzidos ou expostos pela rodada 2)
+
+### 🟠 N-3 — `RF-MR-03` "alvo soft-deleted ⇒ aceito" produz **404** anti-oráculo com o helper prescrito
+
+- **SPEC**: `SPEC.md:435-438` (não usar `findActiveByIdAndCompany` **para a existência**; criar leitura
+  por `id + company_id` sem o predicado) e `:439-442` (ACL por
+  `acl.documentChain(id, companyId)`); `:455-456` ("`TenantResourceNotFoundException`, que é `404`, é
+  relançado intacto"); `:928` (`RF-MR-03`: "alvo soft-deleted ⇒ **aceito**"); `:998` (`INV-F4`:
+  "nunca `403`, nunca `404` de recurso").
+- **Código**: `AclContextAssembler.documentChain` (`document/impl/.../acl/AclContextAssembler.java:76-79`)
+  resolve o alvo por `documentRepository.findActiveByIdAndCompany(documentId, companyId)` — com
+  `deletedAt IS NULL` (`DocumentRepository.java:19-27`) — e o `orElseThrow` lança
+  `TenantResourceNotFoundException` (`commons/impl/.../TenantResourceNotFoundException.java:19-24`,
+  **404**).
+- **Impacto (segurança)**: violação direta de `security-standard.md` §3.2.4. Um atacante distingue
+  "documento existe e foi apagado" de "não existe" pela **classe de status** (`404` × `406`), o que é
+  exatamente o oráculo que as 4 causas colapsadas existem para fechar. É mais grave que o oráculo de
+  latência (`S-5`), porque é determinístico e independe de medição.
+- **Correção mínima**: montar a cadeia do alvo inativo pela pasta (`AclContextAssembler.folderChain`
+  já é público) a partir da leitura sem filtro que a própria SPEC exige, e cobrir com 1 caso no
+  `MetadataValidationIT` ("alvo soft-deleted ⇒ aceito"). Alternativa: declarar em §12 que alvo
+  soft-deleted **não** é referenciável e emendar o ADR (`ADR.md:218-219`).
+
+### 🟠 N-4 — a origem extra de `503` não é neutralizada e vaza nome de subsistema interno
+
+- **SPEC**: `SPEC.md:448-456` ("Duas — e só duas — origens") e `:729-732` (corpo neutro).
+- **Código**: `AclContextAssembler.java:56-66` (`"ACL group membership snapshot is unavailable"`) e
+  `:76-79` / `:210-213` (`"Document inheritance snapshot is unavailable"`, `"ACL inheritance snapshot
+  is incomplete"`) — todas `BaseException` com `HttpStatus.SERVICE_UNAVAILABLE`
+  (`AclContextAssembler.java:246-248`), nenhuma delas é `AclGate.load`.
+- **Impacto**: o corpo prometido em S-6 só vale para `MetadataLookupUnavailableException`; um `503`
+  que nasça na montagem do contexto leva a mensagem interna para o cliente — o oposto de
+  `security-standard.md` §3.1.11 e do próprio comentário do handler
+  (`GlobalExceptionHandler.java:210-214`). Além disso, `currentSubject()` executa
+  `membershipQuery.findActiveGroupIds` — 1 query (`GroupMemberRepository.java:89-95`) — e o resolvedor
+  é descrito "por elemento" (`SPEC.md:430-434`): com campo multi, isso é N+1 e contamina o delta de
+  `RNF-MR-01(c)` (`:965`).
+- **Correção mínima**: (i) resolver `NodeSubject` **uma** vez por requisição; (ii) incluir
+  `currentSubject`/`documentChain` na lista de origens que viram `MetadataLookupUnavailableException`
+  (ou declarar que essas duas respondem o 503 genérico e provar por IT).
+
+### 🟡 N-6 — `S-2`: o furo `?`-em-grupo / `{n}` exato deve ser nomeado
+
+Detalhado em S-2 acima. O texto atual de R-12 (`:1112`) declara "denylist + sonda, não análise de
+complexidade" — honesto, mas genérico. Nomear o padrão que **passa** na denylist (`(a?){25}a{25}`)
+evita que um leitor futuro trate a guarda como fechada. Custo: uma linha em §3.9.
+
+## R2.3 — Checklist dos 14 itens (recontagem)
+
+| # | Item | Rodada 1 | Rodada 2 | Motivo da mudança |
+|---|---|---|---|---|
+| 1 | Autorização por endpoint | pass | **pass** | §1.3 (`:127-151`) cobre as 5 rotas; `PermissionCatalog.java:130-131` reconferido; `DocumentTypeController:182-183,201-202` confirmados; a rota nova nasce com `@HasPermission("TYPE_WRITE")` |
+| 2 | Isolamento multi-tenant + 404 anti-oracle | partial | **partial** | Mitigação agora **executável** (`RF-MR-11(b)`, `:936`) e inventário real (§3.10), mas: EX-01 segue 🟠, FK global segue (Q-04) e **N-3** introduz `404` determinístico para alvo soft-deleted |
+| 3 | Validação de entrada server-side | partial (falha bloqueante) | **pass (com N4)** | Os 9 campos têm tipo/limite/status (`:550-563`) e `value_rules` tem tetos numéricos (`:379-390`); a falha bloqueante da rodada 1 (6 campos delegados ao `CHECK`) está fechada. `required` primitivo permanece — declarado em R-07 (`:1107`), **pré-existente** |
+| 4 | Consultas parametrizadas | pass | **pass** | Inventário §3.10 mostra JPQL com `:typeId`/`:companyId`; a leitura nova do alvo é "JPQL parametrizada" (`:438`); `buildOrderBy` por allowlist continua em `DocumentTypeRepository:92-108` |
+| 5 | Hash de senha + política | pass | **pass** | não afetado (§12.7-8, `:1175-1176`) |
+| 6 | Ciclo de vida do token | pass | **pass** | nenhuma rota nova em `SecurityConfig`; nenhum claim novo |
+| 7 | TLS/HSTS | not verifiable | **not verifiable** | não existe perfil de produção neste repo — declarar verde seria atestado falso |
+| 8 | Headers de segurança | pass | **pass** | `@RestControllerAdvice` único; nenhuma resposta serve bytes; D-09/D-10 seguem do repo |
+| 9 | Frontend sem HTML não sanitizado | pass | **pass** | ciclo não toca `.vue`/store (`:1169-1170`) |
+| 10 | Segredos fora de código/log/URL/resposta | pass (nota) | **partial** | A nota da rodada 1 foi **atendida** (corpo neutro, `:729-732`), mas **N-4** mostra que o neutro não cobre todas as origens do `503` — vaza nome de subsistema |
+| 11 | Volume: rate limiting e quota | partial | **partial** | `RNF-MR-05` (`:952`) congela tetos reais (200 chars, 4096 bytes, 4 chaves, 100/1000) — avanço concreto; mas (a) não há teto de campos/tipo nem de elementos/valor (declarado fora, Q-05), (b) a guarda de regex tem furo nomeado (S-2/N-6), (c) o custo por requisição segue parcialmente aberto |
+| 12 | Dependências auditadas | not verifiable | **not verifiable** | sem plugin OWASP (D-15); nenhuma dependência nova entra (`commons/api/pom.xml` inalterado, `security/impl` já tinha `commons-api`) |
+| 13 | Actuator/Swagger | pass | **pass** | não afetado |
+| 14 | Mobile MASVS 2.x | N/A | **N/A** | sem cliente mobile neste repositório |
+
+**Contagem**: 14/14 itens contados. `pass` = **8** (1, 3, 4, 5, 6, 8, 9, 13) · `partial` = **3**
+(2, 10, 11) · `not verifiable` = **2** (7, 12) · `N/A` = **1** (14).
+Na rodada 1 eram 5 `pass`; subiram **item 3** (validação de entrada) e **item 10** — este último
+**caiu de volta para `partial`** com N-4, depois de ter sido corrigido no corpo de erro.
+
+## R2.4 — Veredito da rodada 2
+
+**`partial`** — 14/14 contados; a nota **subiu** em relação à rodada 1 (8 `pass` contra 5), mas os
+itens que sustentam o veredito continuam abertos:
+
+1. **item 2** — a mitigação da EX-01 agora é executável (avanço real), porém **N-3** cria um oráculo
+   **determinístico** (`404` × `406`) para alvo soft-deleted, que é a classe de defeito que `§3.2.4`
+   proíbe. É o achado de segurança mais forte desta rodada.
+2. **item 10** — o corpo do `503` está neutro **na exceção desenhada**, mas a enumeração das origens
+   está incompleta (**N-4**): dois caminhos de `AclContextAssembler` ainda emitem a mensagem interna.
+3. **item 11** — os tetos de `RNF-MR-05` são um avanço concreto; o furo da denylist (`?`-em-grupo /
+   `{n}` exato, **N-6**) e a ausência de teto de campos/tipo mantêm o item em `partial`, como a
+   própria SPEC declara.
+4. **itens 7 e 12** — `not verifiable` nesta revisão (sem perfil de produção; sem tooling de
+   auditoria — D-15). A régua não os converte em verde por ausência de execução.
+
+**Nenhum item falha por**: `@HasPermission` ausente, query concatenada, segredo em código/log/URL,
+entrada sem validação nos 9 campos, ou corpo de erro com eco de valor. Os eixos onde o ciclo poderia
+falhar de forma grave estão fechados; o que resta é **um** vazamento de status (N-3), **um** vazamento
+de mensagem (N-4) e **um** furo de guarda (N-6) — todos com correção localizada na SPEC.
