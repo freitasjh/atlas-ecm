@@ -39,7 +39,8 @@
     "l1_review_confirmation": ".spec/archive/20261026-l1-stage-b-default/REVIEW-CONFIRMATION.md",
     "l1_harness": "harness/l1-stage-b-default.json",
     "l1_tech_debts_security": ".spec/tech-debts/l1-stage-b-default-security/TASKS.md",
-    "l1_tech_debts_skip_switch": ".spec/tech-debts/integration-test-skip-switch/TASKS.md"
+    "l1_tech_debts_skip_switch": ".spec/tech-debts/integration-test-skip-switch/TASKS.md",
+    "prd_metadados_ricos": ".spec/prd/prd-metadados-ricos/PRD.md"
   },
   "code_review": {
     "last_invoked_at": "2026-10-01",
@@ -127,8 +128,8 @@
       "note": "G9B PASS; 1 atencao resolvida (atribuicao/escopo), 1 justificada (perf write-path N+1)"
     }
   },
-  "current_feature": "l1-stage-b-default",
-  "current_phase": "Completed",
+  "current_feature": "prd-metadados-ricos",
+  "current_phase": "Discovery",
   "harness_final": "B7.3-UX-A APPROVED (sub-batch A). 745 testes / 93 arquivos / 0 falhas; build limpo; harness 17/18 com o unico FAIL sendo o UX-B83-P1-01 aberto e medido (alvos 44x44 mas left=505..601 em viewport 375, inalcancaveis). O P1-09 do parecer foi REFUTADO por medicao e a recusa a corrigir as cegas evitou um stopPropagation que quebraria Esc nos outros 3 overlays; o defeito real (aria-modal duplicado por ConfirmDialog sem Teleport) foi corrigido e o bug doc reescrito. O stub Teleport que fabricava o bug foi removido. P1-05/06/07/08 + P2-05/06 corrigidos e medidos em browser real (backend + Postgres), com a captura-gate de P2-12 em 375. Proximo: sub-batch B (BaseDataTable + Drive). Brain MCP restaurado; H5.2 e H6 satisfeitos.",
   "archive_folder_management": {
     "archived_at": "2026-09-11",
@@ -805,8 +806,8 @@
     },
     "plan_tasks": "PLAN 190l + TASKS 269l, 5 fases, 28 microtasks"
   },
-  "next_phase": "Onda 0 concluida (C-01 + C-02). Proxima capacidade do roadmap_program a autorizar pelo usuario - nao iniciar sem aprovacao explicita",
-  "previous_phase": "Testing",
+  "next_phase": "RESEARCH do prd-metadados-ricos (architect) -> ADR-INDEX -> ADR (a) modelos de campo e validacao. NAO autorizado ainda",
+  "previous_phase": "Completed",
   "type": "feature",
   "roadmap_program": {
     "demand": "roadmap de produto do Atlas ECM ate o Beta completo",
@@ -1135,11 +1136,27 @@
     }
   },
   "prd_adr": {
-    "prd_id": "prd-habilitacao-acl-l1",
-    "prd_status": "draft",
+    "prd_id": "prd-metadados-ricos",
+    "prd_status": "approved",
     "active_adr": null,
     "adr_order": [],
-    "snapshots": []
+    "snapshots": [],
+    "approved_at": "2026-10-26",
+    "onda": 1,
+    "capacidades": [
+      "C-03",
+      "C-04",
+      "C-05"
+    ],
+    "adrs_previstos": 3,
+    "decisoes_do_portao": {
+      "Q-01": "406 (metadado invalido responde 406 com lista de campos) - alinha codigo a security-standard 3.1.9 e ao criterio C-03"
+    },
+    "aberto": [
+      "Q-02 MetadataControllerIT inexistente (equivalente mock-only)",
+      "Q-03 criterio de C-05 pressupoe filtro por metadado inexistente"
+    ],
+    "checker": "runPrdChecks => ok:true, PRD-01/ADR-01/ADR-02 PASS"
   },
   "follow_ups": [
     {
