@@ -681,7 +681,7 @@
     },
     "status": "passed"
   },
-  "last_update": "2026-10-27",
+  "last_update": "2026-10-28",
   "code_review_status": "passed",
   "harness_status": "passed",
   "ratification_2026_09_16": {
@@ -1269,8 +1269,10 @@
       "created_at": "2026-10-16",
       "achado": "atlas.acl.l1.stage default A deixa COMPANY_MEMBER sem FOLDER_WRITE/FOLDER_MOVE/DOCUMENT_WRITE - 403 ao criar pasta ou subir documento",
       "sev": "P0-produto",
-      "evidencia": "bootstrap/src/main/resources/application.properties:26 + L1EnforcementIT:240",
-      "acao": "decidir stage B ou destravar por onda"
+      "evidencia": "backend/bootstrap/src/main/resources/application.properties:26 = ${ATLAS_ACL_L1_STAGE:B}; C-01 entregue e merged (commit 5088375); rollback provado por L1StageBRollbackIT",
+      "acao": "decidir stage B ou destravar por onda",
+      "status": "closed",
+      "closed_at": "2026-10-28"
     },
     {
       "id": "FU-ROADMAP-02",
@@ -1306,59 +1308,73 @@
       "created_at": "2026-10-16",
       "achado": "AGENTS.md afirma sem integration-test e sem frontend ainda; real: 104 classes *IT em bootstrap/src/test e frontend com 37 componentes",
       "sev": "governanca",
-      "evidencia": "find backend -name '*IT.java' = 104; find frontend/src/modules -name '*.vue' = 37",
-      "acao": "re-baseline do AGENTS.md"
+      "evidencia": "AGENTS.md re-baselined em 2026-10-22 (BE-17): 105/106 ITs, Failsafe dentro do mvn clean install, frontend 37 componentes",
+      "acao": "re-baseline do AGENTS.md",
+      "status": "closed",
+      "closed_at": "2026-10-28"
     },
     {
       "id": "FU-ROADMAP-06",
       "created_at": "2026-10-16",
       "achado": ".doc/especificacao-requisitos-ecm.md (2026-09-16) declara ACL inexistente e @HasPermission decorativo (G-19); ambos ja implementados e testados",
       "sev": "governanca",
-      "evidencia": "access-control/dbupdate V20260912001 + PermissionEvaluator real",
-      "acao": "re-baseline da spec de requisitos"
+      "evidencia": ".doc/especificacao-requisitos-ecm.md re-baselined em 2026-10-22 (BE-18), com 9 marcas REBASELINE; G-19 e ACL marcados como implementados",
+      "acao": "re-baseline da spec de requisitos",
+      "status": "closed",
+      "closed_at": "2026-10-28"
     },
     {
       "id": "FU-ROADMAP-07",
       "created_at": "2026-10-16",
       "achado": "harness.config.json commands.suiteFull = 'mvn clean install' nao roda NENHUM *IT: o pom raiz exclui **/*IT.java do Surefire e so o profile 'integration' (Failsafe) os executa. O comando canonico que governa tudo declara uma contraprova que omite 819 testes de integracao",
       "sev": "P0-governanca",
-      "evidencia": "backend/pom.xml:66-71 (exclusao) + backend/pom.xml:84-108 (profile integration); suiteFull literal omitiu 819 ITs ate 2026-10-16",
-      "acao": "corrigir commands.suiteFull para 'mvnw clean install -Dintegration.test.skip=false -Pintegration'"
+      "evidencia": "ACAO PROPOSTA ERA FALSA: o mvn clean install JA roda os ITs (Failsafe no binding padrao do lifecycle jar, bootstrap/pom.xml sem skipITs). -Pintegration e no-op. O suiteFull esta correto; a prosa foi corrigida em BE-16 (harness-config.md, gate-contract.md, prd-adr-pipeline.md) e a divida do switch morto virou TD-01/02/03",
+      "acao": "corrigir commands.suiteFull para 'mvnw clean install -Dintegration.test.skip=false -Pintegration'",
+      "status": "closed",
+      "closed_at": "2026-10-28"
     },
     {
       "id": "FU-ROADMAP-08",
       "created_at": "2026-10-16",
       "achado": "o java do PATH e a versao 25; o projeto exige Java 21 e a app de dev roda 21.0.8-zulu. Sem JAVA_HOME explicito o build usa a JVM errada",
       "sev": "P2",
-      "evidencia": "qa report 2026-10-16 (build so passou com JAVA_HOME=/home/joao/.sdkman/candidates/java/21.0.8-zulu)",
-      "acao": "fixar Java 21 em .sdkmanrc/CI ou documentar JAVA_HOME no README"
+      "evidencia": ".sdkmanrc na raiz = java=21.0.8-zulu (BE-20); maven-enforcer exige [21,22) em backend/pom.xml; AGENTS.md documenta o JAVA_HOME. Nao existe README neste repo",
+      "acao": "fixar Java 21 em .sdkmanrc/CI ou documentar JAVA_HOME no README",
+      "status": "closed",
+      "closed_at": "2026-10-28"
     },
     {
       "id": "FU-ROADMAP-09",
       "created_at": "2026-10-16",
       "achado": "o roadmap NAO modela serializacao de tarefas: varias ondas posicionam capacidades em JANELAS SOBREPOSTAS, o que um unico humano nao consegue executar. A metrica de folga e por onda (Sigma <= cap), e Sigma <= cap pode valer enquanto o posicionamento continua impossivel",
       "sev": "P0-plano",
-      "evidencia": ".doc/roadmap-produto.md secao 9.1: onda 1 - C-06 e C-07 ambos 2026-11-23 a 11-27 (8u em 1 semana); onda 4 - C-15 e C-16 ambos 2027-03-29 a 04-09 (18u em 2 semanas); onda 7 - C-22 06-14 a 07-02 sobrepoe C-21 06-07 a 06-25 (~2 semanas); onda 8 - C-24 e C-25 ambos iniciam 07-19. Verificado por leitura direta das janelas",
+      "evidencia": "decidido e aplicado: escala serial estrita em dias uteis, 5a rodada do roadmap sesao 6.1 + auditoria de 24 arestas em 12.3",
       "agravante": "a folga de 9% da onda 7 e calculada sobre a janela 2027-05-31 a 07-02, mas o proprio documento declara que o trabalho efetivo da onda 7 inicia em 06-07 - a primeira semana e ociosa para a onda 7 e ainda assim entra no calculo de capacidade (cap efetivo ~26u contra Sigma 32u = folga NEGATIVA)",
       "acao": "decidir: (a) re-desenhar as janelas como escala serial estrita (1 tarefa por vez) e declarar o efeito na data de marco; (b) declarar as janelas como indicativas e a folga por onda como orcamento de onda, assumindo que a escala serial sera derivada na execucao; ou (c) cortar escopo para caber",
-      "resolucao_2026_10_16": "opcao (a) escolhida pelo usuario e executada: 9 ondas redesenhadas como escala serial estrita. 27 pares intra-onda provados sem sobreposicao, 8/8 encadeamentos entre ondas, 24/24 arestas revalidadas. Defeito adicional encontrado pelo agente na onda 5 (C-17 x C-18 sobrepostos). Onadas 6x7 que tinham fronteiras sobrepostas tambem corrigidas. Folga por onda passou a 0,0% por construcao (buffer centralizado); onda 7 corrigida de 9% para 0,0%. Marco 2027-07-02 preservado porque o plano serial termina antes (onda 7 em 2027-05-07, onda 8 em 2027-05-29)"
+      "resolucao_2026_10_16": "opcao (a) escolhida pelo usuario e executada: 9 ondas redesenhadas como escala serial estrita. 27 pares intra-onda provados sem sobreposicao, 8/8 encadeamentos entre ondas, 24/24 arestas revalidadas. Defeito adicional encontrado pelo agente na onda 5 (C-17 x C-18 sobrepostos). Onadas 6x7 que tinham fronteiras sobrepostas tambem corrigidas. Folga por onda passou a 0,0% por construcao (buffer centralizado); onda 7 corrigida de 9% para 0,0%. Marco 2027-07-02 preservado porque o plano serial termina antes (onda 7 em 2027-05-07, onda 8 em 2027-05-29)",
+      "status": "closed",
+      "closed_at": "2026-10-28"
     },
     {
       "id": "FU-ROADMAP-10",
       "created_at": "2026-10-16",
       "achado": "a escala serial do roadmap assume implicitamente '1u = 1 dia de calendario' ao encadear as capacidades em dias corridos consecutivos, sem pular fim de semana nem feriado. Medido: C-12 (2026-12-25 a 2027-01-02) contem 3 dias de fim de semana; C-19 (2027-03-21 a 2027-04-05) contem 5. Isso so e correto se a cadencia que produziu os 33 commits em 6 semanas foi medida em semanas de calendario com trabalho em todos os 7 dias",
       "sev": "P1-plano",
-      "evidencia": "calculo do orquestrador sobre as janelas do .doc/roadmap-produto.md (571 linhas). Se a cadencia real for semana de 5 dias uteis, 222,5u de esforco exigem 222,5/7 x 7/5 = 44,5 semanas de calendario, contra 36,6 semanas disponiveis ate 2027-07-02 -> estouro de ~8 semanas e o marco NAO cabe",
+      "evidencia": "premissa publicada na secao 3.2 e nos dois cenarios da 6.1.3; P-11 marcada DECIDIDA (cadencia de 5 dias uteis)",
       "acao": "declarar a premissa de cadencia explicitamente na secao 3.2 (nao apenas na secao 6.1) e publicar o efeito no marco sob a leitura alternativa de semana uteis",
-      "resolucao_2026_10_16": "usuario decidiu: cadencia de 5 dias uteis. A rodada 5 revelou que o defeito real nao era a cadencia, e sim DUAS definicoes incompatveis de 1u no mesmo documento: a secao 3.2 dizia 1 semana ~ 7u (implicando 1u = 1 dia de calendario) e a legenda da secao 9.1 dizia M = 4u ~ 1 semana (implicando 1u = 1 dia util, ~5u por semana util). Taxa unica fixada: 1u = 1 dia util; a leitura de 7u por semana de calendario foi descartada e permanece apenas como narrativa de reconciliacao marcada como descartada. Grade redesenhada em dias uteis (pulando sabado, domingo e os 5 feriados: 2026-12-25, 2027-01-01, 2027-02-08 e 2027-02-09 Carnaval, 2027-03-26 Sexta-feira Santa)"
+      "resolucao_2026_10_16": "usuario decidiu: cadencia de 5 dias uteis. A rodada 5 revelou que o defeito real nao era a cadencia, e sim DUAS definicoes incompatveis de 1u no mesmo documento: a secao 3.2 dizia 1 semana ~ 7u (implicando 1u = 1 dia de calendario) e a legenda da secao 9.1 dizia M = 4u ~ 1 semana (implicando 1u = 1 dia util, ~5u por semana util). Taxa unica fixada: 1u = 1 dia util; a leitura de 7u por semana de calendario foi descartada e permanece apenas como narrativa de reconciliacao marcada como descartada. Grade redesenhada em dias uteis (pulando sabado, domingo e os 5 feriados: 2026-12-25, 2027-01-01, 2027-02-08 e 2027-02-09 Carnaval, 2027-03-26 Sexta-feira Santa)",
+      "status": "closed",
+      "closed_at": "2026-10-28"
     },
     {
       "id": "FU-ROADMAP-12",
       "created_at": "2026-10-26",
       "achado": "o roadmap de programa (.doc/roadmap-produto.md §3.1) declara PermissionCatalog com 28 codigos; o catalogo tem 27 (catalog.put( = 27) e o prd-habilitacao-acl-l1 ja foi corrigido para 27 em 2026-10-16 (errata). A materializacao do PRD atlas-ecm-beta preservou o corpo verbatim, logo o numero errado agora existe em DOIS documentos.",
       "sev": "governanca",
-      "evidencia": "grep -c 'catalog.put(' backend/security/impl/src/main/java/br/com/fusionlf/ecm/security/impl/permission/PermissionCatalog.java => 27; .spec/prd/atlas-ecm-beta/PRD.md §3.1; mesma familia do erro de contagem ja corrigido no prd-habilitacao-acl-l1 (contar @HasPermission em vez de catalog.put()",
-      "acao": "corrigir 28 -> 27 no roadmap e no PRD materializado, com nota de proveniencia; nunca reescrever em silencio um documento aprovado"
+      "evidencia": "errata aplicada em .doc/roadmap-produto.md:48 e .spec/prd/atlas-ecm-beta/PRD.md:50: 28 -> 27 com nota de proveniencia (grep -c catalog.put( = 27; o 28 vinha de contar @HasPermission, que inclui o fixture SOME_UNKNOWN_CODE de PermissionInterceptorTest:47)",
+      "acao": "corrigir 28 -> 27 no roadmap e no PRD materializado, com nota de proveniencia; nunca reescrever em silencio um documento aprovado",
+      "status": "closed",
+      "closed_at": "2026-10-28"
     },
     {
       "id": "FU-ROADMAP-13",
@@ -5622,5 +5638,31 @@
       "primeiro_passo": "Pre-Delegation Gate: mvn clean install de backend/ com JAVA_HOME 21.0.8-zulu e Docker, registrando unit e IT como baseline antes de qualquer delegacao",
       "nao_iniciado": "nenhuma linha de codigo escrita em 2026-10-27 - a aprovacao autoriza, a janela governa"
     }
+  },
+  "governanca_higiene_2026_10_28": {
+    "FUs_fechados": [
+      "FU-ROADMAP-01",
+      "FU-ROADMAP-05",
+      "FU-ROADMAP-06",
+      "FU-ROADMAP-07",
+      "FU-ROADMAP-08",
+      "FU-ROADMAP-09",
+      "FU-ROADMAP-10",
+      "FU-ROADMAP-12"
+    ],
+    "FU_07_nota": "a acao proposta (corrigir suiteFull para -Pintegration) era FALSA: o Failsafe roda no install. O registro guarda isso em vez de apagar",
+    "FU_12": "errata 28 -> 27 aplicada nos dois documentos com proveniencia",
+    "L_1": "NAO precisou de microtask nova - o TASKS ja a incorporou em BE-23 (Artifact/Framework Detail: \"passo 1 dentro do bloco de 503\") e BE-23-m4 (\"bloco unico try/catch (passo 1 incluido, L-1)\")",
+    "branches_podadas": [
+      "adr/prd-metadados-ricos/01-modelo-de-campo-e-validacao",
+      "adr/prd-metadados-ricos/02-schema-versionado-e-heranca",
+      "adr/prd-metadados-ricos/03-indice-gin-e-consumidor"
+    ],
+    "abertos_de_verdade": [
+      "FU-ROADMAP-02 (taxonomia, onda 3 / prd-taxonomia)",
+      "FU-ROADMAP-03 (RBAC, onda 6 / prd-rbac-customizado)",
+      "FU-ROADMAP-13 (recalcular agenda de C-05a/b, vence antes de 2026-11-17)"
+    ],
+    "data": "2026-10-28"
   }
 }
