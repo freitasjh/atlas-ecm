@@ -1,0 +1,19 @@
+BE-04 — SchemaAlignmentTest VERDE (migration V20261029001 com 6 statements) + grep -c = 6
+data: 2026-10-28T10:00:36-03:00
+workdir: backend/
+
+$ grep -c 'ADD COLUMN IF NOT EXISTS' backend/metadata/dbupdate/src/main/resources/db/migration/metadata/V20261029001__metadata_rich_fields.sql
+6
+
+$ ./mvnw test -pl bootstrap -Dtest=SchemaAlignmentTest -DfailIfNoTests=false
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.322 s -- in br.com.fusionlf.ecm.bootstrap.schema.SchemaAlignmentTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+-- statements de coluna (1 por ALTER TABLE):
+12:ALTER TABLE metadata_definition ADD COLUMN IF NOT EXISTS is_multi       BOOLEAN NOT NULL DEFAULT FALSE;
+13:ALTER TABLE metadata_definition ADD COLUMN IF NOT EXISTS ordinal        INTEGER NOT NULL DEFAULT 0;
+14:ALTER TABLE metadata_definition ADD COLUMN IF NOT EXISTS group_key      VARCHAR(60);
+15:ALTER TABLE metadata_definition ADD COLUMN IF NOT EXISTS searchable     BOOLEAN NOT NULL DEFAULT FALSE;
+16:ALTER TABLE metadata_definition ADD COLUMN IF NOT EXISTS lookup_type_id UUID;
+17:ALTER TABLE metadata_definition ADD COLUMN IF NOT EXISTS value_rules    JSONB NOT NULL DEFAULT '{}'::jsonb;

@@ -355,6 +355,7 @@ class SchemaAlignmentTest {
             assertJsonField(CompanyEntity.class, fieldName);
         }
         assertJsonField(AclAuditEventEntity.class, "subjectMetadata");
+        assertJsonField(MetadataDefinitionEntity.class, "valueRules");
     }
 
     private static void assertJsonField(Class<?> entityClass, String fieldName) throws NoSuchFieldException {

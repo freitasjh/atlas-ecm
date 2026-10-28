@@ -1,0 +1,21 @@
+BE-03 — SchemaAlignmentTest VERMELHO (entidade com as 6 colunas, migration ausente)
+data: 2026-10-28T09:59:55-03:00
+JAVA_HOME=/home/joao/.sdkman/candidates/java/21.0.8-zulu
+workdir: backend/
+comando: ./mvnw test -pl bootstrap -Dtest=SchemaAlignmentTest -DfailIfNoTests=false
+
+[ERROR] Tests run: 7, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.323 s <<< FAILURE! -- in br.com.fusionlf.ecm.bootstrap.schema.SchemaAlignmentTest
+Expecting empty but was: ["MetadataDefinitionEntity.is_multi -> table 'metadata_definition' has no such column in migrations",
+    "MetadataDefinitionEntity.ordinal -> table 'metadata_definition' has no such column in migrations",
+    "MetadataDefinitionEntity.group_key -> table 'metadata_definition' has no such column in migrations",
+    "MetadataDefinitionEntity.searchable -> table 'metadata_definition' has no such column in migrations",
+    "MetadataDefinitionEntity.lookup_type_id -> table 'metadata_definition' has no such column in migrations",
+    "MetadataDefinitionEntity.value_rules -> table 'metadata_definition' has no such column in migrations"]
+Expecting empty but was: ["MetadataDefinitionEntity.is_multi -> table 'metadata_definition' has no such column in migrations",
+    "MetadataDefinitionEntity.ordinal -> table 'metadata_definition' has no such column in migrations",
+    "MetadataDefinitionEntity.group_key -> table 'metadata_definition' has no such column in migrations",
+    "MetadataDefinitionEntity.searchable -> table 'metadata_definition' has no such column in migrations",
+    "MetadataDefinitionEntity.lookup_type_id -> table 'metadata_definition' has no such column in migrations",
+    "MetadataDefinitionEntity.value_rules -> table 'metadata_definition' has no such column in migrations"]
+[ERROR] Tests run: 7, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

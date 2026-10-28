@@ -1,0 +1,27 @@
+BE-05 — pino JSONB de valueRules + mutação de controle
+data: 2026-10-28T10:02:01-03:00
+arquivo: backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/schema/SchemaAlignmentTest.java (whenJsonbColumnsMapped_thenJdbcTypeCodeJsonPresent)
+
+== m1/m2 — pino com valueRules, gate VERDE
+$ ./mvnw test -pl bootstrap -Dtest=SchemaAlignmentTest -DfailIfNoTests=false
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.332 s -- in br.com.fusionlf.ecm.bootstrap.schema.SchemaAlignmentTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+== m3a — MUTAÇÃO: @JdbcTypeCode(SqlTypes.JSON) removido de MetadataDefinitionEntity.valueRules
+[ERROR] Tests run: 7, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.348 s <<< FAILURE! -- in br.com.fusionlf.ecm.bootstrap.schema.SchemaAlignmentTest
+[MetadataDefinitionEntity.valueRules must carry @JdbcTypeCode(SqlTypes.JSON)] 
+[ERROR]   SchemaAlignmentTest.whenJsonbColumnsMapped_thenJdbcTypeCodeJsonPresent:358->assertJsonField:366 [MetadataDefinitionEntity.valueRules must carry @JdbcTypeCode(SqlTypes.JSON)] 
+[ERROR] Tests run: 7, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+
+== m3b — RESTAURADO: anotação de volta, gate VERDE
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.401 s -- in br.com.fusionlf.ecm.bootstrap.schema.SchemaAlignmentTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+-- pino (linhas):
+355:            assertJsonField(CompanyEntity.class, fieldName);
+357:        assertJsonField(AclAuditEventEntity.class, "subjectMetadata");
+358:        assertJsonField(MetadataDefinitionEntity.class, "valueRules");
+361:    private static void assertJsonField(Class<?> entityClass, String fieldName) throws NoSuchFieldException {

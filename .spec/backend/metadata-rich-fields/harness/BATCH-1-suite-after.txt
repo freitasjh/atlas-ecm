@@ -1,0 +1,42 @@
+BATCH 1 (BE-02..BE-05) — suíte completa pós-batch
+data: 2026-10-28T10:13:37-03:00
+JAVA_HOME=/home/joao/.sdkman/candidates/java/21.0.8-zulu · docker 29.8.1
+workdir: backend/
+comando: ./mvnw clean install
+
+-- totais por módulo (Surefire, linhas de sumário):
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 38, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 207, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 87, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 12, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 33, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 80, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 18, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 9, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 123, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 26, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 165, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 283, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 28, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 23, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 10, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 838, Failures: 0, Errors: 0, Skipped: 0
+
+-- total geral (unit + IT):
+TOTAL = 1997
+
+-- Failsafe (ITs):
+Tests run: 838, Failures: 0, Errors: 0, Skipped: 0
+relatórios failsafe: 104
+
+-- Flyway no boot dos ITs:
+Successfully applied 35 migrations to schema "public", now at version v20261029001 (execution time 00:00.505s)
+
+[INFO] BUILD SUCCESS
+[INFO] Total time:  04:56 min
+
+baseline BE-01: unit 1159 + IT 838 = 1997 · 34 migrations
+pós-batch:      unit 1159 + IT 838 = 1997 · 35 migrations (V20261029001 aplicada)

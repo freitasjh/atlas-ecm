@@ -1,0 +1,60 @@
+# BE-01 — Baseline da suíte (contraprova H1/H2) — `metadata-rich-fields` (C-03)
+
+> Executado pelo **orquestrador** em **2026-10-28**, como Pre-Delegation Gate (H2.2) antes de qualquer
+> delegação. Registra a linha de partida de C-03. Nenhum arquivo de produção foi tocado.
+
+## Comando literal
+
+```
+cd backend/
+JAVA_HOME=/home/joao/.sdkman/candidates/java/21.0.8-zulu ./mvnw clean install
+```
+
+- **JDK:** `21.0.8-zulu` via `JAVA_HOME` explícito. O `java` do PATH é **25.0.2** e o
+  `maven-enforcer-plugin` (`requireJavaVersion [21,22)`) reprova de propósito — o `JAVA_HOME` é
+  obrigatório, não opcional.
+- **Docker:** `docker info` ⇒ ServerVersion **29.8.1** (Testcontainers PostgreSQL pode subir).
+- **`-Pintegration`:** **NÃO** usado. É no-op: o Failsafe roda no `mvn clean install` pelo binding padrão
+  do lifecycle `jar` (TD-01/02/03).
+
+## Números de partida
+
+| Métrica | Valor | Como foi medido |
+|---|---|---|
+| **Unit (Surefire)** | **1159** | soma das 18 linhas `Tests run:` por módulo (1997 total − 838 de Failsafe) |
+| **Integração (Failsafe)** | **838** | sumário final `Tests run: 838, Failures: 0, Errors: 0, Skipped: 0` |
+| **Falhas / erros / skips** | **0 / 0 / 0** | idem |
+| **Total executado** | **1997** | 1159 + 838 |
+| **Relatórios Failsafe** | **104** | `ls backend/bootstrap/target/failsafe-reports/*.txt \| wc -l` |
+| **XML Surefire** | **120** | `find backend -path '*/surefire-reports/TEST-*.xml' \| wc -l` |
+| **Migrations SQL** | **34** | `find backend -path '*/src/main/resources/db/migration/*' -name 'V*.sql' \| wc -l` |
+| **Tempo do build** | 05:18 min | `Finished at: 2026-10-28T09:56:54-03:00` |
+
+## `BE-01-m3` — gate de partida (`SchemaAlignmentTest`)
+
+```
+JAVA_HOME=…/21.0.8-zulu ./mvnw test -pl bootstrap -Dtest=SchemaAlignmentTest
+⇒ Tests run: 7, Failures: 0, Errors: 0, Skipped: 0 — BUILD SUCCESS
+```
+
+Verde **antes** da mudança. É esse gate que deve ficar **vermelho** com as 6 colunas na entidade e
+**voltar a verde** só quando a migration as declarar (BE-03 → BE-04).
+
+## H2 — débito pré-existente
+
+**Zero.** As 1997 execuções passaram sem falha, erro ou skip. Nenhum saneamento é necessário antes de
+`BE-03`.
+
+Comparação com a última medição registrada (2026-10-22, ciclo `l1-stage-b-default`): **1159 unit + 838 IT,
+0/0/0** — **idêntico**. A árvore não ganhou nem perdeu teste desde então.
+
+## Travas de ambiente (`P-0.1..P-0.4`)
+
+| Trava | Estado |
+|---|---|
+| `P-0.1` JDK 21 via `JAVA_HOME` | ✅ `21.0.8-zulu` |
+| `P-0.2` Docker de pé | ✅ 29.8.1 |
+| `P-0.3` `-Pintegration` é no-op | ✅ confirmado (os 838 ITs rodaram sem ele) |
+| `P-0.4` `SchemaAlignmentTest` verde na partida | ✅ 7/7 |
+
+**Portão liberado para `BE-03`** (F1 — entidade primeiro, gate vermelho, depois migration).

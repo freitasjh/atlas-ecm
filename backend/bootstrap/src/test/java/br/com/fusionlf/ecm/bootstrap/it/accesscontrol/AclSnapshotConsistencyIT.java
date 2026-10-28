@@ -348,6 +348,9 @@ class AclSnapshotConsistencyIT extends AbstractIT {
         Integer rootParentHardening = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM flyway_schema_history WHERE version = '20261014004' AND success",
                 Integer.class);
+        Integer metadataRichFields = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM flyway_schema_history WHERE version = '20261029001' AND success",
+                Integer.class);
         Integer rootParentConstraint = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM pg_constraint WHERE conrelid = 'folders'::regclass "
                         + "AND conname = 'chk_root_parent'", Integer.class);
@@ -364,7 +367,8 @@ class AclSnapshotConsistencyIT extends AbstractIT {
         // defect (the demo tenant was born without a root precisely because no one
         // counted). The per-version assertions below exist so that a bump in the
         // number has to say WHICH migration moved, instead of only that it moved.
-        assertThat(applied).isEqualTo(34);
+        // C-03 (ADR-001 §9) adds 35: `metadata_definition` rich fields (V20261029001).
+        assertThat(applied).isEqualTo(35);
         assertThat(failed).isZero();
         assertThat(snapshot).isOne();
         assertThat(ownerEnabler)
@@ -396,6 +400,9 @@ class AclSnapshotConsistencyIT extends AbstractIT {
                 .isOne();
         assertThat(rootParentConstraint)
                 .as("chk_root_parent must exist after the hardening")
+                .isOne();
+        assertThat(metadataRichFields)
+                .as("C-03 ADR-001 (V20261029001, metadata_definition rich fields) must be applied")
                 .isOne();
         assertThat(auditTable).isOne();
         assertThat(revisionTable).isEqualTo(2);

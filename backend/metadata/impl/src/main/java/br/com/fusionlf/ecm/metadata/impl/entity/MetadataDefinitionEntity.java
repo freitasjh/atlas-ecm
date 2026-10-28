@@ -7,8 +7,12 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.io.Serial;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.UUID;
 
 @Entity
@@ -36,6 +40,25 @@ public class MetadataDefinitionEntity extends BaseEntity {
 
     @Column(name = "options", columnDefinition = "TEXT")
     private String options;
+
+    @Column(name = "is_multi", nullable = false)
+    private boolean multi;
+
+    @Column(name = "ordinal", nullable = false)
+    private int ordinal;
+
+    @Column(name = "group_key", length = 60)
+    private String groupKey;
+
+    @Column(name = "searchable", nullable = false)
+    private boolean searchable;
+
+    @Column(name = "lookup_type_id")
+    private UUID lookupTypeId;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "value_rules", nullable = false, columnDefinition = "JSONB")
+    private Map<String, Object> valueRules = new LinkedHashMap<>();
 
     public MetadataDefinitionEntity() {
     }
@@ -86,5 +109,53 @@ public class MetadataDefinitionEntity extends BaseEntity {
 
     public void setOptions(String options) {
         this.options = options;
+    }
+
+    public boolean isMulti() {
+        return multi;
+    }
+
+    public void setMulti(boolean multi) {
+        this.multi = multi;
+    }
+
+    public int getOrdinal() {
+        return ordinal;
+    }
+
+    public void setOrdinal(int ordinal) {
+        this.ordinal = ordinal;
+    }
+
+    public String getGroupKey() {
+        return groupKey;
+    }
+
+    public void setGroupKey(String groupKey) {
+        this.groupKey = groupKey;
+    }
+
+    public boolean isSearchable() {
+        return searchable;
+    }
+
+    public void setSearchable(boolean searchable) {
+        this.searchable = searchable;
+    }
+
+    public UUID getLookupTypeId() {
+        return lookupTypeId;
+    }
+
+    public void setLookupTypeId(UUID lookupTypeId) {
+        this.lookupTypeId = lookupTypeId;
+    }
+
+    public Map<String, Object> getValueRules() {
+        return valueRules;
+    }
+
+    public void setValueRules(Map<String, Object> valueRules) {
+        this.valueRules = valueRules;
     }
 }

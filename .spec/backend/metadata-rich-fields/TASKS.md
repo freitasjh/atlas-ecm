@@ -66,10 +66,10 @@ decomposição interna de cada task, não macro-tarefas novas.
 | Phase | Task ID | Type | Priority | Risk | Complexity | Status |
 |---|---|---|---|---|---|---|
 | F0 | BE-01 | Gate | P0 | Medium | 1 | Todo |
-| F0 | BE-02 | Gate | P1 | Low | 1 | Todo |
-| F1 | BE-03 | Data | P0 | Medium | 2 | Todo |
-| F1 | BE-04 | Data | P0 | High | 3 | Todo |
-| F1 | BE-05 | Gate | P1 | Medium | 2 | Todo |
+| F0 | BE-02 | Gate | P1 | Low | 1 | Done (B1) |
+| F1 | BE-03 | Data | P0 | Medium | 2 | Done (B1) |
+| F1 | BE-04 | Data | P0 | High | 3 | Done (B1) |
+| F1 | BE-05 | Gate | P1 | Medium | 2 | Done (B1) |
 | F2 | BE-06 | API | P0 | Low | 1 | Todo |
 | F2 | BE-07 | Domain | P0 | Low | 2 | Todo |
 | F2 | BE-08 | Domain | P0 | High | 4 | Todo |
@@ -106,6 +106,16 @@ decomposição interna de cada task, não macro-tarefas novas.
 **Totais: 37 tasks / 152 microtasks.** As 37 tasks do PLAN estão presentes e na ordem de execução.
 
 ---
+
+### 2.2 Batch 1 — fechado (2026-10-28)
+
+`BE-02..BE-05` executados e revisados. Suíte **1997 = 1159 unit + 838 IT, 0/0/0** — idêntica ao
+baseline de `BE-01`. Gate provado nos dois sentidos: **vermelho** com as 6 colunas na entidade
+(`BE-03-gate-red.txt`, `Failures: 1`, 6 nomes) → **verde** após a migration em 6 `ALTER TABLE`
+separados (`BE-04-gate-green.txt`, 7/7). Mutação de controle do JSONB provada (`BE-05`).
+Review independente: **APROVADO COM RESSALVAS** — 0 crítico, 1 atenção (`F-1`: a mudança em
+`AclSnapshotConsistencyIT` (pino 34→35) não está declarada na tabela de provas da SPEC:1025-1031 —
+reconciliar no VERIFY), 6 sugestões (`REVIEW-BATCH-1.md`).
 
 ## 3. Dependency Graph
 
@@ -260,10 +270,10 @@ não por aresta. Encurtar exige começar `F4` (`BE-17..BE-21`) no dia 1 — o ú
 2. `BE-02-m2` — gravar `BE-02-baseline-numbers.txt` com comando + saída + data.
 
 #### Definition of Done
-- [ ] `Tests passing and covering the Failure Mode` — failure mode = grep ≠ 0, verificado e registrado.
+- [x] `Tests passing and covering the Failure Mode` — failure mode = grep ≠ 0, verificado e registrado.
 - [ ] `Test file created before implementation file` — N/A declarado: evidência antes de `BE-03`.
-- [ ] `Code implemented in the exact layer directory specified` — N/A: nenhum arquivo de produção.
-- [ ] `No TODOs pending`
+- [x] `Code implemented in the exact layer directory specified` — N/A: nenhum arquivo de produção.
+- [x] `No TODOs pending`
 - [ ] Número da migration confirmado livre + grep = 0 registrados.
 
 ---
@@ -294,10 +304,10 @@ não por aresta. Encurtar exige começar `F4` (`BE-17..BE-21`) no dia 1 — o ú
 4. `BE-03-m4` — re-rodar o gate: permanece **vermelho** pelas mesmas 6 colunas (prova de que o vermelho é da **migration**, não de compilação).
 
 #### Definition of Done
-- [ ] `Tests passing and covering the Failure Mode` — vermelho com **exatamente 6** colunas, saída anexada.
+- [x] `Tests passing and covering the Failure Mode` — vermelho com **exatamente 6** colunas, saída anexada.
 - [ ] `Test file created before implementation file` — `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/schema/SchemaAlignmentTest.java` já existe e é **executado antes** da edição da entidade (`m1` antes de `m2`).
-- [ ] `Code implemented in the exact layer directory specified` — só `metadata/impl/.../entity/`.
-- [ ] `No TODOs pending`
+- [x] `Code implemented in the exact layer directory specified` — só `metadata/impl/.../entity/`.
+- [x] `No TODOs pending`
 - [ ] Nenhuma migration criada nesta task.
 
 ---
@@ -330,10 +340,10 @@ não por aresta. Encurtar exige começar `F4` (`BE-17..BE-21`) no dia 1 — o ú
 6. `BE-04-m6` — `./mvnw test -pl bootstrap -Dtest=SchemaAlignmentTest` **verde** + `grep -c` = 6; anexar as duas saídas.
 
 #### Definition of Done
-- [ ] `Tests passing and covering the Failure Mode` — gate verde **e** `grep -c 'ADD COLUMN IF NOT EXISTS'` = 6.
+- [x] `Tests passing and covering the Failure Mode` — gate verde **e** `grep -c 'ADD COLUMN IF NOT EXISTS'` = 6.
 - [ ] `Test file created before implementation file` — gate (`SchemaAlignmentTest.java`) já existe e foi executado vermelho em `m1`.
-- [ ] `Code implemented in the exact layer directory specified` — só `metadata/dbupdate/src/main/resources/db/migration/metadata/`.
-- [ ] `No TODOs pending`
+- [x] `Code implemented in the exact layer directory specified` — só `metadata/dbupdate/src/main/resources/db/migration/metadata/`.
+- [x] `No TODOs pending`
 - [ ] Nenhuma migration aplicada é editada; `spring.flyway.locations` não muda (já cobre `metadata`).
 
 ---
@@ -363,10 +373,10 @@ não por aresta. Encurtar exige começar `F4` (`BE-17..BE-21`) no dia 1 — o ú
 3. `BE-05-m3` — mutação: remover `@JdbcTypeCode` ⇒ vermelho; restaurar ⇒ verde; anexar as 2 saídas.
 
 #### Definition of Done
-- [ ] `Tests passing and covering the Failure Mode` — mutação vermelha + restauração verde anexadas.
+- [x] `Tests passing and covering the Failure Mode` — mutação vermelha + restauração verde anexadas.
 - [ ] `Test file created before implementation file` — o pino é o teste; editado em `m1` antes da mutação.
-- [ ] `Code implemented in the exact layer directory specified` — `bootstrap/src/test/.../schema/` (nenhum `src/main` alterado).
-- [ ] `No TODOs pending`
+- [x] `Code implemented in the exact layer directory specified` — `bootstrap/src/test/.../schema/` (nenhum `src/main` alterado).
+- [x] `No TODOs pending`
 - [ ] Pino `:99` (`metadata_definition(field_key, field_type, is_required)`) **intacto**.
 
 ---

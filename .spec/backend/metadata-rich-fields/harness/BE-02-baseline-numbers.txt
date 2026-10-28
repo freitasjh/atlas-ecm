@@ -1,0 +1,27 @@
+BE-02 — números de partida congelados (migrations + elementos aditivos do ADENDO-03)
+data: 2026-10-28T10:00:07-03:00
+workdir: raiz do repo
+
+== migration: contagem (fontes, sem target/)
+$ find backend -path '*/src/main/resources/db/migration/*' -name 'V*.sql' | wc -l
+34
+
+== migration: última versão
+$ find backend -path '*/src/main/resources/db/migration/*' -name 'V*.sql' -exec basename {} \; | sort | tail -1
+V20261014004__chk_root_parent_hardening.sql
+
+== nota: o comando literal do TASKS (sem filtro src/main) inclui cópias de build em target/classes
+$ find backend -path '*/db/migration/*' -name 'V*.sql' | wc -l  ->  68 (34 fontes + 34 cópias em target/classes)
+
+== ADENDO-03 §3 — 3 elementos aditivos (grep = 0 esperado)
+$ grep -rn 'loadIncludingDeletedTarget|inheritPermissionsIncludingDeleted|documentChainIncludingDeleted|findByIdAndCompanyIncludingDeleted' backend --include='*.java' | wc -l
+0
+
+== elementos do ADENDO-03 §3 (3) — todos ausentes do código:
+  1. access-control/api  AclGate.loadIncludingDeletedTarget(NodeSubject, ResourceType, UUID, List<PathNode>)
+  2. access-control/api  NodeInheritanceReader.inheritPermissionsIncludingDeleted(UUID, ResourceType, UUID) — default que lança
+  3. document/impl       AclContextAssembler.documentChainIncludingDeleted(UUID documentId, UUID companyId)
+
+== conclusão
+- 34 migrations de fontes; última = V20261014004; V20261029001 LIVRE (20261029001 > 20261014004).
+- grep = 0 => os 3 elementos do ADENDO-03 são estritamente aditivos (nenhum precedente a renomear).
