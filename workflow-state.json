@@ -5692,6 +5692,29 @@
       ],
       "warmup_jvm": "declarado como load-bearing na SPEC 3.9 - init idempotente com degradacao, ~80-110ms 1x por JVM",
       "data": "2026-10-28"
+    },
+    "batch_3": {
+      "tasks": [
+        "BE-11",
+        "BE-12",
+        "BE-13",
+        "BE-14",
+        "BE-15",
+        "BE-16"
+      ],
+      "status": "done + review APROVADO COM RESSALVAS + 3 fixes (1 achado retirado)",
+      "suite": "2128 = 1286 unit + 842 IT, 0/0/0 (medido pelo orquestrador)",
+      "fixes": [
+        "F-2 catch discriminado so por getConstraintName, relanca quando vazio (o DETAIL ecoa valor de cliente)",
+        "F-1 savedAndFlush dentro do bloco vigiado",
+        "F-3 assert do typeId escopado agora discriminante (corpo != path + captor + never)"
+      ],
+      "achado_retirado": "F-4 - o review alegou 1997=1189+808 e perda de cobertura; o orquestrador reproduziu 2126=1284+842. A contagem do review veio de soma de .txt/XML (armadilha ja registrada no ciclo l1-stage-b-default)",
+      "emenda_spec": "RF-MR-11(b) exigia verify(findByType) no addField, onde findByType nao e chamado - prova passou a ser sobre a consulta que existe no inventario 3.10",
+      "pendentes": [
+        "o constraintName foi provado em unit com excecao montada; a cadeia real Postgres->Hibernate (ck_ => 500, uq_ => 409) so sera exercitada nos ITs de escrita da F7 (BE-32)"
+      ],
+      "data": "2026-10-28"
     }
   },
   "governanca_higiene_2026_10_28": {

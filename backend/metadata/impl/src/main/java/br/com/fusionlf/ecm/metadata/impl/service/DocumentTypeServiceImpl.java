@@ -11,12 +11,16 @@ import br.com.fusionlf.ecm.metadata.api.domain.DocumentTypeStatus;
 import br.com.fusionlf.ecm.metadata.api.domain.MetadataDefinition;
 import br.com.fusionlf.ecm.metadata.api.events.TypeChanged;
 import br.com.fusionlf.ecm.metadata.api.events.TypeCreated;
+import br.com.fusionlf.ecm.metadata.api.exception.FieldImmutableException;
 import br.com.fusionlf.ecm.metadata.api.exception.FieldKeyExistsException;
+import br.com.fusionlf.ecm.metadata.api.exception.FieldKeyImmutableException;
+import br.com.fusionlf.ecm.metadata.api.exception.LookupTargetInUseException;
 import br.com.fusionlf.ecm.metadata.api.exception.TypeCodeExistsException;
 import br.com.fusionlf.ecm.metadata.api.exception.TypeImmutableFieldException;
 import br.com.fusionlf.ecm.metadata.api.exception.TypeInUseException;
 import br.com.fusionlf.ecm.metadata.api.service.DocumentTypeService;
 import br.com.fusionlf.ecm.metadata.api.service.DocumentTypeUsageProvider;
+import br.com.fusionlf.ecm.metadata.api.vo.FieldKey;
 import br.com.fusionlf.ecm.metadata.api.vo.TypeCode;
 import br.com.fusionlf.ecm.metadata.impl.entity.DocumentTypeEntity;
 import br.com.fusionlf.ecm.metadata.impl.entity.MetadataDefinitionEntity;
@@ -35,6 +39,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -44,6 +49,9 @@ import java.util.UUID;
 public class DocumentTypeServiceImpl implements DocumentTypeService {
 
     private static final Logger log = LoggerFactory.getLogger(DocumentTypeServiceImpl.class);
+
+    private static final String TYPE_KEY_UNIQUE = "uq_metadata_definition_type_key";
+    private static final String LOOKUP_FK = "fk_metadata_definition_lookup_type";
 
     private final DocumentTypeRepository repository;
     private final MetadataDefinitionRepository definitionRepository;
@@ -217,8 +225,23 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
             if (count > 0) {
                 throw new TypeInUseException("Type is in use by " + count + " document(s)", count);
             }
+            // Passo 3 antes do 4: o tipo pode ter campo que aponta para si mesmo; apagar os proprios
+            // campos primeiro remove a auto-referencia e evita um 409 falso (SPEC §3.6.3, INV-F10).
             definitionRepository.deleteByType(id);
+            if (definitionRepository.existsByLookupTypeId(id)) {
+                throw new LookupTargetInUseException();
+            }
             repository.delete(existing);
+            try {
+                // O flush precisa acontecer DENTRO do bloco vigiado: sem ele a violacao residual de FK
+                // escaparia do catch e viraria 500 (SPEC §3.6.3 passo 5, R-05).
+                repository.flush();
+            } catch (DataIntegrityViolationException residual) {
+                if (LOOKUP_FK.equals(constraintName(residual))) {
+                    throw new LookupTargetInUseException();
+                }
+                throw residual;
+            }
             log.info("type_action=delete type_id={} company_id={} by={}",
                     id, companyId, CompanyContext.getCurrentUserId());
         } catch (BaseException e) {
@@ -240,7 +263,9 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
             }
             String key = MetadataSchemaValidator.validateFieldKey(field.getKey());
             field.setKey(key);
+            applyCreationDefaults(field);
             MetadataSchemaValidator.validateField(field);
+            validateLookupScoped(field.getLookupTypeId(), companyId);
 
             if (definitionRepository.existsByTypeAndKey(existing.getId(), key)) {
                 throw new FieldKeyExistsException("Field key already exists: " + key);
@@ -249,18 +274,79 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
             MetadataDefinitionEntity entity = mapper.toEntity(field);
             entity.setDocumentTypeId(existing.getId());
             try {
-                MetadataDefinitionEntity saved = definitionRepository.save(entity);
+                // savedAndFlush (nao save): o id e GenerationType.UUID e o persist nao emite o
+                // INSERT, entao sem flush a violacao de uq so apareceria no commit — fora deste
+                // catch, virando 500. O flush precisa acontecer DENTRO do bloco vigiado
+                // (mesmo motivo do delete, SPEC §3.6.1/§3.6.3).
+                MetadataDefinitionEntity saved = definitionRepository.savedAndFlush(entity);
                 log.info("type_action=add_field type_id={} key={} company_id={} by={}",
                         existing.getId(), key, companyId, CompanyContext.getCurrentUserId());
                 return mapper.toDomain(saved);
             } catch (DataIntegrityViolationException race) {
-                throw new FieldKeyExistsException("Field key already exists: " + key);
+                if (TYPE_KEY_UNIQUE.equals(constraintName(race))) {
+                    throw new FieldKeyExistsException("Field key already exists: " + key);
+                }
+                // Qualquer outra violacao (ck_*, fk_*) significa que a validacao de aplicacao nao
+                // rodou: relancar deixa o catch externo responder 500 — bug, nao erro de cliente.
+                throw race;
             }
         } catch (BaseException e) {
             throw e;
         } catch (Exception e) {
             log.error("Error adding field to type {}", typeId, e);
             throw new BaseException("Error adding field to type", e);
+        }
+    }
+
+    /**
+     * Passos 1-7 de SPEC §3.6.2, na ordem vinculante. A ordem e contrato: a imutabilidade
+     * ({@code 409}) vem antes da semantica de schema ({@code 422}) de proposito — se o schema
+     * falhasse primeiro, o cliente corrigiria o schema e continuaria bloqueado.
+     */
+    @Override
+    @Transactional(propagation = Propagation.REQUIRED)
+    public MetadataDefinition updateField(UUID typeId, String key, MetadataDefinition field) throws BaseException {
+        try {
+            UUID companyId = requireCompanyId();
+            DocumentTypeEntity existing = loadScoped(typeId, companyId);
+            String pathKey = MetadataSchemaValidator.validateFieldKey(key);
+            MetadataDefinitionEntity current = definitionRepository
+                    .findByTypeAndKey(existing.getId(), pathKey)
+                    .orElseThrow(() -> new ObjectNotFoundException("Field not found: " + key));
+            if (field == null) {
+                throw new DomainException("Field definition is required");
+            }
+            if (!pathKey.equals(FieldKey.normalize(field.getKey()))) {
+                throw new FieldKeyImmutableException();
+            }
+            boolean lookupChanged = field.getLookupTypeId() != null
+                    && !field.getLookupTypeId().equals(current.getLookupTypeId());
+            if (field.getFieldType() != current.getFieldType()
+                    || field.isMulti() != current.isMulti()
+                    || lookupChanged) {
+                throw new FieldImmutableException();
+            }
+
+            MetadataDefinition candidate = applyMutableChanges(mapper.toDomain(current), field, pathKey);
+            MetadataSchemaValidator.validateField(candidate);
+            validateLookupScoped(candidate.getLookupTypeId(), companyId);
+
+            current.setLabel(candidate.getLabel());
+            current.setRequired(candidate.isRequired());
+            current.setOptions(candidate.getOptions());
+            current.setOrdinal(candidate.getOrdinal());
+            current.setGroupKey(candidate.getGroupKey());
+            current.setSearchable(candidate.isSearchable());
+            current.setValueRules(new LinkedHashMap<>(candidate.getValueRules()));
+            MetadataDefinitionEntity updated = definitionRepository.update(current);
+            log.info("type_action=update_field type_id={} key={} company_id={} by={}",
+                    existing.getId(), pathKey, companyId, CompanyContext.getCurrentUserId());
+            return mapper.toDomain(updated);
+        } catch (BaseException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("Error updating field {} of type {}", key, typeId, e);
+            throw new BaseException("Error updating field of type", e);
         }
     }
 
@@ -291,6 +377,67 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
         }
         return repository.findByIdAndCompany(id, companyId)
                 .orElseThrow(() -> new ObjectNotFoundException("Document type not found: " + id));
+    }
+
+    /**
+     * {@code INV-F6} — omitir no {@code POST} nao e erro. {@code multi}/{@code ordinal}/{@code
+     * searchable} sao primitivos no dominio (nunca nulos, default do ADR §3.6) e a regra vazia vira
+     * {@code {}} aqui, antes do {@code save}.
+     */
+    private void applyCreationDefaults(MetadataDefinition field) {
+        field.setValueRules(new LinkedHashMap<>(field.getValueRules()));
+    }
+
+    /**
+     * {@code S-4}/{@code RF-MR-11(b)} — o alvo do lookup e resolvido com o {@code companyId} do
+     * tenant corrente: tipo de outro tenant responde o mesmo {@code 404} de tipo inexistente.
+     */
+    private void validateLookupScoped(UUID lookupTypeId, UUID companyId) {
+        if (lookupTypeId == null) {
+            return;
+        }
+        repository.findByIdAndCompany(lookupTypeId, companyId)
+                .orElseThrow(() -> new ObjectNotFoundException("Document type not found: " + lookupTypeId));
+    }
+
+    private MetadataDefinition applyMutableChanges(MetadataDefinition candidate,
+                                                   MetadataDefinition requested,
+                                                   String key) {
+        candidate.setKey(key);
+        candidate.setLabel(requested.getLabel());
+        candidate.setRequired(requested.isRequired());
+        candidate.setOptions(requested.getOptions());
+        candidate.setOrdinal(requested.getOrdinal());
+        candidate.setGroupKey(requested.getGroupKey());
+        candidate.setSearchable(requested.isSearchable());
+        candidate.setValueRules(requested.getValueRules());
+        return candidate;
+    }
+
+    /**
+     * Nome da constraint violada ({@code C5}). Discriminacao estritamente tipada: so o
+     * {@code getConstraintName()} do {@code org.hibernate.exception.ConstraintViolationException}
+     * — preenchido pelo Hibernate a partir do campo de constraint do erro do servidor — decide.
+     *
+     * <p>O texto da mensagem NAO e consultado em nenhum no da cadeia. O {@code DETAIL} do
+     * PostgreSQL ecoa os valores da linha, e {@code label}/{@code options} sao texto livre do
+     * cliente: um literal de constraint encontrado ali converteria uma violacao <b>alheia</b> em
+     * {@code 409 "field key already exists"} — motivo falso, pior que {@code 500}.
+     *
+     * <p>Sem nome a resposta e {@code null}; o chamador relanca (fail-closed): nunca "tudo e 409".
+     */
+    private static String constraintName(DataIntegrityViolationException exception) {
+        Throwable current = exception;
+        while (current != null) {
+            if (current instanceof org.hibernate.exception.ConstraintViolationException violation) {
+                String name = violation.getConstraintName();
+                if (name != null && !name.isBlank()) {
+                    return name;
+                }
+            }
+            current = current.getCause();
+        }
+        return null;
     }
 
     private DocumentType attachFields(DocumentType type) {

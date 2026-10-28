@@ -75,12 +75,12 @@ decomposição interna de cada task, não macro-tarefas novas.
 | F2 | BE-08 | Domain | P0 | High | 4 | Done (B2) |
 | F2 | BE-09 | Domain | P0 | Medium | 3 | Done (B2) |
 | F2 | BE-10 | API | P0 | Medium | 2 | Done (B2) |
-| F3 | BE-11 | Domain | P0 | High | 4 | Todo |
-| F3 | BE-12 | Domain | P1 | Low | 2 | Todo |
-| F3 | BE-13 | Data | P1 | Low | 2 | Todo |
-| F3 | BE-14 | Domain | P0 | High | 5 | Todo |
-| F3 | BE-15 | Domain | P0 | High | 5 | Todo |
-| F3 | BE-16 | Domain | P0 | High | 4 | Todo |
+| F3 | BE-11 | Domain | P0 | High | 4 | Done (B3) |
+| F3 | BE-12 | Domain | P1 | Low | 2 | Done (B3) |
+| F3 | BE-13 | Data | P1 | Low | 2 | Done (B3) |
+| F3 | BE-14 | Domain | P0 | High | 5 | Done (B3) |
+| F3 | BE-15 | Domain | P0 | High | 5 | Done (B3) |
+| F3 | BE-16 | Domain | P0 | High | 4 | Done (B3) |
 | F4 | BE-17 | API | P0 | High | 2 | Todo |
 | F4 | BE-18 | Domain | P0 | High | 4 | Todo |
 | F4 | BE-19 | Domain | P0 | High | 3 | Todo |
@@ -134,6 +134,30 @@ Residuais declarados (não bloqueiam): `R-2` (RNF citado errado), `R-3`, `R-4` (
 com 74 em vez de 89), `R-5` (F-1 é latente: o adapter de upload ainda **não** chama o validador —
 wiring em BE-24), `R-6` (`motivo` genérico / `min` ignorado em TEXT), `R-7` (`catch` só
 `RuntimeException`).
+
+### 2.4 Batch 3 — fechado (2026-10-28)
+
+`BE-11..BE-16` (serviço de definição) executados, revisados e corrigidos. Suíte **2128 = 1286 unit +
+842 IT, 0/0/0** (era 2068; +58 unit e +4 IT). Review **APROVADO COM RESSALVAS**; dos 4 achados, **um
+foi retirado** (contagem) e **três foram corrigidos**:
+
+- **`F-2`** — o fallback do `catch` discriminado buscava o literal da constraint em **todos** os nós da
+  mensagem; o `DETAIL` do PostgreSQL ecoa `label`/`options` do cliente, então uma violação alheia podia
+  virar `409 "field key already exists"`. Agora usa **só** `getConstraintName()` e **relança** quando
+  ele vem vazio (fail-closed). Provado com `DETAIL` enganoso nos dois caminhos (`addField` e `delete`).
+- **`F-1`** — `savedAndFlush` dentro do bloco vigiado (sem ele o `catch` discriminador nunca dispara).
+- **`F-3`** — o assert do `typeId` escopado era tautológico; agora corpo e path divergem, com captor
+  asserindo o id persistido **e** `never()` no id do corpo.
+
+**Retirado (`F-4`)**: o parecer afirmava `1997 = 1189 + 808` e "perda de cobertura". **Falso** — o
+orquestrador reproduziu `2126 = 1284 + 842` no mesmo JDK e árvore. A contagem do parecer veio de
+soma de `.txt`/XML, a armadilha já registrada no ciclo `l1-stage-b-default` (`AclPerformanceIT` e
+`L1StageBRollbackIT` imprimem `Tests run: 0` nos `.txt`). Registro completo em `REVIEW-BATCH-3.md`
+§"Verificação do orquestrador".
+
+**Emenda da SPEC**: `RF-MR-11(b)` exigia `verify(findByType)` em `addField`, onde `findByType` não é
+chamado — inexequível. A prova passou a ser, por método, sobre a consulta que existe no inventário
+§3.10 (o implementador acertou em não inventar a chamada).
 
 ## 3. Dependency Graph
 
@@ -605,10 +629,10 @@ não por aresta. Encurtar exige começar `F4` (`BE-17..BE-21`) no dia 1 — o ú
 6. `BE-11-m6` — `./mvnw test -pl metadata/impl -Dtest=MetadataSchemaValidatorTest` verde.
 
 #### Definition of Done
-- [ ] `Tests passing and covering the Failure Mode` — `whenMinGreaterThanMax_thenThrows` + `whenRegexQuotedByGuard_thenThrows` + `whenValueRulesAbove4096Bytes_thenThrows`.
+- [x] `Tests passing and covering the Failure Mode` — `whenMinGreaterThanMax_thenThrows` + `whenRegexQuotedByGuard_thenThrows` + `whenValueRulesAbove4096Bytes_thenThrows`.
 - [ ] `Test file created before implementation file` — `MetadataSchemaValidatorTest.java` estendido em `m1`, antes de `m2`.
-- [ ] `Code implemented in the exact layer directory specified` — `metadata/impl/src/main/java/.../validation/`.
-- [ ] `No TODOs pending`
+- [x] `Code implemented in the exact layer directory specified` — `metadata/impl/src/main/java/.../validation/`.
+- [x] `No TODOs pending`
 - [ ] `options`/`ENUM` intocados (testes existentes continuam verdes).
 
 ---
@@ -638,10 +662,10 @@ não por aresta. Encurtar exige começar `F4` (`BE-17..BE-21`) no dia 1 — o ú
 3. `BE-12-m3` — `./mvnw test -pl metadata/impl -Dtest=DocumentTypeDomainMapperTest` verde.
 
 #### Definition of Done
-- [ ] `Tests passing and covering the Failure Mode` — `whenValueRulesEmpty_thenEntityReceivesEmptyMap`.
+- [x] `Tests passing and covering the Failure Mode` — `whenValueRulesEmpty_thenEntityReceivesEmptyMap`.
 - [ ] `Test file created before implementation file` — `DocumentTypeDomainMapperTest.java` em `m1`.
-- [ ] `Code implemented in the exact layer directory specified` — `metadata/impl/src/main/java/.../mapper/`.
-- [ ] `No TODOs pending`
+- [x] `Code implemented in the exact layer directory specified` — `metadata/impl/src/main/java/.../mapper/`.
+- [x] `No TODOs pending`
 - [ ] Zero MapStruct; construtor privado + `of()`.
 
 ---
@@ -673,10 +697,10 @@ não por aresta. Encurtar exige começar `F4` (`BE-17..BE-21`) no dia 1 — o ú
 4. `BE-13-m4` — `./mvnw compile -pl metadata/impl -am` verde (execução do IT fica em `BE-32`).
 
 #### Definition of Done
-- [ ] `Tests passing and covering the Failure Mode` — casos escritos; verde no Failsafe em `BE-32` (declarado).
+- [x] `Tests passing and covering the Failure Mode` — casos escritos; verde no Failsafe em `BE-32` (declarado).
 - [ ] `Test file created before implementation file` — bloco de IT criado em `m1`, antes de `m2`/`m3`.
-- [ ] `Code implemented in the exact layer directory specified` — `metadata/impl/src/main/java/.../repository/`.
-- [ ] `No TODOs pending`
+- [x] `Code implemented in the exact layer directory specified` — `metadata/impl/src/main/java/.../repository/`.
+- [x] `No TODOs pending`
 - [ ] Zero JPQL concatenada; `setParameter` em 100% dos valores.
 
 ---
@@ -717,10 +741,10 @@ não por aresta. Encurtar exige começar `F4` (`BE-17..BE-21`) no dia 1 — o ú
 > local, no mesmo método.
 
 #### Definition of Done
-- [ ] `Tests passing and covering the Failure Mode` — `whenConstraintNotTypeKey_thenRethrows` + `whenLookupTypeFromOtherTenant_thenNotFound` + `m6` (`L-3`).
+- [x] `Tests passing and covering the Failure Mode` — `whenConstraintNotTypeKey_thenRethrows` + `whenLookupTypeFromOtherTenant_thenNotFound` + `m6` (`L-3`).
 - [ ] `Test file created before implementation file` — `DocumentTypeServiceImplTest.java` estendido em `m1`.
-- [ ] `Code implemented in the exact layer directory specified` — `metadata/impl/src/main/java/.../service/`.
-- [ ] `No TODOs pending`
+- [x] `Code implemented in the exact layer directory specified` — `metadata/impl/src/main/java/.../service/`.
+- [x] `No TODOs pending`
 - [ ] `TypeInUseException` intocado; nenhuma exceção nova criada.
 
 ---
@@ -752,10 +776,10 @@ não por aresta. Encurtar exige começar `F4` (`BE-17..BE-21`) no dia 1 — o ú
 5. `BE-15-m5` — `./mvnw test -pl metadata/impl -Dtest=DocumentTypeServiceImplTest` verde.
 
 #### Definition of Done
-- [ ] `Tests passing and covering the Failure Mode` — `whenKeyDivergesFromPath_thenUnprocessable` + `whenFieldTypeChanges_thenConflict` + `whenLookupOmitted_thenNoOp`.
+- [x] `Tests passing and covering the Failure Mode` — `whenKeyDivergesFromPath_thenUnprocessable` + `whenFieldTypeChanges_thenConflict` + `whenLookupOmitted_thenNoOp`.
 - [ ] `Test file created before implementation file` — `DocumentTypeServiceImplTest.java` estendido em `m2`, antes de `m3`.
-- [ ] `Code implemented in the exact layer directory specified` — `metadata/api/.../service/` (interface) + `metadata/impl/.../service/` (impl).
-- [ ] `No TODOs pending`
+- [x] `Code implemented in the exact layer directory specified` — `metadata/api/.../service/` (interface) + `metadata/impl/.../service/` (impl).
+- [x] `No TODOs pending`
 - [ ] Nenhuma revalidação de `metadata_json`; `publisher` nunca chamado.
 
 ---
@@ -786,10 +810,10 @@ não por aresta. Encurtar exige começar `F4` (`BE-17..BE-21`) no dia 1 — o ú
 4. `BE-16-m4` — `./mvnw test -pl metadata/impl` verde.
 
 #### Definition of Done
-- [ ] `Tests passing and covering the Failure Mode` — `whenLookupReferenceExists_thenLookupTargetInUse` + `whenFkViolationOnFlush_thenMapped` + `whenOtherFkViolation_thenRethrows`.
+- [x] `Tests passing and covering the Failure Mode` — `whenLookupReferenceExists_thenLookupTargetInUse` + `whenFkViolationOnFlush_thenMapped` + `whenOtherFkViolation_thenRethrows`.
 - [ ] `Test file created before implementation file` — `DocumentTypeServiceImplTest.java` estendido em `m1`.
-- [ ] `Code implemented in the exact layer directory specified` — `metadata/impl/src/main/java/.../service/`.
-- [ ] `No TODOs pending`
+- [x] `Code implemented in the exact layer directory specified` — `metadata/impl/src/main/java/.../service/`.
+- [x] `No TODOs pending`
 - [ ] `TypeInUseException` intacta; passo 2 preservado como está.
 
 ---

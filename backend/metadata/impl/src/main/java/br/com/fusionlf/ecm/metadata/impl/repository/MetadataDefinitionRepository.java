@@ -19,7 +19,8 @@ public class MetadataDefinitionRepository extends AbstractRepository<MetadataDef
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     public List<MetadataDefinitionEntity> findByType(UUID typeId) {
         TypedQuery<MetadataDefinitionEntity> query = entityManager.createQuery(
-                "SELECT d FROM MetadataDefinitionEntity d WHERE d.documentTypeId = :typeId ORDER BY d.key ASC",
+                "SELECT d FROM MetadataDefinitionEntity d WHERE d.documentTypeId = :typeId "
+                        + "ORDER BY d.ordinal ASC, d.key ASC",
                 MetadataDefinitionEntity.class);
         query.setParameter("typeId", typeId);
         return query.getResultList();
@@ -71,6 +72,16 @@ public class MetadataDefinitionRepository extends AbstractRepository<MetadataDef
         return rows.stream().collect(Collectors.toMap(
                 row -> (UUID) row[0],
                 row -> (Long) row[1]));
+    }
+
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public boolean existsByLookupTypeId(UUID typeId) {
+        TypedQuery<Long> query = entityManager.createQuery(
+                "SELECT COUNT(d) FROM MetadataDefinitionEntity d WHERE d.lookupTypeId = :typeId",
+                Long.class);
+        query.setParameter("typeId", typeId);
+        Long count = query.getSingleResult();
+        return count != null && count > 0;
     }
 
     @Transactional(propagation = Propagation.REQUIRED)

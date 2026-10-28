@@ -5,6 +5,9 @@ import br.com.fusionlf.ecm.metadata.api.domain.MetadataDefinition;
 import br.com.fusionlf.ecm.metadata.impl.entity.DocumentTypeEntity;
 import br.com.fusionlf.ecm.metadata.impl.entity.MetadataDefinitionEntity;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 public final class DocumentTypeDomainMapper {
 
     private DocumentTypeDomainMapper() {
@@ -43,6 +46,14 @@ public final class DocumentTypeDomainMapper {
         domain.setFieldType(entity.getFieldType());
         domain.setRequired(entity.isRequired());
         domain.setOptions(entity.getOptions());
+        domain.setMulti(entity.isMulti());
+        domain.setOrdinal(entity.getOrdinal());
+        domain.setGroupKey(entity.getGroupKey());
+        domain.setSearchable(entity.isSearchable());
+        domain.setLookupTypeId(entity.getLookupTypeId());
+        domain.setValueRules(entity.getValueRules() == null
+                ? Map.of()
+                : new LinkedHashMap<>(entity.getValueRules()));
         domain.setCreatedAt(entity.getCreatedAt());
         domain.setUpdatedAt(entity.getUpdatedAt());
         return domain;
@@ -60,6 +71,13 @@ public final class DocumentTypeDomainMapper {
         entity.setFieldType(domain.getFieldType());
         entity.setRequired(domain.isRequired());
         entity.setOptions(domain.getOptions());
+        entity.setMulti(domain.isMulti());
+        entity.setOrdinal(domain.getOrdinal());
+        entity.setGroupKey(domain.getGroupKey());
+        entity.setSearchable(domain.isSearchable());
+        entity.setLookupTypeId(domain.getLookupTypeId());
+        Map<String, Object> valueRules = domain.getValueRules();
+        entity.setValueRules(valueRules == null ? Map.of() : new LinkedHashMap<>(valueRules));
         return entity;
     }
 }

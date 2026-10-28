@@ -2,6 +2,7 @@ package br.com.fusionlf.ecm.metadata.impl.service;
 
 import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
 import br.com.fusionlf.ecm.commons.api.events.DomainEventPublisher;
+import br.com.fusionlf.ecm.commons.api.exceptions.BaseException;
 import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
 import br.com.fusionlf.ecm.commons.api.exceptions.ObjectNotFoundException;
 import br.com.fusionlf.ecm.metadata.api.domain.DocumentType;
@@ -9,7 +10,10 @@ import br.com.fusionlf.ecm.metadata.api.domain.DocumentTypeFilter;
 import br.com.fusionlf.ecm.metadata.api.domain.DocumentTypeStatus;
 import br.com.fusionlf.ecm.metadata.api.domain.MetadataDefinition;
 import br.com.fusionlf.ecm.metadata.api.domain.MetadataFieldType;
+import br.com.fusionlf.ecm.metadata.api.exception.FieldImmutableException;
 import br.com.fusionlf.ecm.metadata.api.exception.FieldKeyExistsException;
+import br.com.fusionlf.ecm.metadata.api.exception.FieldKeyImmutableException;
+import br.com.fusionlf.ecm.metadata.api.exception.LookupTargetInUseException;
 import br.com.fusionlf.ecm.metadata.api.exception.MetadataSchemaException;
 import br.com.fusionlf.ecm.metadata.api.exception.TypeCodeExistsException;
 import br.com.fusionlf.ecm.metadata.api.exception.TypeImmutableFieldException;
@@ -25,6 +29,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -33,15 +39,19 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 
+import java.sql.SQLException;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
@@ -248,7 +258,7 @@ class DocumentTypeServiceImplTest {
         doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(any(), any());
         doReturn(false).when(definitionRepository).existsByTypeAndKey(any(), any());
         MetadataDefinitionEntity saved = DocumentTypeFake.fakeFieldEntity(existing.getId());
-        doReturn(saved).when(definitionRepository).save(any(MetadataDefinitionEntity.class));
+        doReturn(saved).when(definitionRepository).savedAndFlush(any(MetadataDefinitionEntity.class));
 
         MetadataDefinition input = DocumentTypeFake.fakeField(existing.getId());
         input.setKey("data assinatura");
@@ -280,5 +290,568 @@ class DocumentTypeServiceImplTest {
         DocumentType result = service.patchStatus(existing.getId(), DocumentTypeStatus.BLOCKED);
 
         assertThat(result.getStatus()).isEqualTo(DocumentTypeStatus.BLOCKED);
+    }
+
+    // ---------------------------------------------------------------------
+    // BE-14 — addField: defaults, catch discriminado, lookup escopado (SPEC §3.6.1/§3.10)
+    // ---------------------------------------------------------------------
+
+    private DataIntegrityViolationException integrityFailure(String constraintName) {
+        SQLException sqlException = new SQLException("ERROR: violates constraint " + constraintName);
+        return new DataIntegrityViolationException("could not execute statement",
+                new org.hibernate.exception.ConstraintViolationException(
+                        "could not execute statement", sqlException, constraintName));
+    }
+
+    /**
+     * Violacao cuja mensagem ecoa, no {@code DETAIL}, o literal da constraint de unicidade — o
+     * PostgreSQL poe os valores da linha ali, e {@code label}/{@code options} sao texto livre do
+     * cliente. O nome tipado vem {@code null} (driver/proxy que nao preenche o campo).
+     */
+    private DataIntegrityViolationException integrityFailureEchoingTypeKey() {
+        SQLException sqlException = new SQLException(
+                "ERROR: new row for relation \"metadata_definition\" violates check constraint "
+                        + "\"ck_metadata_definition_ordinal\"\n"
+                        + "  Detail: Failing row contains (…, 'uq_metadata_definition_type_key', …).");
+        return new DataIntegrityViolationException("could not execute statement",
+                new org.hibernate.exception.ConstraintViolationException(
+                        "could not execute statement", sqlException, (String) null));
+    }
+
+    private DataIntegrityViolationException integrityFailureEchoingLookupFk() {
+        SQLException sqlException = new SQLException(
+                "ERROR: update or delete on table \"document_type\" violates foreign key constraint "
+                        + "\"documents_document_type_id_fkey\" on table \"document\"\n"
+                        + "  Detail: Key (label)=(fk_metadata_definition_lookup_type) is still referenced.");
+        return new DataIntegrityViolationException("could not execute statement", sqlException);
+    }
+
+    private MetadataDefinitionEntity definitionEntity(UUID typeId) {
+        MetadataDefinitionEntity entity = new MetadataDefinitionEntity();
+        entity.setId(UUID.randomUUID());
+        entity.setDocumentTypeId(typeId);
+        entity.setKey("DATA_ASSINATURA");
+        entity.setLabel("Data assinatura");
+        entity.setFieldType(MetadataFieldType.DATE);
+        entity.setRequired(true);
+        entity.setMulti(false);
+        entity.setOrdinal(0);
+        entity.setSearchable(false);
+        entity.setValueRules(new java.util.LinkedHashMap<>());
+        return entity;
+    }
+
+    @Test
+    @DisplayName("whenAddFieldDeclaredRules_thenPersistedWithDefaultsAndScopedArgument")
+    void whenAddFieldDeclaredRules_thenPersistedWithDefaultsAndScopedArgument() {
+        DocumentTypeEntity existing = DocumentTypeFake.fakeEntity();
+        // O corpo carrega um tipo DIFERENTE do path: e a unica forma de a prova de escopo ser
+        // falsificavel — se a implementacao usasse field.getDocumentTypeId() (entrada do
+        // cliente), o captor abaixo acusaria o id do corpo (RF-MR-11(b), EX-01).
+        UUID bodyTypeId = UUID.randomUUID();
+        doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(any(), any());
+        doReturn(false).when(definitionRepository).existsByTypeAndKey(any(), any());
+        doReturn(definitionEntity(existing.getId())).when(definitionRepository)
+                .savedAndFlush(any(MetadataDefinitionEntity.class));
+
+        MetadataDefinition input = DocumentTypeFake.fakeField(bodyTypeId);
+        input.setFieldType(MetadataFieldType.NUMBER);
+        input.setRequired(false);
+        input.setValueRules(Map.of("min", 1));
+        input.setKey("valor total");
+
+        service.addField(existing.getId(), input);
+
+        ArgumentCaptor<MetadataDefinitionEntity> captor = ArgumentCaptor.forClass(MetadataDefinitionEntity.class);
+        verify(definitionRepository).savedAndFlush(captor.capture());
+        MetadataDefinitionEntity persisted = captor.getValue();
+        assertThat(persisted.getDocumentTypeId()).isEqualTo(existing.getId());
+        assertThat(persisted.getDocumentTypeId()).isNotEqualTo(bodyTypeId);
+        assertThat(persisted.getKey()).isEqualTo("VALOR_TOTAL");
+        assertThat(persisted.isMulti()).isFalse();
+        assertThat(persisted.isSearchable()).isFalse();
+        assertThat(persisted.getOrdinal()).isZero();
+        assertThat(persisted.getValueRules()).containsEntry("min", 1);
+        verify(definitionRepository).existsByTypeAndKey(eq(existing.getId()), eq("VALOR_TOTAL"));
+        verify(definitionRepository, never()).existsByTypeAndKey(eq(bodyTypeId), any());
+        // F-1: save() sem flush deixaria a violacao de uq para o commit, fora do catch.
+        verify(definitionRepository, never()).save(any(MetadataDefinitionEntity.class));
+    }
+
+    @Test
+    @DisplayName("whenUniqueTypeKeyViolated_thenFieldKeyExists")
+    void whenUniqueTypeKeyViolated_thenFieldKeyExists() {
+        DocumentTypeEntity existing = DocumentTypeFake.fakeEntity();
+        doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(any(), any());
+        doReturn(false).when(definitionRepository).existsByTypeAndKey(any(), any());
+        doThrow(integrityFailure("uq_metadata_definition_type_key")).when(definitionRepository)
+                .savedAndFlush(any(MetadataDefinitionEntity.class));
+
+        assertThatThrownBy(() -> service.addField(existing.getId(), DocumentTypeFake.fakeField(existing.getId())))
+                .isInstanceOf(FieldKeyExistsException.class);
+    }
+
+    @Test
+    @DisplayName("whenConstraintNotTypeKey_thenRethrows")
+    void whenConstraintNotTypeKey_thenRethrows() {
+        DocumentTypeEntity existing = DocumentTypeFake.fakeEntity();
+        doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(any(), any());
+        doReturn(false).when(definitionRepository).existsByTypeAndKey(any(), any());
+        DataIntegrityViolationException checkViolation = integrityFailure("ck_metadata_definition_ordinal");
+        doThrow(checkViolation).when(definitionRepository).savedAndFlush(any(MetadataDefinitionEntity.class));
+
+        assertThatThrownBy(() -> service.addField(existing.getId(), DocumentTypeFake.fakeField(existing.getId())))
+                .isInstanceOf(BaseException.class)
+                .isNotInstanceOf(FieldKeyExistsException.class)
+                .hasCause(checkViolation);
+    }
+
+    @Test
+    @DisplayName("whenDetailEchoesTypeKeyAndNameAbsent_thenRethrowsNot409")
+    void whenDetailEchoesTypeKeyAndNameAbsent_thenRethrowsNot409() {
+        DocumentTypeEntity existing = DocumentTypeFake.fakeEntity();
+        doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(any(), any());
+        doReturn(false).when(definitionRepository).existsByTypeAndKey(any(), any());
+        // O nome tipado NAO chegou (driver/proxy) e o DETAIL ecoa o literal da uq. Antes do fix o
+        // scan da mensagem devolvia "uq_metadata_definition_type_key" e mentia 409; a violacao
+        // real e a CHECK do ordinal, entao o unico desfecho honesto e relancar.
+        DataIntegrityViolationException misleading = integrityFailureEchoingTypeKey();
+        doThrow(misleading).when(definitionRepository).savedAndFlush(any(MetadataDefinitionEntity.class));
+
+        assertThatThrownBy(() -> service.addField(existing.getId(), DocumentTypeFake.fakeField(existing.getId())))
+                .as("DETAIL ecoado nao decide nada: sem nome tipado, relanca")
+                .isInstanceOf(BaseException.class)
+                .isNotInstanceOf(FieldKeyExistsException.class)
+                .hasCause(misleading);
+    }
+
+    @Test
+    @DisplayName("whenLookupTypeFromOtherTenant_thenNotFound")
+    void whenLookupTypeFromOtherTenant_thenNotFound() {
+        DocumentTypeEntity existing = DocumentTypeFake.fakeEntity();
+        UUID lookupTypeId = UUID.randomUUID();
+        doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(eq(existing.getId()), any());
+        doReturn(Optional.empty()).when(repository).findByIdAndCompany(eq(lookupTypeId), any());
+
+        MetadataDefinition input = DocumentTypeFake.fakeField(existing.getId());
+        input.setFieldType(MetadataFieldType.TEXT);
+        input.setLookupTypeId(lookupTypeId);
+
+        assertThatThrownBy(() -> service.addField(existing.getId(), input))
+                .isInstanceOf(ObjectNotFoundException.class);
+        verify(definitionRepository, never()).savedAndFlush(any(MetadataDefinitionEntity.class));
+    }
+
+    @Test
+    @DisplayName("whenLookupTypeScoped_thenSaved")
+    void whenLookupTypeScoped_thenSaved() {
+        DocumentTypeEntity existing = DocumentTypeFake.fakeEntity();
+        DocumentTypeEntity lookupTarget = DocumentTypeFake.fakeEntity();
+        UUID lookupTypeId = lookupTarget.getId();
+        doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(eq(existing.getId()), any());
+        doReturn(Optional.of(lookupTarget)).when(repository).findByIdAndCompany(eq(lookupTypeId), any());
+        doReturn(false).when(definitionRepository).existsByTypeAndKey(any(), any());
+        doReturn(definitionEntity(existing.getId())).when(definitionRepository)
+                .savedAndFlush(any(MetadataDefinitionEntity.class));
+
+        MetadataDefinition input = DocumentTypeFake.fakeField(existing.getId());
+        input.setFieldType(MetadataFieldType.TEXT);
+        input.setLookupTypeId(lookupTypeId);
+
+        service.addField(existing.getId(), input);
+
+        verify(repository).findByIdAndCompany(eq(lookupTypeId), eq(DocumentTypeFake.companyId()));
+        verify(definitionRepository).savedAndFlush(any(MetadataDefinitionEntity.class));
+    }
+
+    @Test
+    @DisplayName("whenTwoErrorsCoexist_thenExactlyOneOf422Or404AndNoWrite")
+    void whenTwoErrorsCoexist_thenExactlyOneOf422Or404AndNoWrite() {
+        // L-3: a ordem do addField NAO esta congelada (SPEC §3.6.2 vale so para o updateField).
+        // O que se exige: um unico status do conjunto {422, 404}, nunca 500, e nenhuma linha gravada.
+        DocumentTypeEntity existing = DocumentTypeFake.fakeEntity();
+        UUID foreignLookupTypeId = UUID.randomUUID();
+        doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(eq(existing.getId()), any());
+        // lenient de proposito: a ordem do addField NAO esta congelada (L-3), logo o stub do lookup
+        // pode ou nao ser consumido dependendo do vencedor.
+        org.mockito.Mockito.lenient()
+                .doReturn(Optional.empty())
+                .when(repository).findByIdAndCompany(eq(foreignLookupTypeId), any());
+
+        MetadataDefinition input = DocumentTypeFake.fakeField(existing.getId());
+        input.setFieldType(MetadataFieldType.NUMBER);
+        input.setLookupTypeId(foreignLookupTypeId);
+        input.setValueRules(Map.of("min", 10, "max", 5));
+
+        assertThatThrownBy(() -> service.addField(existing.getId(), input))
+                .satisfies(error -> assertThat(error).isInstanceOfAny(
+                        MetadataSchemaException.class, ObjectNotFoundException.class));
+        verify(definitionRepository, never()).savedAndFlush(any(MetadataDefinitionEntity.class));
+    }
+
+    // ---------------------------------------------------------------------
+    // BE-15 — updateField: 7 passos na ordem vinculante (SPEC §3.6.2)
+    // ---------------------------------------------------------------------
+
+    @Test
+    @DisplayName("whenUpdateFieldMutables_thenPersistedWithoutEvent")
+    void whenUpdateFieldMutables_thenPersistedWithoutEvent() {
+        DocumentTypeEntity existing = DocumentTypeFake.fakeEntity();
+        MetadataDefinitionEntity current = definitionEntity(existing.getId());
+        doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(any(), any());
+        doReturn(Optional.of(current)).when(definitionRepository)
+                .findByTypeAndKey(eq(existing.getId()), eq("DATA_ASSINATURA"));
+        doReturn(current).when(definitionRepository).update(any(MetadataDefinitionEntity.class));
+
+        MetadataDefinition input = new MetadataDefinition();
+        input.setKey("data-assinatura");
+        input.setLabel("Data nova");
+        input.setFieldType(MetadataFieldType.DATE);
+        input.setRequired(false);
+        input.setOrdinal(5);
+        input.setSearchable(true);
+        input.setValueRules(Map.of("min", "2026-01-01", "max", "2026-12-31"));
+
+        MetadataDefinition result = service.updateField(existing.getId(), "DATA_ASSINATURA", input);
+
+        assertThat(result.getLabel()).isEqualTo("Data nova");
+        assertThat(result.getOrdinal()).isEqualTo(5);
+        assertThat(result.isSearchable()).isTrue();
+        assertThat(result.getValueRules()).containsEntry("min", "2026-01-01");
+        verify(publisher, never()).publish(any());
+    }
+
+    @Test
+    @DisplayName("whenKeyDivergesFromPath_thenUnprocessableAndFieldUntouched")
+    void whenKeyDivergesFromPath_thenUnprocessableAndFieldUntouched() {
+        DocumentTypeEntity existing = DocumentTypeFake.fakeEntity();
+        MetadataDefinitionEntity current = definitionEntity(existing.getId());
+        doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(any(), any());
+        doReturn(Optional.of(current)).when(definitionRepository)
+                .findByTypeAndKey(eq(existing.getId()), eq("DATA_ASSINATURA"));
+
+        MetadataDefinition input = new MetadataDefinition();
+        input.setKey("OUTRA_CHAVE");
+        input.setLabel("Data nova");
+        input.setFieldType(MetadataFieldType.DATE);
+        input.setMulti(false);
+        input.setSearchable(false);
+        input.setValueRules(Map.of());
+
+        assertThatThrownBy(() -> service.updateField(existing.getId(), "DATA_ASSINATURA", input))
+                .isInstanceOf(FieldKeyImmutableException.class);
+        verify(definitionRepository, never()).update(any());
+    }
+
+    @Test
+    @DisplayName("whenFieldTypeChanges_thenConflict")
+    void whenFieldTypeChanges_thenConflict() {
+        DocumentTypeEntity existing = DocumentTypeFake.fakeEntity();
+        MetadataDefinitionEntity current = definitionEntity(existing.getId());
+        doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(any(), any());
+        doReturn(Optional.of(current)).when(definitionRepository)
+                .findByTypeAndKey(eq(existing.getId()), eq("DATA_ASSINATURA"));
+
+        MetadataDefinition input = new MetadataDefinition();
+        input.setKey("DATA_ASSINATURA");
+        input.setLabel("Data assinatura");
+        input.setFieldType(MetadataFieldType.TEXT);
+        input.setMulti(false);
+        input.setSearchable(false);
+        input.setValueRules(Map.of());
+
+        assertThatThrownBy(() -> service.updateField(existing.getId(), "DATA_ASSINATURA", input))
+                .isInstanceOf(FieldImmutableException.class);
+        verify(definitionRepository, never()).update(any());
+    }
+
+    @Test
+    @DisplayName("whenMultiChanges_thenConflict")
+    void whenMultiChanges_thenConflict() {
+        DocumentTypeEntity existing = DocumentTypeFake.fakeEntity();
+        MetadataDefinitionEntity current = definitionEntity(existing.getId());
+        doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(any(), any());
+        doReturn(Optional.of(current)).when(definitionRepository)
+                .findByTypeAndKey(eq(existing.getId()), eq("DATA_ASSINATURA"));
+
+        MetadataDefinition input = new MetadataDefinition();
+        input.setKey("DATA_ASSINATURA");
+        input.setLabel("Data assinatura");
+        input.setFieldType(MetadataFieldType.DATE);
+        input.setMulti(true);
+        input.setSearchable(false);
+        input.setValueRules(Map.of());
+
+        assertThatThrownBy(() -> service.updateField(existing.getId(), "DATA_ASSINATURA", input))
+                .isInstanceOf(FieldImmutableException.class);
+        verify(definitionRepository, never()).update(any());
+    }
+
+    @Test
+    @DisplayName("whenLookupTypeChanges_thenConflict")
+    void whenLookupTypeChanges_thenConflict() {
+        DocumentTypeEntity existing = DocumentTypeFake.fakeEntity();
+        MetadataDefinitionEntity current = definitionEntity(existing.getId());
+        current.setFieldType(MetadataFieldType.TEXT);
+        doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(any(), any());
+        doReturn(Optional.of(current)).when(definitionRepository)
+                .findByTypeAndKey(eq(existing.getId()), eq("DATA_ASSINATURA"));
+
+        MetadataDefinition input = new MetadataDefinition();
+        input.setKey("DATA_ASSINATURA");
+        input.setLabel("Data assinatura");
+        input.setFieldType(MetadataFieldType.TEXT);
+        input.setMulti(false);
+        input.setSearchable(false);
+        input.setLookupTypeId(UUID.randomUUID());
+        input.setValueRules(Map.of());
+
+        assertThatThrownBy(() -> service.updateField(existing.getId(), "DATA_ASSINATURA", input))
+                .isInstanceOf(FieldImmutableException.class);
+        verify(definitionRepository, never()).update(any());
+    }
+
+    @Test
+    @DisplayName("whenLookupOmitted_thenNoOp")
+    void whenLookupOmitted_thenNoOp() {
+        DocumentTypeEntity existing = DocumentTypeFake.fakeEntity();
+        DocumentTypeEntity lookupTarget = DocumentTypeFake.fakeEntity();
+        MetadataDefinitionEntity current = definitionEntity(existing.getId());
+        current.setFieldType(MetadataFieldType.TEXT);
+        current.setLookupTypeId(lookupTarget.getId());
+        doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(eq(existing.getId()), any());
+        doReturn(Optional.of(lookupTarget)).when(repository)
+                .findByIdAndCompany(eq(lookupTarget.getId()), any());
+        doReturn(Optional.of(current)).when(definitionRepository)
+                .findByTypeAndKey(eq(existing.getId()), eq("DATA_ASSINATURA"));
+        doReturn(current).when(definitionRepository).update(any(MetadataDefinitionEntity.class));
+
+        MetadataDefinition input = new MetadataDefinition();
+        input.setKey("DATA_ASSINATURA");
+        input.setLabel("Data assinatura");
+        input.setFieldType(MetadataFieldType.TEXT);
+        input.setMulti(false);
+        input.setSearchable(false);
+        input.setLookupTypeId(null);
+        input.setValueRules(Map.of());
+
+        MetadataDefinition result = service.updateField(existing.getId(), "DATA_ASSINATURA", input);
+
+        assertThat(result.getLookupTypeId()).isEqualTo(lookupTarget.getId());
+        verify(publisher, never()).publish(any());
+    }
+
+    @Test
+    @DisplayName("whenFieldMissing_thenNotFound")
+    void whenFieldMissing_thenNotFound() {
+        DocumentTypeEntity existing = DocumentTypeFake.fakeEntity();
+        doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(any(), any());
+        doReturn(Optional.empty()).when(definitionRepository).findByTypeAndKey(any(), any());
+
+        MetadataDefinition input = new MetadataDefinition();
+        input.setKey("DATA_ASSINATURA");
+
+        assertThatThrownBy(() -> service.updateField(existing.getId(), "DATA_ASSINATURA", input))
+                .isInstanceOf(ObjectNotFoundException.class);
+    }
+
+    @Test
+    @DisplayName("whenFieldTypeChangesAndSchemaInvalid_thenConflictWinsOverSchema")
+    void whenFieldTypeChangesAndSchemaInvalid_thenConflictWinsOverSchema() {
+        DocumentTypeEntity existing = DocumentTypeFake.fakeEntity();
+        MetadataDefinitionEntity current = definitionEntity(existing.getId());
+        doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(any(), any());
+        doReturn(Optional.of(current)).when(definitionRepository)
+                .findByTypeAndKey(eq(existing.getId()), eq("DATA_ASSINATURA"));
+
+        MetadataDefinition input = new MetadataDefinition();
+        input.setKey("DATA_ASSINATURA");
+        input.setLabel("Data assinatura");
+        input.setFieldType(MetadataFieldType.TEXT);
+        input.setMulti(false);
+        input.setSearchable(false);
+        input.setValueRules(Map.of("min", 1));
+
+        assertThatThrownBy(() -> service.updateField(existing.getId(), "DATA_ASSINATURA", input))
+                .as("409 FIELD_IMMUTABLE antes do 422 de schema (§3.6.2, ordem vinculante)")
+                .isInstanceOf(FieldImmutableException.class);
+    }
+
+    @Test
+    @DisplayName("whenKeyDivergentAndFieldTypeChanged_thenUnprocessableWins")
+    void whenKeyDivergentAndFieldTypeChanged_thenUnprocessableWins() {
+        DocumentTypeEntity existing = DocumentTypeFake.fakeEntity();
+        MetadataDefinitionEntity current = definitionEntity(existing.getId());
+        doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(any(), any());
+        doReturn(Optional.of(current)).when(definitionRepository)
+                .findByTypeAndKey(eq(existing.getId()), eq("DATA_ASSINATURA"));
+
+        MetadataDefinition input = new MetadataDefinition();
+        input.setKey("OUTRA_CHAVE");
+        input.setLabel("Data assinatura");
+        input.setFieldType(MetadataFieldType.TEXT);
+        input.setMulti(false);
+        input.setSearchable(false);
+        input.setValueRules(Map.of());
+
+        assertThatThrownBy(() -> service.updateField(existing.getId(), "DATA_ASSINATURA", input))
+                .isInstanceOf(FieldKeyImmutableException.class);
+    }
+
+    @Test
+    @DisplayName("whenSchemaInvalidAndLookupForeign_thenSchemaWins")
+    void whenSchemaInvalidAndLookupForeign_thenSchemaWins() {
+        DocumentTypeEntity existing = DocumentTypeFake.fakeEntity();
+        UUID foreignLookupTypeId = UUID.randomUUID();
+        MetadataDefinitionEntity current = definitionEntity(existing.getId());
+        current.setFieldType(MetadataFieldType.TEXT);
+        current.setLookupTypeId(foreignLookupTypeId);
+        doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(eq(existing.getId()), any());
+        doReturn(Optional.of(current)).when(definitionRepository)
+                .findByTypeAndKey(eq(existing.getId()), eq("DATA_ASSINATURA"));
+
+        MetadataDefinition input = new MetadataDefinition();
+        input.setKey("DATA_ASSINATURA");
+        input.setLabel("Data assinatura");
+        input.setFieldType(MetadataFieldType.TEXT);
+        input.setMulti(false);
+        input.setSearchable(false);
+        input.setLookupTypeId(foreignLookupTypeId);
+        input.setValueRules(Map.of("min", 1));
+
+        assertThatThrownBy(() -> service.updateField(existing.getId(), "DATA_ASSINATURA", input))
+                .as("422 de schema antes do lookup de §3.6.2 passo 6")
+                .isInstanceOf(MetadataSchemaException.class);
+        verify(repository, never()).findByIdAndCompany(eq(foreignLookupTypeId), any());
+    }
+
+    @Test
+    @DisplayName("whenSevenSteps_thenInOrder")
+    void whenSevenSteps_thenInOrder() {
+        DocumentTypeEntity existing = DocumentTypeFake.fakeEntity();
+        DocumentTypeEntity lookupTarget = DocumentTypeFake.fakeEntity();
+        UUID lookupTypeId = lookupTarget.getId();
+        MetadataDefinitionEntity current = definitionEntity(existing.getId());
+        current.setFieldType(MetadataFieldType.TEXT);
+        current.setLookupTypeId(lookupTypeId);
+        doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(eq(existing.getId()), any());
+        doReturn(Optional.of(lookupTarget)).when(repository).findByIdAndCompany(eq(lookupTypeId), any());
+        doReturn(Optional.of(current)).when(definitionRepository)
+                .findByTypeAndKey(eq(existing.getId()), eq("DATA_ASSINATURA"));
+        doReturn(current).when(definitionRepository).update(any(MetadataDefinitionEntity.class));
+
+        MetadataDefinition input = new MetadataDefinition();
+        input.setKey("DATA_ASSINATURA");
+        input.setLabel("Data assinatura");
+        input.setFieldType(MetadataFieldType.TEXT);
+        input.setMulti(false);
+        input.setSearchable(true);
+        input.setLookupTypeId(lookupTypeId);
+        input.setValueRules(Map.of());
+
+        service.updateField(existing.getId(), "DATA_ASSINATURA", input);
+
+        InOrder order = inOrder(repository, definitionRepository);
+        order.verify(repository).findByIdAndCompany(eq(existing.getId()), any());
+        order.verify(definitionRepository).findByTypeAndKey(eq(existing.getId()), eq("DATA_ASSINATURA"));
+        order.verify(repository).findByIdAndCompany(eq(lookupTypeId), any());
+        order.verify(definitionRepository).update(any(MetadataDefinitionEntity.class));
+    }
+
+    // ---------------------------------------------------------------------
+    // BE-16 — delete: deleteByType antes de existsByLookupTypeId + flush vigiado
+    // ---------------------------------------------------------------------
+
+    @Test
+    @DisplayName("whenDeleteFree_thenDeleteByTypeBeforeLookupCheckAndFlushInsideBlock")
+    void whenDeleteFree_thenDeleteByTypeBeforeLookupCheckAndFlushInsideBlock() {
+        DocumentTypeEntity existing = DocumentTypeFake.fakeEntity();
+        doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(any(), any());
+        doReturn(0L).when(usageProvider).countDocumentsByType(any());
+
+        service.delete(existing.getId());
+
+        InOrder order = inOrder(definitionRepository, repository);
+        order.verify(definitionRepository).deleteByType(existing.getId());
+        order.verify(definitionRepository).existsByLookupTypeId(existing.getId());
+        order.verify(repository).delete(existing);
+        order.verify(repository).flush();
+    }
+
+    @Test
+    @DisplayName("whenLookupReferenceExists_thenLookupTargetInUse")
+    void whenLookupReferenceExists_thenLookupTargetInUse() {
+        DocumentTypeEntity existing = DocumentTypeFake.fakeEntity();
+        doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(any(), any());
+        doReturn(0L).when(usageProvider).countDocumentsByType(any());
+        doReturn(true).when(definitionRepository).existsByLookupTypeId(any());
+
+        assertThatThrownBy(() -> service.delete(existing.getId()))
+                .isInstanceOf(LookupTargetInUseException.class);
+        verify(repository, never()).delete(any());
+        verify(repository, never()).flush();
+    }
+
+    @Test
+    @DisplayName("whenSelfReferencing_thenDeleted")
+    void whenSelfReferencing_thenDeleted() {
+        DocumentTypeEntity existing = DocumentTypeFake.fakeEntity();
+        doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(any(), any());
+        doReturn(0L).when(usageProvider).countDocumentsByType(any());
+        doReturn(false).when(definitionRepository).existsByLookupTypeId(any());
+
+        service.delete(existing.getId());
+
+        verify(definitionRepository).deleteByType(existing.getId());
+        verify(repository).delete(existing);
+        verify(repository).flush();
+    }
+
+    @Test
+    @DisplayName("whenFkViolationOnFlush_thenMapped")
+    void whenFkViolationOnFlush_thenMapped() {
+        DocumentTypeEntity existing = DocumentTypeFake.fakeEntity();
+        doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(any(), any());
+        doReturn(0L).when(usageProvider).countDocumentsByType(any());
+        doReturn(false).when(definitionRepository).existsByLookupTypeId(any());
+        doThrow(integrityFailure("fk_metadata_definition_lookup_type")).when(repository).flush();
+
+        assertThatThrownBy(() -> service.delete(existing.getId()))
+                .as("corrida entre o passo 4 e o 5: a FK violada no flush vira 409, nunca 500")
+                .isInstanceOf(LookupTargetInUseException.class);
+    }
+
+    @Test
+    @DisplayName("whenOtherFkViolation_thenRethrows")
+    void whenOtherFkViolation_thenRethrows() {
+        DocumentTypeEntity existing = DocumentTypeFake.fakeEntity();
+        doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(any(), any());
+        doReturn(0L).when(usageProvider).countDocumentsByType(any());
+        doReturn(false).when(definitionRepository).existsByLookupTypeId(any());
+        DataIntegrityViolationException documentsFk = integrityFailure("documents_document_type_id_fkey");
+        doThrow(documentsFk).when(repository).flush();
+
+        assertThatThrownBy(() -> service.delete(existing.getId()))
+                .isInstanceOf(BaseException.class)
+                .isNotInstanceOf(LookupTargetInUseException.class)
+                .hasCause(documentsFk);
+    }
+
+    @Test
+    @DisplayName("whenDetailEchoesLookupFkAndNameAbsent_thenRethrowsNot409")
+    void whenDetailEchoesLookupFkAndNameAbsent_thenRethrowsNot409() {
+        DocumentTypeEntity existing = DocumentTypeFake.fakeEntity();
+        doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(any(), any());
+        doReturn(0L).when(usageProvider).countDocumentsByType(any());
+        doReturn(false).when(definitionRepository).existsByLookupTypeId(any());
+        // FK real e a de documents; o DETAIL ecoa o literal da FK de lookup num valor da linha.
+        DataIntegrityViolationException misleading = integrityFailureEchoingLookupFk();
+        doThrow(misleading).when(repository).flush();
+
+        assertThatThrownBy(() -> service.delete(existing.getId()))
+                .as("eco do DETAIL nao pode virar LOOKUP_TARGET_IN_USE")
+                .isInstanceOf(BaseException.class)
+                .isNotInstanceOf(LookupTargetInUseException.class)
+                .hasCause(misleading);
     }
 }

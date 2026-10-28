@@ -805,8 +805,17 @@ estrutural. Regra congelada:
 - `countByType` (`:50-58`) **não tem chamador de produção** hoje; se ganhar um, entra na mesma regra.
 - **Garantia: 🟠 parcial** (idêntica à EX-01) — processo + teste, não `NOT NULL company_id`; a garantia
   estrutural (FK/UNIQUE composta) está em **Q-04**.
-- **Prova:** `RF-MR-11(b)` — unit assere **o argumento** (`verify(definitionRepository).findByType(idDoTipoCarregado)`)
-  em `addField`/`updateField`/`removeField`/`findById`; `MetadataDefinitionTenantIT` cobre a API.
+- **Prova:** `RF-MR-11(b)` — unit assere **o argumento escopado** nas consultas que **de fato existem**
+  no caminho de cada método, conforme o inventário acima. **Emenda de 2026-10-28 (achado do review do
+  Batch 3):** a redação anterior exigia `verify(...).findByType(idDoTipoCarregado)` **também em
+  `addField`**, onde `findByType` **não é chamado** (o caminho usa `existsByTypeAndKey`, ver a tabela).
+  A exigência era inexequível e o implementador corretamente **não** inventou a chamada. Prova por
+  método: `addField` ⇒ `verify(existsByTypeAndKey(eq(<id escopado>), any()))` **+** `ArgumentCaptor`
+  na entidade persistida asserindo `getDocumentTypeId() == <id do path>` **e**
+  `never()).existsByTypeAndKey(eq(<id do corpo>), any())` quando corpo e path divergem (é a asserção
+  que discrimina: um `typeId` do corpo escapa o escopo); `updateField`/`removeField` ⇒
+  `verify(findByTypeAndKey(eq(<id escopado>), …))`; `findById`/`update`/`patchStatus` ⇒
+  `verify(findByType(eq(<id escopado>)))`. `MetadataDefinitionTenantIT` cobre a API.
 
 ---
 

@@ -26,5 +26,7 @@ public interface DocumentTypeService {
 
     MetadataDefinition addField(UUID typeId, MetadataDefinition field) throws BaseException;
 
+    MetadataDefinition updateField(UUID typeId, String key, MetadataDefinition field) throws BaseException;
+
     void removeField(UUID typeId, String key) throws BaseException;
 }
