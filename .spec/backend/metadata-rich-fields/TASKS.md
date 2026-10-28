@@ -88,12 +88,12 @@ decomposição interna de cada task, não macro-tarefas novas.
 | F4 | BE-21 | Data | P0 | Medium | 2 | Done (B4) |
 | F5 | BE-22 | Domain | P0 | Medium | 3 | Done (B5) |
 | F5 | BE-23 | Domain | P0 | High | 5 | Done (B5) |
-| F5 | BE-24 | Domain | P0 | High | 4 | Todo |
-| F5 | BE-25 | Gate | P1 | Low | 1 | Todo |
-| F6 | BE-26 | Web | P0 | Medium | 3 | Todo |
-| F6 | BE-27 | Web | P0 | High | 4 | Todo |
-| F6 | BE-28 | Web | P0 | Medium | 3 | Todo |
-| F6 | BE-29 | Test | P0 | High | 2 | Todo |
+| F5 | BE-24 | Domain | P0 | High | 4 | Done (B6) |
+| F5 | BE-25 | Gate | P1 | Low | 1 | Done (B6) |
+| F6 | BE-26 | Web | P0 | Medium | 3 | Done (B6) |
+| F6 | BE-27 | Web | P0 | High | 4 | Done (B6) |
+| F6 | BE-28 | Web | P0 | Medium | 3 | Done (B6) |
+| F6 | BE-29 | Test | P0 | High | 2 | Done (B6) |
 | F6 | BE-30 | Test | P1 | Medium | 1 | Todo |
 | F6 | BE-31 | Test | P1 | Medium | 3 | Todo |
 | F7 | BE-32 | Integration | P0 | High | 5 | Todo |
@@ -207,6 +207,36 @@ fixture do teste — remover o *prepend* deixa aquele teste **16/16 verde**. O c
 **encaminhamento** (cadeia não alterada, variantes usadas); a prova do **prepend** é o
 `AclContextAssemblerTest`, com o assembler **real**. As duas provas são necessárias e nenhuma substitui
 a outra. Prosa corrigida em `SPEC.md` e nas duas tasks, com a frase original riscada (não apagada).
+
+### 2.7 Batch 6 — fechado (2026-10-28) — **com uma regressão encontrada e reparada**
+
+`BE-24..BE-29` executados e revisados. **Nota de fase:** o batch cobriu a cauda da F5 (`BE-24`/`BE-25`) e a cabeça da F6 (`BE-26`..`BE-29`); **`BE-30`/`BE-31` continuam em aberto na F6** e entram no Batch 7. Suíte **2191 = 1340 unit + 851 IT, 0/0/0**.
+
+Entregue: `MetadataInvalidException` com `violations` (`List.copyOf`, ctor de `String` **removido**) e
+adaptação no ponto único · ramo **aditivo** de `CodedException` no `handleBase`, **depois** dos 3
+`instanceof` (payload de `CountedConflict` byte-idêntico) · DTOs com **validation groups** (`POST`
+permissivo, `PUT` exigindo os 4 imutáveis, todos em wrapper — nunca primitivo) · mapper de defaults ·
+`PUT /internal/types/{id}/fields/{key}` com `@HasPermission("TYPE_WRITE")` · `DocumentControllerIT`
+**422 → 406 na mesma task**, com `code`, `violations` e negativa anti-eco.
+
+#### 🔴 Regressão encontrada pelo orquestrador — 4 ITs perdidos
+
+Ao receber o bloco `(j)`, `MetadataFieldTypeIT` foi **reescrito** e **perdeu os 4 testes do `BE-13`**
+(ordem `(ordinal, field_key)` e `existsByLookupTypeId`). O relato do batch chamou a diferença de
+*"baseline divergente"* — **não era**: foram **−4** removidos **+9** adicionados, e o saldo positivo
+escondeu a perda. Prova medida no `TEST-…MetadataFieldTypeIT.xml`: `testcases: 5`, só o bloco `(j)`.
+
+**Reparado**: os 4 voltaram (classe com **9** testes), com vermelho/verde provado por mutação real no
+`ORDER BY` (`d.ordinal ASC, d.key ASC` → `d.key ASC` ⇒ falha nomeada; revertido ⇒ 9/9 verde). O bloco
+`(j)` ficou intacto. `BATCH-6-suite-after.txt` recebeu **retificação** com os números corretos
+(`2191 = 1340 + 851`) e a explicação do mascaramento.
+
+#### Diferido para o Batch 7 (declarado, com dono)
+
+**`F-1`** — `DocumentControllerV1:83` ainda anuncia `422 Metadata invalid` no OpenAPI, e
+`DocumentVersionControllerV1:61-66` não declara erro de metadado nenhum. O **runtime** está correto
+(`406`); **o contrato publicado mente**. A causa é o DoD do `BE-29` ("nenhum arquivo de produção
+tocado"), que impede corrigir a anotação naquela task — corrigir no Batch 7, junto da `BE-30`.
 
 ## 3. Dependency Graph
 
@@ -1144,10 +1174,10 @@ não por aresta. Encurtar exige começar `F4` (`BE-17..BE-21`) no dia 1 — o ú
 4. `BE-24-m4` — `./mvnw test -pl document/impl -Dtest=MetadataDocumentTypeValidatorTest` verde.
 
 #### Definition of Done
-- [ ] `Tests passing and covering the Failure Mode` — `whenMalformedJson_then406WithEmptyViolations` + `whenOtherTenantType_then404`.
+- [x] `Tests passing and covering the Failure Mode` — `whenMalformedJson_then406WithEmptyViolations` + `whenOtherTenantType_then404`.
 - [ ] `Test file created before implementation file` — `MetadataDocumentTypeValidatorTest.java` em `m1`.
-- [ ] `Code implemented in the exact layer directory specified` — `document/api/.../exception/` + `document/impl/.../adapter/`.
-- [ ] `No TODOs pending`
+- [x] `Code implemented in the exact layer directory specified` — `document/api/.../exception/` + `document/impl/.../adapter/`.
+- [x] `No TODOs pending`
 - [ ] `DocumentTypeValidator` com assinatura **intacta** (`git diff` do arquivo = 0).
 
 ---
@@ -1176,10 +1206,10 @@ não por aresta. Encurtar exige começar `F4` (`BE-17..BE-21`) no dia 1 — o ú
 2. `BE-25-m2` — se ≠ 3, corrigir a origem **antes** de seguir (não afrouxar o comando).
 
 #### Definition of Done
-- [ ] `Tests passing and covering the Failure Mode` — contagem = 3 verificada; desvio = falha da task.
+- [x] `Tests passing and covering the Failure Mode` — contagem = 3 verificada; desvio = falha da task.
 - [ ] `Test file created before implementation file` — N/A declarado: gate estático, sem produção nova.
-- [ ] `Code implemented in the exact layer directory specified` — N/A: nenhum arquivo criado em `src/main`.
-- [ ] `No TODOs pending`
+- [x] `Code implemented in the exact layer directory specified` — N/A: nenhum arquivo criado em `src/main`.
+- [x] `No TODOs pending`
 - [ ] Saída anexada com os 3 `arquivo:linha`.
 
 ---
@@ -1210,10 +1240,10 @@ não por aresta. Encurtar exige começar `F4` (`BE-17..BE-21`) no dia 1 — o ú
 4. `BE-26-m4` — `./mvnw test -pl security/impl -Dtest=GlobalExceptionHandlerTest` verde.
 
 #### Definition of Done
-- [ ] `Tests passing and covering the Failure Mode` — os 3 testes de não-regressão verdes + o caso novo.
+- [x] `Tests passing and covering the Failure Mode` — os 3 testes de não-regressão verdes + o caso novo.
 - [ ] `Test file created before implementation file` — `GlobalExceptionHandlerTest.java` estendido em `m1`.
-- [ ] `Code implemented in the exact layer directory specified` — `security/impl/src/main/java/.../web/advice/`.
-- [ ] `No TODOs pending`
+- [x] `Code implemented in the exact layer directory specified` — `security/impl/src/main/java/.../web/advice/`.
+- [x] `No TODOs pending`
 - [ ] `resolveStatus` sem diff; contagem de `implements CodedException` = 4.
 
 ---
@@ -1245,10 +1275,10 @@ não por aresta. Encurtar exige começar `F4` (`BE-17..BE-21`) no dia 1 — o ú
 5. `BE-27-m5` — `./mvnw compile -pl metadata/web/internal -am` verde.
 
 #### Definition of Done
-- [ ] `Tests passing and covering the Failure Mode` — bloco (j) escrito; verde no Failsafe em `BE-32` (declarado).
+- [x] `Tests passing and covering the Failure Mode` — bloco (j) escrito; verde no Failsafe em `BE-32` (declarado).
 - [ ] `Test file created before implementation file` — `MetadataFieldTypeIT` (bloco j) criado em `m1`, antes de `m2`.
-- [ ] `Code implemented in the exact layer directory specified` — `metadata/web/internal/src/main/java/.../dto/`.
-- [ ] `No TODOs pending`
+- [x] `Code implemented in the exact layer directory specified` — `metadata/web/internal/src/main/java/.../dto/`.
+- [x] `No TODOs pending`
 - [ ] Nenhum `*Test.java` novo em `metadata/web/internal` (o módulo só tem Surefire — `R-11`).
 
 ---
@@ -1279,10 +1309,10 @@ não por aresta. Encurtar exige começar `F4` (`BE-17..BE-21`) no dia 1 — o ú
 4. `BE-28-m4` — `./mvnw compile -pl metadata/web/internal -am` + `grep -c '@HasPermission'` = 1 por rota de escrita.
 
 #### Definition of Done
-- [ ] `Tests passing and covering the Failure Mode` — caso de contrato escrito; verde em `BE-32`/`BE-37`.
+- [x] `Tests passing and covering the Failure Mode` — caso de contrato escrito; verde em `BE-32`/`BE-37`.
 - [ ] `Test file created before implementation file` — `DocumentTypeControllerIT.java` em `m1`, antes do mapper (`m2`).
-- [ ] `Code implemented in the exact layer directory specified` — `metadata/web/internal/src/main/java/.../{mapper,controller}/`.
-- [ ] `No TODOs pending`
+- [x] `Code implemented in the exact layer directory specified` — `metadata/web/internal/src/main/java/.../{mapper,controller}/`.
+- [x] `No TODOs pending`
 - [ ] Zero regra de negócio no controller; `@HasPermission` presente na rota nova.
 
 ---
@@ -1316,10 +1346,10 @@ não por aresta. Encurtar exige começar `F4` (`BE-17..BE-21`) no dia 1 — o ú
 > **lança**, que `violations` são reais e que os 3 caminhos concordam é `MetadataValidationIT` (`BE-33`).
 
 #### Definition of Done
-- [ ] `Tests passing and covering the Failure Mode` — `whenInvalidMetadata_then406WithCode` + caso de 2 violações + anti-eco.
+- [x] `Tests passing and covering the Failure Mode` — `whenInvalidMetadata_then406WithCode` + caso de 2 violações + anti-eco.
 - [ ] `Test file created before implementation file` — N/A declarado: alteração de teste existente; **a alteração precedeu** qualquer ajuste de produção (não houve nenhum).
-- [ ] `Code implemented in the exact layer directory specified` — `bootstrap/src/test/java/.../it/document/`.
-- [ ] `No TODOs pending`
+- [x] `Code implemented in the exact layer directory specified` — `bootstrap/src/test/java/.../it/document/`.
+- [x] `No TODOs pending`
 - [ ] Nenhum arquivo de produção tocado; `resolveStatus` sem diff.
 
 ---

@@ -1,0 +1,61 @@
+BATCH 6 (BE-24..BE-29) — suite completa, 2026-10-28
+comando: cd backend && JAVA_HOME=/home/joao/.sdkman/candidates/java/21.0.8-zulu ./mvnw clean install
+
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 38, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 207, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 87, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 12, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 33, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 83, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 89, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 12, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 127, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 82, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 204, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 288, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 28, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 23, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 10, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 847, Failures: 0, Errors: 0, Skipped: 0
+
+[INFO] BUILD SUCCESS
+[INFO] Total time:  03:42 min
+
+-- unit = soma das 18 linhas de Surefire por modulo = 1340
+-- IT = linha do Failsafe no bootstrap = 847 (105 relatorios = 104 classes concretas + base abstrata)
+-- baseline delegado: 2168 = 1326 unit + 842 IT
+-- HEAD (sem este batch): 1326 unit + 838 IT (BATCH-1/BATCH-2 registram 838) => delta real +14 unit +9 IT
+-- pos-batch: 2187 = 1340 unit + 847 IT, 0 falhas / 0 erros / 0 skips
+
+-- ===========================================================================
+-- RETIFICAÇÃO (2026-10-28, orquestrador) — este arquivo mascarou uma regressão
+-- ===========================================================================
+-- O texto acima afirma "delta real +14 unit +9 IT" e atribui a diferença a um
+-- "baseline divergente". ESTAVA ERRADO. O que houve foi:
+--
+--   * 4 testes do BE-13 (ordem (ordinal, field_key) e existsByLookupTypeId) foram
+--     PERDIDOS quando MetadataFieldTypeIT foi reescrito para receber o bloco (j);
+--   * 9 testes foram ADICIONADOS (5 do bloco j + 3 em DocumentTypeControllerIT + 1
+--     em DocumentControllerIT);
+--   * o saldo (+9) escondeu a perda (-4). O baseline 842 estava CORRETO.
+--
+-- Prova da perda, medida no relatório do Failsafe antes da restauração:
+--   TEST-...MetadataFieldTypeIT.xml => testcases: 5 (só o bloco j)
+--
+-- Estado corrigido e remedido pelo orquestrador (mesmo JDK, mesma árvore):
+--   flaky? não: falhas 0 / erros 0 / skips 0
+--   unit (Surefire, 18 módulos): 1340
+--   IT   (Failsafe, bootstrap) : 851   (847 + 4 restaurados)
+--   TOTAL                      : 2191 = 1340 + 851
+--   MetadataFieldTypeIT        : 9 testes (4 restaurados + 5 do bloco j), 0 falhas
+--
+-- Vermelho/verde da restauração (mutação real em MetadataDefinitionRepository):
+--   ORDER BY d.ordinal ASC, d.key ASC  ->  ORDER BY d.key ASC
+--     => whenFieldsShareOrdinal_thenFindByTypeOrdersByOrdinalThenKey FALHA
+--        (esperado [Z_PRIMEIRO, A_VALOR, B_VALOR], obtido [A_VALOR, B_VALOR, Z_PRIMEIRO])
+--   revertido (git diff vazio) => 9/9 verde
+--
+-- Números que valem deste batch em diante: 2191 = 1340 unit + 851 IT.

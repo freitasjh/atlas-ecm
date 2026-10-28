@@ -87,6 +87,20 @@ class DocumentTypeControllerIT extends AbstractIT {
         return dto;
     }
 
+    private static final UUID LOOKUP_TYPE = UUID.fromString("66666666-6666-4666-8666-666666666666");
+
+    private MetadataDefinition fakeRichField(UUID typeId) {
+        MetadataDefinition field = fakeField(typeId);
+        field.setFieldType(MetadataFieldType.TEXT);
+        field.setMulti(true);
+        field.setOrdinal(10);
+        field.setGroupKey("IDENTIFICACAO");
+        field.setSearchable(true);
+        field.setLookupTypeId(LOOKUP_TYPE);
+        field.setValueRules(java.util.Map.of("regex", "^[0-9]{11}$"));
+        return field;
+    }
+
     private MetadataDefinition fakeField(UUID typeId) {
         MetadataDefinition field = new MetadataDefinition();
         field.setId(UUID.randomUUID());
@@ -147,6 +161,74 @@ class DocumentTypeControllerIT extends AbstractIT {
         mockMvc.perform(get("/internal/types/" + id))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(id.toString()));
+    }
+
+    /**
+     * RNF-MR-02(b) / SPEC §4.2 — contrato aditivo: cada item de {@code fields[]} carrega as 6
+     * chaves novas, e as antigas continuam exatamente onde estavam.
+     */
+    @Test
+    @DisplayName("GET /internal/types/{id} -> each fields[] item carries the 6 new keys (additive)")
+    void whenFindById_thenFieldsCarryTheSixNewKeys() throws Exception {
+        UUID id = UUID.randomUUID();
+        DocumentType type = fakeDomain(id);
+        type.setFields(List.of(fakeRichField(id)));
+        doReturn(type).when(typeService).findById(id);
+
+        mockMvc.perform(get("/internal/types/" + id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fields[0].key").value("DATA_ASSINATURA"))
+                .andExpect(jsonPath("$.fields[0].required").value(true))
+                .andExpect(jsonPath("$.fields[0].multi").value(true))
+                .andExpect(jsonPath("$.fields[0].ordinal").value(10))
+                .andExpect(jsonPath("$.fields[0].groupKey").value("IDENTIFICACAO"))
+                .andExpect(jsonPath("$.fields[0].searchable").value(true))
+                .andExpect(jsonPath("$.fields[0].lookupTypeId").value(LOOKUP_TYPE.toString()))
+                .andExpect(jsonPath("$.fields[0].valueRules.regex").value("^[0-9]{11}$"));
+    }
+
+    @Test
+    @DisplayName("PUT /internal/types/{id}/fields/{key} with the 4 new fields -> 200 + 6 keys")
+    void whenPutFieldValid_thenReturn200() throws Exception {
+        UUID id = UUID.randomUUID();
+        MetadataDefinition updated = fakeRichField(id);
+        doReturn(updated).when(typeService).updateField(any(), any(), any());
+
+        String body = "{\"key\":\"data-assinatura\",\"label\":\"Data assinatura\","
+                + "\"fieldType\":\"DATE\",\"required\":true,\"multi\":true,\"searchable\":true,"
+                + "\"ordinal\":10,\"groupKey\":\"IDENTIFICACAO\",\"valueRules\":{}}";
+
+        mockMvc.perform(put("/internal/types/" + id + "/fields/DATA_ASSINATURA")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.key").value("DATA_ASSINATURA"))
+                .andExpect(jsonPath("$.multi").value(true))
+                .andExpect(jsonPath("$.ordinal").value(10))
+                .andExpect(jsonPath("$.groupKey").value("IDENTIFICACAO"))
+                .andExpect(jsonPath("$.searchable").value(true))
+                .andExpect(jsonPath("$.valueRules").isMap());
+    }
+
+    /**
+     * BE-28 failure mode: sem {@code @Validated(Update.class)} o {@code PUT} vira mutacao
+     * silenciosa. A assercao que discrimina e {@code verifyNoInteractions} — a recusa acontece
+     * <b>antes</b> de qualquer chamada ao servico.
+     */
+    @Test
+    @DisplayName("PUT /internal/types/{id}/fields/{key} without multi -> 400 before the service")
+    void whenPutFieldWithoutMulti_then400WithoutServiceInteraction() throws Exception {
+        UUID id = UUID.randomUUID();
+
+        String body = "{\"key\":\"DATA_ASSINATURA\",\"label\":\"Data assinatura\","
+                + "\"fieldType\":\"DATE\",\"searchable\":true,\"ordinal\":10,\"valueRules\":{}}";
+
+        mockMvc.perform(put("/internal/types/" + id + "/fields/DATA_ASSINATURA")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest());
+
+        org.mockito.Mockito.verifyNoInteractions(typeService);
     }
 
     @Test

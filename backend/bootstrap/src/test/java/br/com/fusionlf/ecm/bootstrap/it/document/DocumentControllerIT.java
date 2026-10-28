@@ -15,6 +15,8 @@ import br.com.fusionlf.ecm.document.api.exception.RootCannotContainDocumentsExce
 import br.com.fusionlf.ecm.document.api.exception.UnsupportedMediaException;
 import br.com.fusionlf.ecm.document.api.service.DocumentService;
 import br.com.fusionlf.ecm.document.api.service.DocumentVersionService;
+import br.com.fusionlf.ecm.metadata.api.validation.FieldViolation;
+import br.com.fusionlf.ecm.metadata.api.validation.MetadataViolationReason;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -24,6 +26,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.io.ByteArrayInputStream;
@@ -115,16 +118,60 @@ class DocumentControllerIT extends AbstractIT {
                 .andExpect(jsonPath("$.contentHash").value("a".repeat(64)));
     }
 
+    /**
+     * RF-MR-12(a) — o que este IT (mock-only) prova e <b>so</b> o mapeamento excecao->status do
+     * {@code @RestControllerAdvice}. O {@code 422} virou {@code 406} na mesma task do corpo
+     * enriquecido: separar as duas deixaria a suite vermelha entre elas e o rollback perderia o par.
+     */
     @Test
-    @DisplayName("D1 invalid metadata -> 422 METADATA_INVALID (BDD-01)")
-    void whenCreateInvalidMetadata_thenReturn422() throws Exception {
-        doThrow(new MetadataInvalidException("METADATA_INVALID: required field missing"))
+    @DisplayName("D1 invalid metadata -> 406 METADATA_INVALID with empty violations (BDD-01)")
+    void whenCreateInvalidMetadata_thenReturn406WithEmptyViolations() throws Exception {
+        doThrow(new MetadataInvalidException(List.of()))
                 .when(documentService).create(any(), any(), any(), any(), any());
 
         mockMvc.perform(multipart("/internal/documents")
                         .file(pdfFile())
-                        .param("title", "Contrato"))
-                .andExpect(status().isUnprocessableEntity());
+                        .param("title", "Contrato")
+                        .param("metadataJson", "{\"CPF\":\"12345678901\"}"))
+                .andExpect(status().isNotAcceptable())
+                .andExpect(jsonPath("$.message").value("METADATA_INVALID"))
+                .andExpect(jsonPath("$.status").value(406))
+                .andExpect(jsonPath("$.code").value("METADATA_INVALID"))
+                .andExpect(jsonPath("$.violations").isArray())
+                .andExpect(jsonPath("$.violations").isEmpty());
+    }
+
+    /**
+     * Shape congelado de SPEC §4.3: cada item tem <b>exatamente</b> {@code campo}/{@code motivo},
+     * e o corpo nunca ecoa o valor submetido (anti-eco por substring, {@code RNF-MR-03(a)}).
+     */
+    @Test
+    @DisplayName("D1 invalid metadata with two violations -> 406 with {campo,motivo} and no echo")
+    void whenCreateInvalidMetadataWithViolations_then406ShapeAndNoEcho() throws Exception {
+        String submitted = "valor-sensivel-do-cliente";
+        doThrow(new MetadataInvalidException(List.of(
+                new FieldViolation("CPF", MetadataViolationReason.REQUIRED_MISSING),
+                new FieldViolation("VALOR", MetadataViolationReason.BELOW_MIN))))
+                .when(documentService).create(any(), any(), any(), any(), any());
+
+        MvcResult result = mockMvc.perform(multipart("/internal/documents")
+                        .file(pdfFile())
+                        .param("title", "Contrato")
+                        .param("metadataJson", "{\"VALOR\":\"" + submitted + "\"}"))
+                .andExpect(status().isNotAcceptable())
+                .andExpect(jsonPath("$.code").value("METADATA_INVALID"))
+                .andExpect(jsonPath("$.violations", org.hamcrest.Matchers.hasSize(2)))
+                .andExpect(jsonPath("$.violations[0].campo").value("CPF"))
+                .andExpect(jsonPath("$.violations[0].motivo").value("REQUIRED_MISSING"))
+                .andExpect(jsonPath("$.violations[0].length()").value(2))
+                .andExpect(jsonPath("$.violations[1].campo").value("VALOR"))
+                .andExpect(jsonPath("$.violations[1].motivo").value("BELOW_MIN"))
+                .andExpect(jsonPath("$.violations[1].length()").value(2))
+                .andReturn();
+
+        String body = result.getResponse().getContentAsString();
+        assertThat(body).doesNotContain(submitted);
+        assertThat(body).doesNotContain("12345678901");
     }
 
     @Test

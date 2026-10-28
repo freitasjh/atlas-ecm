@@ -7,12 +7,14 @@ import br.com.fusionlf.ecm.accesscontrol.api.exception.IdempotencyKeyReusedExcep
 import br.com.fusionlf.ecm.accesscontrol.api.exception.LastManageRequiredException;
 import br.com.fusionlf.ecm.accesscontrol.api.exception.RootImmutableInheritanceException;
 import br.com.fusionlf.ecm.commons.api.exceptions.BaseException;
+import br.com.fusionlf.ecm.commons.api.exceptions.CodedException;
 import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
 import br.com.fusionlf.ecm.commons.api.exceptions.ObjectNotFoundException;
 import br.com.fusionlf.ecm.commons.api.exceptions.RootRepairRequiredException;
 import br.com.fusionlf.ecm.document.api.exception.PersonalFolderImmutableException;
 import br.com.fusionlf.ecm.document.api.exception.PersonalFolderMoveForbiddenException;
 import br.com.fusionlf.ecm.identity.api.exception.AccountLockedException;
+import br.com.fusionlf.ecm.identity.api.exception.UserInactiveException;
 import br.com.fusionlf.ecm.identity.api.exception.TooManyRequestsException;
 import br.com.fusionlf.ecm.organization.api.exception.GroupAccessDeniedException;
 import br.com.fusionlf.ecm.organization.api.exception.GroupCodeExistsException;
@@ -43,10 +45,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -67,6 +72,56 @@ class GlobalExceptionHandlerTest {
 
         public void setName(String name) {
             this.name = name;
+        }
+    }
+
+    /**
+     * Contrato local que <b>estende</b> {@link CodedException} para os dublês deste teste.
+     *
+     * <p>Motivo: {@code security/impl} nao depende de {@code metadata/api} (§1.2) e as 4 excecoes
+     * de dominio com {@code code} vivem la (ou em {@code document/api}, cuja assinatura carrega o
+     * tipo {@code FieldViolation} daquele modulo). Declarar o dublê por esta interface mantem o gate
+     * de BE-26 contando <b>4</b> declaracoes de producao de {@code CodedException}.</p>
+     */
+    interface TestCodedException extends CodedException {
+    }
+
+    /** Dublê com extras: prova que {@code code} e as chaves declaradas entram no corpo. */
+    static class CodedStubException extends BaseException implements TestCodedException {
+
+        private final String code;
+        private final Map<String, Object> extraBody;
+
+        CodedStubException(String code, HttpStatus status, Map<String, Object> extraBody) {
+            super(code, status);
+            this.code = code;
+            this.extraBody = extraBody;
+        }
+
+        @Override
+        public String code() {
+            return code;
+        }
+
+        @Override
+        public Map<String, Object> extraBody() {
+            return extraBody;
+        }
+    }
+
+    /** {@code extraBody()} na forma default: so {@code code} e acrescentado, sem chave extra vazia. */
+    static class CodedDefaultBodyStubException extends BaseException implements TestCodedException {
+
+        private final String code;
+
+        CodedDefaultBodyStubException(String code) {
+            super(code, HttpStatus.CONFLICT);
+            this.code = code;
+        }
+
+        @Override
+        public String code() {
+            return code;
         }
     }
 
@@ -210,6 +265,22 @@ class GlobalExceptionHandlerTest {
         @PostMapping("/personal-folder-move-forbidden")
         public String personalFolderMoveForbidden() {
             throw new PersonalFolderMoveForbiddenException();
+        }
+
+        @PostMapping("/coded-with-extras")
+        public String codedWithExtras() {
+            throw new CodedStubException("METADATA_INVALID", HttpStatus.NOT_ACCEPTABLE, Map.of("violations",
+                    List.of(Map.of("campo", "CPF", "motivo", "REQUIRED_MISSING"))));
+        }
+
+        @PostMapping("/coded-without-extras")
+        public String codedWithoutExtras() {
+            throw new CodedDefaultBodyStubException("LOOKUP_TARGET_IN_USE");
+        }
+
+        @PostMapping("/user-inactive")
+        public String userInactive() {
+            throw new UserInactiveException();
         }
     }
 
@@ -405,6 +476,57 @@ class GlobalExceptionHandlerTest {
                 .andExpect(jsonPath("$.status").value(422))
                 .andExpect(jsonPath("$.code").value("PERSONAL_FOLDER_MOVE_FORBIDDEN"))
                 .andExpect(jsonPath("$.message").value("PERSONAL_FOLDER_MOVE_FORBIDDEN"));
+    }
+
+    /**
+     * BE-26 (SPEC §3.8 / {@code C2}): o ramo unico de {@code CodedException} acrescenta {@code code}
+     * e as chaves extras que a excecao declarar, servindo os 4 codigos do ciclo de metadados sem que
+     * o handler conheca nenhuma excecao de {@code metadata} (dependencia proibida por §1.2).
+     */
+    @Test
+    void whenCodedException_thenAddsCodeAndExtraBody() throws Exception {
+        mockMvc.perform(post("/test-errors/coded-with-extras"))
+                .andExpect(status().isNotAcceptable())
+                .andExpect(jsonPath("$.message").value("METADATA_INVALID"))
+                .andExpect(jsonPath("$.status").value(406))
+                .andExpect(jsonPath("$.code").value("METADATA_INVALID"))
+                .andExpect(jsonPath("$.violations[0].campo").value("CPF"))
+                .andExpect(jsonPath("$.violations[0].motivo").value("REQUIRED_MISSING"));
+    }
+
+    /**
+     * Edge case de SPEC §3.8: {@code extraBody()} default ({@code Map.of()}) acrescenta apenas
+     * {@code code} — nenhuma chave extra vazia entra no corpo.
+     */
+    @Test
+    void whenCodedExceptionWithDefaultExtraBody_thenOnlyCodeAdded() throws Exception {
+        mockMvc.perform(post("/test-errors/coded-without-extras"))
+                .andExpect(status().isConflict())
+                .andExpect(content().json(
+                        "{\"message\":\"LOOKUP_TARGET_IN_USE\",\"status\":409,\"code\":\"LOOKUP_TARGET_IN_USE\"}",
+                        true));
+    }
+
+    /**
+     * Nao-regressao do {@code CountedConflict}: o ramo novo e <b>aditivo e posterior</b> aos tres
+     * {@code instanceof} existentes, entao o payload desta familia continua identico — com a chave
+     * de contagem e <b>sem</b> {@code code}.
+     */
+    @Test
+    void whenCountedConflict_thenPayloadUnchanged() throws Exception {
+        mockMvc.perform(post("/test-errors/group-not-empty"))
+                .andExpect(status().isConflict())
+                .andExpect(content().json(
+                        "{\"message\":\"Group not empty\",\"status\":409,\"memberCount\":4}", true));
+    }
+
+    @Test
+    void whenUserInactive_thenForbiddenWithItsOwnCode() throws Exception {
+        mockMvc.perform(post("/test-errors/user-inactive"))
+                .andExpect(status().isForbidden())
+                .andExpect(content().json(
+                        "{\"message\":\"USER_INACTIVE: membership is not active\",\"status\":403,"
+                                + "\"code\":\"USER_INACTIVE\"}", true));
     }
 
     @Test

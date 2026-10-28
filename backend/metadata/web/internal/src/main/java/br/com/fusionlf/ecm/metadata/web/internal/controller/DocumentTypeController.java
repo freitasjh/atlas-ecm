@@ -16,6 +16,7 @@ import br.com.fusionlf.ecm.metadata.web.internal.dto.DocumentTypeStatusDTO;
 import br.com.fusionlf.ecm.metadata.web.internal.dto.DocumentTypeUpdateDTO;
 import br.com.fusionlf.ecm.metadata.web.internal.dto.FieldResponseDTO;
 import br.com.fusionlf.ecm.metadata.web.internal.dto.FieldSaveDTO;
+import br.com.fusionlf.ecm.metadata.web.internal.dto.FieldSaveGroups;
 import br.com.fusionlf.ecm.metadata.web.internal.mapper.DocumentTypeWebMapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.swagger.v3.oas.annotations.Operation;
@@ -32,6 +33,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -196,6 +198,34 @@ public class DocumentTypeController extends AbstractController {
         FieldResponseDTO response = mapper.toFieldResponseDTO(created);
         URI location = URI.create("/internal/types/" + id + "/fields/" + created.getKey());
         return buildSuccessResponseCreated(response, location);
+    }
+
+    /**
+     * SPEC §3.6 / §4.1 E1 — a unica via de alteracao do campo. {@code @Validated(Update.class)}
+     * torna obrigatorios {@code multi}, {@code searchable}, {@code ordinal} e {@code valueRules}
+     * <b>antes</b> de qualquer chamada ao servico (substituicao total, {@code R-13}); o grupo
+     * {@code Update} herda {@code Default}, entao {@code key}/{@code label}/{@code fieldType}
+     * continuam exigidos. Nenhuma regra de negocio aqui: o servico decide imutabilidade, escopo e
+     * semantica de schema.
+     */
+    @PutMapping("/{id}/fields/{key}")
+    @HasPermission("TYPE_WRITE")
+    @Operation(summary = "Update metadata field definition (mutables only)")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Field updated"),
+            @ApiResponse(responseCode = "400", description = "Validation error (PUT requires the 4 new fields)"),
+            @ApiResponse(responseCode = "401", description = "Unauthorized"),
+            @ApiResponse(responseCode = "403", description = "Forbidden"),
+            @ApiResponse(responseCode = "404", description = "Type or field not found"),
+            @ApiResponse(responseCode = "409", description = "Immutable field changed"),
+            @ApiResponse(responseCode = "422", description = "Field key diverges from path or schema invalid")
+    })
+    public ResponseEntity<FieldResponseDTO> updateField(
+            @PathVariable UUID id,
+            @PathVariable String key,
+            @Validated(FieldSaveGroups.Update.class) @RequestBody FieldSaveDTO dto) {
+        MetadataDefinition updated = typeService.updateField(id, key, mapper.toFieldDomain(dto));
+        return buildSuccessResponse(mapper.toFieldResponseDTO(updated));
     }
 
     @DeleteMapping("/{id}/fields/{key}")

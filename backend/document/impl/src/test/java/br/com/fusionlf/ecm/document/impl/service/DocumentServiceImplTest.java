@@ -34,6 +34,8 @@ import br.com.fusionlf.ecm.document.impl.repository.ContentRepository;
 import br.com.fusionlf.ecm.document.impl.repository.DocumentRepository;
 import br.com.fusionlf.ecm.document.impl.repository.DocumentVersionRepository;
 import br.com.fusionlf.ecm.document.impl.repository.FolderRepository;
+import br.com.fusionlf.ecm.metadata.api.validation.FieldViolation;
+import br.com.fusionlf.ecm.metadata.api.validation.MetadataViolationReason;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -188,7 +190,8 @@ class DocumentServiceImplTest {
     @Test
     @DisplayName("create invalid metadata -> validator throws METADATA_INVALID")
     void whenCreateInvalidMetadata_thenThrowMetadataInvalid() {
-        doThrow(new MetadataInvalidException("METADATA_INVALID: required field missing: CPF"))
+        doThrow(new MetadataInvalidException(List.of(
+                new FieldViolation("CPF", MetadataViolationReason.REQUIRED_MISSING))))
                 .when(typeValidator).validate(any(), any(), any());
 
         assertThatThrownBy(() -> service.create(DocumentFake.fake(),

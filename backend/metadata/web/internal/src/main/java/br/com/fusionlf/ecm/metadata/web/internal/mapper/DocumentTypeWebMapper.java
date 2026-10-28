@@ -12,7 +12,9 @@ import br.com.fusionlf.ecm.metadata.web.internal.dto.DocumentTypeUpdateDTO;
 import br.com.fusionlf.ecm.metadata.web.internal.dto.FieldResponseDTO;
 import br.com.fusionlf.ecm.metadata.web.internal.dto.FieldSaveDTO;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public final class DocumentTypeWebMapper {
 
@@ -88,6 +90,12 @@ public final class DocumentTypeWebMapper {
         return dto;
     }
 
+    /**
+     * Defaults do {@code POST} resolvidos <b>aqui</b> ({@code INV-F6}, {@code N4}): omitir no
+     * {@code POST} nao e erro, entao {@code null} vira {@code false}/{@code 0}/{@code {}} antes do
+     * dominio. No {@code PUT} os 4 chegam obrigatorios pela borda ({@link
+     * br.com.fusionlf.ecm.metadata.web.internal.dto.FieldSaveGroups.Update}).
+     */
     public MetadataDefinition toFieldDomain(FieldSaveDTO dto) {
         if (dto == null) {
             return null;
@@ -98,6 +106,14 @@ public final class DocumentTypeWebMapper {
         field.setFieldType(dto.getFieldType());
         field.setRequired(dto.isRequired());
         field.setOptions(dto.getOptions());
+        field.setMulti(Boolean.TRUE.equals(dto.getMulti()));
+        field.setSearchable(Boolean.TRUE.equals(dto.getSearchable()));
+        field.setOrdinal(dto.getOrdinal() == null ? 0 : dto.getOrdinal());
+        field.setGroupKey(dto.getGroupKey());
+        field.setLookupTypeId(dto.getLookupTypeId());
+        field.setValueRules(dto.getValueRules() == null
+                ? Map.of()
+                : new LinkedHashMap<>(dto.getValueRules()));
         return field;
     }
 
@@ -112,6 +128,13 @@ public final class DocumentTypeWebMapper {
         dto.setFieldType(field.getFieldType());
         dto.setRequired(field.isRequired());
         dto.setOptions(field.getOptions());
+        dto.setMulti(field.isMulti());
+        dto.setOrdinal(field.getOrdinal());
+        dto.setGroupKey(field.getGroupKey());
+        dto.setSearchable(field.isSearchable());
+        dto.setLookupTypeId(field.getLookupTypeId());
+        // valueRules e sempre objeto na resposta: o getter do dominio ja devolve Map.of() quando vazio.
+        dto.setValueRules(new LinkedHashMap<>(field.getValueRules()));
         dto.setCreatedAt(field.getCreatedAt());
         dto.setUpdatedAt(field.getUpdatedAt());
         return dto;

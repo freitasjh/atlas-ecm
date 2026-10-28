@@ -3,29 +3,49 @@ package br.com.fusionlf.ecm.bootstrap.it.metadata;
 import br.com.fusionlf.ecm.bootstrap.it.AbstractIT;
 import br.com.fusionlf.ecm.metadata.impl.entity.MetadataDefinitionEntity;
 import br.com.fusionlf.ecm.metadata.impl.repository.MetadataDefinitionRepository;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MvcResult;
 
 import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Bloco de ordem e de referencia de lookup do {@code MetadataDefinitionRepository} (BE-13).
+ * Dois planos de prova da definição de campos.
  *
- * <p>Por que IT e nao unit: repositorio nao tem unitario neste repo (regra da casa, SPEC §11);
- * a ordem de {@code findByType} so e observavel no banco — o mock provaria apenas que o metodo foi
- * chamado. O {@code ORDER BY d.ordinal ASC, d.key ASC} (RF-MR-05) tem de estar na consulta, nao no
- * consumidor.</p>
+ * <ul>
+ *   <li><b>BE-13 — repositório</b> (ordem e referência de lookup). Por que IT e não unit: repositório
+ *       não tem unitário neste repo (regra da casa, SPEC §11); a ordem de {@code findByType} só é
+ *       observável no banco — o mock provaria apenas que o método foi chamado. O
+ *       {@code ORDER BY d.ordinal ASC, d.key ASC} ({@code RF-MR-05}) tem de estar na consulta, não no
+ *       consumidor, e {@code existsByLookupTypeId} decide o {@code 409 LOOKUP_TARGET_IN_USE}
+ *       ({@code RF-MR-15}).</li>
+ *   <li><b>Bloco (j) — API</b>: travas de entrada dos 6 campos ({@code RF-MR-17}, SPEC §3.6.1 / §4.4).
+ *       Banco real: além do status, cada caso negativo prova que <b>nenhuma linha nova</b> chega a
+ *       {@code metadata_definition} e que a recusa nunca é o {@code 409 "field key already exists"}.
+ *       {@code POST} permanece aditivo ({@code N4}): omitir os 4 campos novos resulta {@code 201} com
+ *       os defaults do ADR §3.6, nunca {@code 400}.</li>
+ * </ul>
  *
- * <p>Os demais blocos de {@code MetadataFieldTypeIT} (definicao, imutabilidade do ADENDO-01, guarda
- * de regex, validacao de entrada, DELETE com lookup) entram na F7 (BE-27/BE-32); este arquivo nasce
- * aqui apenas com o que o BE-13 precisa provar.</p>
+ * <p>Fronteira declarada: os demais blocos deste IT (RF-MR-01/02/03/04/06/08/14/18 e
+ * g1/g2/g3/h2/i) pertencem a {@code BE-32}. A faixa de UUID {@code c0000000-…-0001..0005} é o
+ * fixture <b>desta</b> classe — novos casos continuam a faixa ({@code …0006+}) em vez de
+ * reaproveitá-la.</p>
  */
 class MetadataFieldTypeIT extends AbstractIT {
+
+    private static final String ENDPOINT = "/internal/types";
 
     private static final UUID COMPANY = UUID.fromString("c0000000-0000-4000-8000-000000000001");
     private static final UUID TYPE_ORDERED = UUID.fromString("c0000000-0000-4000-8000-000000000002");
@@ -36,9 +56,19 @@ class MetadataFieldTypeIT extends AbstractIT {
     @Autowired
     private MetadataDefinitionRepository definitionRepository;
 
+    private ObjectMapper objectMapper;
+
     @BeforeEach
-    void seedTypes() {
-        resetDatabase();
+    void setUp() {
+        seedSecureAclFixture();
+        objectMapper = new ObjectMapper();
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // BE-13 — repositório: ordem (ordinal, field_key) + existsByLookupTypeId
+    // ---------------------------------------------------------------------------------------------
+
+    private void seedTypes() {
         jdbcTemplate.update("INSERT INTO company (id, legal_name, trade_name, document, slug, status, type, "
                         + "main_email, address_json, timezone, locale, settings) "
                         + "VALUES (?, ?, ?, ?, ?, 'ACTIVE', 'LEGAL_ENTITY', ?, '{}'::jsonb, "
@@ -66,6 +96,7 @@ class MetadataFieldTypeIT extends AbstractIT {
     @Test
     @DisplayName("whenFieldsShareOrdinal_thenFindByTypeOrdersByOrdinalThenKey")
     void whenFieldsShareOrdinal_thenFindByTypeOrdersByOrdinalThenKey() {
+        seedTypes();
         insertField(UUID.randomUUID(), TYPE_ORDERED, "B_VALOR", 10, null);
         insertField(UUID.randomUUID(), TYPE_ORDERED, "A_VALOR", 10, null);
         insertField(UUID.randomUUID(), TYPE_ORDERED, "Z_PRIMEIRO", 0, null);
@@ -80,12 +111,14 @@ class MetadataFieldTypeIT extends AbstractIT {
     @Test
     @DisplayName("whenTypeHasNoFields_thenFindByTypeReturnsEmptyList")
     void whenTypeHasNoFields_thenFindByTypeReturnsEmptyList() {
+        seedTypes();
         assertThat(definitionRepository.findByType(TYPE_EMPTY)).isEmpty();
     }
 
     @Test
     @DisplayName("whenFieldPointsToType_thenExistsByLookupTypeIdTrue")
     void whenFieldPointsToType_thenExistsByLookupTypeIdTrue() {
+        seedTypes();
         insertField(UUID.randomUUID(), TYPE_LOOKUP_HOLDER, "CLIENTE_ID", 0, TYPE_TARGET);
 
         assertThat(definitionRepository.existsByLookupTypeId(TYPE_TARGET)).isTrue();
@@ -95,6 +128,171 @@ class MetadataFieldTypeIT extends AbstractIT {
     @Test
     @DisplayName("whenNoFieldPointsToType_thenExistsByLookupTypeIdFalse")
     void whenNoFieldPointsToType_thenExistsByLookupTypeIdFalse() {
+        seedTypes();
         assertThat(definitionRepository.existsByLookupTypeId(TYPE_TARGET)).isFalse();
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Bloco (j) — API: travas de entrada dos 6 campos
+    // ---------------------------------------------------------------------------------------------
+
+    /**
+     * Ator real: {@code document_type.created_by} tem FK para {@code app_user}
+     * ({@code V20260910002:17}), entao o token precisa de um usuario existente — o id aleatorio do
+     * token default viraria violacao de FK e {@code 500}.
+     */
+    private String adminBearer() {
+        return bearerForCompany(FIXTURE_ADMIN_USER, FIXTURE_COMPANY, FIXTURE_ADMIN_MEMBERSHIP,
+                "COMPANY_ADMIN");
+    }
+
+    private UUID createType(String code) throws Exception {
+        MvcResult result = mockMvc.perform(post(ENDPOINT)
+                        .header("Authorization", adminBearer())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"" + code + "\",\"name\":\"Tipo " + code + "\"}"))
+                .andExpect(status().isCreated())
+                .andReturn();
+        return UUID.fromString(objectMapper.readTree(result.getResponse().getContentAsString())
+                .get("id").asText());
+    }
+
+    private int definitionCount(UUID typeId) {
+        Integer count = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM metadata_definition WHERE document_type_id = ?",
+                Integer.class, typeId);
+        return count == null ? 0 : count;
+    }
+
+    private void assertNoNewRow(UUID typeId, int before) {
+        assertThat(definitionCount(typeId)).isEqualTo(before);
+    }
+
+    private void createValidField(UUID typeId, String key) throws Exception {
+        mockMvc.perform(post(ENDPOINT + "/" + typeId + "/fields")
+                        .header("Authorization", adminBearer())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"key\":\"" + key + "\",\"label\":\"Campo " + key + "\","
+                                + "\"fieldType\":\"TEXT\",\"multi\":false,\"searchable\":false,"
+                                + "\"ordinal\":10,\"valueRules\":{}}"))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
+    @DisplayName("(j) POST ordinal=-1 -> 400 and no row in metadata_definition")
+    void whenPostOrdinalNegative_then400AndNoRow() throws Exception {
+        UUID typeId = createType("ORDENACAO");
+        int before = definitionCount(typeId);
+
+        mockMvc.perform(post(ENDPOINT + "/" + typeId + "/fields")
+                        .header("Authorization", adminBearer())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"key\":\"CPF\",\"label\":\"CPF do titular\",\"fieldType\":\"TEXT\","
+                                + "\"multi\":false,\"searchable\":false,\"valueRules\":{},"
+                                + "\"ordinal\":-1}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString("field key already exists"))));
+
+        assertNoNewRow(typeId, before);
+    }
+
+    @Test
+    @DisplayName("(j) POST groupKey fora do regex (X e 61 chars) -> 400 em ambos")
+    void whenPostGroupKeyInvalid_then400() throws Exception {
+        UUID typeId = createType("GRUPO");
+        int before = definitionCount(typeId);
+        String sixtyOne = "G".repeat(61);
+
+        mockMvc.perform(post(ENDPOINT + "/" + typeId + "/fields")
+                        .header("Authorization", adminBearer())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"key\":\"CPF\",\"label\":\"CPF do titular\",\"fieldType\":\"TEXT\","
+                                + "\"multi\":false,\"searchable\":false,\"ordinal\":0,\"valueRules\":{},"
+                                + "\"groupKey\":\"X\"}"))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(post(ENDPOINT + "/" + typeId + "/fields")
+                        .header("Authorization", adminBearer())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"key\":\"CNPJ\",\"label\":\"CNPJ do titular\",\"fieldType\":\"TEXT\","
+                                + "\"multi\":false,\"searchable\":false,\"ordinal\":0,\"valueRules\":{},"
+                                + "\"groupKey\":\"" + sixtyOne + "\"}"))
+                .andExpect(status().isBadRequest());
+
+        assertNoNewRow(typeId, before);
+    }
+
+    @Test
+    @DisplayName("(j) POST valueRules com chave desconhecida -> 422 e nenhuma linha")
+    void whenPostValueRulesUnknownKey_then422AndNoRow() throws Exception {
+        UUID typeId = createType("REGRAS");
+        int before = definitionCount(typeId);
+
+        mockMvc.perform(post(ENDPOINT + "/" + typeId + "/fields")
+                        .header("Authorization", adminBearer())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"key\":\"CPF\",\"label\":\"CPF do titular\",\"fieldType\":\"TEXT\","
+                                + "\"multi\":false,\"searchable\":false,\"ordinal\":0,"
+                                + "\"valueRules\":{\"desconhecida\":1}}"))
+                .andExpect(status().isUnprocessableEntity());
+
+        assertNoNewRow(typeId, before);
+    }
+
+    @Test
+    @DisplayName("(j) POST sem os 4 campos novos -> 201 com defaults (multi=false, searchable=false, ordinal=0, valueRules={})")
+    void whenPostOmittedNewFields_then201WithDefaults() throws Exception {
+        UUID typeId = createType("ADITIVO");
+
+        mockMvc.perform(post(ENDPOINT + "/" + typeId + "/fields")
+                        .header("Authorization", adminBearer())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"key\":\"CPF\",\"label\":\"CPF do titular\",\"fieldType\":\"TEXT\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.multi").value(false))
+                .andExpect(jsonPath("$.searchable").value(false))
+                .andExpect(jsonPath("$.ordinal").value(0))
+                .andExpect(jsonPath("$.valueRules").isMap())
+                .andExpect(jsonPath("$.valueRules").isEmpty());
+    }
+
+    @Test
+    @DisplayName("(j) PUT sem ordinal, sem valueRules e sem multi -> 400 em cada; controle com os 4 -> 200")
+    void whenPutOmitsRequiredField_then400() throws Exception {
+        UUID typeId = createType("PUT_OBRIGATORIOS");
+        createValidField(typeId, "CPF");
+        int before = definitionCount(typeId);
+        String base = "{\"key\":\"CPF\",\"label\":\"CPF do titular\",\"fieldType\":\"TEXT\"";
+
+        mockMvc.perform(put(ENDPOINT + "/" + typeId + "/fields/CPF")
+                        .header("Authorization", adminBearer())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(base + ",\"multi\":false,\"searchable\":false,\"valueRules\":{}}"))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(put(ENDPOINT + "/" + typeId + "/fields/CPF")
+                        .header("Authorization", adminBearer())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(base + ",\"multi\":false,\"searchable\":false,\"ordinal\":10}"))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(put(ENDPOINT + "/" + typeId + "/fields/CPF")
+                        .header("Authorization", adminBearer())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(base + ",\"searchable\":false,\"ordinal\":10,\"valueRules\":{}}"))
+                .andExpect(status().isBadRequest());
+
+        assertNoNewRow(typeId, before);
+
+        mockMvc.perform(put(ENDPOINT + "/" + typeId + "/fields/CPF")
+                        .header("Authorization", adminBearer())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(base + ",\"multi\":false,\"searchable\":true,\"ordinal\":10,"
+                                + "\"valueRules\":{}}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.key").value("CPF"))
+                .andExpect(jsonPath("$.searchable").value(true))
+                .andExpect(jsonPath("$.ordinal").value(10));
     }
 }

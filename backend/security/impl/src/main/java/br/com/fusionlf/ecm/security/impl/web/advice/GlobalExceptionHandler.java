@@ -10,6 +10,7 @@ import br.com.fusionlf.ecm.accesscontrol.api.exception.PersonalFolderNotShareabl
 import br.com.fusionlf.ecm.accesscontrol.api.exception.RootBaselineRequiredException;
 import br.com.fusionlf.ecm.accesscontrol.api.exception.RootImmutableInheritanceException;
 import br.com.fusionlf.ecm.commons.api.exceptions.BaseException;
+import br.com.fusionlf.ecm.commons.api.exceptions.CodedException;
 import br.com.fusionlf.ecm.commons.api.exceptions.CountedConflict;
 import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
 import br.com.fusionlf.ecm.commons.api.exceptions.ObjectNotFoundException;
@@ -217,6 +218,16 @@ public class GlobalExceptionHandler {
         }
         if (ex instanceof CountedConflict counted) {
             payload.put(counted.countField(), counted.countValue());
+        }
+        // Spec §3.8 (C2/S-7): one generic branch serves every exception that declares a stable
+        // `code` and its own extra keys (the four metadata codes included). It stays AFTER the
+        // three handlers above on purpose: an exception implementing both shapes keeps the payload
+        // those branches already built. The handler never names a `metadata` exception — that
+        // dependency is forbidden by §1.2 — and `resolveStatus` is untouched, so the status still
+        // comes from the exception itself.
+        if (ex instanceof CodedException coded) {
+            payload.put("code", coded.code());
+            payload.putAll(coded.extraBody());
         }
         return ResponseEntity.status(status).body(payload);
     }

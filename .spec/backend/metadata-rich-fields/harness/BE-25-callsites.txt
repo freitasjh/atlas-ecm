@@ -1,0 +1,9 @@
+# BE-25 — gate estatico (RF-MR-10, INV-F1): exatamente 3 call sites de typeValidator.validate
+# comando: grep -rn 'typeValidator\.validate' backend --include='*.java'
+# data: 2026-10-28
+#
+backend/document/impl/src/main/java/br/com/fusionlf/ecm/document/impl/service/DocumentServiceImpl.java:168:            typeValidator.validate(doc.getDocumentTypeId(), metadataJson, companyId);
+backend/document/impl/src/main/java/br/com/fusionlf/ecm/document/impl/service/DocumentVersionServiceImpl.java:115:            typeValidator.validate(doc.getDocumentTypeId(), metadataJson, companyId);
+backend/document/impl/src/main/java/br/com/fusionlf/ecm/document/impl/service/DocumentVersionServiceImpl.java:170:            typeValidator.validate(doc.getDocumentTypeId(), metadataJson, companyId);
+#
+# total: 3 (esperado 3)

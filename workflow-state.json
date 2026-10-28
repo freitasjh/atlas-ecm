@@ -5759,6 +5759,33 @@
         "F-2 aridade != assinatura completa (aceito; resolve sobrecarga)"
       ],
       "data": "2026-10-28"
+    },
+    "batch_6": {
+      "tasks": [
+        "BE-24",
+        "BE-25",
+        "BE-26",
+        "BE-27",
+        "BE-28",
+        "BE-29"
+      ],
+      "nota_de_fase": "cobriu a cauda da F5 (BE-24/BE-25) e a cabeca da F6 (BE-26..BE-29); BE-30/BE-31 seguem abertos na F6",
+      "status": "done + review APROVADO COM RESSALVAS (0 critico)",
+      "suite": "2191 = 1340 unit + 851 IT, 0/0/0",
+      "entregue": [
+        "MetadataInvalidException com violations (List.copyOf, ctor String removido)",
+        "ramo aditivo de CodedException no handleBase DEPOIS dos 3 instanceof (CountedConflict byte-identico)",
+        "DTOs com validation groups (POST permissivo, PUT exige os 4, wrappers e nunca primitivo)",
+        "mapper de defaults",
+        "PUT /types/{id}/fields/{key} com @HasPermission(TYPE_WRITE)",
+        "DocumentControllerIT 422->406 na mesma task com code, violations e anti-eco"
+      ],
+      "INCIDENTE": "MetadataFieldTypeIT foi reescrito para receber o bloco (j) e PERDEU os 4 testes do BE-13 (ordem e existsByLookupTypeId). O relato do batch chamou de baseline divergente; a medicao do Failsafe mostrou 5 testcases. RESTAURADOS com vermelho/verde por mutacao no ORDER BY; classe com 9 testes; evidencia BATCH-6-suite-after.txt retificada com 2191 = 1340 + 851",
+      "licao": "saldo positivo de testes pode esconder remocao: comparar por CLASSE e por NOME, nao so o total",
+      "diferido": [
+        "F-1 OpenAPI anuncia 422 em DocumentControllerV1:83 e DocumentVersionControllerV1:61-66 nao declara erro de metadado - runtime correto, contrato publicado mente; corrigir no Batch 7 junto da BE-30"
+      ],
+      "data": "2026-10-28"
     }
   },
   "governanca_higiene_2026_10_28": {
