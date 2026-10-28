@@ -5735,6 +5735,30 @@
       ],
       "correcao_de_prosa": "SPEC 3.4 e BE-19 diziam folderChain(pasta.id); o congelado e [PathNode(pasta)] + chainFromPath(...). Codigo certo, prosa errada",
       "data": "2026-10-28"
+    },
+    "batch_5": {
+      "tasks": [
+        "BE-22",
+        "BE-23"
+      ],
+      "status": "done + review APROVADO COM RESSALVAS (0 critico)",
+      "suite": "2168 = 1326 unit + 842 IT, 0/0/0",
+      "entregue": [
+        "AclSubjectRequestCache por RequestAttributes (sem @Scope - o proxy lancaria fora de request)",
+        "DocumentLookupResolver com O0 dentro do bloco de 503",
+        "LookupAclCallerArchitectureTest (pin F-1, medido)",
+        "F-2 name/arity com teste de sobrecarga"
+      ],
+      "mutacoes": "6 executadas e revertidas (prepend, load no lugar das variantes, passo 1 fora do try, chave sem companyId, chamador novo no pin)",
+      "achado_que_corrigiu_prosa": "O ArgumentCaptor do DocumentLookupResolverTest NAO e a prova deterministica da cadeia - ali o assembler e @Mock, e remover o prepend deixa 16/16 verde. O captor prova encaminhamento; a prova do prepend e o AclContextAssemblerTest com assembler real. Frase corrigida em SPEC e nas 2 tasks",
+      "diferidos": [
+        "F-3 O1 sem log",
+        "F-4 pin escapa por reflexao",
+        "F-5 politica de nulos nao escrita na porta",
+        "F-6 so o sujeito e memoizado - por alvo distinto nao garantido",
+        "F-2 aridade != assinatura completa (aceito; resolve sobrecarga)"
+      ],
+      "data": "2026-10-28"
     }
   },
   "governanca_higiene_2026_10_28": {

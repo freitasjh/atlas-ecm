@@ -86,8 +86,8 @@ decomposição interna de cada task, não macro-tarefas novas.
 | F4 | BE-19 | Domain | P0 | High | 3 | Done (B4) |
 | F4 | BE-20 | Domain | P0 | Medium | 3 | Done (B4) |
 | F4 | BE-21 | Data | P0 | Medium | 2 | Done (B4) |
-| F5 | BE-22 | Domain | P0 | Medium | 3 | Todo |
-| F5 | BE-23 | Domain | P0 | High | 5 | Todo |
+| F5 | BE-22 | Domain | P0 | Medium | 3 | Done (B5) |
+| F5 | BE-23 | Domain | P0 | High | 5 | Done (B5) |
 | F5 | BE-24 | Domain | P0 | High | 4 | Todo |
 | F5 | BE-25 | Gate | P1 | Low | 1 | Todo |
 | F6 | BE-26 | Web | P0 | Medium | 3 | Todo |
@@ -183,6 +183,30 @@ removido, `DOCUMENT` delegando ao filtrado, `default` delegando, `load` migrado.
 **Correção de prosa (`F-6`)** — `SPEC.md` §3.4 e a task `BE-19` escreviam `folderChain(pasta.id)` como
 materializador da cadeia; o congelado no `ADENDO-03` §3.1(3) é `[PathNode(pasta)] + chainFromPath(...)`.
 O código estava certo, a prosa não.
+
+### 2.6 Batch 5 — fechado (2026-10-28)
+
+`BE-22..BE-23` + as 2 correções diferidas do Batch 4. Suíte **2168 = 1326 unit + 842 IT, 0/0/0**
+(+26 unit). Review **APROVADO COM RESSALVAS** — **0 crítico**, 1 atenção e 5 sugestões.
+
+Entregue: `AclSubjectRequestCache` por `RequestAttributes` (zero estado estático; chave com
+`companyId`; sem request ⇒ **delega**, 2 execuções) · `DocumentLookupResolver` com o passo 1 **dentro**
+do bloco de `503` (**O0**), `ArgumentCaptor`, três `never()` e a proibição
+`never().findActiveByIdAndCompany` · `LookupAclCallerArchitectureTest` (pin `F-1`, **medido**: falha
+com chamador novo, remove comentários/literais, tem *guards-the-guard* e é fail-closed) · `F-2`
+(`name/arity`, com teste de sobrecarga).
+
+**6 mutações executadas e revertidas**, todas com o teste nomeado que quebra.
+
+### ⚠️ Correção de uma afirmação falsa que este ciclo repetiu
+
+O parecer derrubou a frase, repetida em `SPEC.md`, em duas tasks e no próprio teste, de que o
+`ArgumentCaptor` do `DocumentLookupResolverTest` é *"a única asserção que falha de forma determinística
+com a cadeia errada"*. **Não é**: ali o `AclContextAssembler` é **`@Mock`**, então o captor observa a
+fixture do teste — remover o *prepend* deixa aquele teste **16/16 verde**. O captor prova o
+**encaminhamento** (cadeia não alterada, variantes usadas); a prova do **prepend** é o
+`AclContextAssemblerTest`, com o assembler **real**. As duas provas são necessárias e nenhuma substitui
+a outra. Prosa corrigida em `SPEC.md` e nas duas tasks, com a frase original riscada (não apagada).
 
 ## 3. Dependency Graph
 
@@ -1036,10 +1060,10 @@ não por aresta. Encurtar exige começar `F4` (`BE-17..BE-21`) no dia 1 — o ú
 3. `BE-22-m3` — `./mvnw test -pl document/impl -Dtest=AclSubjectRequestCacheTest` verde.
 
 #### Definition of Done
-- [ ] `Tests passing and covering the Failure Mode` — `whenNoRequestContext_thenSupplierRunsTwice`.
+- [x] `Tests passing and covering the Failure Mode` — `whenNoRequestContext_thenSupplierRunsTwice`.
 - [ ] `Test file created before implementation file` — `AclSubjectRequestCacheTest.java` em `m1`.
-- [ ] `Code implemented in the exact layer directory specified` — `document/impl/src/main/java/.../lookup/` (único pacote novo do ciclo).
-- [ ] `No TODOs pending`
+- [x] `Code implemented in the exact layer directory specified` — `document/impl/src/main/java/.../lookup/` (único pacote novo do ciclo).
+- [x] `No TODOs pending`
 - [ ] Nenhum estado estático mutável; chave com `companyId`.
 
 ---
@@ -1078,16 +1102,18 @@ não por aresta. Encurtar exige começar `F4` (`BE-17..BE-21`) no dia 1 — o ú
    verify(aclContextAssembler).documentChainIncludingDeleted(targetId, companyId);
    verify(aclContextAssembler, never()).documentChain(any(), any());
    ```
-   Motivo declarado no teste: `folderChain(pasta)` puro **remove o próprio nó**; sem o prepend, `chain.get(0)` é o **avô** e `id`/`depth` divergem — é a **única** asserção que falha de forma determinística (o IT sozinho passa com a cadeia errada).
+   **Correção de 2026-10-28 (review do Batch 5):** ~~este captor é a prova determinística da cadeia~~ —
+  **não é**, porque o `AclContextAssembler` é `@Mock` aqui e o captor só prova o **encaminhamento**.
+  A prova do prepend é o `AclContextAssemblerTest` (assembler real). Contexto original: `folderChain(pasta)` puro **remove o próprio nó**; sem o prepend, `chain.get(0)` é o **avô** e `id`/`depth` divergem — é a **única** asserção que falha de forma determinística (o IT sozinho passa com a cadeia errada).
 3. `BE-23-m3` — passos 1-2 (leitura inclusive-deleted + comparação de tipo em Java).
 4. `BE-23-m4` — bloco único `try/catch` (passo 1 incluído, `L-1`) + passos 3-4 com o sujeito vindo do cache.
 5. `BE-23-m5` — `./mvnw test -pl document/impl -Dtest=DocumentLookupResolverTest` verde.
 
 #### Definition of Done
-- [ ] `Tests passing and covering the Failure Mode` — `whenNoRead_thenReturnsFalse` + `whenAclUnavailable_then503` + `whenTargetDeletedWithRead_thenTrue` + o captor de `m2`.
+- [x] `Tests passing and covering the Failure Mode` — `whenNoRead_thenReturnsFalse` + `whenAclUnavailable_then503` + `whenTargetDeletedWithRead_thenTrue` + o captor de `m2`.
 - [ ] `Test file created before implementation file` — `DocumentLookupResolverTest.java` em `m1`.
-- [ ] `Code implemented in the exact layer directory specified` — `document/impl/src/main/java/.../lookup/`.
-- [ ] `No TODOs pending`
+- [x] `Code implemented in the exact layer directory specified` — `document/impl/src/main/java/.../lookup/`.
+- [x] `No TODOs pending`
 - [ ] `never().load(...)` e `never().documentChain(...)` no mesmo teste do captor.
 
 ---
