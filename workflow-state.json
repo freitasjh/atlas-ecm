@@ -5786,6 +5786,13 @@
         "F-1 OpenAPI anuncia 422 em DocumentControllerV1:83 e DocumentVersionControllerV1:61-66 nao declara erro de metadado - runtime correto, contrato publicado mente; corrigir no Batch 7 junto da BE-30"
       ],
       "data": "2026-10-28"
+    },
+    "pausa_2026_10_28": {
+      "motivo": "owner encerrou a sessao apos o Batch 6",
+      "estado": "28/37 tasks done; suite 2191 = 1340 unit + 851 IT, 0/0/0; working tree limpa",
+      "retomada": "Batch 7 = BE-30 + BE-31 (fecham F6) + F7 (BE-32..BE-37), depois H1/H3/H4/H5 e VERIFY",
+      "pendente_de_decisao": "F-1 (OpenAPI anuncia 422 em DocumentControllerV1:83 e DocumentVersionControllerV1:61-66 nao declara erro de metadado) - corrigir junto da BE-30",
+      "janela_do_roadmap": "C-03 vai de 2026-10-29 a 2026-11-10; a execucao comecou em 2026-10-28 por override registrado"
     }
   },
   "governanca_higiene_2026_10_28": {
