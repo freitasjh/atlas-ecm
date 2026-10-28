@@ -81,11 +81,11 @@ decomposição interna de cada task, não macro-tarefas novas.
 | F3 | BE-14 | Domain | P0 | High | 5 | Done (B3) |
 | F3 | BE-15 | Domain | P0 | High | 5 | Done (B3) |
 | F3 | BE-16 | Domain | P0 | High | 4 | Done (B3) |
-| F4 | BE-17 | API | P0 | High | 2 | Todo |
-| F4 | BE-18 | Domain | P0 | High | 4 | Todo |
-| F4 | BE-19 | Domain | P0 | High | 3 | Todo |
-| F4 | BE-20 | Domain | P0 | Medium | 3 | Todo |
-| F4 | BE-21 | Data | P0 | Medium | 2 | Todo |
+| F4 | BE-17 | API | P0 | High | 2 | Done (B4) |
+| F4 | BE-18 | Domain | P0 | High | 4 | Done (B4) |
+| F4 | BE-19 | Domain | P0 | High | 3 | Done (B4) |
+| F4 | BE-20 | Domain | P0 | Medium | 3 | Done (B4) |
+| F4 | BE-21 | Data | P0 | Medium | 2 | Done (B4) |
 | F5 | BE-22 | Domain | P0 | Medium | 3 | Todo |
 | F5 | BE-23 | Domain | P0 | High | 5 | Todo |
 | F5 | BE-24 | Domain | P0 | High | 4 | Todo |
@@ -158,6 +158,31 @@ soma de `.txt`/XML, a armadilha já registrada no ciclo `l1-stage-b-default` (`A
 **Emenda da SPEC**: `RF-MR-11(b)` exigia `verify(findByType)` em `addField`, onde `findByType` não é
 chamado — inexequível. A prova passou a ser, por método, sobre a consulta que existe no inventário
 §3.10 (o implementador acertou em não inventar a chamada).
+
+### 2.5 Batch 4 — fechado (2026-10-28)
+
+`BE-17..BE-21` (ACL aditivo do `ADENDO-03`) executados e revisados. Suíte **2142 = 1300 unit + 842 IT,
+0/0/0** (+14 unit). Review **APROVADO COM RESSALVAS** — **0 crítico**, e a guarda de superfície do
+`AclGate` foi declarada **legítima** (a asserção segue `isEqualTo`, então um 6º método falha; a extensão
+tem decisão registrada no `ADENDO-03` §3).
+
+**`load` não mudou de comportamento** — o revisor comparou o corpo antigo com o novo: guardas na mesma
+ordem, `chainBuilder.chain` no mesmo ponto (validando `ancestors` **antes** do supplier), mesmo fold,
+mesmos literais de log/`503`. `require`/`resolvePage`/`filter` fora do diff.
+
+**4 mutações executadas em cópia `/tmp`** (árvore intocada) e todas falharam como declarado: prepend
+removido, `DOCUMENT` delegando ao filtrado, `default` delegando, `load` migrado.
+
+**2 atenções diferidas, declaradas** — não bloqueiam, mas têm dono:
+- **`F-1`** a lista fechada de chamadores (`ADENDO-03` §8.1(7)) só existe em prosa; o pin (estilo
+  `NodeGrantWriteGuardArchitectureTest`) nasce junto com **`BE-23`**, quando o caller passa a existir.
+- **`F-2`** `AclGateSurfaceTest` compara **nome** de método, não assinatura: uma sobrecarga
+  `load(..., boolean)` — proibida pelo §8.1(5) — passaria. Fix de 3 linhas (`name + "/" + arity`),
+  aplicado no início do **Batch 5**.
+
+**Correção de prosa (`F-6`)** — `SPEC.md` §3.4 e a task `BE-19` escreviam `folderChain(pasta.id)` como
+materializador da cadeia; o congelado no `ADENDO-03` §3.1(3) é `[PathNode(pasta)] + chainFromPath(...)`.
+O código estava certo, a prosa não.
 
 ## 3. Dependency Graph
 
@@ -843,10 +868,10 @@ não por aresta. Encurtar exige começar `F4` (`BE-17..BE-21`) no dia 1 — o ú
 3. `BE-17-m3` — `./mvnw test -pl access-control/api` verde (13 classes existentes continuam verdes).
 
 #### Definition of Done
-- [ ] `Tests passing and covering the Failure Mode` — `whenDefaultNotOverridden_thenThrowsUnsupportedOperation` + `whenDefaultNotOverridden_thenNeverDelegates`.
+- [x] `Tests passing and covering the Failure Mode` — `whenDefaultNotOverridden_thenThrowsUnsupportedOperation` + `whenDefaultNotOverridden_thenNeverDelegates`.
 - [ ] `Test file created before implementation file` — `NodeInheritanceReaderDefaultTest.java` em `m1`.
-- [ ] `Code implemented in the exact layer directory specified` — `access-control/api/src/main/java/.../service/`.
-- [ ] `No TODOs pending`
+- [x] `Code implemented in the exact layer directory specified` — `access-control/api/src/main/java/.../service/`.
+- [x] `No TODOs pending`
 - [ ] Nenhuma impl existente alterada; `inheritPermissions` intocado.
 
 ---
@@ -877,10 +902,10 @@ não por aresta. Encurtar exige começar `F4` (`BE-17..BE-21`) no dia 1 — o ú
 4. `BE-18-m4` — `./mvnw test -pl access-control/impl` verde (`grep -c 'inheritPermissions(' AclGateImpl.java` não aumenta).
 
 #### Definition of Done
-- [ ] `Tests passing and covering the Failure Mode` — `whenIncludingDeletedVariant_thenUsesIncludingDeletedReader` + `whenDependenciesMissing_thenBothVariantsThrow503`.
+- [x] `Tests passing and covering the Failure Mode` — `whenIncludingDeletedVariant_thenUsesIncludingDeletedReader` + `whenDependenciesMissing_thenBothVariantsThrow503`.
 - [ ] `Test file created before implementation file` — `AclGateImplTest.java` estendido em `m1`.
-- [ ] `Code implemented in the exact layer directory specified` — `access-control/{api,impl}/src/main/java/.../service/`.
-- [ ] `No TODOs pending`
+- [x] `Code implemented in the exact layer directory specified` — `access-control/{api,impl}/src/main/java/.../service/`.
+- [x] `No TODOs pending`
 - [ ] `grep -rn 'loadIncludingDeletedTarget' backend --include='*.java'` = **1** interface + **1** impl.
 
 ---
@@ -889,7 +914,7 @@ não por aresta. Encurtar exige começar `F4` (`BE-17..BE-21`) no dia 1 — o ú
 - **Constraint Ref**: `RF-MR-03`; `INV-F8` (O3); `ADENDO-03` §3.1(3) — **PLAN**: T4.3
 - **Depends on**: BE-21 · **Layer**: Domain (`document/impl`) · **Type**: Domain · **Priority**: P0 · **Risk**: High · **Complexity**: 3
 - **Artifact**: `backend/document/impl/src/main/java/br/com/fusionlf/ecm/document/impl/acl/AclContextAssembler.java`
-- **Framework Detail**: cópia de `documentChain` (`:84-86`) com **a única** troca da leitura do documento (`findByIdAndCompanyIncludingDeleted`); cadeia = `[PathNode(pasta)] + folderChain(pasta.id, companyId)`; **não** usar `folderChain` puro.
+- **Framework Detail**: cópia de `documentChain` (`:84-86`) com **a única** troca da leitura do documento (`findByIdAndCompanyIncludingDeleted`); cadeia = `[PathNode(pasta)] + chainFromPath(pasta.path, pasta.id)` (o mesmo `chainFromPath` do `folderChain`, sem re-ler a pasta; **correção 2026-10-28** — a redação anterior dizia `folderChain(pasta.id)`, que não é o que o `ADENDO-03` §3.1(3) congelou); **não** usar `folderChain` puro.
 
 #### Context & Domain Impact
 - **Description**: montar a cadeia do lookup a partir da **pasta-pai**, prependando o nó da pasta explicitamente.
@@ -911,10 +936,10 @@ não por aresta. Encurtar exige começar `F4` (`BE-17..BE-21`) no dia 1 — o ú
 4. `BE-19-m4` — `./mvnw test -pl document/impl -Dtest=AclContextAssemblerTest` verde.
 
 #### Definition of Done
-- [ ] `Tests passing and covering the Failure Mode` — `whenParentFolderMissing_thenServiceUnavailable` + `whenCalled_thenNeverUsesActiveRead`.
+- [x] `Tests passing and covering the Failure Mode` — `whenParentFolderMissing_thenServiceUnavailable` + `whenCalled_thenNeverUsesActiveRead`.
 - [ ] `Test file created before implementation file` — `AclContextAssemblerTest.java` estendido em `m1`.
-- [ ] `Code implemented in the exact layer directory specified` — `document/impl/src/main/java/.../acl/`.
-- [ ] `No TODOs pending`
+- [x] `Code implemented in the exact layer directory specified` — `document/impl/src/main/java/.../acl/`.
+- [x] `No TODOs pending`
 - [ ] `documentChain` **intocado**; nenhum chamador migrado.
 
 ---
@@ -944,10 +969,10 @@ não por aresta. Encurtar exige começar `F4` (`BE-17..BE-21`) no dia 1 — o ú
 3. `BE-20-m3` — `./mvnw test -pl document/impl -Dtest=DocumentNodeInheritanceReaderTest` verde.
 
 #### Definition of Done
-- [ ] `Tests passing and covering the Failure Mode` — `whenDocumentDeleted_thenUsesIncludingDeletedRead` + `whenFolder_thenDelegatesToInheritPermissions`.
+- [x] `Tests passing and covering the Failure Mode` — `whenDocumentDeleted_thenUsesIncludingDeletedRead` + `whenFolder_thenDelegatesToInheritPermissions`.
 - [ ] `Test file created before implementation file` — `DocumentNodeInheritanceReaderTest.java` em `m1`.
-- [ ] `Code implemented in the exact layer directory specified` — `document/impl/src/main/java/.../acl/`.
-- [ ] `No TODOs pending`
+- [x] `Code implemented in the exact layer directory specified` — `document/impl/src/main/java/.../acl/`.
+- [x] `No TODOs pending`
 - [ ] Nenhum `@Primary`/`@Order` necessário: bean único por tipo.
 
 ---
@@ -978,10 +1003,10 @@ não por aresta. Encurtar exige começar `F4` (`BE-17..BE-21`) no dia 1 — o ú
 3. `BE-21-m3` — registrar no `DocumentLookupResolverTest` (`BE-23`) a proibição `never().findActiveByIdAndCompany(...)` — asserção criada lá, **antes** do resolvedor.
 
 #### Definition of Done
-- [ ] `Tests passing and covering the Failure Mode` — provado por `BE-23` (unit, `never()`) e `BE-32` (c3-ii, banco real).
+- [x] `Tests passing and covering the Failure Mode` — provado por `BE-23` (unit, `never()`) e `BE-32` (c3-ii, banco real).
 - [ ] `Test file created before implementation file` — declarado: repositório não tem unit; a asserção nasce em `BE-23-m1` antes da implementação do resolvedor.
-- [ ] `Code implemented in the exact layer directory specified` — `document/impl/src/main/java/.../repository/`.
-- [ ] `No TODOs pending`
+- [x] `Code implemented in the exact layer directory specified` — `document/impl/src/main/java/.../repository/`.
+- [x] `No TODOs pending`
 - [ ] Zero SQL nativo; `company_id` no `WHERE`.
 
 ---

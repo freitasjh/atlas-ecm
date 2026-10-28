@@ -5715,6 +5715,26 @@
         "o constraintName foi provado em unit com excecao montada; a cadeia real Postgres->Hibernate (ck_ => 500, uq_ => 409) so sera exercitada nos ITs de escrita da F7 (BE-32)"
       ],
       "data": "2026-10-28"
+    },
+    "batch_4": {
+      "tasks": [
+        "BE-17",
+        "BE-18",
+        "BE-19",
+        "BE-20",
+        "BE-21"
+      ],
+      "status": "done + review APROVADO COM RESSALVAS (0 critico)",
+      "suite": "2142 = 1300 unit + 842 IT, 0/0/0",
+      "load_intocado": "verificado pelo revisor: guardas na mesma ordem, chain antes do supplier, mesmo fold, mesmos literais de 503; require/resolvePage/filter fora do diff",
+      "guarda_de_superficie": "LEGITIMA - assercao segue isEqualTo (6o metodo falha); extensao tem decisao no ADENDO-03 §3",
+      "mutacoes": "4 executadas em copia /tmp, todas falharam como declarado (prepend removido, DOCUMENT delegando, default delegando, load migrado)",
+      "diferidos": [
+        "F-1 pin da lista fechada de chamadores nasce com BE-23",
+        "F-2 AclGateSurfaceTest compara nome e nao assinatura - fix de 3 linhas no inicio do Batch 5"
+      ],
+      "correcao_de_prosa": "SPEC 3.4 e BE-19 diziam folderChain(pasta.id); o congelado e [PathNode(pasta)] + chainFromPath(...). Codigo certo, prosa errada",
+      "data": "2026-10-28"
     }
   },
   "governanca_higiene_2026_10_28": {

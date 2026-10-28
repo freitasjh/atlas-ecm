@@ -29,6 +29,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 
 @Service
 public class AclGateImpl implements AclGate {
@@ -56,12 +57,30 @@ public class AclGateImpl implements AclGate {
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     public EffectivePermission load(NodeSubject subject, ResourceType type, UUID resourceId,
                                     List<PathNode> ancestors) {
+        return resolve(subject, type, resourceId, ancestors,
+                () -> targetInherits(subject.companyId(), type, resourceId));
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public EffectivePermission loadIncludingDeletedTarget(NodeSubject subject, ResourceType type,
+                                                          UUID resourceId, List<PathNode> ancestors) {
+        return resolve(subject, type, resourceId, ancestors,
+                () -> targetInheritsIncludingDeleted(subject.companyId(), type, resourceId));
+    }
+
+    /**
+     * Single evaluation path of both load variants (ADENDO-03 §8): the guards, the chain assembly,
+     * the fold and the {@code 503} conversion exist once, so the two variants cannot diverge on the
+     * first correction. The only free variable is the supplier reading the target's own flag.
+     */
+    private EffectivePermission resolve(NodeSubject subject, ResourceType type, UUID resourceId,
+                                        List<PathNode> ancestors, BooleanSupplier inheritFlag) {
         requireEnforcementAvailable();
         requireTenantScope(subject);
         requireTarget(type, resourceId);
         try {
-            AclChainBuilder.Chain chain = chainBuilder.chain(type, resourceId, ancestors,
-                    () -> targetInherits(subject.companyId(), type, resourceId));
+            AclChainBuilder.Chain chain = chainBuilder.chain(type, resourceId, ancestors, inheritFlag);
             return NodePermissionResolver.resolve(subject, chain,
                     chainBuilder.loadGrants(subject.companyId(), chain.participantIds()));
         } catch (BaseException e) {
@@ -194,6 +213,22 @@ public class AclGateImpl implements AclGate {
     private boolean targetInherits(UUID companyId, ResourceType type, UUID resourceId) {
         try {
             return inheritanceReader.inheritPermissions(companyId, type, resourceId);
+        } catch (BaseException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("ACL inheritance dependency unavailable");
+            throw unavailable("ACL inheritance state is unavailable");
+        }
+    }
+
+    /**
+     * Same fail-closed conversion for the inclusive-deleted read: a reader that does not implement
+     * the variant throws {@link UnsupportedOperationException} (the interface default), which lands
+     * here and becomes a neutral {@code 503} — never a silent fallback to the filtered read.
+     */
+    private boolean targetInheritsIncludingDeleted(UUID companyId, ResourceType type, UUID resourceId) {
+        try {
+            return inheritanceReader.inheritPermissionsIncludingDeleted(companyId, type, resourceId);
         } catch (BaseException e) {
             throw e;
         } catch (Exception e) {

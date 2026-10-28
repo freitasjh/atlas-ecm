@@ -33,6 +33,22 @@ public interface NodeInheritanceReader {
         return targetType == null ? null : ResourceType.FOLDER;
     }
 
+    /**
+     * Inheritance flag of a target whose row may be <b>soft-deleted</b> (ADENDO-03 §3.1(2)).
+     *
+     * <p>Deliberately a {@code default} that <b>throws</b> instead of an abstract method, so a
+     * reader implementing only the three original methods keeps compiling — and fails loud instead
+     * of silently answering the filtered read. It must never delegate to
+     * {@link #inheritPermissions}: delegating would reintroduce the {@code deleted_at} filter this
+     * variant exists to remove. The caller ({@code AclGateImpl}) converts the throw into a neutral
+     * {@code 503}, so the contract stays fail-closed, never permissive.</p>
+     */
+    default boolean inheritPermissionsIncludingDeleted(UUID companyId, ResourceType type,
+                                                       UUID resourceId) {
+        throw new UnsupportedOperationException(
+                "NodeInheritanceReader does not implement the soft-deleted inclusive read");
+    }
+
     default Map<UUID, Boolean> inheritPermissionsBatch(UUID companyId, ResourceType type,
                                                        Collection<UUID> resourceIds) {
         Map<UUID, Boolean> flags = new LinkedHashMap<>();

@@ -409,8 +409,11 @@ ADR) fica no validador de valor (`TYPE_MISMATCH` sem tocar o banco, §3.5), porq
    congelado é **`AclContextAssembler.documentChainIncludingDeleted`** + **`AclGate.loadIncludingDeletedTarget`**
    (interface no `ADENDO-03` §3); `documentChain` e `AclGate.load` ficam **proibidos aqui** e **intocados**
    para todos os outros chamadores.
-   A cadeia é **`[PathNode(pasta)] + acl.folderChain(pasta.id, companyId)`** — e **não** apenas
-   `folderChain(pasta)`. A **forma não muda**; quem a materializa é `documentChainIncludingDeleted`
+   A cadeia é **`[PathNode(pasta)] + chainFromPath(pasta.path, pasta.id)`** — e **não** apenas
+   `folderChain(pasta)` nem `folderChain(pasta.id)`: o primeiro (materializado por
+   `documentChainIncludingDeleted`) prependa o nó da pasta e delega ao **mesmo** `chainFromPath` que o
+   `folderChain` usa, sem passar pelo `folderChain` (que re-leria a pasta). *Correção de 2026-10-28*: a
+   redação anterior escrevia `folderChain(pasta.id)`, que não é o que o `ADENDO-03` §3.1(3) congelou. A **forma não muda**; quem a materializa é `documentChainIncludingDeleted`
    (`ADENO-03` §3.1(3)), que é `documentChain` (`AclContextAssembler.java:84-86`) com **a única** troca
    da leitura do documento — e assim a pasta-pai é lida **uma** vez, não duas.
    **ERRATA 2026-10-27 (rodada 3 da revisão):** a versão anterior deste passo

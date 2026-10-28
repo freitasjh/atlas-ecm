@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
 
 import java.util.List;
 import java.util.UUID;
@@ -27,6 +28,7 @@ import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -268,6 +270,80 @@ class AclGateImplTest {
 
         assertThat(result).hasSize(100);
         verify(repository, times(1)).findByResourceIdsInAndCompany(eq(COMPANY), anyList());
+    }
+
+    @Test
+    @DisplayName("BE-18: including-deleted variant reads the flag through the including-deleted reader only")
+    void whenIncludingDeletedVariant_thenUsesIncludingDeletedReader() {
+        doReturn(true).when(inheritanceReader)
+                .inheritPermissionsIncludingDeleted(COMPANY, ResourceType.DOCUMENT, NODE);
+        doReturn(List.of(userGrant(NODE, PermissionLevel.READ))).when(repository)
+                .findByResourceIdsInAndCompany(COMPANY, List.of(NODE));
+
+        EffectivePermission result = gate.loadIncludingDeletedTarget(subject(),
+                ResourceType.DOCUMENT, NODE, List.of());
+
+        assertThat(result.level()).isEqualTo(PermissionLevel.READ);
+        assertThat(result.inherited()).isFalse();
+        verify(inheritanceReader, times(1))
+                .inheritPermissionsIncludingDeleted(COMPANY, ResourceType.DOCUMENT, NODE);
+        verify(inheritanceReader, never()).inheritPermissions(any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("BE-18: load keeps the filtered reader (parity for every other caller)")
+    void whenLoad_thenKeepsFilteredReader() {
+        doReturn(List.of(userGrant(NODE, PermissionLevel.READ))).when(repository)
+                .findByResourceIdsInAndCompany(COMPANY, List.of(NODE));
+
+        gate.load(subject(), ResourceType.DOCUMENT, NODE, List.of());
+
+        verify(inheritanceReader, times(1)).inheritPermissions(COMPANY, ResourceType.DOCUMENT, NODE);
+        verify(inheritanceReader, never()).inheritPermissionsIncludingDeleted(any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("BE-18: empty effective permission -> null level, never 503")
+    void whenIncludingDeletedVariantHasNoGrant_thenReturnsEmptyContextNever503() {
+        doReturn(true).when(inheritanceReader)
+                .inheritPermissionsIncludingDeleted(COMPANY, ResourceType.DOCUMENT, NODE);
+        doReturn(List.of()).when(repository).findByResourceIdsInAndCompany(COMPANY, List.of(NODE));
+
+        EffectivePermission result = gate.loadIncludingDeletedTarget(subject(),
+                ResourceType.DOCUMENT, NODE, List.of());
+
+        assertThat(result).isNotNull();
+        assertThat(result.level()).isNull();
+    }
+
+    @Test
+    @DisplayName("BE-18: the same dependency guards answer the same 503 map on both variants")
+    void whenDependenciesMissing_thenBothVariantsThrow503() {
+        List<AclGateImpl> broken = List.of(
+                new AclGateImpl(null, inheritanceReader, membershipStatusProvider, true),
+                new AclGateImpl(repository, null, membershipStatusProvider, true),
+                new AclGateImpl(repository, inheritanceReader, null, true),
+                new AclGateImpl(repository, inheritanceReader, membershipStatusProvider, false));
+
+        for (AclGateImpl gate : broken) {
+            BaseException loadError = errorOf(() -> gate.load(subject(),
+                    ResourceType.DOCUMENT, NODE, List.of()));
+            BaseException includingDeletedError = errorOf(() -> gate.loadIncludingDeletedTarget(subject(),
+                    ResourceType.DOCUMENT, NODE, List.of()));
+
+            assertThat(loadError.getHttpStatus()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
+            assertThat(includingDeletedError.getHttpStatus()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
+            assertThat(includingDeletedError.getMessage()).isEqualTo(loadError.getMessage());
+        }
+    }
+
+    private static BaseException errorOf(Runnable call) {
+        try {
+            call.run();
+        } catch (BaseException e) {
+            return e;
+        }
+        throw new AssertionError("expected a BaseException");
     }
 
     private NodeSubject subject() {

@@ -4,6 +4,7 @@ import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
 import br.com.fusionlf.atlas.ecm.impl.exception.TenantResourceNotFoundException;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.NodeSubject;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.PathNode;
+import br.com.fusionlf.ecm.document.impl.entity.DocumentEntity;
 import br.com.fusionlf.ecm.document.impl.entity.FolderEntity;
 import br.com.fusionlf.ecm.document.impl.repository.DocumentRepository;
 import br.com.fusionlf.ecm.document.impl.repository.FolderRepository;
@@ -27,9 +28,19 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
 class AclContextAssemblerTest {
+
+    /*
+     * BE-21-m3 (prohibition registered here because DocumentLookupResolverTest is born only in
+     * BE-23): the lookup path must never read the target through findActiveByIdAndCompany — that
+     * read filters deleted_at and reintroduces the N1 406. The never() assertions below are the
+     * registration for this batch; BE-23 repeats them in DocumentLookupResolverTest.
+     */
 
     @Mock
     private FolderRepository folderRepository;
@@ -129,6 +140,84 @@ class AclContextAssemblerTest {
         assertThatThrownBy(() -> assembler.folderChain(folderId, companyId))
                 .isInstanceOf(TenantResourceNotFoundException.class)
                 .hasMessage("Resource not found");
+    }
+
+    @Test
+    @DisplayName("BE-19: chain reads the target including deleted rows and prepends the parent folder")
+    void whenDocumentChainIncludingDeleted_thenReadsTargetIncludingDeletedAndPrependsParent() {
+        UUID documentId = UUID.randomUUID();
+        UUID parentId = UUID.randomUUID();
+        UUID rootId = UUID.randomUUID();
+        doReturn(Optional.of(documentEntity(documentId, parentId))).when(documentRepository)
+                .findByIdAndCompanyIncludingDeleted(documentId, companyId);
+        FolderEntity parent = folderEntity(parentId, rootId, "/" + rootId + "/" + parentId + "/", 1, false);
+        FolderEntity root = folderEntity(rootId, null, "/" + rootId + "/", 0, true);
+        doReturn(Optional.of(parent)).when(folderRepository).findByIdAndCompany(parentId, companyId);
+        doReturn(List.of(root)).when(folderRepository).findByIds(companyId, List.of(rootId));
+
+        List<PathNode> chain = assembler.documentChainIncludingDeleted(documentId, companyId);
+
+        assertThat(chain).hasSize(2);
+        assertThat(chain.get(0).id()).isEqualTo(parentId);
+        assertThat(chain.get(0).depth()).isEqualTo(1);
+        assertThat(chain.get(0).inheritPermissions()).isFalse();
+        assertThat(chain.get(1).id()).isEqualTo(rootId);
+        verify(documentRepository).findByIdAndCompanyIncludingDeleted(documentId, companyId);
+        verify(documentRepository, never()).findActiveByIdAndCompany(any(), any());
+    }
+
+    @Test
+    @DisplayName("BE-19: parent chain of a root parent has exactly one node (the parent itself)")
+    void whenParentFolderIsRoot_thenChainHasSingleNode() {
+        UUID documentId = UUID.randomUUID();
+        UUID rootId = UUID.randomUUID();
+        doReturn(Optional.of(documentEntity(documentId, rootId))).when(documentRepository)
+                .findByIdAndCompanyIncludingDeleted(documentId, companyId);
+        doReturn(Optional.of(folderEntity(rootId, null, "/" + rootId + "/", 0, true)))
+                .when(folderRepository).findByIdAndCompany(rootId, companyId);
+
+        List<PathNode> chain = assembler.documentChainIncludingDeleted(documentId, companyId);
+
+        assertThat(chain).hasSize(1);
+        assertThat(chain.get(0).id()).isEqualTo(rootId);
+        verify(documentRepository, times(1)).findByIdAndCompanyIncludingDeleted(documentId, companyId);
+        verify(documentRepository, never()).findActiveByIdAndCompany(any(), any());
+    }
+
+    @Test
+    @DisplayName("BE-19: null parent folder id is an inconsistent snapshot -> 503, never 404")
+    void whenParentFolderIdIsNull_then503() {
+        UUID documentId = UUID.randomUUID();
+        doReturn(Optional.of(documentEntity(documentId, null))).when(documentRepository)
+                .findByIdAndCompanyIncludingDeleted(documentId, companyId);
+
+        assertThatThrownBy(() -> assembler.documentChainIncludingDeleted(documentId, companyId))
+                .isInstanceOfSatisfying(br.com.fusionlf.ecm.commons.api.exceptions.BaseException.class,
+                        error -> assertThat(error.getHttpStatus().value()).isEqualTo(503));
+    }
+
+    @Test
+    @DisplayName("BE-19: absent parent folder is an inconsistent snapshot -> 503, never 404")
+    void whenParentFolderMissing_then503() {
+        UUID documentId = UUID.randomUUID();
+        UUID parentId = UUID.randomUUID();
+        doReturn(Optional.of(documentEntity(documentId, parentId))).when(documentRepository)
+                .findByIdAndCompanyIncludingDeleted(documentId, companyId);
+        doReturn(Optional.empty()).when(folderRepository).findByIdAndCompany(parentId, companyId);
+
+        assertThatThrownBy(() -> assembler.documentChainIncludingDeleted(documentId, companyId))
+                .isInstanceOfSatisfying(br.com.fusionlf.ecm.commons.api.exceptions.BaseException.class,
+                        error -> assertThat(error.getHttpStatus().value()).isEqualTo(503));
+    }
+
+    private static DocumentEntity documentEntity(UUID id, UUID parentFolderId) {
+        DocumentEntity entity = new DocumentEntity();
+        entity.setId(id);
+        entity.setCompanyId(UUID.randomUUID());
+        entity.setParentFolderId(parentFolderId);
+        entity.setTitle("d");
+        entity.setInheritPermissions(true);
+        return entity;
     }
 
     private static FolderEntity folderEntity(UUID id, UUID parentId, String path, int depth, boolean inherit) {

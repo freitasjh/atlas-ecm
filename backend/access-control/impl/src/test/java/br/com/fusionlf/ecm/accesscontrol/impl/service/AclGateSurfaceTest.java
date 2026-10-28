@@ -13,11 +13,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class AclGateSurfaceTest {
 
+    /**
+     * ADENDO-03 (element 1) adds exactly one operation to the frozen surface:
+     * {@code loadIncludingDeletedTarget}. The contract stays closed — any further addition must
+     * fail here.
+     */
     private static final Set<String> CONTRACT_METHODS = Set.of(
-            "load", "require", "resolvePage", "filter");
+            "load", "require", "resolvePage", "filter", "loadIncludingDeletedTarget");
 
     @Test
-    void whenAclGateSurfaceEnumerated_thenOnlyFourPublicOperationsExist() {
+    void whenAclGateSurfaceEnumerated_thenOnlyDeclaredPublicOperationsExist() {
         Set<String> actual = Arrays.stream(AclGate.class.getMethods())
                 .filter(method -> Modifier.isPublic(method.getModifiers()))
                 .map(Method::getName)
@@ -50,7 +55,7 @@ class AclGateSurfaceTest {
         assertThat(publicMethods).isEmpty();
     }
     @Test
-    void whenImplementationSurfaceEnumerated_thenOnlyFourPublicOperationsExist() {
+    void whenImplementationSurfaceEnumerated_thenOnlyDeclaredPublicOperationsExist() {
         Set<String> actual = Arrays.stream(AclGateImpl.class.getDeclaredMethods())
                 .filter(method -> Modifier.isPublic(method.getModifiers()))
                 .map(Method::getName)

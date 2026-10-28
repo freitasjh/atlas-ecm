@@ -3,8 +3,10 @@ package br.com.fusionlf.ecm.document.impl.acl;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.ResourceType;
 import br.com.fusionlf.ecm.accesscontrol.api.service.NodeInheritanceReader;
 import br.com.fusionlf.ecm.commons.api.exceptions.BaseException;
+import br.com.fusionlf.ecm.document.impl.entity.DocumentEntity;
 import br.com.fusionlf.ecm.document.impl.repository.DocumentRepository;
 import br.com.fusionlf.ecm.document.impl.repository.FolderRepository;
+import br.com.fusionlf.atlas.ecm.impl.exception.TenantResourceNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -53,6 +55,26 @@ public class DocumentNodeInheritanceReader implements NodeInheritanceReader {
             return assembler.documentInherit(resourceId, companyId);
         }
         return assembler.folderInherit(resourceId, companyId);
+    }
+
+    /**
+     * Inclusive-deleted variant (ADENDO-03 §3.1(4)): only {@code DOCUMENT} changes — it reads the
+     * row <b>including</b> the soft-deleted one, so a deleted target is still evaluable. Every other
+     * type delegates to {@link #inheritPermissions}, so folders keep byte-for-byte behaviour (there
+     * is no folder soft-delete). An absent row in the tenant stays a generic {@code 404}.
+     */
+    @Override
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public boolean inheritPermissionsIncludingDeleted(UUID companyId, ResourceType type, UUID resourceId) {
+        if (companyId == null || type == null || resourceId == null) {
+            throw unavailable("ACL inheritance snapshot is incomplete");
+        }
+        if (type == ResourceType.DOCUMENT) {
+            return documentRepository.findByIdAndCompanyIncludingDeleted(resourceId, companyId)
+                    .map(DocumentEntity::isInheritPermissions)
+                    .orElseThrow(() -> new TenantResourceNotFoundException("Resource not found"));
+        }
+        return inheritPermissions(companyId, type, resourceId);
     }
 
     @Override

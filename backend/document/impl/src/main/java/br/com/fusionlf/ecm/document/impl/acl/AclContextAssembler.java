@@ -87,6 +87,28 @@ public class AclContextAssembler {
         return chain;
     }
 
+    /**
+     * Chain of a lookup target whose row may be <b>soft-deleted</b> (ADENDO-03 §3.1(3)).
+     *
+     * <p>Identical to {@link #documentChain} except for the target read: the row is read
+     * <b>including</b> the deleted one. The parent node is prepended explicitly because
+     * {@code chainFromPath} removes the node itself, so the parent's node-local grants would
+     * otherwise never be folded — the first element would be the grand-parent.</p>
+     */
+    public List<PathNode> documentChainIncludingDeleted(UUID documentId, UUID companyId) {
+        DocumentEntity self = documentRepository.findByIdAndCompanyIncludingDeleted(documentId, companyId)
+                .orElseThrow(() -> new TenantResourceNotFoundException("Resource not found"));
+        if (self.getParentFolderId() == null) {
+            throw unavailable("Document inheritance snapshot is unavailable");
+        }
+        FolderEntity parent = folderRepository.findByIdAndCompany(self.getParentFolderId(), companyId)
+                .orElseThrow(() -> unavailable("Document inheritance snapshot is unavailable"));
+        List<PathNode> chain = new ArrayList<>();
+        chain.add(new PathNode(parent.getId(), parent.getDepth(), parent.isInheritPermissions()));
+        chain.addAll(chainFromPath(parent.getPath(), parent.getId(), companyId));
+        return chain;
+    }
+
     public boolean folderInherit(UUID folderId, UUID companyId) {
         return folderRepository.findByIdAndCompany(folderId, companyId)
                 .map(FolderEntity::isInheritPermissions)

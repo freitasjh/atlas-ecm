@@ -26,6 +26,25 @@ public class DocumentRepository extends AbstractRepository<DocumentEntity, UUID>
         return query.getResultList().stream().findFirst();
     }
 
+    /**
+     * Single read point of a metadata lookup target (ADENDO-03 §3.1(5)): tenant-scoped and
+     * deliberately <b>without</b> the {@code deleted_at IS NULL} predicate, so a soft-deleted target
+     * stays resolvable for the historical reference.
+     *
+     * <p>Never reuse {@code AbstractRepository.findByIdIncludingDeleted}: that query is native, keys
+     * on {@code id} only and would answer a row of another tenant (cross-tenant oracle).</p>
+     */
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public Optional<DocumentEntity> findByIdAndCompanyIncludingDeleted(UUID id, UUID companyId) {
+        TypedQuery<DocumentEntity> query = entityManager.createQuery(
+                "SELECT d FROM DocumentEntity d WHERE d.id = :id AND d.companyId = :companyId",
+                DocumentEntity.class);
+        query.setParameter("id", id);
+        query.setParameter("companyId", companyId);
+        query.setMaxResults(1);
+        return query.getResultList().stream().findFirst();
+    }
+
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     public long countByType(UUID documentTypeId, UUID companyId) {
         TypedQuery<Long> query = entityManager.createQuery(
