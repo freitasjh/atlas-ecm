@@ -4,5 +4,6 @@ public enum MetadataFieldType {
     TEXT,
     NUMBER,
     DATE,
-    ENUM
+    ENUM,
+    BOOLEAN
 }

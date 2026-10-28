@@ -5659,6 +5659,39 @@
       ],
       "brain": "regras/projetos/projetos/atlas-ecm/metadata/schema-alignment-gate-semantics",
       "data": "2026-10-28"
+    },
+    "batch_2": {
+      "tasks": [
+        "BE-06",
+        "BE-07",
+        "BE-08",
+        "BE-09",
+        "BE-10"
+      ],
+      "status": "done + review APROVADO COM RESSALVAS + 10/10 fixes aceitos",
+      "suite": "2068 = 1230 unit + 838 IT, 0/0/0",
+      "testes_novos": 71,
+      "corrigidos": [
+        "F-1 obrigatorio+[] => REQUIRED_MISSING",
+        "F-2 1e999 nao vira 500 (Jackson real provado)",
+        "F-3 camada 4 pela porta publica",
+        "F-4 residual dependente do alfabeto declarado",
+        "F-12 allWithinBound fail-closed",
+        "F-6 contador por chamada",
+        "F-7 javadoc",
+        "F-9 ensureWarmed idempotente",
+        "F-10/F-11 testes renomeados"
+      ],
+      "residuais": [
+        "R-2 RNF citado errado",
+        "R-3",
+        "R-4 evidencia stale (74 vs 89)",
+        "R-5 F-1 latente (wiring em BE-24)",
+        "R-6",
+        "R-7"
+      ],
+      "warmup_jvm": "declarado como load-bearing na SPEC 3.9 - init idempotente com degradacao, ~80-110ms 1x por JVM",
+      "data": "2026-10-28"
     }
   },
   "governanca_higiene_2026_10_28": {

@@ -755,8 +755,30 @@ no **write da definição** (`422`, nunca no upload):
   por ela um **encadeamento de quantificadores sobrepostos no nível superior** (ex. `.*.*.*=`), que é
   custoso sem ser "grupo quantificado": `MetadataRegexGuardTest
   .whenChainOfTopLevelQuantifiers_thenGuardAccepts_documentedResidual()` asserta que `.*.*.*=` é
-  **aceito**; quem tenta pegá-lo é a sonda `OVERLAP_CHAIN`. Também são aceitos falsos positivos
-  estruturais (`(\+)+`, `[+]+`) — a guarda erra para o lado de `422`, nunca para o de permitir. R-12.
+  **aceito**; quem tenta pegá-lo é a sonda `OVERLAP_CHAIN`. **Residual dependente do alfabeto (declarado em 2026-10-28, achado do review do Batch 2):**
+  as sondas de `PROBE_INPUTS` não contêm **dígitos**, então cadeias do tipo `\d*\d*\d*=` e
+  `[0-9]*[0-9]*[0-9]*=` **passam** pela guarda (aceitas, `reject=false`) embora custem 16–24 ms por
+  200 chars no upload. Fechar isso exigiria uma 7ª sonda ou trocar o conjunto congelado — **decisão
+  de contrato**, não de implementação. Fica declarado, com teste que o expõe
+  (`whenDigitChain_thenGuardAccepts_documentedAlphabetDependentResidual`) e com o custo nomeado em
+  `RNF-MR-05` (que não tem teto de valor de regex). R-12.
+**Correção de 2026-10-28 (duas vezes — a primeira correção estava errada):** o texto
+  original citava `(\+)+` e `[+]+` como falsos positivos **aceitos**; eu "corrigi" dizendo que eram
+  **recusados**; **a medição mostra que são aceitos** (`MetadataRegexGuardTest:74-77` pina
+  `reject == false`), e isso está **certo**: o corpo do grupo (`\+`, `[+]`) **não** contém
+  quantificador nem `|`, logo não é sobreposição estrutural — `(\+)+` sobre uma string de `+` é
+  linear, não catastrófico. Portanto **não são falso positivo nenhum**.
+  **Falsos positivos reais** (regras legítimas que a guarda recusa) são as que têm
+  **corpo quantificado dentro de grupo quantificado**: `^(\d+)?(\.\d+)?$`, `(\d+\.)+\d+`,
+  IPv4 com grupos opcionais. Elas **DEVEM** ser evitadas pelo usuário e o `422` é a resposta certa —
+  mas isso **precisa estar escrito** para não ser lido como bug. R-12.
+- **Aquecimento de JVM (declarado em 2026-10-28, achado do review do Batch 2):** a sonda é
+  calibrada para **50 ms** e o JIT interpretado faz o residual `.*.*.*=` custar **36–49 ms a frio**
+  (73–97% do orçamento) contra **7–10 ms** aquecido. Sem aquecimento o veredito sobre o residual
+  passaria a depender do hardware. A implementação faz um **init idempotente** (não `static`
+  bloqueante: falha de init estático inutilizaria a classe para sempre) que aquece o motor com
+  literais fixos, **uma vez por JVM** (~80–110 ms). Isso é **load-bearing** e, pela regra de
+  `RNF-MR-04`, **não** é asserível por tempo — está declarado, não escondido.
 - **Como o IT prova (na definição, não no upload):** `MetadataFieldTypeIT` (i) — `regex="(a+)+$"` ⇒ `422`
   e campo **não** criado (`GET` não o lista; `count` inalterado); `201` chars ⇒ `422`; `a**` ⇒ `422`;
   `(a?)+$` ⇒ `422`; `(a{2})+$` ⇒ `422`; controle `"^[0-9]{11}$"` ⇒ **`201`**. Nenhum upload é disparado.

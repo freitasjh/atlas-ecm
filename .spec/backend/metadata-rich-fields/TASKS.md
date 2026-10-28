@@ -70,11 +70,11 @@ decomposição interna de cada task, não macro-tarefas novas.
 | F1 | BE-03 | Data | P0 | Medium | 2 | Done (B1) |
 | F1 | BE-04 | Data | P0 | High | 3 | Done (B1) |
 | F1 | BE-05 | Gate | P1 | Medium | 2 | Done (B1) |
-| F2 | BE-06 | API | P0 | Low | 1 | Todo |
-| F2 | BE-07 | Domain | P0 | Low | 2 | Todo |
-| F2 | BE-08 | Domain | P0 | High | 4 | Todo |
-| F2 | BE-09 | Domain | P0 | Medium | 3 | Todo |
-| F2 | BE-10 | API | P0 | Medium | 2 | Todo |
+| F2 | BE-06 | API | P0 | Low | 1 | Done (B2) |
+| F2 | BE-07 | Domain | P0 | Low | 2 | Done (B2) |
+| F2 | BE-08 | Domain | P0 | High | 4 | Done (B2) |
+| F2 | BE-09 | Domain | P0 | Medium | 3 | Done (B2) |
+| F2 | BE-10 | API | P0 | Medium | 2 | Done (B2) |
 | F3 | BE-11 | Domain | P0 | High | 4 | Todo |
 | F3 | BE-12 | Domain | P1 | Low | 2 | Todo |
 | F3 | BE-13 | Data | P1 | Low | 2 | Todo |
@@ -116,6 +116,24 @@ separados (`BE-04-gate-green.txt`, 7/7). Mutação de controle do JSONB provada 
 Review independente: **APROVADO COM RESSALVAS** — 0 crítico, 1 atenção (`F-1`: a mudança em
 `AclSnapshotConsistencyIT` (pino 34→35) não está declarada na tabela de provas da SPEC:1025-1031 —
 reconciliar no VERIFY), 6 sugestões (`REVIEW-BATCH-1.md`).
+
+### 2.3 Batch 2 — fechado (2026-10-28)
+
+`BE-06..BE-10` (domínio puro) executados, revisados e **corrigidos** no loop. Suíte **2068 =
+1230 unit + 838 IT, 0/0/0** (era 1997; +71 testes). Review: **APROVADO COM RESSALVAS** → 5 atenções
++ 7 sugestões → **10/10 fixes aceitos** na verificação estreita.
+
+Corrigidos com prova: **F-1** obrigatório + `[]` ⇒ `REQUIRED_MISSING` (contra o ADR); **F-2**
+`1e999` deixa de virar `500` (provado por desserialização **Jackson real**; `±Infinity`/`NaN` ⇒
+`TYPE_MISMATCH`); **F-3** camada 4 provada pela porta pública; **F-4** residual **dependente do
+alfabeto** (`\d*\d*\d*=`) declarado com teste que o expõe; **F-12** `allWithinBound` fail-closed
+sem falso positivo em TEXT/ENUM/BOOLEAN; **F-6** contador de compilação por chamada; **F-9** o
+`static {}` virou `ensureWarmed()` idempotente que **degrada** em vez de inutilizar a classe.
+
+Residuais declarados (não bloqueiam): `R-2` (RNF citado errado), `R-3`, `R-4` (evidência do Batch 2
+com 74 em vez de 89), `R-5` (F-1 é latente: o adapter de upload ainda **não** chama o validador —
+wiring em BE-24), `R-6` (`motivo` genérico / `min` ignorado em TEXT), `R-7` (`catch` só
+`RuntimeException`).
 
 ## 3. Dependency Graph
 
@@ -409,10 +427,10 @@ não por aresta. Encurtar exige começar `F4` (`BE-17..BE-21`) no dia 1 — o ú
 > handler** em `BE-26`; aqui nasce só o tipo que o faz compilar. Nenhum comportamento fica sem teste.
 
 #### Definition of Done
-- [ ] `Tests passing and covering the Failure Mode` — N/A declarado; a prova comportamental é `BE-26` (teste escrito antes do ramo).
+- [x] `Tests passing and covering the Failure Mode` — N/A declarado; a prova comportamental é `BE-26` (teste escrito antes do ramo).
 - [ ] `Test file created before implementation file` — N/A declarado (interface sem comportamento; ver acima).
-- [ ] `Code implemented in the exact layer directory specified` — `commons/api/src/main/java/.../exceptions/`.
-- [ ] `No TODOs pending`
+- [x] `Code implemented in the exact layer directory specified` — `commons/api/src/main/java/.../exceptions/`.
+- [x] `No TODOs pending`
 - [ ] `grep -rn 'implements CodedException' backend` = **4** ao fim do ciclo (contagem feita em `BE-26`).
 
 ---
@@ -443,10 +461,10 @@ não por aresta. Encurtar exige começar `F4` (`BE-17..BE-21`) no dia 1 — o ú
 4. `BE-07-m4` — `./mvnw test -pl metadata/api` verde.
 
 #### Definition of Done
-- [ ] `Tests passing and covering the Failure Mode` — `MetadataDefinitionTest.whenValueRulesNull_thenReturnsEmptyMap` cobre o failure mode.
+- [x] `Tests passing and covering the Failure Mode` — `MetadataDefinitionTest.whenValueRulesNull_thenReturnsEmptyMap` cobre o failure mode.
 - [ ] `Test file created before implementation file` — `MetadataDefinitionTest.java` criado em `m1`, antes de `m2`/`m3`.
-- [ ] `Code implemented in the exact layer directory specified` — só `metadata/api/src/main/java/.../domain/`.
-- [ ] `No TODOs pending`
+- [x] `Code implemented in the exact layer directory specified` — só `metadata/api/src/main/java/.../domain/`.
+- [x] `No TODOs pending`
 - [ ] Nenhum import de `impl`, `document` ou Jackson no contrato.
 
 ---
@@ -479,10 +497,10 @@ não por aresta. Encurtar exige começar `F4` (`BE-17..BE-21`) no dia 1 — o ú
 6. `BE-08-m6` — `./mvnw test -pl metadata/api` verde.
 
 #### Definition of Done
-- [ ] `Tests passing and covering the Failure Mode` — `whenMultiFieldReceivesScalar_thenShapeInvalid` + `whenSimpleFieldReceivesArray_thenShapeInvalid`.
+- [x] `Tests passing and covering the Failure Mode` — `whenMultiFieldReceivesScalar_thenShapeInvalid` + `whenSimpleFieldReceivesArray_thenShapeInvalid`.
 - [ ] `Test file created before implementation file` — `MetadataValueValidatorTest.java` em `m1`, antes de `m2`/`m3`.
-- [ ] `Code implemented in the exact layer directory specified` — `metadata/api/src/main/java/.../validation/`.
-- [ ] `No TODOs pending`
+- [x] `Code implemented in the exact layer directory specified` — `metadata/api/src/main/java/.../validation/`.
+- [x] `No TODOs pending`
 - [ ] Zero import de `impl`/`document`/Spring; enum com **7** literais (nenhum a mais).
 
 ---
@@ -514,10 +532,10 @@ não por aresta. Encurtar exige começar `F4` (`BE-17..BE-21`) no dia 1 — o ú
 5. `BE-09-m5` — `./mvnw test -pl metadata/api` verde, incluindo o teste do residual.
 
 #### Definition of Done
-- [ ] `Tests passing and covering the Failure Mode` — as 4 formas negativas + o residual aceito, todos verdes.
+- [x] `Tests passing and covering the Failure Mode` — as 4 formas negativas + o residual aceito, todos verdes.
 - [ ] `Test file created before implementation file` — `MetadataRegexGuardTest.java` em `m1`, antes de `m2`.
-- [ ] `Code implemented in the exact layer directory specified` — `metadata/api/src/main/java/.../validation/`.
-- [ ] `No TODOs pending`
+- [x] `Code implemented in the exact layer directory specified` — `metadata/api/src/main/java/.../validation/`.
+- [x] `No TODOs pending`
 - [ ] Nenhum `Thread.sleep`; deadline único de 50 ms na sonda (sem asserção de tempo de parede fora dela).
 
 ---
@@ -551,10 +569,10 @@ não por aresta. Encurtar exige começar `F4` (`BE-17..BE-21`) no dia 1 — o ú
 > (g1/g2/g3/h2). Escrito antes das provas; nenhuma exceção fica sem asserção de status/`code`.
 
 #### Definition of Done
-- [ ] `Tests passing and covering the Failure Mode` — N/A declarado; failure modes provados em `BE-23` (`503` × `deny`) e `BE-32` (h2).
+- [x] `Tests passing and covering the Failure Mode` — N/A declarado; failure modes provados em `BE-23` (`503` × `deny`) e `BE-32` (h2).
 - [ ] `Test file created before implementation file` — N/A declarado (interface/valores literais; provas em `BE-23`/`BE-32`).
-- [ ] `Code implemented in the exact layer directory specified` — `metadata/api/src/main/java/.../port/` e `.../exception/`.
-- [ ] `No TODOs pending`
+- [x] `Code implemented in the exact layer directory specified` — `metadata/api/src/main/java/.../port/` e `.../exception/`.
+- [x] `No TODOs pending`
 - [ ] Zero referência a `document`/`impl` no pacote `port`.
 
 ---

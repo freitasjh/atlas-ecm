@@ -1,0 +1,75 @@
+BATCH 2 (BE-06..BE-10) — metadata-rich-fields
+comando: JAVA_HOME=.../21.0.8-zulu ./mvnw clean install (workdir backend/)
+extraido de /tmp/opencode/batch2-suite.log (log integral nao versionado)
+
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 38, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 207, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 87, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 80, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 74, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 123, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 165, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 283, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 28, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0
+[atlas-ecm] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 35 migrations to schema "public", now at version v20261029001 (execution time 00:00.424s)
+[INFO] Tests run: 838, Failures: 0, Errors: 0, Skipped: 0
+[INFO] dependencies ....................................... SUCCESS [  0.319 s]
+[INFO] Atlas ECM .......................................... SUCCESS [  0.503 s]
+[INFO] Atlas ECM Commons .................................. SUCCESS [  0.172 s]
+[INFO] Atlas ECM Commons API .............................. SUCCESS [  3.952 s]
+[INFO] Atlas ECM Commons IMPL ............................. SUCCESS [  3.130 s]
+[INFO] Atlas Ecm Identity ................................. SUCCESS [  0.070 s]
+[INFO] Atlas ECM Identity API ............................. SUCCESS [  0.505 s]
+[INFO] Atlas ECM Identity IMPL ............................ SUCCESS [  8.723 s]
+[INFO] Atlas ECM Identity DBUpdate ........................ SUCCESS [  0.084 s]
+[INFO] atlas-ecm-security ................................. SUCCESS [  0.046 s]
+[INFO] Atlas ECM Security API ............................. SUCCESS [  0.184 s]
+[INFO] Atlas ECM Identity Web ............................. SUCCESS [  0.065 s]
+[INFO] Atlas Ecm Identity Web Internal .................... SUCCESS [  0.455 s]
+[INFO] Atlas ECM Company .................................. SUCCESS [  0.071 s]
+[INFO] Atlas ECM Company API .............................. SUCCESS [  0.329 s]
+[INFO] Atlas ECM Company IMPL ............................. SUCCESS [  4.569 s]
+[INFO] Atlas ECM Company DBUpdate ......................... SUCCESS [  0.051 s]
+[INFO] Atlas ECM Company Web .............................. SUCCESS [  0.044 s]
+[INFO] Atlas Ecm Company Web Internal ..................... SUCCESS [  0.282 s]
+[INFO] Atlas ECM Organization ............................. SUCCESS [  0.039 s]
+[INFO] Atlas ECM Organization API ......................... SUCCESS [  1.260 s]
+[INFO] Atlas ECM Organization IMPL ........................ SUCCESS [  3.424 s]
+[INFO] Atlas ECM Organization DBUpdate .................... SUCCESS [  0.055 s]
+[INFO] Atlas ECM Access Control ........................... SUCCESS [  0.030 s]
+[INFO] Atlas ECM Access Control API ....................... SUCCESS [  1.930 s]
+[INFO] Atlas ECM Metadata ................................. SUCCESS [  0.042 s]
+[INFO] Atlas ECM Metadata API ............................. SUCCESS [  1.908 s]
+[INFO] Atlas ECM Document ................................. SUCCESS [  0.036 s]
+[INFO] Atlas ECM Document API ............................. SUCCESS [  1.231 s]
+[INFO] Altas ECM Security Impl ............................ SUCCESS [  4.616 s]
+[INFO] Atlas ECM Organization Web ......................... SUCCESS [  0.039 s]
+[INFO] Atlas Ecm Organization Web Internal ................ SUCCESS [  0.229 s]
+[INFO] Atlas ECM Metadata IMPL ............................ SUCCESS [  2.849 s]
+[INFO] Atlas ECM Metadata DBUpdate ........................ SUCCESS [  0.049 s]
+[INFO] Atlas ECM Metadata Web ............................. SUCCESS [  0.033 s]
+[INFO] Atlas Ecm Metadata Web Internal .................... SUCCESS [  0.380 s]
+[INFO] Atlas ECM Document IMPL ............................ SUCCESS [  5.886 s]
+[INFO] Atlas ECM Document DBUpdate ........................ SUCCESS [  0.054 s]
+[INFO] Atlas ECM Document Web ............................. SUCCESS [  0.039 s]
+[INFO] Atlas Ecm Document Web Internal .................... SUCCESS [  1.321 s]
+[INFO] Atlas ECM Access Control IMPL ...................... SUCCESS [  7.934 s]
+[INFO] Atlas ECM Access Control DBUpdate .................. SUCCESS [  0.072 s]
+[INFO] Atlas ECM Access Control Web ....................... SUCCESS [  0.058 s]
+[INFO] Atlas Ecm Access Control Web Internal .............. SUCCESS [  3.187 s]
+[INFO] Atlas ECM Registration ............................. SUCCESS [  0.043 s]
+[INFO] Atlas ECM Registration API ......................... SUCCESS [  0.161 s]
+[INFO] Atlas ECM Registration IMPL ........................ SUCCESS [  3.268 s]
+[INFO] Atlas ECM Registration Web ......................... SUCCESS [  1.161 s]
+[INFO] Atlas ECM Bootstrap ................................ SUCCESS [03:39 min]
+[INFO] BUILD SUCCESS
+[INFO] Total time:  04:44 min

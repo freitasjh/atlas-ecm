@@ -4,6 +4,7 @@ import br.com.fusionlf.ecm.commons.api.domain.BaseDomain;
 
 import java.io.Serial;
 import java.time.LocalDateTime;
+import java.util.Map;
 import java.util.UUID;
 
 public class MetadataDefinition extends BaseDomain {
@@ -17,6 +18,12 @@ public class MetadataDefinition extends BaseDomain {
     private MetadataFieldType fieldType;
     private boolean required;
     private String options;
+    private boolean multi;
+    private int ordinal;
+    private String groupKey;
+    private boolean searchable;
+    private UUID lookupTypeId;
+    private Map<String, Object> valueRules;
     private LocalDateTime updatedAt;
 
     public MetadataDefinition() {
@@ -68,6 +75,57 @@ public class MetadataDefinition extends BaseDomain {
 
     public void setOptions(String options) {
         this.options = options;
+    }
+
+    public boolean isMulti() {
+        return multi;
+    }
+
+    public void setMulti(boolean multi) {
+        this.multi = multi;
+    }
+
+    public int getOrdinal() {
+        return ordinal;
+    }
+
+    public void setOrdinal(int ordinal) {
+        this.ordinal = ordinal;
+    }
+
+    public String getGroupKey() {
+        return groupKey;
+    }
+
+    public void setGroupKey(String groupKey) {
+        this.groupKey = groupKey;
+    }
+
+    public boolean isSearchable() {
+        return searchable;
+    }
+
+    public void setSearchable(boolean searchable) {
+        this.searchable = searchable;
+    }
+
+    public UUID getLookupTypeId() {
+        return lookupTypeId;
+    }
+
+    public void setLookupTypeId(UUID lookupTypeId) {
+        this.lookupTypeId = lookupTypeId;
+    }
+
+    public Map<String, Object> getValueRules() {
+        if (valueRules == null) {
+            return Map.of();
+        }
+        return valueRules;
+    }
+
+    public void setValueRules(Map<String, Object> valueRules) {
+        this.valueRules = valueRules;
     }
 
     public LocalDateTime getUpdatedAt() {
