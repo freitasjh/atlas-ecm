@@ -17,6 +17,7 @@ import br.com.fusionlf.ecm.identity.impl.entity.IdentityGlobalBlockAuditEntity;
 import br.com.fusionlf.ecm.identity.impl.entity.RoleEntity;
 import br.com.fusionlf.ecm.identity.impl.entity.UserEntity;
 import br.com.fusionlf.ecm.metadata.impl.entity.DocumentTypeEntity;
+import br.com.fusionlf.ecm.metadata.impl.entity.DocumentTypeSchemaHistoryEntity;
 import br.com.fusionlf.ecm.metadata.impl.entity.MetadataDefinitionEntity;
 import br.com.fusionlf.ecm.organization.impl.entity.GroupEntity;
 import br.com.fusionlf.ecm.organization.impl.entity.GroupMemberEntity;
@@ -74,6 +75,7 @@ class SchemaAlignmentTest {
             GroupMemberEntity.class,
             DocumentTypeEntity.class,
             MetadataDefinitionEntity.class,
+            DocumentTypeSchemaHistoryEntity.class,
             DocumentEntity.class,
             DocumentVersionEntity.class,
             ContentEntity.class,
@@ -95,13 +97,14 @@ class SchemaAlignmentTest {
             Map.entry("company_user_role", Set.of("granted_by", "assigned_at")),
             Map.entry("organization_group", Set.of("created_by", "type")),
             Map.entry("group_member", Set.of("added_by", "added_at")),
-            Map.entry("document_type", Set.of("code", "status", "created_by")),
-            Map.entry("metadata_definition", Set.of("field_key", "field_type", "is_required")),
+            Map.entry("document_type", Set.of("code", "status", "created_by", "schema_version", "parent_type_id")),
+            Map.entry("metadata_definition", Set.of("field_key", "field_type", "is_required", "deprecated_at")),
             Map.entry("documents", Set.of("current_version_id", "deleted_at", "created_by", "parent_folder_id",
                     "inherit_permissions")),
             Map.entry("folders", Set.of("company_id", "parent_id", "code", "name", "path", "depth",
                     "created_by", "created_at", "updated_at", "inherit_permissions", "owner_company_user_id")),
-            Map.entry("document_versions", Set.of("version_number", "content_hash", "storage_key", "metadata_json")),
+            Map.entry("document_versions", Set.of("version_number", "content_hash", "storage_key", "metadata_json", "schema_version")),
+            Map.entry("document_type_schema_history", Set.of("document_type_id", "schema_version", "company_id", "snapshot", "schema_hash", "created_at")),
             Map.entry("contents", Set.of("content_hash", "storage_key", "ref_count")),
             Map.entry("node_grant", Set.of("resource_type", "resource_id", "subject_user_id",
                     "subject_group_id", "subject_everyone", "level", "granted_by", "grant_origin")),
@@ -132,7 +135,7 @@ class SchemaAlignmentTest {
                         "organization_group", "group_member", "document_type", "metadata_definition",
                         "documents", "document_versions", "contents", "folders", "node_grant",
                         "node_grant_seed_manifest", "acl_audit_operation", "acl_audit_event",
-                        "acl_resolution_snapshot", "acl_grant_revision"));
+                        "acl_resolution_snapshot", "acl_grant_revision", "document_type_schema_history"));
 
         List<String> missing = new ArrayList<>();
         for (Class<?> entityClass : ENTITY_CLASSES) {

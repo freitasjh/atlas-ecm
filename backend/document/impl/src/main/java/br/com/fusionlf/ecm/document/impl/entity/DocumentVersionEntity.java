@@ -42,6 +42,9 @@ public class DocumentVersionEntity extends BaseEntity {
     @Column(name = "created_by")
     private UUID createdBy;
 
+    @Column(name = "schema_version")
+    private Integer schemaVersion;
+
     public DocumentVersionEntity() {
     }
 
@@ -107,5 +110,13 @@ public class DocumentVersionEntity extends BaseEntity {
 
     public void setCreatedBy(UUID createdBy) {
         this.createdBy = createdBy;
+    }
+
+    public Integer getSchemaVersion() {
+        return schemaVersion;
+    }
+
+    public void setSchemaVersion(Integer schemaVersion) {
+        this.schemaVersion = schemaVersion;
     }
 }

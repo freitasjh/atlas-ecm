@@ -11,6 +11,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 import java.io.Serial;
+import java.time.OffsetDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -59,6 +60,9 @@ public class MetadataDefinitionEntity extends BaseEntity {
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "value_rules", nullable = false, columnDefinition = "JSONB")
     private Map<String, Object> valueRules = new LinkedHashMap<>();
+
+    @Column(name = "deprecated_at")
+    private OffsetDateTime deprecatedAt;
 
     public MetadataDefinitionEntity() {
     }
@@ -157,5 +161,13 @@ public class MetadataDefinitionEntity extends BaseEntity {
 
     public void setValueRules(Map<String, Object> valueRules) {
         this.valueRules = valueRules;
+    }
+
+    public OffsetDateTime getDeprecatedAt() {
+        return deprecatedAt;
+    }
+
+    public void setDeprecatedAt(OffsetDateTime deprecatedAt) {
+        this.deprecatedAt = deprecatedAt;
     }
 }

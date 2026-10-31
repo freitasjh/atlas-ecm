@@ -37,6 +37,12 @@ public class DocumentTypeEntity extends BaseEntity {
     @Column(name = "created_by")
     private UUID createdBy;
 
+    @Column(name = "schema_version", nullable = false)
+    private Integer schemaVersion;
+
+    @Column(name = "parent_type_id")
+    private UUID parentTypeId;
+
     public DocumentTypeEntity() {
     }
 
@@ -86,5 +92,21 @@ public class DocumentTypeEntity extends BaseEntity {
 
     public void setCreatedBy(UUID createdBy) {
         this.createdBy = createdBy;
+    }
+
+    public Integer getSchemaVersion() {
+        return schemaVersion;
+    }
+
+    public void setSchemaVersion(Integer schemaVersion) {
+        this.schemaVersion = schemaVersion;
+    }
+
+    public UUID getParentTypeId() {
+        return parentTypeId;
+    }
+
+    public void setParentTypeId(UUID parentTypeId) {
+        this.parentTypeId = parentTypeId;
     }
 }

@@ -1,0 +1,2 @@
+ALTER TABLE document_versions ADD COLUMN IF NOT EXISTS schema_version INTEGER;
+ALTER TABLE document_versions ADD CONSTRAINT chk_document_version_schema_version CHECK (schema_version IS NULL OR schema_version >= 1);

@@ -1,0 +1,6 @@
+SV-02/SV-03 baseline (Batch 1, schema-versioned-types)
+C-03 landado: V20261029001__metadata_rich_fields.sql presente (6 colunas: value_rules, searchable, ordinal, group_key, lookup_type_id, is_multi).
+Migrations antes: metadata: V20260910002, V20261029001. document: V20260910003..V20261014004.
+Novas: V20261111001 (metadata), V20261111002 (document).
+ADR-002 accepted (9e9a24f). ADR-001 accepted.
+SchemaAlignmentTest: 7 tests, 0 failures (pos-migration).

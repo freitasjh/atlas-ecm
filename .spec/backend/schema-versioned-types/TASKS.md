@@ -14,16 +14,16 @@
 |---|---|---|---|---|---|---|
 | F0 | SV-01 | Verification | P0 | Low | S | Todo |
 | F0 | SV-02 | Verification | P0 | Low | S | Todo |
-| F0 | SV-03 | Verification | P0 | Medium | S | Todo |
-| F0 | SV-04 | Test | P0 | Medium | M | Todo |
-| F1 | SV-05 | Migration | P0 | High | L | Todo |
-| F1 | SV-06 | Migration | P0 | Medium | S | Todo |
-| F1 | SV-07 | Config | P1 | Low | S | Todo |
-| F1 | SV-08 | Test | P0 | Medium | S | Todo |
-| F1 | SV-09 | Entity | P0 | Medium | M | Todo |
-| F1 | SV-10 | Entity | P0 | Low | S | Todo |
-| F1 | SV-11 | Entity | P0 | Medium | M | Todo |
-| F1 | SV-12 | Entity | P0 | Low | S | Todo |
+| F0 | SV-03 | Verification | P0 | Medium | S | Done (B1) |
+| F0 | SV-04 | Test | P0 | Medium | M | Done (B1) |
+| F1 | SV-05 | Migration | P0 | High | L | Done (B1) |
+| F1 | SV-06 | Migration | P0 | Medium | S | Done (B1) |
+| F1 | SV-07 | Config | P1 | Low | S | Done (B1) |
+| F1 | SV-08 | Test | P0 | Medium | S | Done (B1) |
+| F1 | SV-09 | Entity | P0 | Medium | M | Done (B1) |
+| F1 | SV-10 | Entity | P0 | Low | S | Done (B1) |
+| F1 | SV-11 | Entity | P0 | Medium | M | Done (B1) |
+| F1 | SV-12 | Entity | P0 | Low | S | Done (B1) |
 | F2 | SV-13 | Domain | P0 | Low | S | Todo |
 | F2 | SV-14 | Domain | P0 | Medium | M | Todo |
 | F2 | SV-15 | Exception | P0 | Low | S | Todo |
