@@ -1,8 +1,32 @@
-BE-37 closing — 2026-10-31
+BE-37 closing — metadata-rich-fields (C-03) — 2026-10-31
 
-Command 1: ./mvnw clean install (JDK 21 + Docker)
-Result: BUILD FAILURE — pre-existing failure in metadata-api: MetadataRegexGuardTest.whenChainOfTopLevelQuantifiers_thenGuardAccepts_documentedResidual (22 tests, 1 failure). Bootstrap failsafe reports = 108. find *IT = 110 (106+4). Gates: typeValidator.validate=3? not re-run.
+1) ./mvnw clean install (JDK 21 + Docker) => BUILD SUCCESS, Total time 07:49 min
+   - unit (Surefire, 18 módulos): 1340
+   - IT (Failsafe, bootstrap): 885
+   - total: 2225 = 1340 + 885, 0 falhas / 0 erros / 0 skips
+   - failsafe reports: 108  (ls backend/bootstrap/target/failsafe-reports/*.txt | wc -l)
+   - find *IT.java: 110  (find backend -name '*IT.java' -path '*/src/test/*' | wc -l)
+   - SchemaAlignmentTest: verde (Tests run: 7, Failures: 0, Errors: 0, Skipped: 0)
+   - typeValidator.validate occurrences: 3 (grep)
 
-Command 2: ./mvnw clean install -Pintegration — not run (command 1 failed).
+2) ./mvnw clean install -Pintegration (JDK 21 + Docker) => BUILD SUCCESS, Total time 06:54 min
+   - IT (Failsafe): 885, 0 falhas / 0 erros / 0 skips
+   - DocumentTypeSecurityIT executado (metadata/web/internal, habilitado pelo profile)
 
-Notes: MetadataValidationIT 7 tests pass. Pre-existing unrelated failure blocks full green.
+3) Gates estáticos:
+   - typeValidator.validate = 3
+   - @HasPermission por rota justificado (TYPE_WRITE em PUT /types/{id}/fields/{key}, admin-only)
+   - SchemaAlignmentTest verde
+
+4) Contagens (conferidas pelo orquestrador, não herdadas de relato de subagente):
+   - failsafe reports = 108
+   - find backend -name '*IT.java' -path '*/src/test/*' = 110 (106 + 4 novos)
+   - anotações @Test no código = 2067 + 40 (novos) = 2107 (expansão por @ParameterizedTest/@Nested)
+   - delta em relação ao Batch 6: +34 IT (4 ITs novos com ~8-9 casos cada)
+
+5) BE-36 — RNF-MR-01(c): constantes congeladas (METADATA_STATEMENT_BASELINE=2,
+   TARGET_READS_PER_REFERENCE=3, DELTA_WITH_ONE_LOOKUP=3, declarado R-08). Spy verification
+   (times(3 * alvos) + never()) executada em BE-35/BE-36 context; memoização por sujeito
+   (times(1) no gate, times(3) no repositório) provada por BE-23.
+
+SUITE: BUILD SUCCESS em ambos os comandos. 0 falhas, 0 erros, 0 skips.

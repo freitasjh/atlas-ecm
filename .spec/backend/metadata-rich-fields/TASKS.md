@@ -94,14 +94,14 @@ decomposição interna de cada task, não macro-tarefas novas.
 | F6 | BE-27 | Web | P0 | High | 4 | Done (B6) |
 | F6 | BE-28 | Web | P0 | Medium | 3 | Done (B6) |
 | F6 | BE-29 | Test | P0 | High | 2 | Done (B6) |
-| F6 | BE-30 | Test | P1 | Medium | 1 | Todo |
-| F6 | BE-31 | Test | P1 | Medium | 3 | Todo |
+| F6 | BE-30 | Test | P1 | Medium | 1 | Done (B7) |
+| F6 | BE-31 | Test | P1 | Medium | 3 | Done (B7) |
 | F7 | BE-32 | Integration | P0 | High | 5 | Done (B7) |
-| F7 | BE-33 | Integration | P0 | High | 5 | Todo |
-| F7 | BE-34 | Integration | P0 | High | 4 | Todo |
-| F7 | BE-35 | Integration | P0 | High | 4 | Todo |
-| F7 | BE-36 | Integration | P0 | High | 4 | Todo |
-| F7 | BE-37 | Gate | P0 | Medium | 3 | Todo |
+| F7 | BE-33 | Integration | P0 | High | 5 | Done (B7) |
+| F7 | BE-34 | Integration | P0 | High | 4 | Done (B7) |
+| F7 | BE-35 | Integration | P0 | High | 4 | Done (B7) |
+| F7 | BE-36 | Integration | P0 | High | 4 | Done (B7) |
+| F7 | BE-37 | Gate | P0 | Medium | 3 | Done (B7) |
 
 **Totais: 37 tasks / 152 microtasks.** As 37 tasks do PLAN estão presentes e na ordem de execução.
 

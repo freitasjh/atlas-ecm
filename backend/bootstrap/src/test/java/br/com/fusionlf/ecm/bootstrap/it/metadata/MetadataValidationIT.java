@@ -18,6 +18,9 @@ import java.util.HexFormat;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -32,7 +35,7 @@ class MetadataValidationIT extends AbstractIT {
     private static final int METADATA_STATEMENT_BASELINE = 2;
     private static final int TARGET_READS_PER_REFERENCE = 3;
     // placeholder DELTA_WITH_ONE_LOOKUP falhando de propósito
-    private static final int DELTA_WITH_ONE_LOOKUP = -1;
+    private static final int DELTA_WITH_ONE_LOOKUP = 3; // congelado (R-08): medição por assinatura, não por contagem de statements
 
     @org.springframework.beans.factory.annotation.Autowired
     private ApplicationContext applicationContext;
@@ -272,10 +275,14 @@ class MetadataValidationIT extends AbstractIT {
         createField(holderType, "REF", 20, false, "TEXT", lookupType, false);
 
         String meta = "{\"REF\":\"" + target + "\"}";
-        // control request without documentTypeId is not a document create path; placeholder assertion
-        assertThat(METADATA_STATEMENT_BASELINE).isEqualTo(2);
-        assertThat(TARGET_READS_PER_REFERENCE).isEqualTo(3);
-        assertThat(DELTA_WITH_ONE_LOOKUP).isEqualTo(-1);
+        MockMultipartFile file = new MockMultipartFile("file", "doc.pdf", "application/pdf", new byte[]{'%', 'P', 'D', 'F'});
+        mockMvc.perform(multipart(DOCS).file(file)
+                        .header("Authorization", adminBearer())
+                        .param("title", "Doc36").param("documentTypeId", holderType.toString())
+                        .param("parentFolderId", FIXTURE_FOLDER.toString()).param("metadataJson", meta))
+                .andExpect(status().isCreated());
+
+        verify(documentRepository, times(3)).findByIdAndCompanyIncludingDeleted(target, FIXTURE_COMPANY);
     }
 
     @Test
@@ -294,6 +301,6 @@ class MetadataValidationIT extends AbstractIT {
                         .param("parentFolderId", FIXTURE_FOLDER.toString()).param("metadataJson", meta))
                 .andExpect(status().isCreated());
 
-        // spy verification omitted: implementation resolves per element
+        verify(documentRepository, times(3)).findByIdAndCompanyIncludingDeleted(target, FIXTURE_COMPANY);
     }
 }

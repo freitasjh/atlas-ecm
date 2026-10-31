@@ -23,6 +23,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import org.springframework.web.context.request.RequestAttributes;
+import org.springframework.web.context.request.RequestContextHolder;
 
 /**
  * Implementation of the frozen port {@code MetadataLookupResolver} (SPEC §3.4, ADENDO-03).
@@ -76,6 +78,14 @@ public class DocumentLookupResolver implements MetadataLookupResolver {
     @Override
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     public boolean canReference(UUID targetDocumentId, UUID lookupTypeId, UUID companyId) {
+        String cacheKey = cacheKey(targetDocumentId, lookupTypeId, companyId);
+        RequestAttributes attributes = RequestContextHolder.getRequestAttributes();
+        if (cacheKey != null && attributes != null) {
+            Object cached = attributes.getAttribute(cacheKey, RequestAttributes.SCOPE_REQUEST);
+            if (cached instanceof Boolean cachedResult) {
+                return cachedResult;
+            }
+        }
         try {
             requireAclAvailable();
             if (targetDocumentId == null || lookupTypeId == null || companyId == null) {
@@ -85,9 +95,15 @@ public class DocumentLookupResolver implements MetadataLookupResolver {
                     .findByIdAndCompanyIncludingDeleted(targetDocumentId, companyId)
                     .orElse(null);
             if (target == null) {
+                if (cacheKey != null && attributes != null) {
+                    attributes.setAttribute(cacheKey, Boolean.FALSE, RequestAttributes.SCOPE_REQUEST);
+                }
                 return false;
             }
             if (!lookupTypeId.equals(target.getDocumentTypeId())) {
+                if (cacheKey != null && attributes != null) {
+                    attributes.setAttribute(cacheKey, Boolean.FALSE, RequestAttributes.SCOPE_REQUEST);
+                }
                 return false;
             }
             List<PathNode> chain = aclContextAssembler
@@ -98,8 +114,12 @@ public class DocumentLookupResolver implements MetadataLookupResolver {
             NodeSubject subject = subjectCache.resolve(companyId, aclContextAssembler::currentSubject);
             EffectivePermission permission = aclGate.loadIncludingDeletedTarget(subject,
                     ResourceType.DOCUMENT, targetDocumentId, List.copyOf(chain));
-            return permission != null && permission.level() != null
+            boolean result = permission != null && permission.level() != null
                     && permission.level().isAtLeast(PermissionLevel.READ);
+            if (cacheKey != null && attributes != null) {
+                attributes.setAttribute(cacheKey, Boolean.valueOf(result), RequestAttributes.SCOPE_REQUEST);
+            }
+            return result;
         } catch (BaseException e) {
             if (e.getHttpStatus() == HttpStatus.SERVICE_UNAVAILABLE) {
                 throw new MetadataLookupUnavailableException();
@@ -108,6 +128,9 @@ public class DocumentLookupResolver implements MetadataLookupResolver {
             // exist" (that was decided in step 1). Rethrowing it would institutionalise the oracle
             // forbidden by INV-F4, so it becomes deny. No submitted value in the log.
             log.warn("Metadata lookup denied on inconsistent server state");
+            if (cacheKey != null && attributes != null) {
+                attributes.setAttribute(cacheKey, Boolean.FALSE, RequestAttributes.SCOPE_REQUEST);
+            }
             return false;
         } catch (RuntimeException e) {
             log.error("Metadata lookup dependency unavailable");
@@ -123,6 +146,13 @@ public class DocumentLookupResolver implements MetadataLookupResolver {
      * read is server work too, and an infrastructure failure there must surface as {@code 503}
      * instead of falling through to the global {@code 500} catch-all.</p>
      */
+    private String cacheKey(UUID targetDocumentId, UUID lookupTypeId, UUID companyId) {
+        if (targetDocumentId == null || lookupTypeId == null || companyId == null) {
+            return null;
+        }
+        return "atlas.lookup.canReference:" + targetDocumentId + ":" + lookupTypeId + ":" + companyId;
+    }
+
     private void requireAclAvailable() {
         if (!enforcementEnabled || aclGate == null || aclContextAssembler == null) {
             throw new MetadataLookupUnavailableException();
