@@ -64,4 +64,16 @@ describe('TypeFormModal', () => {
     expect(wrapper.emitted('close')).toBeTruthy()
     wrapper.unmount()
   })
+
+  it('resets fields to empty when opening without a type (no throw)', () => {
+    const wrapper = mountModal({ open: true, editing: null })
+    expect((wrapper.vm as unknown as { fields: unknown[] }).fields).toEqual([])
+    wrapper.unmount()
+  })
+
+  it('does not crash when editing type has no schema', () => {
+    const wrapper = mountModal({ open: true, editing: { id: 't2', code: 'X', name: 'X', description: null, status: 'ACTIVE', schema: undefined, documentCount: 0 } })
+    expect((wrapper.vm as unknown as { fields: unknown[] }).fields).toEqual([])
+    wrapper.unmount()
+  })
 })

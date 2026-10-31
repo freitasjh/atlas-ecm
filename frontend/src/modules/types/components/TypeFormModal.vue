@@ -37,14 +37,16 @@ function resetForm(): void {
   form.name = props.editing?.name ?? ''
   form.description = props.editing?.description ?? ''
   form.status = props.editing?.status ?? 'ACTIVE'
-  fields.value = props.editing ? props.editing.schema.fields.map((field) => ({ ...field, options: field.options ? [...field.options] : undefined })) : []
+  const editingFields = props.editing?.schema?.fields
+  fields.value = Array.isArray(editingFields)
+    ? editingFields.map((field) => ({ ...field, options: field.options ? [...field.options] : undefined }))
+    : []
   fieldErrors.code = ''
   fieldErrors.name = ''
   fieldErrors.description = ''
   fieldErrors.schema = ''
   submitError.value = ''
-  newOption.value = ''
-}
+  newOption.value = ''}
 
 watch(
   () => props.open,
