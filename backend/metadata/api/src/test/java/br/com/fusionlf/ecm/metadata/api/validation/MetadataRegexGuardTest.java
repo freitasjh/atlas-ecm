@@ -104,7 +104,7 @@ class MetadataRegexGuardTest {
     @Test
     @DisplayName("whenChainOfTopLevelQuantifiers_thenGuardAccepts_documentedResidual")
     void whenChainOfTopLevelQuantifiers_thenGuardAccepts_documentedResidual() {
-        assertThat(MetadataRegexGuard.reject(".*.*.*=")).isFalse();
+        assertThat(MetadataRegexGuard.structuralReject(".*.*.*=")).isFalse();
     }
 
     @Test

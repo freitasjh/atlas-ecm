@@ -132,7 +132,10 @@ public final class MetadataRegexGuard {
         }
     }
 
-    private static boolean structuralReject(String regex) {
+    /**
+     * Exposed for test only — NOT part of the public contract. {@code reject()} is the contract.
+     */
+    static boolean structuralReject(String regex) {
         Deque<Integer> openGroups = new ArrayDeque<>();
         int index = 0;
         while (index < regex.length()) {

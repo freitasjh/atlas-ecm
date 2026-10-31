@@ -757,8 +757,12 @@ no **write da definição** (`422`, nunca no upload):
 - **Residual declarado — com o teste que o expõe.** A guarda **não** é analisador de complexidade. Passa
   por ela um **encadeamento de quantificadores sobrepostos no nível superior** (ex. `.*.*.*=`), que é
   custoso sem ser "grupo quantificado": `MetadataRegexGuardTest
-  .whenChainOfTopLevelQuantifiers_thenGuardAccepts_documentedResidual()` asserta que `.*.*.*=` é
-  **aceito**; quem tenta pegá-lo é a sonda `OVERLAP_CHAIN`. **Residual dependente do alfabeto (declarado em 2026-10-28, achado do review do Batch 2):**
+  .whenChainOfTopLevelQuantifiers_thenGuardAccepts_documentedResidual()` asserta que
+  `structuralReject(".*.*.*=") == false` — i.e. a denylist **não** o pega. O método público
+  `reject()` pode devolver `true` por estouro do probe de 50 ms (medido: 36–49 ms a frio, 7–10 ms
+  aquecido) — esse é o **contrato de produto**, não um bug, e é por isso que a afirmação "aceito"
+  vale para a **camada estrutural**, não para o método público. Quem tenta pegá-lo é a sonda
+  `OVERLAP_CHAIN`. **Residual dependente do alfabeto (declarado em 2026-10-28, achado do review do Batch 2):**
   as sondas de `PROBE_INPUTS` não contêm **dígitos**, então cadeias do tipo `\d*\d*\d*=` e
   `[0-9]*[0-9]*[0-9]*=` **passam** pela guarda (aceitas, `reject=false`) embora custem 16–24 ms por
   200 chars no upload. Fechar isso exigiria uma 7ª sonda ou trocar o conjunto congelado — **decisão

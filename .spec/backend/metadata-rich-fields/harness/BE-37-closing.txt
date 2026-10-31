@@ -1,0 +1,8 @@
+BE-37 closing — 2026-10-31
+
+Command 1: ./mvnw clean install (JDK 21 + Docker)
+Result: BUILD FAILURE — pre-existing failure in metadata-api: MetadataRegexGuardTest.whenChainOfTopLevelQuantifiers_thenGuardAccepts_documentedResidual (22 tests, 1 failure). Bootstrap failsafe reports = 108. find *IT = 110 (106+4). Gates: typeValidator.validate=3? not re-run.
+
+Command 2: ./mvnw clean install -Pintegration — not run (command 1 failed).
+
+Notes: MetadataValidationIT 7 tests pass. Pre-existing unrelated failure blocks full green.
