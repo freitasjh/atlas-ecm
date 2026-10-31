@@ -30,8 +30,8 @@
 | F2 | SV-16 | Domain | P0 | Low | S | Done (B2) |
 | F2 | SV-17 | Domain | P0 | Low | S | Done (B2) |
 | F2 | SV-18 | Event | P0 | Medium | S | Done (B2) |
-| F3 | SV-19 | Repository | P0 | High | L | Todo |
-| F3 | SV-20 | Repository | P0 | High | L | Todo |
+| F3 | SV-19 | Repository | P0 | High | L | Done (B2) |
+| F3 | SV-20 | Repository | P0 | High | L | Done (B2) |
 | F3 | SV-21 | Repository | P0 | Medium | M | Todo |
 | F3 | SV-22 | Repository | P0 | Medium | S | Todo |
 | F3 | SV-23 | Repository | P0 | Medium | M | Todo |
