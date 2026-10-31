@@ -60,6 +60,7 @@ public class DocumentVersionControllerV1 extends AbstractController {
             @ApiResponse(responseCode = "404", description = "Document not found"),
             @ApiResponse(responseCode = "413", description = "File too large"),
             @ApiResponse(responseCode = "415", description = "Unsupported media"),
+            @ApiResponse(responseCode = "406", description = "Metadata invalid"),
             @ApiResponse(responseCode = "422", description = "Archived immutable")
     })
     public ResponseEntity<VersionResponseDTO> createVersion(

@@ -30,7 +30,8 @@ class DocumentTypeSecurityIT {
             "patchStatus", "TYPE_BLOCK",
             "delete", "TYPE_DELETE",
             "addField", "TYPE_WRITE",
-            "removeField", "TYPE_WRITE");
+            "removeField", "TYPE_WRITE",
+            "updateField", "TYPE_WRITE");
 
     @Test
     @DisplayName("whenEndpointsMapped_thenHasPermissionPresentOnAll")

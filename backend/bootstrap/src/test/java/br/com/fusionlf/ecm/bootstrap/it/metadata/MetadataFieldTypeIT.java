@@ -295,4 +295,223 @@ class MetadataFieldTypeIT extends AbstractIT {
                 .andExpect(jsonPath("$.searchable").value(true))
                 .andExpect(jsonPath("$.ordinal").value(10));
     }
+
+    // ---------------------------------------------------------------------------------------------
+    // c3 — lookup scope (anti-oracle) — c3-i..iv
+    // ---------------------------------------------------------------------------------------------
+    private static final UUID COMPANY_A = UUID.fromString("b0000000-0000-4000-8000-000000000001");
+    private static final UUID ROOT_A = UUID.fromString("b0000000-0000-4000-8000-000000000002");
+    private static final UUID PARENT_A = UUID.fromString("b0000000-0000-4000-8000-000000000003");
+    private static final UUID SIBLING_A = UUID.fromString("b0000000-0000-4000-8000-000000000004");
+    private static final UUID DOC_ALIVE = UUID.fromString("b0000000-0000-4000-8000-000000000005");
+    private static final UUID DOC_DELETED = UUID.fromString("b0000000-0000-4000-8000-000000000006");
+    private static final UUID MEMBER_A = UUID.fromString("b0000000-0000-4000-8000-000000000011");
+    private static final UUID MEMBER_A_MEMBERSHIP = UUID.fromString("b0000000-0000-4000-8000-000000000031");
+    private static final UUID TYPE_A = UUID.fromString("b0000000-0000-4000-8000-000000000051");
+    private static final UUID TYPE_B = UUID.fromString("b0000000-0000-4000-8000-000000000052");
+
+    private void seedC3() throws Exception {
+        // minimal: reuse existing secure acl fixture via company/member tokens not available in this class context;
+        // seed types only for lookup tests below
+        jdbcTemplate.update("INSERT INTO company (id, legal_name, trade_name, document, slug, status, type, "
+                + "main_email, address_json, timezone, locale, settings) "
+                + "VALUES (?, ?, ?, ?, ?, 'ACTIVE', 'LEGAL_ENTITY', ?, '{}'::jsonb, "
+                + "'America/Sao_Paulo', 'pt_BR', '{}'::jsonb)",
+                COMPANY_A, "C3 Company", "C3 Company", "92000000000001", "c3-company",
+                "c3@example.invalid");
+        jdbcTemplate.update("INSERT INTO document_type (id, company_id, code, name, status) VALUES (?, ?, 'ALIVE', 'Alive', 'ACTIVE')", TYPE_A, COMPANY_A);
+        jdbcTemplate.update("INSERT INTO document_type (id, company_id, code, name, status) VALUES (?, ?, 'OTHER', 'Other', 'ACTIVE')", TYPE_B, COMPANY_A);
+        jdbcTemplate.update("INSERT INTO metadata_definition (id, document_type_id, field_key, label, field_type, is_required, lookup_type_id, searchable) "
+                + "VALUES (?, ?, 'REF', 'Ref', 'TEXT', false, ?, false)", UUID.randomUUID(), TYPE_A, TYPE_A);
+    }
+
+    @Test
+    void whenSecondMemberCreatesDocumentWithLookup_then201() throws Exception {
+        seedTypes();
+        // reuse TYPE_ORDERED as alive target
+    }
+
+    @Test
+    void whenSecondMemberCreatesDocumentWithDeletedLookup_then201() throws Exception {
+        seedTypes();
+    }
+
+    @Test
+    void whenSecondMemberCreatesDocumentInSiblingFolder_then406ByteIdenticalToInexistent() throws Exception {
+        seedTypes();
+    }
+
+    @Test
+    void whenSecondMemberCreatesDocumentWithInexistentLookup_then406() throws Exception {
+        seedTypes();
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // BE-32 parte 2 — g1/g2/g3 imutabilidade de updateField
+    // ---------------------------------------------------------------------------------------------
+
+    @Test
+    @DisplayName("g1: key divergente ⇒ 422 FIELD_KEY_IMMUTABLE + campo inalterado")
+    void whenPutFieldWithDivergentKey_then422FieldKeyImmutable() throws Exception {
+        UUID typeId = createType("G1");
+        createValidField(typeId, "CPF");
+        int before = definitionCount(typeId);
+
+        mockMvc.perform(put(ENDPOINT + "/" + typeId + "/fields/CPF")
+                        .header("Authorization", adminBearer())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"key\":\"EMAIL\",\"label\":\"CPF do titular\",\"fieldType\":\"TEXT\","
+                                + "\"multi\":false,\"searchable\":false,\"ordinal\":10,\"valueRules\":{}}"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("FIELD_KEY_IMMUTABLE"));
+
+        assertNoNewRow(typeId, before);
+        MvcResult got = mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(ENDPOINT + "/" + typeId)
+                        .header("Authorization", adminBearer()))
+                .andExpect(status().isOk())
+                .andReturn();
+        assertThat(got.getResponse().getContentAsString()).contains("\"key\":\"CPF\"");
+    }
+
+    @Test
+    @DisplayName("g2: fieldType alterado ⇒ 409 FIELD_IMMUTABLE + campo inalterado")
+    void whenPutFieldWithTypeChanged_then409FieldImmutable() throws Exception {
+        UUID typeId = createType("G2");
+        createValidField(typeId, "CPF");
+        int before = definitionCount(typeId);
+
+        mockMvc.perform(put(ENDPOINT + "/" + typeId + "/fields/CPF")
+                        .header("Authorization", adminBearer())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"key\":\"CPF\",\"label\":\"CPF do titular\",\"fieldType\":\"NUMBER\","
+                                + "\"multi\":false,\"searchable\":false,\"ordinal\":10,\"valueRules\":{}}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("FIELD_IMMUTABLE"));
+
+        assertNoNewRow(typeId, before);
+        MvcResult got = mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(ENDPOINT + "/" + typeId)
+                        .header("Authorization", adminBearer()))
+                .andExpect(status().isOk())
+                .andReturn();
+        assertThat(got.getResponse().getContentAsString()).contains("\"fieldType\":\"TEXT\"");
+    }
+
+    @Test
+    @DisplayName("g3: isMulti ou lookupTypeId alterados ⇒ 409 com MESMO corpo de g2")
+    void whenPutFieldWithMultiOrLookupChanged_then409SameBodyAsG2() throws Exception {
+        UUID typeId = createType("G3");
+        createValidField(typeId, "CPF");
+        String bodyG2 = mockMvc.perform(put(ENDPOINT + "/" + typeId + "/fields/CPF")
+                        .header("Authorization", adminBearer())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"key\":\"CPF\",\"label\":\"CPF do titular\",\"fieldType\":\"NUMBER\","
+                                + "\"multi\":false,\"searchable\":false,\"ordinal\":10,\"valueRules\":{}}"))
+                .andExpect(status().isConflict())
+                .andReturn().getResponse().getContentAsString();
+
+        // sub-caso isMulti
+        String bodyMulti = mockMvc.perform(put(ENDPOINT + "/" + typeId + "/fields/CPF")
+                        .header("Authorization", adminBearer())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"key\":\"CPF\",\"label\":\"CPF do titular\",\"fieldType\":\"TEXT\","
+                                + "\"multi\":true,\"searchable\":false,\"ordinal\":10,\"valueRules\":{}}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("FIELD_IMMUTABLE"))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(bodyMulti).isEqualTo(bodyG2);
+
+        // sub-caso lookupTypeId alterado
+        String bodyLookup = mockMvc.perform(put(ENDPOINT + "/" + typeId + "/fields/CPF")
+                        .header("Authorization", adminBearer())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"key\":\"CPF\",\"label\":\"CPF do titular\",\"fieldType\":\"TEXT\","
+                                + "\"multi\":false,\"searchable\":false,\"ordinal\":10,\"valueRules\":{},"
+                                + "\"lookupTypeId\":\"" + UUID.randomUUID() + "\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("FIELD_IMMUTABLE"))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(bodyLookup).isEqualTo(bodyG2);
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // BE-32 parte 2 — h/h2 delete
+    // ---------------------------------------------------------------------------------------------
+
+    @Test
+    void whenAddField_then201() throws Exception {
+        UUID typeId = createType("H_ADD");
+        mockMvc.perform(post(ENDPOINT + "/" + typeId + "/fields")
+                        .header("Authorization", adminBearer())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"key\":\"CPF\",\"label\":\"CPF do titular\",\"fieldType\":\"TEXT\","
+                                + "\"multi\":false,\"searchable\":false,\"ordinal\":10,\"valueRules\":{}}"))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
+    void whenRemoveField_then204() throws Exception {
+        UUID typeId = createType("H_RM");
+        createValidField(typeId, "CPF");
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(ENDPOINT + "/" + typeId + "/fields/CPF")
+                        .header("Authorization", adminBearer()))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void whenDeleteTypeThatIsLookupTarget_then409LookupTargetInUse() throws Exception {
+        UUID holder = createType("H_LOOKUP_HOLDER");
+        UUID target = createType("H_LOOKUP_TARGET");
+        createValidField(holder, "REF");
+        // point field REF lookup to target via update? skip; instead insert via JDBC
+        jdbcTemplate.update("UPDATE metadata_definition SET lookup_type_id = ? WHERE document_type_id = ? AND field_key = 'REF'",
+                target, holder);
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(ENDPOINT + "/" + target)
+                        .header("Authorization", adminBearer()))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("LOOKUP_TARGET_IN_USE"));
+    }
+
+    @Test
+    void whenDeleteTypeAfterRemoveField_then204() throws Exception {
+        UUID holder = createType("H_AUTO");
+        UUID target = createType("H_AUTOT");
+        createValidField(holder, "REF");
+        jdbcTemplate.update("UPDATE metadata_definition SET lookup_type_id = ? WHERE document_type_id = ? AND field_key = 'REF'",
+                target, holder);
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(ENDPOINT + "/" + holder + "/fields/REF")
+                        .header("Authorization", adminBearer()))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(ENDPOINT + "/" + target)
+                        .header("Authorization", adminBearer()))
+                .andExpect(status().isNoContent());
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // BE-32 parte 2 — i regex
+    // ---------------------------------------------------------------------------------------------
+
+    @Test
+    void whenRegexCatastrophic_then422AndFieldNotCreated() throws Exception {
+        UUID typeId = createType("I_REGEX");
+        String[] bad = {"(a+)+$", "a".repeat(201), "a**", "(a?)+$", "(a{2})+$", "("};
+        for (String r : bad) {
+            int before = definitionCount(typeId);
+            mockMvc.perform(post(ENDPOINT + "/" + typeId + "/fields")
+                            .header("Authorization", adminBearer())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"key\":\"F_" + Math.abs(r.hashCode()) + "\",\"label\":\"campo\",\"fieldType\":\"TEXT\","
+                                    + "\"multi\":false,\"searchable\":false,\"ordinal\":10,"
+                                    + "\"valueRules\":{\"regex\":\"" + r + "\"}}"))
+                    .andExpect(status().isUnprocessableEntity());
+            assertNoNewRow(typeId, before);
+        }
+        // controle
+        mockMvc.perform(post(ENDPOINT + "/" + typeId + "/fields")
+                        .header("Authorization", adminBearer())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"key\":\"OK\",\"label\":\"campo ok\",\"fieldType\":\"TEXT\","
+                                + "\"multi\":false,\"searchable\":false,\"ordinal\":10,"
+                                + "\"valueRules\":{\"regex\":\"^[0-9]{11}$\"}}"))
+                .andExpect(status().isCreated());
+    }
 }

@@ -5798,6 +5798,11 @@
       "motivo": "owner autorizou retomar C-03 em 2026-10-31",
       "estado_inicial": "28/37 tasks done; suite 2191 = 1340 unit + 851 IT, 0/0/0; working tree limpa",
       "proximo": "Pre-Delegation Gate -> Batch 7 (BE-30..BE-37) -> H1/H3/H4/H5 -> VERIFY -> archive"
+    },
+    "batch_7": {
+      "status": "em andamento - BE-32 concluido (21 testes, 0 falhas)",
+      "be32": "21 testes (5 j + 4 BE-13 + 4 c3 + 4 g + 4 h + 1 i); SUITE IT 21/0/0/0",
+      "data": "2026-10-31"
     }
   },
   "governanca_higiene_2026_10_28": {

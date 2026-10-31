@@ -393,6 +393,74 @@ class DocumentTypeControllerIT extends AbstractIT {
     }
 
     @Test
+    @DisplayName("PUT /internal/types/{id}/fields/{key} FieldKeyImmutable -> 422")
+    void whenPutFieldKeyImmutable_thenReturn422() throws Exception {
+        UUID id = UUID.randomUUID();
+        doThrow(new br.com.fusionlf.ecm.metadata.api.exception.FieldKeyImmutableException())
+                .when(typeService).updateField(any(), any(), any());
+        String body = "{\"key\":\"DATA_ASSINATURA\",\"label\":\"Data assinatura\",\"fieldType\":\"DATE\",\"required\":true,\"multi\":true,\"searchable\":true,\"ordinal\":10,\"valueRules\":{}}";
+        mockMvc.perform(put("/internal/types/" + id + "/fields/DATA_ASSINATURA")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("FIELD_KEY_IMMUTABLE"));
+    }
+
+    @Test
+    @DisplayName("PUT /internal/types/{id}/fields/{key} FieldImmutable -> 409")
+    void whenPutFieldImmutable_thenReturn409() throws Exception {
+        UUID id = UUID.randomUUID();
+        doThrow(new br.com.fusionlf.ecm.metadata.api.exception.FieldImmutableException())
+                .when(typeService).updateField(any(), any(), any());
+        String body = "{\"key\":\"DATA_ASSINATURA\",\"label\":\"Data assinatura\",\"fieldType\":\"DATE\",\"required\":true,\"multi\":true,\"searchable\":true,\"ordinal\":10,\"valueRules\":{}}";
+        mockMvc.perform(put("/internal/types/" + id + "/fields/DATA_ASSINATURA")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("FIELD_IMMUTABLE"));
+    }
+
+    @Test
+    @DisplayName("PUT /internal/types/{id}/fields/{key} LookupTargetInUse -> 409")
+    void whenPutLookupTargetInUse_thenReturn409() throws Exception {
+        UUID id = UUID.randomUUID();
+        doThrow(new br.com.fusionlf.ecm.metadata.api.exception.LookupTargetInUseException())
+                .when(typeService).updateField(any(), any(), any());
+        String body = "{\"key\":\"DATA_ASSINATURA\",\"label\":\"Data assinatura\",\"fieldType\":\"DATE\",\"required\":true,\"multi\":true,\"searchable\":true,\"ordinal\":10,\"valueRules\":{}}";
+        mockMvc.perform(put("/internal/types/" + id + "/fields/DATA_ASSINATURA")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("LOOKUP_TARGET_IN_USE"));
+    }
+
+    @Test
+    @DisplayName("PUT /internal/types/{id}/fields/{key} MetadataSchema -> 422")
+    void whenPutMetadataSchema_thenReturn422() throws Exception {
+        UUID id = UUID.randomUUID();
+        doThrow(new br.com.fusionlf.ecm.metadata.api.exception.MetadataSchemaException("metadata schema invalid"))
+                .when(typeService).updateField(any(), any(), any());
+        String body = "{\"key\":\"DATA_ASSINATURA\",\"label\":\"Data assinatura\",\"fieldType\":\"DATE\",\"required\":true,\"multi\":true,\"searchable\":true,\"ordinal\":10,\"valueRules\":{}}";
+        mockMvc.perform(put("/internal/types/" + id + "/fields/DATA_ASSINATURA")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isUnprocessableEntity());
+    }
+
+    @Test
+    @DisplayName("PUT /internal/types/{id}/fields/{key} not found -> 404")
+    void whenPutFieldNotFound_thenReturn404() throws Exception {
+        UUID id = UUID.randomUUID();
+        doThrow(new br.com.fusionlf.ecm.commons.api.exceptions.ObjectNotFoundException("Document type not found: " + id))
+                .when(typeService).updateField(any(), any(), any());
+        String body = "{\"key\":\"DATA_ASSINATURA\",\"label\":\"Data assinatura\",\"fieldType\":\"DATE\",\"required\":true,\"multi\":true,\"searchable\":true,\"ordinal\":10,\"valueRules\":{}}";
+        mockMvc.perform(put("/internal/types/" + id + "/fields/DATA_ASSINATURA")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     @DisplayName("B-005 GET /filter?status=ACTIVE -> 200")
     void whenFilterActiveStatus_thenReturn200() throws Exception {
         doReturn(new PageImpl<>(List.of(fakeDomain(UUID.randomUUID()))))

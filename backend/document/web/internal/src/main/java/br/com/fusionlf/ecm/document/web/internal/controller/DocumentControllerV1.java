@@ -80,7 +80,7 @@ public class DocumentControllerV1 extends AbstractController {
             @ApiResponse(responseCode = "403", description = "Forbidden"),
             @ApiResponse(responseCode = "413", description = "File too large"),
             @ApiResponse(responseCode = "415", description = "Unsupported media"),
-            @ApiResponse(responseCode = "422", description = "Metadata invalid"),
+            @ApiResponse(responseCode = "406", description = "Metadata invalid"),
             @ApiResponse(responseCode = "429", description = "Rate limited")
     })
     public ResponseEntity<DocumentResponseDTO> create(
