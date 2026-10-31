@@ -41,11 +41,16 @@
     "l1_tech_debts_security": ".spec/tech-debts/l1-stage-b-default-security/TASKS.md",
     "l1_tech_debts_skip_switch": ".spec/tech-debts/integration-test-skip-switch/TASKS.md",
     "prd_metadados_ricos": ".spec/prd/prd-metadados-ricos/PRD.md",
-    "metadata_rich_spec": ".spec/backend/metadata-rich-fields/SPEC.md",
-    "metadata_rich_plan": ".spec/backend/metadata-rich-fields/PLAN.md",
-    "metadata_rich_tasks": ".spec/backend/metadata-rich-fields/TASKS.md",
-    "metadata_rich_review_spec": ".spec/backend/metadata-rich-fields/REVIEW-SPEC.md",
-    "metadata_rich_review_security": ".spec/backend/metadata-rich-fields/REVIEW-SECURITY.md"
+    "metadata_rich_spec": ".spec/archive/20261031-metadata-rich-fields/SPEC.md",
+    "metadata_rich_plan": ".spec/archive/20261031-metadata-rich-fields/PLAN.md",
+    "metadata_rich_tasks": ".spec/archive/20261031-metadata-rich-fields/TASKS.md",
+    "metadata_rich_review_spec": ".spec/archive/20261031-metadata-rich-fields/REVIEW-SPEC.md",
+    "metadata_rich_review_security": ".spec/archive/20261031-metadata-rich-fields/REVIEW-SECURITY.md",
+    "metadata_rich_verify": ".spec/archive/20261031-metadata-rich-fields/VERIFY.md",
+    "metadata_rich_review_cycle": ".spec/archive/20261031-metadata-rich-fields/REVIEW-CYCLE.md",
+    "metadata_rich_harness": "harness/BE-37-closing.txt",
+    "metadata_rich_tech_debts_security": ".spec/tech-debts/l1-stage-b-default-security/TASKS.md",
+    "metadata_rich_tech_debts_skip_switch": ".spec/tech-debts/integration-test-skip-switch/TASKS.md"
   },
   "code_review": {
     "last_invoked_at": "2026-10-01",
@@ -134,7 +139,7 @@
     }
   },
   "current_feature": "prd-metadados-ricos",
-  "current_phase": "Testing",
+  "current_phase": "Completed",
   "harness_final": "B7.3-UX-A APPROVED (sub-batch A). 745 testes / 93 arquivos / 0 falhas; build limpo; harness 17/18 com o unico FAIL sendo o UX-B83-P1-01 aberto e medido (alvos 44x44 mas left=505..601 em viewport 375, inalcancaveis). O P1-09 do parecer foi REFUTADO por medicao e a recusa a corrigir as cegas evitou um stopPropagation que quebraria Esc nos outros 3 overlays; o defeito real (aria-modal duplicado por ConfirmDialog sem Teleport) foi corrigido e o bug doc reescrito. O stub Teleport que fabricava o bug foi removido. P1-05/06/07/08 + P2-05/06 corrigidos e medidos em browser real (backend + Postgres), com a captura-gate de P2-12 em 375. Proximo: sub-batch B (BaseDataTable + Drive). Brain MCP restaurado; H5.2 e H6 satisfeitos.",
   "archive_folder_management": {
     "archived_at": "2026-09-11",
@@ -811,8 +816,8 @@
     },
     "plan_tasks": "PLAN 190l + TASKS 269l, 5 fases, 28 microtasks"
   },
-  "next_phase": "Fase 4 Quality Gate: code-review final + harness H1/H3/H4/H5 -> Fase 5 VERIFY.md. NAO autorizado ainda",
-  "previous_phase": "Completed",
+  "next_phase": "C-03 encerrado. Proxima capacidade da onda 1 (C-04 ou C-05a) a autorizar pelo owner. FU-ROADMAP-13 (agenda) deve fechar antes de C-05.",
+  "previous_phase": "Testing",
   "type": "feature",
   "roadmap_program": {
     "demand": "roadmap de produto do Atlas ECM ate o Beta completo",
@@ -5863,5 +5868,59 @@
       "efeito": "execucao de C-03 antecipada em 1 dia util; a data de fechamento nao foi renegociada aqui - se o desvio importar, o recalculo e de FU-ROADMAP-13",
       "autorizado_por": "owner"
     }
-  ]
+  ],
+  "archive_metadata_rich_fields": {
+    "archived_at": "2026-10-31",
+    "archive_path": ".spec/archive/20261031-metadata-rich-fields/",
+    "contents": [
+      "SPEC.md",
+      "PLAN.md",
+      "TASKS.md",
+      "VERIFY.md",
+      "REVIEW-SPEC.md",
+      "REVIEW-SECURITY.md",
+      "REVIEW-CYCLE.md",
+      "REVIEW-BATCH-1..6.md",
+      "harness/ (BE-01..BE-37 + BATCH-1..7)"
+    ],
+    "verify": "APPROVED - 3/3 dimensoes, 0 bloqueadores absolutos",
+    "security_verify": "ADENDO-03 aprovado com ressalva (9/14 no escopo do adendo); Fase 4.5 do ciclo completo (14 itens) nao executada - declarado em VERIFY.md",
+    "h3": "parcial (5/12) - aceito pelo owner; ciclo backend-only; walkthrough completo no l1 cycle B8.3",
+    "suite": "2225 = 1340 + 885, 0/0/0 (ambos os comandos)",
+    "commits": [
+      "66d2e01 chore(sdd): aplica Delta Specs + gera VERIFY.md",
+      "commit de archive (este)"
+    ],
+    "delta_aplicado": {
+      "aplicado": [
+        "security-standard.md 5.2 EX-01 mitigacao (2) -> IT criado",
+        "AGENTS.md:36 105->109 + 1 = 110 ITs",
+        "AGENTS.md:37 25->35 migrations, ultima V20261029001",
+        "roadmap-produto.md:52 (catálogo Raso -> 5 literais + 6 colunas)",
+        "roadmap-mvp-beta.md:30 proximo NNN V20260912001 -> V20261030001"
+      ],
+      "nao_alterados_com_razao": [
+        "especificacao-requisitos-ecm.md:40,179 (C-05)",
+        "arquitetura-backend.md",
+        "backend-coding-standards.md",
+        "backend-unit-tests.md",
+        "backend-integration-tests.md",
+        "db-migration-flyway.md",
+        "spec-developed.md (append de entrada, sem linha a corrigir)"
+      ]
+    },
+    "dividas_abertas": [
+      "TD-SEC-D13-L2 P2",
+      "TD-SEC-RATE-MEMBER-IT P2",
+      "TD-01/02/03 integration-test-skip-switch",
+      "EX-01 (revisao obrigatoria na onda 7, ate 2027-06-17)",
+      "FU-ROADMAP-13 (agenda de C-05a/b)",
+      "R-07 required primitivo",
+      "S-8 DocumentTypeSecurityIT so com -Pintegration",
+      "F-1 (OpenAPI) corrigido no Batch 7"
+    ],
+    "rollback": "ATLAS_ACL_L1_STAGE=A + restart (do ciclo anterior, intacto)",
+    "duracao": "2026-10-16 a 2026-10-31",
+    "diff": "80 arquivos no ciclo base + 7 batches (2225 testes); producao = 3 arquivos do l1 + 6 colunas novas + 2 interfaces novas + 1 ramo no handler + 1 endpoint PUT + 2 controllers OpenAPI"
+  }
 }
