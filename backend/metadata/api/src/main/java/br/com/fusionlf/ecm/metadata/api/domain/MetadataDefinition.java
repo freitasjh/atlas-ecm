@@ -24,6 +24,9 @@ public class MetadataDefinition extends BaseDomain {
     private boolean searchable;
     private UUID lookupTypeId;
     private Map<String, Object> valueRules;
+    private LocalDateTime deprecatedAt;
+    private boolean inherited;
+    private UUID originTypeId;
     private LocalDateTime updatedAt;
 
     public MetadataDefinition() {
@@ -126,6 +129,30 @@ public class MetadataDefinition extends BaseDomain {
 
     public void setValueRules(Map<String, Object> valueRules) {
         this.valueRules = valueRules;
+    }
+
+    public LocalDateTime getDeprecatedAt() {
+        return deprecatedAt;
+    }
+
+    public void setDeprecatedAt(LocalDateTime deprecatedAt) {
+        this.deprecatedAt = deprecatedAt;
+    }
+
+    public boolean isInherited() {
+        return inherited;
+    }
+
+    public void setInherited(boolean inherited) {
+        this.inherited = inherited;
+    }
+
+    public UUID getOriginTypeId() {
+        return originTypeId;
+    }
+
+    public void setOriginTypeId(UUID originTypeId) {
+        this.originTypeId = originTypeId;
     }
 
     public LocalDateTime getUpdatedAt() {

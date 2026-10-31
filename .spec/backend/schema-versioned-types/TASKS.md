@@ -24,12 +24,12 @@
 | F1 | SV-10 | Entity | P0 | Low | S | Done (B1) |
 | F1 | SV-11 | Entity | P0 | Medium | M | Done (B1) |
 | F1 | SV-12 | Entity | P0 | Low | S | Done (B1) |
-| F2 | SV-13 | Domain | P0 | Low | S | Todo |
-| F2 | SV-14 | Domain | P0 | Medium | M | Todo |
-| F2 | SV-15 | Exception | P0 | Low | S | Todo |
-| F2 | SV-16 | Domain | P0 | Low | S | Todo |
-| F2 | SV-17 | Domain | P0 | Low | S | Todo |
-| F2 | SV-18 | Event | P0 | Medium | S | Todo |
+| F2 | SV-13 | Domain | P0 | Low | S | Done (B2) |
+| F2 | SV-14 | Domain | P0 | Medium | M | Done (B2) |
+| F2 | SV-15 | Exception | P0 | Low | S | Done (B2) |
+| F2 | SV-16 | Domain | P0 | Low | S | Done (B2) |
+| F2 | SV-17 | Domain | P0 | Low | S | Done (B2) |
+| F2 | SV-18 | Event | P0 | Medium | S | Done (B2) |
 | F3 | SV-19 | Repository | P0 | High | L | Todo |
 | F3 | SV-20 | Repository | P0 | High | L | Todo |
 | F3 | SV-21 | Repository | P0 | Medium | M | Todo |

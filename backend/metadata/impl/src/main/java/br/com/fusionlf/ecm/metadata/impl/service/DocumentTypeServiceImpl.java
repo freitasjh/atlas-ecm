@@ -141,6 +141,7 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
             log.info("type_action=update type_id={} company_id={} by={}",
                     id, companyId, CompanyContext.getCurrentUserId());
             publisher.publish(new TypeChanged(companyId, updated.getId(), updated.getCode(),
+                    updated.getSchemaVersion() == null ? 1 : updated.getSchemaVersion(),
                     schemaHash(updated.getId()), CompanyContext.getCurrentUserId()));
             return attachFields(mapper.toDomain(updated));
         } catch (BaseException e) {

@@ -34,6 +34,41 @@ public class DocumentTypeRepository extends AbstractRepository<DocumentTypeEntit
     }
 
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public Optional<DocumentTypeEntity> findByIdAndCompanyId(UUID id, UUID companyId) {
+        return findByIdAndCompany(id, companyId);
+    }
+
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public List<DocumentTypeEntity> findByParentTypeId(UUID parentTypeId) {
+        TypedQuery<DocumentTypeEntity> query = entityManager.createQuery(
+                "SELECT t FROM DocumentTypeEntity t WHERE t.parentTypeId = :parentTypeId",
+                DocumentTypeEntity.class);
+        query.setParameter("parentTypeId", parentTypeId);
+        return query.getResultList();
+    }
+
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public List<DocumentTypeEntity> findDescendants(UUID typeId, UUID companyId) {
+        String sql = "WITH RECURSIVE chain(type_id, parent_type_id, depth) AS ("
+                + " SELECT id, parent_type_id, 1 FROM document_type WHERE id = :typeId AND company_id = :companyId"
+                + " UNION ALL"
+                + " SELECT dt.id, dt.parent_type_id, c.depth + 1"
+                + " FROM document_type dt JOIN chain c ON dt.parent_type_id = c.type_id"
+                + " WHERE dt.company_id = :companyId AND c.depth < 3"
+                + " CYCLE type_id SET is_cycle TO true DEFAULT false USING path"
+                + ")"
+                + " SELECT dt.* FROM document_type dt JOIN chain c ON dt.id = c.type_id"
+                + " WHERE dt.id <> :typeId"
+                + " ORDER BY dt.id";
+        @SuppressWarnings("unchecked")
+        List<DocumentTypeEntity> result = entityManager.createNativeQuery(sql, DocumentTypeEntity.class)
+                .setParameter("typeId", typeId)
+                .setParameter("companyId", companyId)
+                .getResultList();
+        return result;
+    }
+
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     public boolean existsByCompanyAndCode(UUID companyId, String code) {
         TypedQuery<Long> query = entityManager.createQuery(
                 "SELECT COUNT(t) FROM DocumentTypeEntity t WHERE t.companyId = :companyId AND t.code = :code",

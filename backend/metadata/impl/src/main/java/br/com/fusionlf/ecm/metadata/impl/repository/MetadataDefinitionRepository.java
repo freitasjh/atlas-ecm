@@ -17,6 +17,28 @@ import java.util.stream.Collectors;
 public class MetadataDefinitionRepository extends AbstractRepository<MetadataDefinitionEntity, UUID> {
 
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public List<MetadataDefinitionEntity> findEffectiveByType(UUID typeId, UUID companyId) {
+        String sql = "WITH RECURSIVE chain(type_id, parent_type_id, depth) AS ("
+                + " SELECT id, parent_type_id, 1 FROM document_type WHERE id = :typeId AND company_id = :companyId"
+                + " UNION ALL"
+                + " SELECT dt.id, dt.parent_type_id, c.depth + 1"
+                + " FROM document_type dt JOIN chain c ON dt.id = c.parent_type_id"
+                + " WHERE dt.company_id = :companyId AND c.depth < 3"
+                + " CYCLE type_id SET is_cycle TO true DEFAULT false USING path"
+                + ")"
+                + " SELECT md.* FROM metadata_definition md"
+                + " JOIN chain c ON md.document_type_id = c.type_id"
+                + " WHERE md.deprecated_at IS NULL"
+                + " ORDER BY md.ordinal ASC, md.key ASC";
+        @SuppressWarnings("unchecked")
+        List<MetadataDefinitionEntity> result = entityManager.createNativeQuery(sql, MetadataDefinitionEntity.class)
+                .setParameter("typeId", typeId)
+                .setParameter("companyId", companyId)
+                .getResultList();
+        return result;
+    }
+
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     public List<MetadataDefinitionEntity> findByType(UUID typeId) {
         TypedQuery<MetadataDefinitionEntity> query = entityManager.createQuery(
                 "SELECT d FROM MetadataDefinitionEntity d WHERE d.documentTypeId = :typeId "

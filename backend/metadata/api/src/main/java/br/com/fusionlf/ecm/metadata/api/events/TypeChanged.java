@@ -10,16 +10,18 @@ public class TypeChanged {
     private final UUID companyId;
     private final UUID typeId;
     private final String code;
+    private final int schemaVersion;
     private final String schemaHash;
     private final UUID by;
     private final LocalDateTime at;
 
-    public TypeChanged(UUID companyId, UUID typeId, String code, String schemaHash, UUID by) {
+    public TypeChanged(UUID companyId, UUID typeId, String code, int schemaVersion, String schemaHash, UUID by) {
         this.eventId = UUID.randomUUID();
         this.version = 1;
         this.companyId = companyId;
         this.typeId = typeId;
         this.code = code;
+        this.schemaVersion = schemaVersion;
         this.schemaHash = schemaHash;
         this.by = by;
         this.at = LocalDateTime.now();
@@ -49,6 +51,10 @@ public class TypeChanged {
         return schemaHash;
     }
 
+    public int getSchemaVersion() {
+        return schemaVersion;
+    }
+
     public UUID getBy() {
         return by;
     }
@@ -58,6 +64,6 @@ public class TypeChanged {
     }
 
     public String idempotencyKey() {
-        return "type:" + typeId + ":schema:" + schemaHash;
+        return "type:" + typeId + ":schema:v" + schemaVersion;
     }
 }

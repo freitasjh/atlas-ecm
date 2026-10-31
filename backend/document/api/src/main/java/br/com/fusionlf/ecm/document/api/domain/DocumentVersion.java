@@ -17,6 +17,7 @@ public class DocumentVersion extends BaseDomain {
     private String mimeType;
     private String storageKey;
     private String metadataJson;
+    private Integer schemaVersion;
     private UUID createdBy;
     private boolean deduped;
 
@@ -81,6 +82,14 @@ public class DocumentVersion extends BaseDomain {
 
     public void setMetadataJson(String metadataJson) {
         this.metadataJson = metadataJson;
+    }
+
+    public Integer getSchemaVersion() {
+        return schemaVersion;
+    }
+
+    public void setSchemaVersion(Integer schemaVersion) {
+        this.schemaVersion = schemaVersion;
     }
 
     public UUID getCreatedBy() {

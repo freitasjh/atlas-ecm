@@ -18,6 +18,8 @@ public class DocumentType extends BaseDomain {
     private DocumentTypeStatus status;
     private UUID createdBy;
     private LocalDateTime updatedAt;
+    private Integer schemaVersion;
+    private UUID parentTypeId;
     private java.util.List<MetadataDefinition> fields;
     private long fieldCount;
 
@@ -94,5 +96,21 @@ public class DocumentType extends BaseDomain {
 
     public void setFieldCount(long fieldCount) {
         this.fieldCount = fieldCount;
+    }
+
+    public Integer getSchemaVersion() {
+        return schemaVersion;
+    }
+
+    public void setSchemaVersion(Integer schemaVersion) {
+        this.schemaVersion = schemaVersion;
+    }
+
+    public UUID getParentTypeId() {
+        return parentTypeId;
+    }
+
+    public void setParentTypeId(UUID parentTypeId) {
+        this.parentTypeId = parentTypeId;
     }
 }

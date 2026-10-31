@@ -139,7 +139,7 @@
     }
   },
   "current_feature": "prd-metadados-ricos",
-  "current_phase": "Completed",
+  "current_phase": "Execution",
   "harness_final": "B7.3-UX-A APPROVED (sub-batch A). 745 testes / 93 arquivos / 0 falhas; build limpo; harness 17/18 com o unico FAIL sendo o UX-B83-P1-01 aberto e medido (alvos 44x44 mas left=505..601 em viewport 375, inalcancaveis). O P1-09 do parecer foi REFUTADO por medicao e a recusa a corrigir as cegas evitou um stopPropagation que quebraria Esc nos outros 3 overlays; o defeito real (aria-modal duplicado por ConfirmDialog sem Teleport) foi corrigido e o bug doc reescrito. O stub Teleport que fabricava o bug foi removido. P1-05/06/07/08 + P2-05/06 corrigidos e medidos em browser real (backend + Postgres), com a captura-gate de P2-12 em 375. Proximo: sub-batch B (BaseDataTable + Drive). Brain MCP restaurado; H5.2 e H6 satisfeitos.",
   "archive_folder_management": {
     "archived_at": "2026-09-11",
@@ -5922,5 +5922,63 @@
     "rollback": "ATLAS_ACL_L1_STAGE=A + restart (do ciclo anterior, intacto)",
     "duracao": "2026-10-16 a 2026-10-31",
     "diff": "80 arquivos no ciclo base + 7 batches (2225 testes); producao = 3 arquivos do l1 + 6 colunas novas + 2 interfaces novas + 1 ramo no handler + 1 endpoint PUT + 2 controllers OpenAPI"
+  },
+  "schema_versioned_types": {
+    "capacidade": "C-04",
+    "onda": 1,
+    "janela": "2026-11-11 a 2026-11-16",
+    "spec": ".spec/backend/schema-versioned-types/SPEC.md",
+    "plan": ".spec/backend/schema-versioned-types/PLAN.md",
+    "tasks": 42,
+    "rf": 28,
+    "rnf": 8,
+    "invariantes": 14,
+    "fases": 8,
+    "adrs": {
+      "ADR-002": "accepted (9e9a24f)",
+      "ADR-001": "accepted (2ba6ec7)",
+      "ADENDO-01": "accepted",
+      "ADENDO-03": "accepted"
+    },
+    "batch_1": {
+      "tasks": [
+        "SV-03",
+        "SV-04",
+        "SV-05",
+        "SV-06",
+        "SV-07",
+        "SV-08",
+        "SV-09",
+        "SV-10",
+        "SV-11",
+        "SV-12"
+      ],
+      "status": "done (schema + 2 migrations + entidades + gate verde)",
+      "gate": "SchemaAlignmentTest 7/7 verde",
+      "migrations": [
+        "V20261111001 (metadata, 6 ALTER/CREATE + backfill v1)",
+        "V20261111002 (document, 2 statements)"
+      ],
+      "entidades": "+schema_version e +parent_type_id em DocumentTypeEntity; +deprecated_at em MetadataDefinitionEntity; +schema_version em DocumentVersionEntity; nova DocumentTypeSchemaHistoryEntity (7 colunas, PK composta via @IdClass)",
+      "data": "2026-10-31"
+    },
+    "execucao_iniciada_em": "2026-10-31 (override da janela)",
+    "last_update": "2026-10-31",
+    "batch_2": {
+      "tasks": [
+        "SV-13",
+        "SV-14",
+        "SV-15",
+        "SV-16",
+        "SV-17",
+        "SV-18",
+        "SV-19",
+        "SV-20"
+      ],
+      "status": "done (domínio puro + CTE recursiva)",
+      "suite": "BUILD SUCCESS (metadata/api 0 falhas, metadata/impl 82 tests 0 falhas, document/api 0 falhas)",
+      "suíte_completa": "não rodada (escopo era domínio + repo; Pre-Delegation Gate anterior = 2225 verde)",
+      "data": "2026-10-31"
+    }
   }
 }
