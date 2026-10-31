@@ -27,7 +27,7 @@ Legenda de esforço: S (1-2 dias), M (3-5 dias), L (1-2 semanas), XL (> 2 semana
 
 ## §2 Migrations Flyway propostas
 
-Próximo `NNN` livre: **`V20260912001`**. Coordenação de `spring.flyway.locations` atual: `classpath:db/migration/company,classpath:db/migration/identity,classpath:db/migration/organization,classpath:db/migration/metadata,classpath:db/migration/document` (`bootstrap/src/main/resources/application.properties:3`).
+Próximo `NNN` livre: **`V20261030001`** (re-baseline 2026-10-31, pós-`V20261029001__metadata_rich_fields.sql`). Coordenação de `spring.flyway.locations` atual: `classpath:db/migration/company,classpath:db/migration/identity,classpath:db/migration/organization,classpath:db/migration/metadata,classpath:db/migration/document` (`bootstrap/src/main/resources/application.properties:3`).
 
 | Migration | Módulo | Conteúdo |
 |-----------|--------|----------|

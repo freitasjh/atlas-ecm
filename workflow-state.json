@@ -5824,7 +5824,10 @@
       "data": "2026-10-31"
     },
     "implementation_complete": true,
-    "current_phase": "Testing"
+    "current_phase": "Testing",
+    "h3_status": "partial (5/12) - aceito pelo owner em 2026-10-31",
+    "h3_justificativa": "ciclo backend-only (zero mudanca em frontend/ alem do bugfix TypeFormModal); ECM walkthrough completo ja existe no l1 cycle B8.3 (16/16 passos + 34 screenshots + 131 req/130 res). Passos executados: login, 2 usuarios, grupo, pasta, tipo documental. Passos nao executados: upload, workflow, status, dashboard, i18n, logout, fluxo de metadado. Bug TypeFormModal corrigido e verificado (0 console errors, sem 5xx) - commit fb7d0a3.",
+    "bug_type_form_modal_reset": "closed - commit fb7d0a3, Chrome DevTools verificado, brain_store regras/projetos/projetos/atlas-ecm/bugs/type-form-modal-reset"
   },
   "governanca_higiene_2026_10_28": {
     "FUs_fechados": [
