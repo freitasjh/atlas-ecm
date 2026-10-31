@@ -681,7 +681,7 @@
     },
     "status": "passed"
   },
-  "last_update": "2026-10-28",
+  "last_update": "2026-10-31",
   "code_review_status": "passed",
   "harness_status": "passed",
   "ratification_2026_09_16": {
@@ -5793,6 +5793,11 @@
       "retomada": "Batch 7 = BE-30 + BE-31 (fecham F6) + F7 (BE-32..BE-37), depois H1/H3/H4/H5 e VERIFY",
       "pendente_de_decisao": "F-1 (OpenAPI anuncia 422 em DocumentControllerV1:83 e DocumentVersionControllerV1:61-66 nao declara erro de metadado) - corrigir junto da BE-30",
       "janela_do_roadmap": "C-03 vai de 2026-10-29 a 2026-11-10; a execucao comecou em 2026-10-28 por override registrado"
+    },
+    "retomada_2026_10_31": {
+      "motivo": "owner autorizou retomar C-03 em 2026-10-31",
+      "estado_inicial": "28/37 tasks done; suite 2191 = 1340 unit + 851 IT, 0/0/0; working tree limpa",
+      "proximo": "Pre-Delegation Gate -> Batch 7 (BE-30..BE-37) -> H1/H3/H4/H5 -> VERIFY -> archive"
     }
   },
   "governanca_higiene_2026_10_28": {
