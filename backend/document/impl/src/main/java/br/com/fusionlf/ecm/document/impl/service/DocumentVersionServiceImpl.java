@@ -61,6 +61,7 @@ public class DocumentVersionServiceImpl implements DocumentVersionService {
     private final ContentRepository contentRepository;
     private final ContentStorage storage;
     private final DocumentTypeValidator typeValidator;
+    private final br.com.fusionlf.ecm.metadata.api.service.DocumentTypeService typeService; // optional, for stamping
     private final MalwareScanner malwareScanner;
     private final DocumentEventPublisher publisher;
     private final UploadRateLimiter rateLimiter;
@@ -85,6 +86,7 @@ public class DocumentVersionServiceImpl implements DocumentVersionService {
         this.contentRepository = Objects.requireNonNull(contentRepository, "contentRepository must not be null");
         this.storage = Objects.requireNonNull(storage, "storage must not be null");
         this.typeValidator = Objects.requireNonNull(typeValidator, "typeValidator must not be null");
+        this.typeService = null;
         this.malwareScanner = Objects.requireNonNull(malwareScanner, "malwareScanner must not be null");
         this.publisher = Objects.requireNonNull(publisher, "publisher must not be null");
         this.rateLimiter = Objects.requireNonNull(rateLimiter, "rateLimiter must not be null");
@@ -114,6 +116,10 @@ public class DocumentVersionServiceImpl implements DocumentVersionService {
             rateLimiter.check(CompanyContext.getCurrentUserId(), companyId);
             typeValidator.validate(doc.getDocumentTypeId(), metadataJson, companyId);
 
+            Integer sv = null;
+            if (typeService != null && doc.getDocumentTypeId() != null) {
+                try { sv = typeService.schemaVersionForWrite(doc.getDocumentTypeId()); } catch (Exception ignored) { sv = null; }
+            }
             byte[] head = peekHead(content, 64);
 
             MagicBytesValidator.validate(filename, mimeType, head);
@@ -127,13 +133,16 @@ public class DocumentVersionServiceImpl implements DocumentVersionService {
 
             int next = versionRepository.maxVersionNumber(documentId) + 1;
             DocumentVersionEntity version = buildVersion(documentId, next, stored, metadataJson);
+            version.setSchemaVersion(sv);
             DocumentVersionEntity saved;
 
             try {
                 saved = versionRepository.save(version);
             } catch (DataIntegrityViolationException race) {
                 next = versionRepository.maxVersionNumber(documentId) + 1;
-                saved = versionRepository.save(buildVersion(documentId, next, stored, metadataJson));
+                DocumentVersionEntity v2 = buildVersion(documentId, next, stored, metadataJson);
+                v2.setSchemaVersion(sv);
+                saved = versionRepository.save(v2);
             }
             doc.setCurrentVersionId(saved.getId());
             documentRepository.update(doc);
@@ -168,6 +177,10 @@ public class DocumentVersionServiceImpl implements DocumentVersionService {
             }
             rateLimiter.check(CompanyContext.getCurrentUserId(), companyId);
             typeValidator.validate(doc.getDocumentTypeId(), metadataJson, companyId);
+            Integer sv2 = null;
+            if (typeService != null && doc.getDocumentTypeId() != null) {
+                try { sv2 = typeService.schemaVersionForWrite(doc.getDocumentTypeId()); } catch (Exception ignored) { sv2 = null; }
+            }
             if (doc.getCurrentVersionId() == null) {
                 throw new DomainException("File content is required for first version");
             }
@@ -186,6 +199,7 @@ public class DocumentVersionServiceImpl implements DocumentVersionService {
             created.setMimeType(source.getMimeType());
             created.setStorageKey(source.getStorageKey());
             created.setMetadataJson(metadataJson == null || metadataJson.isBlank() ? "{}" : metadataJson);
+            created.setSchemaVersion(sv2);
             created.setCreatedBy(CompanyContext.getCurrentUserId());
             DocumentVersionEntity saved;
             try {

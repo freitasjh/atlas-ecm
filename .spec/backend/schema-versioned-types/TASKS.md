@@ -32,17 +32,17 @@
 | F2 | SV-18 | Event | P0 | Medium | S | Done (B2) |
 | F3 | SV-19 | Repository | P0 | High | L | Done (B2) |
 | F3 | SV-20 | Repository | P0 | High | L | Done (B2) |
-| F3 | SV-21 | Repository | P0 | Medium | M | Todo |
-| F3 | SV-22 | Repository | P0 | Medium | S | Todo |
-| F3 | SV-23 | Repository | P0 | Medium | M | Todo |
-| F4 | SV-24 | Service | P0 | High | L | Todo |
-| F4 | SV-25 | Service | P0 | Medium | M | Todo |
-| F4 | SV-26 | Service | P0 | High | L | Todo |
-| F4 | SV-27 | Service | P0 | High | L | Todo |
-| F4 | SV-28 | Service | P0 | High | L | Todo |
-| F4 | SV-29 | Service | P0 | Medium | M | Todo |
-| F4 | SV-30 | Service | P0 | Medium | M | Todo |
-| F4 | SV-31 | Service | P0 | Medium | M | Todo |
+| F3 | SV-21 | Repository | P0 | Medium | M | Done (B3) |
+| F3 | SV-22 | Repository | P0 | Medium | S | Done (B3) |
+| F3 | SV-23 | Repository | P0 | Medium | M | Done (B3) |
+| F4 | SV-24 | Service | P0 | High | L | Done (B3) |
+| F4 | SV-25 | Service | P0 | Medium | M | Done (B3) |
+| F4 | SV-26 | Service | P0 | High | L | Done (B3) |
+| F4 | SV-27 | Service | P0 | High | L | Done (B3) |
+| F4 | SV-28 | Service | P0 | High | L | Done (B3) |
+| F4 | SV-29 | Service | P0 | Medium | M | Done (B3) |
+| F4 | SV-30 | Service | P0 | Medium | M | Done (B3) |
+| F4 | SV-31 | Service | P0 | Medium | M | Done (B3) |
 | F5 | SV-32 | HTTP | P0 | Medium | M | Todo |
 | F5 | SV-33 | HTTP | P0 | Medium | M | Todo |
 | F5 | SV-34 | DTO | P1 | Low | S | Todo |

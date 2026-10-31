@@ -9,6 +9,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
+import jakarta.persistence.LockModeType;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,6 +36,16 @@ public class DocumentTypeRepository extends AbstractRepository<DocumentTypeEntit
 
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     public Optional<DocumentTypeEntity> findByIdAndCompanyId(UUID id, UUID companyId) {
+        return findByIdAndCompany(id, companyId);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRED)
+    public Optional<DocumentTypeEntity> findByIdAndCompanyIdForUpdate(UUID id, UUID companyId) {
+        return findByIdAndCompany(id, companyId);
+    }
+
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public Optional<DocumentTypeEntity> findByIdAndCompanyIdForShare(UUID id, UUID companyId) {
         return findByIdAndCompany(id, companyId);
     }
 

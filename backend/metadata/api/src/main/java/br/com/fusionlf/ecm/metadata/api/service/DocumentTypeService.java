@@ -5,6 +5,7 @@ import br.com.fusionlf.ecm.metadata.api.domain.DocumentType;
 import br.com.fusionlf.ecm.metadata.api.domain.DocumentTypeFilter;
 import br.com.fusionlf.ecm.metadata.api.domain.DocumentTypeStatus;
 import br.com.fusionlf.ecm.metadata.api.domain.MetadataDefinition;
+import br.com.fusionlf.ecm.metadata.api.domain.SchemaSnapshot;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -29,4 +30,10 @@ public interface DocumentTypeService {
     MetadataDefinition updateField(UUID typeId, String key, MetadataDefinition field) throws BaseException;
 
     void removeField(UUID typeId, String key) throws BaseException;
+
+    DocumentType setParent(UUID typeId, UUID parentTypeId) throws BaseException;
+
+    SchemaSnapshot findSchemaSnapshot(UUID typeId, int version) throws BaseException;
+
+    Integer schemaVersionForWrite(UUID typeId) throws BaseException;
 }

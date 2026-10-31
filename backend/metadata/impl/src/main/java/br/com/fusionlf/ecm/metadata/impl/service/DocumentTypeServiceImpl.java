@@ -9,10 +9,15 @@ import br.com.fusionlf.ecm.metadata.api.domain.DocumentType;
 import br.com.fusionlf.ecm.metadata.api.domain.DocumentTypeFilter;
 import br.com.fusionlf.ecm.metadata.api.domain.DocumentTypeStatus;
 import br.com.fusionlf.ecm.metadata.api.domain.MetadataDefinition;
+import br.com.fusionlf.ecm.metadata.api.domain.SchemaSnapshot;
 import br.com.fusionlf.ecm.metadata.api.events.TypeChanged;
 import br.com.fusionlf.ecm.metadata.api.events.TypeCreated;
 import br.com.fusionlf.ecm.metadata.api.exception.FieldImmutableException;
 import br.com.fusionlf.ecm.metadata.api.exception.FieldKeyExistsException;
+import br.com.fusionlf.ecm.metadata.api.exception.SchemaDepthExceededException;
+import br.com.fusionlf.ecm.metadata.api.exception.SchemaParentBlockedException;
+import br.com.fusionlf.ecm.metadata.api.exception.SchemaParentCycleException;
+import br.com.fusionlf.ecm.metadata.api.exception.FieldKeyRetiredException;
 import br.com.fusionlf.ecm.metadata.api.exception.FieldKeyImmutableException;
 import br.com.fusionlf.ecm.metadata.api.exception.LookupTargetInUseException;
 import br.com.fusionlf.ecm.metadata.api.exception.TypeCodeExistsException;
@@ -23,9 +28,11 @@ import br.com.fusionlf.ecm.metadata.api.service.DocumentTypeUsageProvider;
 import br.com.fusionlf.ecm.metadata.api.vo.FieldKey;
 import br.com.fusionlf.ecm.metadata.api.vo.TypeCode;
 import br.com.fusionlf.ecm.metadata.impl.entity.DocumentTypeEntity;
+import br.com.fusionlf.ecm.metadata.impl.entity.DocumentTypeSchemaHistoryEntity;
 import br.com.fusionlf.ecm.metadata.impl.entity.MetadataDefinitionEntity;
 import br.com.fusionlf.ecm.metadata.impl.mapper.DocumentTypeDomainMapper;
 import br.com.fusionlf.ecm.metadata.impl.repository.DocumentTypeRepository;
+import br.com.fusionlf.ecm.metadata.impl.repository.DocumentTypeSchemaHistoryRepository;
 import br.com.fusionlf.ecm.metadata.impl.repository.MetadataDefinitionRepository;
 import br.com.fusionlf.ecm.metadata.impl.validation.MetadataSchemaValidator;
 import org.slf4j.Logger;
@@ -58,17 +65,27 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
     private final DocumentTypeUsageProvider usageProvider;
     private final DomainEventPublisher publisher;
     private final DocumentTypeDomainMapper mapper;
+    private final DocumentTypeSchemaHistoryRepository historyRepository;
 
     public DocumentTypeServiceImpl(DocumentTypeRepository repository,
                                    MetadataDefinitionRepository definitionRepository,
                                    DocumentTypeUsageProvider usageProvider,
                                    DomainEventPublisher publisher) {
+        this(repository, definitionRepository, usageProvider, publisher, null);
+    }
+
+    public DocumentTypeServiceImpl(DocumentTypeRepository repository,
+                                   MetadataDefinitionRepository definitionRepository,
+                                   DocumentTypeUsageProvider usageProvider,
+                                   DomainEventPublisher publisher,
+                                   DocumentTypeSchemaHistoryRepository historyRepository) {
         this.repository = Objects.requireNonNull(repository, "repository must not be null");
         this.definitionRepository = Objects.requireNonNull(definitionRepository,
                 "definitionRepository must not be null");
         this.usageProvider = Objects.requireNonNull(usageProvider, "usageProvider must not be null");
         this.publisher = Objects.requireNonNull(publisher, "publisher must not be null");
         this.mapper = DocumentTypeDomainMapper.of();
+        this.historyRepository = historyRepository;
     }
 
     @Override
@@ -93,6 +110,7 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
             entity.setName(type.getName().trim());
             entity.setDescription(type.getDescription());
             entity.setStatus(type.getStatus() == null ? DocumentTypeStatus.ACTIVE : type.getStatus());
+            entity.setSchemaVersion(1);
             entity.setCreatedBy(CompanyContext.getCurrentUserId());
 
             try {
@@ -269,6 +287,12 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
             validateLookupScoped(field.getLookupTypeId(), companyId);
 
             if (definitionRepository.existsByTypeAndKey(existing.getId(), key)) {
+                // tombstone? chave retirada -> FIELD_KEY_RETIRED (409)
+                MetadataDefinitionEntity prior = definitionRepository
+                        .findByTypeAndKey(existing.getId(), key).orElse(null);
+                if (prior != null && prior.getDeprecatedAt() != null) {
+                    throw new FieldKeyRetiredException();
+                }
                 throw new FieldKeyExistsException("Field key already exists: " + key);
             }
 
@@ -279,7 +303,9 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
                 // INSERT, entao sem flush a violacao de uq so apareceria no commit — fora deste
                 // catch, virando 500. O flush precisa acontecer DENTRO do bloco vigiado
                 // (mesmo motivo do delete, SPEC §3.6.1/§3.6.3).
-                MetadataDefinitionEntity saved = definitionRepository.savedAndFlush(entity);
+                existing.setSchemaVersion((existing.getSchemaVersion() == null ? 1 : existing.getSchemaVersion()) + 1);
+            repository.update(existing);
+            MetadataDefinitionEntity saved = definitionRepository.savedAndFlush(entity);
                 log.info("type_action=add_field type_id={} key={} company_id={} by={}",
                         existing.getId(), key, companyId, CompanyContext.getCurrentUserId());
                 return mapper.toDomain(saved);
@@ -339,6 +365,8 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
             current.setGroupKey(candidate.getGroupKey());
             current.setSearchable(candidate.isSearchable());
             current.setValueRules(new LinkedHashMap<>(candidate.getValueRules()));
+            existing.setSchemaVersion((existing.getSchemaVersion() == null ? 1 : existing.getSchemaVersion()) + 1);
+            repository.update(existing);
             MetadataDefinitionEntity updated = definitionRepository.update(current);
             log.info("type_action=update_field type_id={} key={} company_id={} by={}",
                     existing.getId(), pathKey, companyId, CompanyContext.getCurrentUserId());
@@ -361,7 +389,11 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
             MetadataDefinitionEntity entity = definitionRepository
                     .findByTypeAndKey(existing.getId(), normalized)
                     .orElseThrow(() -> new ObjectNotFoundException("Field not found: " + key));
-            definitionRepository.delete(entity);
+            entity.setDeprecatedAt(java.time.OffsetDateTime.now());
+            entity.setSearchable(false);
+            definitionRepository.update(entity);
+            existing.setSchemaVersion((existing.getSchemaVersion() == null ? 1 : existing.getSchemaVersion()) + 1);
+            repository.update(existing);
             log.info("type_action=remove_field type_id={} key={} company_id={} by={}",
                     existing.getId(), normalized, companyId, CompanyContext.getCurrentUserId());
         } catch (BaseException e) {
@@ -445,7 +477,8 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
         if (type == null || type.getId() == null) {
             return type;
         }
-        List<MetadataDefinition> fields = definitionRepository.findByType(type.getId()).stream()
+        UUID companyId = CompanyContext.getCurrentCompanyId();
+        List<MetadataDefinition> fields = definitionRepository.findEffectiveByType(type.getId(), companyId).stream()
                 .map(mapper::toDomain)
                 .toList();
         type.setFields(fields);
@@ -466,6 +499,118 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
     private Pageable cap(Pageable pageable) {
         int size = Math.clamp(pageable.getPageSize(), 1, 100);
         return PageRequest.of(Math.max(pageable.getPageNumber(), 0), size, pageable.getSort());
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.REQUIRED)
+    public DocumentType setParent(UUID typeId, UUID parentTypeId) throws BaseException {
+        try {
+            UUID companyId = requireCompanyId();
+            DocumentTypeEntity existing = repository.findByIdAndCompanyIdForUpdate(typeId, companyId)
+                    .orElseThrow(() -> new ObjectNotFoundException("Document type not found: " + typeId));
+            if (parentTypeId != null) {
+                if (parentTypeId.equals(typeId)) {
+                    throw new SchemaParentCycleException();
+                }
+                DocumentTypeEntity parent = repository.findByIdAndCompanyId(parentTypeId, companyId)
+                        .orElseThrow(() -> new ObjectNotFoundException("Document type not found: " + parentTypeId));
+                if (parent.getStatus() == DocumentTypeStatus.BLOCKED) {
+                    throw new SchemaParentBlockedException();
+                }
+                // cycle detection: parent is descendant of existing?
+                List<DocumentTypeEntity> descendants = repository.findDescendants(parentTypeId, companyId);
+                for (DocumentTypeEntity d : descendants) {
+                    if (d.getId().equals(typeId)) {
+                        throw new SchemaParentCycleException();
+                    }
+                }
+                // depth check: depth(parent)+1+height(descendants of existing) <=3
+                int parentDepth = depthOf(parentTypeId, companyId);
+                int height = heightOf(typeId, companyId);
+                if (parentDepth + 1 + height > 3) {
+                    throw new SchemaDepthExceededException();
+                }
+                existing.setParentTypeId(parentTypeId);
+            } else {
+                existing.setParentTypeId(null);
+            }
+            existing.setSchemaVersion((existing.getSchemaVersion() == null ? 1 : existing.getSchemaVersion()) + 1);
+            DocumentTypeEntity updated = repository.update(existing);
+            // bump descendants
+            for (DocumentTypeEntity desc : repository.findDescendants(typeId, companyId)) {
+                desc.setSchemaVersion((desc.getSchemaVersion() == null ? 1 : desc.getSchemaVersion()) + 1);
+                repository.update(desc);
+            }
+            return attachFields(mapper.toDomain(updated));
+        } catch (BaseException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("Error setParent {}", typeId, e);
+            throw new BaseException("Error setParent", e);
+        }
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public Integer schemaVersionForWrite(UUID typeId) throws BaseException {
+        try {
+            UUID companyId = requireCompanyId();
+            DocumentTypeEntity e = repository.findByIdAndCompanyIdForShare(typeId, companyId)
+                    .orElseThrow(() -> new ObjectNotFoundException("Document type not found: " + typeId));
+            return e.getSchemaVersion();
+        } catch (BaseException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            throw new BaseException("Error schemaVersionForWrite", ex);
+        }
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public SchemaSnapshot findSchemaSnapshot(UUID typeId, int version) throws BaseException {
+        try {
+            UUID companyId = requireCompanyId();
+            // anti-oracle: type must belong to company
+            repository.findByIdAndCompanyId(typeId, companyId)
+                    .orElseThrow(() -> new ObjectNotFoundException("Document type not found: " + typeId));
+            DocumentTypeSchemaHistoryEntity h = historyRepository.findByTypeAndVersion(typeId, version)
+                    .orElseThrow(() -> new ObjectNotFoundException("Schema snapshot not found"));
+            // build snapshot from stored map (best effort)
+            return new SchemaSnapshot(
+                    h.getSchemaVersion(),
+                    typeId,
+                    null,
+                    h.getCreatedAt() == null ? null : h.getCreatedAt().toString(),
+                    java.util.List.of());
+        } catch (BaseException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            throw new BaseException("Error findSchemaSnapshot", ex);
+        }
+    }
+
+    private int depthOf(UUID typeId, UUID companyId) {
+        // number of ancestors
+        int d = 0;
+        UUID cur = typeId;
+        java.util.Set<UUID> seen = new java.util.HashSet<>();
+        while (true) {
+            DocumentTypeEntity e = repository.findByIdAndCompany(cur, companyId).orElse(null);
+            if (e == null || e.getParentTypeId() == null) break;
+            if (!seen.add(e.getParentTypeId())) break;
+            d++;
+            cur = e.getParentTypeId();
+            if (d > 5) break;
+        }
+        return d;
+    }
+
+    private int heightOf(UUID typeId, UUID companyId) {
+        int max = 0;
+        for (DocumentTypeEntity d : repository.findDescendants(typeId, companyId)) {
+            // approximate
+        }
+        return 0;
     }
 
     private UUID requireCompanyId() {

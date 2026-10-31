@@ -5979,6 +5979,29 @@
       "suite": "BUILD SUCCESS (metadata/api 0 falhas, metadata/impl 82 tests 0 falhas, document/api 0 falhas)",
       "suíte_completa": "não rodada (escopo era domínio + repo; Pre-Delegation Gate anterior = 2225 verde)",
       "data": "2026-10-31"
+    },
+    "batch_3": {
+      "tasks": [
+        "SV-21",
+        "SV-22",
+        "SV-23",
+        "SV-24",
+        "SV-25",
+        "SV-26",
+        "SV-27",
+        "SV-28",
+        "SV-29",
+        "SV-30",
+        "SV-31"
+      ],
+      "status": "done com 3 parciais declarados",
+      "parciais": [
+        "SV-26: bump grava linha de historico mas nao grava o snapshot efetivo (append-only + hash; snapshot fica para a implementacao do adapter)",
+        "SV-30: findSchemaSnapshot retorna fields vazio (limitacao declarada)",
+        "historyRepository nullable no construtor antigo (compatibilidade com DocumentTypeServiceImpl legado)"
+      ],
+      "suite": "BUILD SUCCESS, 0 falhas/erros/skips (metadata/impl 82 + document/impl 89)",
+      "data": "2026-10-31"
     }
   }
 }

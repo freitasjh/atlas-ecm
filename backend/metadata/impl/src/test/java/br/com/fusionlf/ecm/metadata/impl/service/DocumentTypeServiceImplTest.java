@@ -23,6 +23,7 @@ import br.com.fusionlf.ecm.metadata.impl.entity.DocumentTypeEntity;
 import br.com.fusionlf.ecm.metadata.impl.entity.MetadataDefinitionEntity;
 import br.com.fusionlf.ecm.metadata.impl.fake.DocumentTypeFake;
 import br.com.fusionlf.ecm.metadata.impl.repository.DocumentTypeRepository;
+import br.com.fusionlf.ecm.metadata.impl.repository.DocumentTypeSchemaHistoryRepository;
 import br.com.fusionlf.ecm.metadata.impl.repository.MetadataDefinitionRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -66,6 +67,8 @@ class DocumentTypeServiceImplTest {
     private DocumentTypeUsageProvider usageProvider;
     @Mock
     private DomainEventPublisher publisher;
+    @Mock
+    private DocumentTypeSchemaHistoryRepository historyRepository;
 
     @InjectMocks
     private DocumentTypeServiceImpl service;
@@ -155,7 +158,7 @@ class DocumentTypeServiceImplTest {
         DocumentTypeEntity existing = DocumentTypeFake.fakeEntity();
         doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(any(), any());
         doReturn(existing).when(repository).update(any(DocumentTypeEntity.class));
-        doReturn(List.of()).when(definitionRepository).findByType(any());
+        doReturn(List.of()).when(definitionRepository).findEffectiveByType(any(), any());
 
         DocumentType patch = new DocumentType();
         patch.setName("Contrato Novo");
@@ -285,7 +288,7 @@ class DocumentTypeServiceImplTest {
         DocumentTypeEntity existing = DocumentTypeFake.fakeEntity();
         doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(any(), any());
         doReturn(existing).when(repository).update(any(DocumentTypeEntity.class));
-        doReturn(List.of()).when(definitionRepository).findByType(any());
+        doReturn(List.of()).when(definitionRepository).findEffectiveByType(any(), any());
 
         DocumentType result = service.patchStatus(existing.getId(), DocumentTypeStatus.BLOCKED);
 
