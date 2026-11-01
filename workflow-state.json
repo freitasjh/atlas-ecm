@@ -6002,6 +6002,17 @@
       ],
       "suite": "BUILD SUCCESS, 0 falhas/erros/skips (metadata/impl 82 + document/impl 89)",
       "data": "2026-10-31"
+    },
+    "pausa_2026_10_31": {
+      "motivo": "owner encerrou a sessao apos o Batch 3",
+      "estado": "18/42 tasks done (SV-03..SV-31); suite BUILD SUCCESS 0 falhas/erros/skips; working tree limpa",
+      "retomada": "Batch 4 = F5 + F6 (SV-32..SV-38): rotas novas + DTOs + 5 ITs + gates estaticos",
+      "pendencias_declaradas": [
+        "historico append-only nao grava snapshot efetivo",
+        "findSchemaSnapshot retorna fields vazio",
+        "historyRepository nullable no construtor antigo"
+      ],
+      "data": "2026-10-31"
     }
   }
 }
