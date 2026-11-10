@@ -6036,6 +6036,17 @@
       ],
       "data": "2026-11-09"
     },
-    "tasks_done": 28
+    "tasks_done": 28,
+    "pausa_2026_11_09": {
+      "motivo": "owner encerrou a sessao apos o Batch 4",
+      "estado": "28/42 tasks done (SV-03..SV-41); suite 2225 = 1340 + 885, 0/0/0; working tree limpa",
+      "retomada": "Batch 5 = F7 (SV-42): suíte completa (ambos os comandos), contagens (113 reports / 114 ITs), gates estáticos, BE-42-closing.txt. Depois H1/H3/H4/H5, VERIFY, archive.",
+      "parciais_declarados": [
+        "SV-26: histórico append-only não grava snapshot efetivo (só schema_version + company_id)",
+        "SV-30: findSchemaSnapshot retorna fields vazio",
+        "historyRepository nullable no construtor antigo (compatibilidade)"
+      ],
+      "data": "2026-11-09"
+    }
   }
 }
