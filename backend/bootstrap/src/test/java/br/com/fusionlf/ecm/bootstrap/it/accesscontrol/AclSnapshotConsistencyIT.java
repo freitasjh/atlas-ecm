@@ -351,6 +351,12 @@ class AclSnapshotConsistencyIT extends AbstractIT {
         Integer metadataRichFields = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM flyway_schema_history WHERE version = '20261029001' AND success",
                 Integer.class);
+        Integer metadataSchemaVersionAndInheritance = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM flyway_schema_history WHERE version = '20261111001' AND success",
+                Integer.class);
+        Integer documentVersionSchemaVersion = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM flyway_schema_history WHERE version = '20261111002' AND success",
+                Integer.class);
         Integer rootParentConstraint = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM pg_constraint WHERE conrelid = 'folders'::regclass "
                         + "AND conname = 'chk_root_parent'", Integer.class);
@@ -368,7 +374,8 @@ class AclSnapshotConsistencyIT extends AbstractIT {
         // counted). The per-version assertions below exist so that a bump in the
         // number has to say WHICH migration moved, instead of only that it moved.
         // C-03 (ADR-001 §9) adds 35: `metadata_definition` rich fields (V20261029001).
-        assertThat(applied).isEqualTo(35);
+        // C-04 adds 36 (V20261111001) and 37 (V20261111002).
+        assertThat(applied).isEqualTo(37);
         assertThat(failed).isZero();
         assertThat(snapshot).isOne();
         assertThat(ownerEnabler)
@@ -403,6 +410,12 @@ class AclSnapshotConsistencyIT extends AbstractIT {
                 .isOne();
         assertThat(metadataRichFields)
                 .as("C-03 ADR-001 (V20261029001, metadata_definition rich fields) must be applied")
+                .isOne();
+        assertThat(metadataSchemaVersionAndInheritance)
+                .as("C-04 (V20261111001, metadata schema version + inheritance) must be applied")
+                .isOne();
+        assertThat(documentVersionSchemaVersion)
+                .as("C-04 (V20261111002, document version schema version) must be applied")
                 .isOne();
         assertThat(auditTable).isOne();
         assertThat(revisionTable).isEqualTo(2);

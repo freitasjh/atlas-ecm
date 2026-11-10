@@ -686,7 +686,7 @@
     },
     "status": "passed"
   },
-  "last_update": "2026-10-31",
+  "last_update": "2026-11-09",
   "code_review_status": "passed",
   "harness_status": "passed",
   "ratification_2026_09_16": {
@@ -6013,6 +6013,29 @@
         "historyRepository nullable no construtor antigo"
       ],
       "data": "2026-10-31"
-    }
+    },
+    "batch_4": {
+      "tasks": [
+        "SV-32",
+        "SV-33",
+        "SV-34",
+        "SV-35",
+        "SV-36",
+        "SV-37",
+        "SV-38",
+        "SV-39",
+        "SV-40",
+        "SV-41"
+      ],
+      "status": "done (HTTP + 5 ITs + 2 fixes)",
+      "suite": "2225 = 1340 + 885, 0/0/0",
+      "fixes": [
+        "SV-37/SV-38: CTE CYCLE syntax (CYCLE clause movido para apos o parentese de fechamento)",
+        "AclSnapshotConsistencyIT: pino 35->37 + assercao por versao (V20261111001, V20261111002)",
+        "MetadataFieldTypeIT: 204->409 LOOKUP_TARGET_IN_USE (tombstone mantem a linha)"
+      ],
+      "data": "2026-11-09"
+    },
+    "tasks_done": 28
   }
 }

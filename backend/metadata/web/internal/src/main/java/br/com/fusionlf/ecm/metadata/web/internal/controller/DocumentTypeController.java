@@ -5,6 +5,7 @@ import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
 import br.com.fusionlf.ecm.commons.api.web.AbstractController;
 import br.com.fusionlf.ecm.commons.api.tenant.TenantScoped;
 import br.com.fusionlf.ecm.metadata.api.domain.DocumentType;
+import br.com.fusionlf.ecm.metadata.api.domain.SchemaSnapshot;
 import br.com.fusionlf.ecm.metadata.api.domain.DocumentTypeFilter;
 import br.com.fusionlf.ecm.metadata.api.domain.MetadataDefinition;
 import br.com.fusionlf.ecm.metadata.api.exception.TypeImmutableFieldException;
@@ -17,6 +18,8 @@ import br.com.fusionlf.ecm.metadata.web.internal.dto.DocumentTypeUpdateDTO;
 import br.com.fusionlf.ecm.metadata.web.internal.dto.FieldResponseDTO;
 import br.com.fusionlf.ecm.metadata.web.internal.dto.FieldSaveDTO;
 import br.com.fusionlf.ecm.metadata.web.internal.dto.FieldSaveGroups;
+import br.com.fusionlf.ecm.metadata.web.internal.dto.SchemaSnapshotResponseDTO;
+import br.com.fusionlf.ecm.metadata.web.internal.dto.SetParentDTO;
 import br.com.fusionlf.ecm.metadata.web.internal.mapper.DocumentTypeWebMapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.swagger.v3.oas.annotations.Operation;
@@ -166,6 +169,35 @@ public class DocumentTypeController extends AbstractController {
             @Valid @RequestBody DocumentTypeStatusDTO dto) {
         DocumentType patched = typeService.patchStatus(id, dto.getStatus());
         return buildSuccessResponse(mapper.toResponseDTO(patched));
+    }
+
+    @PutMapping("/{id}/parent")
+    @HasPermission("TYPE_WRITE")
+    @Operation(summary = "Set parent type")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Parent updated"),
+            @ApiResponse(responseCode = "404", description = "Type not found"),
+            @ApiResponse(responseCode = "422", description = "Schema invalid")
+    })
+    public ResponseEntity<DocumentTypeResponseDTO> setParent(
+            @PathVariable UUID id,
+            @Valid @RequestBody SetParentDTO dto) {
+        DocumentType updated = typeService.setParent(id, dto == null ? null : dto.getParentTypeId());
+        return buildSuccessResponse(mapper.toResponseDTO(updated));
+    }
+
+    @GetMapping("/{id}/schema-history/{version}")
+    @HasPermission("TYPE_READ")
+    @Operation(summary = "Get schema snapshot by version")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Snapshot returned"),
+            @ApiResponse(responseCode = "404", description = "Snapshot not found")
+    })
+    public ResponseEntity<SchemaSnapshotResponseDTO> schemaHistory(
+            @PathVariable UUID id,
+            @PathVariable int version) {
+        SchemaSnapshot snapshot = typeService.findSchemaSnapshot(id, version);
+        return buildSuccessResponse(mapper.toSnapshotResponseDTO(snapshot));
     }
 
     @DeleteMapping("/{id}")

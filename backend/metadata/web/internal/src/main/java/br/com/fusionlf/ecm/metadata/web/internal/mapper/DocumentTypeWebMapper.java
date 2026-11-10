@@ -5,7 +5,9 @@ import br.com.fusionlf.ecm.metadata.api.converter.DocumentTypeConverter;
 import br.com.fusionlf.ecm.metadata.api.domain.DocumentType;
 import br.com.fusionlf.ecm.metadata.api.domain.DocumentTypeFilter;
 import br.com.fusionlf.ecm.metadata.api.domain.MetadataDefinition;
+import br.com.fusionlf.ecm.metadata.api.domain.SchemaSnapshot;
 import br.com.fusionlf.ecm.metadata.web.internal.dto.DocumentTypeFilterDTO;
+import br.com.fusionlf.ecm.metadata.web.internal.dto.SchemaSnapshotResponseDTO;
 import br.com.fusionlf.ecm.metadata.web.internal.dto.DocumentTypeResponseDTO;
 import br.com.fusionlf.ecm.metadata.web.internal.dto.DocumentTypeSaveDTO;
 import br.com.fusionlf.ecm.metadata.web.internal.dto.DocumentTypeUpdateDTO;
@@ -77,6 +79,8 @@ public final class DocumentTypeWebMapper {
         dto.setName(type.getName());
         dto.setDescription(type.getDescription());
         dto.setStatus(type.getStatus());
+        dto.setSchemaVersion(type.getSchemaVersion());
+        dto.setParentTypeId(type.getParentTypeId());
         dto.setFieldCount(type.getFieldCount());
         if (type.getFields() != null) {
             List<FieldResponseDTO> fields = type.getFields().stream()
@@ -135,8 +139,24 @@ public final class DocumentTypeWebMapper {
         dto.setLookupTypeId(field.getLookupTypeId());
         // valueRules e sempre objeto na resposta: o getter do dominio ja devolve Map.of() quando vazio.
         dto.setValueRules(new LinkedHashMap<>(field.getValueRules()));
+        dto.setDeprecatedAt(field.getDeprecatedAt());
+        dto.setInherited(field.isInherited());
+        dto.setOriginTypeId(field.getOriginTypeId());
         dto.setCreatedAt(field.getCreatedAt());
         dto.setUpdatedAt(field.getUpdatedAt());
+        return dto;
+    }
+
+    public SchemaSnapshotResponseDTO toSnapshotResponseDTO(SchemaSnapshot snapshot) {
+        if (snapshot == null) {
+            return null;
+        }
+        SchemaSnapshotResponseDTO dto = new SchemaSnapshotResponseDTO();
+        dto.setSchemaVersion(snapshot.schemaVersion());
+        dto.setDocumentTypeId(snapshot.documentTypeId());
+        dto.setParentTypeId(snapshot.parentTypeId());
+        dto.setCapturedAt(snapshot.capturedAt());
+        dto.setFields(snapshot.fields());
         return dto;
     }
 }

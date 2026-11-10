@@ -472,7 +472,7 @@ class MetadataFieldTypeIT extends AbstractIT {
     }
 
     @Test
-    void whenDeleteTypeAfterRemoveField_then204() throws Exception {
+    void whenDeleteTypeAfterRemoveField_then409LookupTargetInUse() throws Exception {
         UUID holder = createType("H_AUTO");
         UUID target = createType("H_AUTOT");
         createValidField(holder, "REF");
@@ -481,9 +481,12 @@ class MetadataFieldTypeIT extends AbstractIT {
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(ENDPOINT + "/" + holder + "/fields/REF")
                         .header("Authorization", adminBearer()))
                 .andExpect(status().isNoContent());
+        // removeField is a tombstone (deprecated_at set, row kept) -> FK fk_metadata_definition_lookup_type
+        // (ON DELETE RESTRICT) still blocks deletion of the target type.
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(ENDPOINT + "/" + target)
                         .header("Authorization", adminBearer()))
-                .andExpect(status().isNoContent());
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("LOOKUP_TARGET_IN_USE"));
     }
 
     // ---------------------------------------------------------------------------------------------

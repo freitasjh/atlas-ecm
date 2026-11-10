@@ -66,8 +66,8 @@ public class DocumentTypeRepository extends AbstractRepository<DocumentTypeEntit
                 + " SELECT dt.id, dt.parent_type_id, c.depth + 1"
                 + " FROM document_type dt JOIN chain c ON dt.parent_type_id = c.type_id"
                 + " WHERE dt.company_id = :companyId AND c.depth < 3"
-                + " CYCLE type_id SET is_cycle TO true DEFAULT false USING path"
                 + ")"
+                + " CYCLE type_id SET is_cycle TO true DEFAULT false USING path"
                 + " SELECT dt.* FROM document_type dt JOIN chain c ON dt.id = c.type_id"
                 + " WHERE dt.id <> :typeId"
                 + " ORDER BY dt.id";

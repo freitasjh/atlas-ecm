@@ -42,6 +42,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -67,13 +68,7 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
     private final DocumentTypeDomainMapper mapper;
     private final DocumentTypeSchemaHistoryRepository historyRepository;
 
-    public DocumentTypeServiceImpl(DocumentTypeRepository repository,
-                                   MetadataDefinitionRepository definitionRepository,
-                                   DocumentTypeUsageProvider usageProvider,
-                                   DomainEventPublisher publisher) {
-        this(repository, definitionRepository, usageProvider, publisher, null);
-    }
-
+    @Autowired
     public DocumentTypeServiceImpl(DocumentTypeRepository repository,
                                    MetadataDefinitionRepository definitionRepository,
                                    DocumentTypeUsageProvider usageProvider,

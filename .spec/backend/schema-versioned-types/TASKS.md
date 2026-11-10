@@ -43,16 +43,16 @@
 | F4 | SV-29 | Service | P0 | Medium | M | Done (B3) |
 | F4 | SV-30 | Service | P0 | Medium | M | Done (B3) |
 | F4 | SV-31 | Service | P0 | Medium | M | Done (B3) |
-| F5 | SV-32 | HTTP | P0 | Medium | M | Todo |
-| F5 | SV-33 | HTTP | P0 | Medium | M | Todo |
-| F5 | SV-34 | DTO | P1 | Low | S | Todo |
-| F5 | SV-35 | DTO | P1 | Low | S | Todo |
-| F5 | SV-36 | Exception | P0 | Low | S | Todo |
-| F6 | SV-37 | IntegrationTest | P0 | High | L | Todo |
-| F6 | SV-38 | IntegrationTest | P0 | High | L | Todo |
-| F6 | SV-39 | IntegrationTest | P0 | High | L | Todo |
-| F6 | SV-40 | IntegrationTest | P0 | Medium | M | Todo |
-| F6 | SV-41 | IntegrationTest | P0 | Medium | M | Todo |
+| F5 | SV-32 | HTTP | P0 | Medium | M | Done (B4) |
+| F5 | SV-33 | HTTP | P0 | Medium | M | Done (B4) |
+| F5 | SV-34 | DTO | P1 | Low | S | Done (B4) |
+| F5 | SV-35 | DTO | P1 | Low | S | Done (B4) |
+| F5 | SV-36 | Exception | P0 | Low | S | Done (B4) |
+| F6 | SV-37 | IntegrationTest | P0 | High | L | Done (B4) |
+| F6 | SV-38 | IntegrationTest | P0 | High | L | Done (B4) |
+| F6 | SV-39 | IntegrationTest | P0 | High | L | Done (B4) |
+| F6 | SV-40 | IntegrationTest | P0 | Medium | M | Done (B4) |
+| F6 | SV-41 | IntegrationTest | P0 | Medium | M | Done (B4) |
 | F7 | SV-42 | Verification | P0 | Medium | M | Todo |
 
 ## 3. Dependency Graph

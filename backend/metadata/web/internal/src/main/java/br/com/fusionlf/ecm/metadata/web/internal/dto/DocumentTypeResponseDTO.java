@@ -19,6 +19,8 @@ public class DocumentTypeResponseDTO implements Serializable {
     private String name;
     private String description;
     private DocumentTypeStatus status;
+    private Integer schemaVersion;
+    private UUID parentTypeId;
     private long fieldCount;
     private List<FieldResponseDTO> fields;
     private UUID createdBy;
@@ -74,6 +76,22 @@ public class DocumentTypeResponseDTO implements Serializable {
 
     public void setStatus(DocumentTypeStatus status) {
         this.status = status;
+    }
+
+    public Integer getSchemaVersion() {
+        return schemaVersion;
+    }
+
+    public void setSchemaVersion(Integer schemaVersion) {
+        this.schemaVersion = schemaVersion;
+    }
+
+    public UUID getParentTypeId() {
+        return parentTypeId;
+    }
+
+    public void setParentTypeId(UUID parentTypeId) {
+        this.parentTypeId = parentTypeId;
     }
 
     public long getFieldCount() {
