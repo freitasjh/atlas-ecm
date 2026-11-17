@@ -29,9 +29,9 @@ Sua responsabilidade é **idealizar telas e fluxos**, sempre priorizando as boas
 
 ---
 
-## Design System Pulse — Padrão Obrigatório (TaskFlow)
+## Design System Pulse — Padrão Obrigatório (Atlas ECM)
 
-O TaskFlow possui um design system chamado **Pulse** (`frontend/DESIGN.md`). **TODO** desenho de tela ou fluxo DEVE respeitar este sistema. Não invente novos tokens, cores ou tipografias.
+O Atlas ECM possui um design system chamado **Pulse** (`frontend/DESIGN.md`). **TODO** desenho de tela ou fluxo DEVE respeitar este sistema. Não invente novos tokens, cores ou tipografias.
 
 ### Identidade
 - **Risco deliberado:** laranja-âmbar como cor primária de interação (`#f97316`) — comunica *ação* em vez de *gestão*. Resto é contenção: superfícies neutras, espaçamento justo, um único acento.

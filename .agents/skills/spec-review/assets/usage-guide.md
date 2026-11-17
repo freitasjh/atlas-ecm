@@ -1,6 +1,6 @@
-# Guia de Uso — Skill Spec Review (TaskFlow)
+# Guia de Uso — Skill Spec Review (Atlas ECM)
 
-Este guia descreve como usar a skill `spec-review` para revisar specifications do **TaskFlow** (Spring Boot 3.5 + Vue 3).
+Este guia descreve como usar a skill `spec-review` para revisar specifications do **Atlas ECM** (Spring Boot 4.1.1 + Vue 3).
 
 ---
 
@@ -16,7 +16,7 @@ Ou para uma análise completa com plano de ação:
 
 ```
 Revise a specification em .spec/backend/project/SPEC.md:
-- Verifique conformidade com DDD Modular e boas práticas TaskFlow
+- Verifique conformidade com DDD Modular e boas práticas Atlas ECM
 - Identifique gaps por severidade
 - Gere um plano de ação detalhado
 ```
@@ -25,7 +25,7 @@ Revise a specification em .spec/backend/project/SPEC.md:
 
 Ler a specification
 Executar checklist (50+ itens)
-Cruzar com regras canônicas do TaskFlow
+Cruzar com regras canônicas do Atlas ECM
 Gerar relatório com gaps
 Priorizar ações por severidade
 
@@ -306,4 +306,4 @@ R: Ambos:
 
 ---
 
-_Baseado no template spec-review.v2.1, adaptado para TaskFlow_
+_Baseado no template spec-review.v2.1, adaptado para Atlas ECM_

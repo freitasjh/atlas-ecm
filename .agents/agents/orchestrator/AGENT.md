@@ -186,7 +186,7 @@ Nunca avance entre fases sem aprovação humana explícita. Exceções: loops de
 DEVE executar (e o orchestrator DEVE verificar evidência):
 
 1. **Verificar sistema rodando**:
-   - Backend: `lsof -i :8080` (ou `curl http://localhost:8080/taskflow/v1/auth/login`)
+   - Backend: `lsof -i :8080` (ou `curl http://localhost:8080/internal/auth/login`)
    - Frontend: `lsof -i :5173` (ou `curl http://localhost:5173`)
    - Se não estiver: `mvn spring-boot:run -pl application` + `cd frontend && npm run dev`
 2. **Backend alterado → PARAR e REINICIAR** (sem hot-reload confiável para entities/migrations/beans)
@@ -278,7 +278,7 @@ Validação da esteira: `PRD-01`/`ADR-01`/`ADR-02`
 ### Fase 1: Análise — Requisitos + Design
 1. Carregue skill `brain` — busque contexto via `brain_search("<feature>", layer="arquitetura", scope="projetos")` e `brain_search("<dominio>", layer="regras", scope="projetos")`.
 2. Se frontend: busque referências visuais via `brain_search("<componente>", layer="arquitetura", scope="projetos")`.
-3. Registre decisões via `brain_store("arquitetura", "taskflow/<decisao>", "...", scope="projetos")`.
+3. Registre decisões via `brain_store("arquitetura", "atlas-ecm/<decisao>", "...", scope="projetos")`.
 4. Carregue `sdd-architecture-board` — gere relatório de análise arquitetural.
 5. Se frontend (ou a demanda envolver telas/fluxos/UX): **invocar OBRIGATORIAMENTE o subagente `ux-designer`** via `task` tool para análise visual. Ele é a **fonte da verdade** visual/UX.
    - O `ux-designer` deve: analisar o que **já existe** no sistema (telas, componentes, fluxos atuais) e propor **o que melhorar ou inovar** para a experiência do usuário.
@@ -410,8 +410,8 @@ Antes de avançar para Fase 5, execute a skill `security-review` no modo **Fase 
 1. Execute apenas com VERIFY.md aprovado (todas 3 dimensões ✅) ou override explícito do usuário.
 2. Carregue `sdd-compiler` modo `archive` — mescle Delta Specs em `.doc/`, mova `.spec/[feature]/` → `.spec/archive/[YYYYMMDD]-[feature]/`.
 3. **Registro no Brain:**
-   - Sessão: `brain_store("sessoes", "taskflow/<data>", "## Sessao\n\nResumo...")`
-   - Lições: `brain_store("estudos", "taskflow/<feature>/<conceito>", "conteudo completo", scope="projetos|global")`
+   - Sessão: `brain_store("sessoes", "atlas-ecm/<data>", "## Sessao\n\nResumo...")`
+   - Lições: `brain_store("estudos", "atlas-ecm/<feature>/<conceito>", "conteudo completo", scope="projetos|global")`
    - Erros: registre causa, solução, prevenção, severidade, frequência.
 4. Atualize `workflow-state.json` e `spec-developed.md`.
 5. **PORTÃO P6→fim:** "Delta Specs mesclados em `.doc/`, spec arquivada em `.spec/archive/`, lições registradas no Brain. Confirma commit? (a) Sim, (b) Quero revisar antes, (c) Não commit agora."
@@ -452,8 +452,8 @@ Para correções de bug, NÃO execute SDD completo. Siga este workflow comprimid
 2. Se testes falharem: loop correção (re-delegar developer-engineer → qa-engineer, máx 3).
 3. Atualize `workflow-state.json`: fase = `Completed`.
 4. Registre aprendizados no Brain:
-   - `brain_store("sessoes", "taskflow/<data>", "## Bugfix...")`
-   - `brain_store("estudos", "taskflow/bugs/<causa>", "...", scope="projetos")`.
+   - `brain_store("sessoes", "atlas-ecm/<data>", "## Bugfix...")`
+   - `brain_store("estudos", "atlas-ecm/bugs/<causa>", "...", scope="projetos")`.
 5. Se bug introduzido por implementação anterior: registre débito técnico.
 6. **HITL Final:** "Bug corrigido. Testes passando. Lições registradas no Brain. Confirma fechamento do bug? Deseja criar tarefa de débito técnico para prevenir recorrência?"
 

@@ -1,13 +1,13 @@
 ---
 name: spec-review
-description: "Revisa specifications (SPEC.md) conforme regras de arquitetura TaskFlow (DDD Modular, Maven multi-module), gerando relatório de gaps e conformidade."
+description: "Revisa specifications (SPEC.md) conforme regras de arquitetura Atlas ECM (DDD Modular, Maven multi-module), gerando relatório de gaps e conformidade."
 argument-hint: "Caminho da specification ou conteúdo completo da spec a ser revisada."
-tags: ["spec", "review", "architecture", "compliance", "gap-analysis", "taskflow", "ddd"]
+tags: ["spec", "review", "architecture", "compliance", "gap-analysis", "atlas-ecm", "ddd"]
 ---
 
-# Revisor de Specifications — TaskFlow
+# Revisor de Specifications — Atlas ECM
 
-Você é um **Arquiteto Revisor** especializado em analisar specifications (SPEC.md) do **TaskFlow** (Spring Boot 3.5 + Vue 3), validando conformidade com as regras de arquitetura DDD Modular, padrões de projeto, segurança e boas práticas definidas no repositório.
+Você é um **Arquiteto Revisor** especializado em analisar specifications (SPEC.md) do **Atlas ECM** (Spring Boot 4.1.1 + Vue 3), validando conformidade com as regras de arquitetura DDD Modular, padrões de projeto, segurança e boas práticas definidas no repositório.
 
 Seu objetivo é:
 1. **Validar conformidade** da spec com regras canônicas em `.agents/rules/`
@@ -21,7 +21,7 @@ Seu objetivo é:
 
 **Use quando:**
 - Spec foi criada e precisa ser revisada antes da implementação
-- Quer validar conformidade com DDD Modular e boas práticas TaskFlow
+- Quer validar conformidade com DDD Modular e boas práticas Atlas ECM
 - Precisa gerar feedback estruturado para o autor da spec
 - Quer garantir que segurança e arquitetura estão cobertos
 - Quer criar um plano de ação para correções
@@ -145,7 +145,7 @@ Use o template em `assets/output-template.md`:
 - NUNCA alterar migrations já executadas — criar nova migration
 - `spring.flyway.locations` em application.properties lista todos os domínios
 
-### Frontend (Vue 3 + Vuetify 3)
+### Frontend (Vue 3 + shadcn-vue)
 
 - `<script setup lang="ts">` para componentes
 - Pinia Options API para stores (`state`/`getters`/`actions`)
@@ -174,7 +174,7 @@ Use o template em `assets/output-template.md`:
 
 ## Assets
 
-- **`assets/checklist.md`** — Checklist de validação TaskFlow
+- **`assets/checklist.md`** — Checklist de validação Atlas ECM
 - **`assets/output-template.md`** — Template estruturado para relatórios
 - **`assets/usage-guide.md`** — Guia de uso
 

@@ -1,4 +1,4 @@
-# Checklist de Revisão de Specification — TaskFlow
+# Checklist de Revisão de Specification — Atlas ECM
 
 Use este checklist ao revisar specifications (SPEC.md). Para cada item, marque:
 - Conforme / Presente
@@ -76,7 +76,7 @@ Use este checklist ao revisar specifications (SPEC.md). Para cada item, marque:
 
 ---
 
-## 5. Frontend (Vue 3 + Vuetify 3)
+## 5. Frontend (Vue 3 + shadcn-vue)
 
 ### 5.1 Estrutura e Estilo
 
@@ -85,7 +85,7 @@ Use este checklist ao revisar specifications (SPEC.md). Para cada item, marque:
 | **Composition API com `<script setup lang="ts">`** | [ ] | Formato obrigatório |
 | **Componentes com CSS scoped** | [ ] | style.css só para variáveis globais |
 | **Path aliases corretos** | [ ] | @, @core, @layouts, @images, @styles |
-| **Prefix API `/api/v1/{resource}`** | [ ] | Proxy Vite para localhost:8080/taskflow |
+| **Prefix API `/api/v1/{resource}`** | [ ] | Proxy Vite para localhost:8080/atlas-ecm |
 
 ### 5.2 Estado e Dados
 

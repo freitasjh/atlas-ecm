@@ -137,10 +137,10 @@ Agravantes também corrigidos: as ondas **6 e 7 tinham janelas sobrepostas** (`2
 
 **Reordenações `[R]` (justificativa em uma linha):**
 
-- **onda 4 — `C-15` antes de `C-16`**: não há aresta entre eles (`C-15 → C-14` **[R]**, `C-16 → C-06` **[D]**); mantida a ordem de listagem e resolvido o empate pela serialização (`C-15` `2027-03-24 → 2027-04-06`; `C-16` `2027-04-07 → 2027-04-19` — datas vigentes de §6.1).
+- **onda 4 — `C-15` antes de `C-16`**: não há aresta entre eles (`C-15 → C-14` **[R]**, `C-16 → C-06` **[D]**); mantida a ordem de listagem e resolvido o empate pela serialização (`C-15` `2027-03-29 → 2027-04-08`; `C-16` `2027-04-09 → 2027-04-21` — datas vigentes de §6.1).
 - **onda 5 — `C-17` antes de `C-18`**: `C-17 → C-08` **[R]** e `C-18 → C-07` **[R]** já satisfeitas; ordem de listagem mantida.
-- **onda 6 — `C-20` antes de `C-19`**: aresta `C-19 → C-20` **[R]** — a dependência (P0 de segurança) roda primeiro, o dependente (RBAC) depois. É a correção D1, agora consequência natural da serialização, **sem** precisar de janela estendida (`C-20` `2027-05-14 → 2027-05-26`; `C-19` `2027-05-27 → 2027-06-17`).
-- **onda 8 — `C-23` antes de `C-24`/`C-25`**: `C-24 → C-23` **[D]** e `C-25 → C-23` **[D]** obrigam a ordem; `C-24` precede `C-25` por listagem (empate livre) — `C-23` `2027-08-03 → 2027-08-13`, `C-24` `2027-08-16 → 2027-08-19`, `C-25` `2027-08-20 → 2027-09-01`.
+- **onda 6 — `C-20` antes de `C-19`**: aresta `C-19 → C-20` **[R]** — a dependência (P0 de segurança) roda primeiro, o dependente (RBAC) depois. É a correção D1, agora consequência natural da serialização, **sem** precisar de janela estendida (`C-20` `2027-05-18 → 2027-05-28`; `C-19` `2027-05-31 → 2027-06-21`).
+- **onda 8 — `C-23` antes de `C-24`/`C-25`**: `C-24 → C-23` **[D]** e `C-25 → C-23` **[D]** obrigam a ordem; `C-24` precede `C-25` por listagem (empate livre) — `C-23` `2027-08-03 → 2027-08-13`, `C-24` `2027-08-18 → 2027-08-23`, `C-25` `2027-08-20 → 2027-09-01`.
 
 **Ajustes que a serialização torna desnecessários** (declarados, não silenciosos): a "janela estendida em 1 semana" da onda 6 (D1) e a "semana ociosa para a onda 7" (item 3 da nota anterior) **deixam de existir** — a onda 6 tem janela real `2027-05-14 → 2027-06-17` (25 dias úteis) e a onda 7 tem janela real `2027-06-18 → 2027-08-02` (32 dias úteis), **sem nenhum dia ocioso contado como capacidade**.
 
@@ -154,7 +154,7 @@ Critério: para cada par `(A, B)`, `fim(A) ≤ início(B)` ⇒ **zero dias útei
 |---|---|---|---|
 | C-01 × C-02 | 10-19 → 10-22 | 10-23 → 10-28 | 10-22 < 10-23 ✅ |
 
-**Onda 1 — 10 pares** (`C-03` 10-29→11-10; `C-04` 11-11→11-16; `C-05` 11-17→11-18; `C-06` 11-19→11-24; `C-07` 11-25→11-30)
+**Onda 1 — 10 pares** (`C-03` 10-29→11-10; `C-04` 11-11→11-16; `C-05a` 11-17→11-18; `C-05b` 11-19→11-21; `C-06` 11-22→11-26; `C-07` 11-27→12-02)
 
 | Par | Teste |
 |---|---|
@@ -353,26 +353,27 @@ Cada linha de §9.1 **é** uma tarefa datada (granularidade escolhida: prazo por
 | **C-02** | Re-baseline de governança + materialização do PRD do programa — capa de dívida FU-04/05/06 | 0 | — | — | M | 2026-10-23 → 2026-10-28 | ALTA |
 | **C-03** | Metadados ricos — núcleo de tipos e validação | 1 | — | — | L | 2026-10-29 → 2026-11-10 | MÉDIA |
 | **C-04** | Schema de metadados versionado + herança entre tipos | 1 | C-03 | **[D]** | M | 2026-11-11 → 2026-11-16 | MÉDIA |
-| **C-05** | Índice de busca de metadados (GIN + flag "pesquisável") | 1 | C-03 | **[D]** | S | 2026-11-17 → 2026-11-18 | ALTA |
-| **C-06** | Versionamento MAJOR/MINOR | 1 | — (document já versiona denso) | — | M | 2026-11-19 → 2026-11-24 | ALTA |
-| **C-07** | Pacote on-premise single-tenant (embalagem) | 1 | — | — | M | 2026-11-25 → 2026-11-30 | ALTA |
-| **C-08** | Plataforma assíncrona confiável (outbox + relay) — capa P0 auditada | 2 | — | — | L | 2026-12-01 → 2026-12-11 | MÉDIA |
-| **C-09** | Check-in / check-out (lock de documento) | 2 | C-06 (base de versão), C-08 (evento de lock) | **[R]** | L | 2026-12-14 → 2026-12-24 | ALTA |
-| **C-10** | Audit trail append-only global — capa P0 auditada | 2 | — | — | L | 2026-12-28 → 2027-01-08 | MÉDIA |
-| **C-11** | Retenção e LGPD | 2 | C-10 | **[D]** | L | 2027-01-11 → 2027-01-21 | MÉDIA |
-| **C-12** | Taxonomia (categorias, hierarquia de assuntos, tags) — FU-ROADMAP-02 | 3 | C-03, C-04 | **[D]** | L | 2027-01-22 → 2027-02-03 | MÉDIA |
-| **C-13** | Busca full-text (conteúdo + metadado + taxonomia) | 3 | C-12 **[D]** + C-03 **[D]** | **[D]** | XL | 2027-02-04 → 2027-03-01 | MÉDIA |
-| **C-14** | Captura / digitalização (push e pull, lote, dedup, fila de exceção) | 4 | C-13, C-03 | **[R]** | XL | 2027-03-02 → 2027-03-23 | BAIXA |
-| **C-15** | OCR | 4 | C-14 | **[R]** | L | 2027-03-24 → 2027-04-06 | BAIXA |
-| **C-16** | Preview / rendition (chave = `versionId` imutável) | 4 | C-06 | **[D]** | L | 2027-04-07 → 2027-04-19 | BAIXA |
-| **C-17** | Quota com enforcement + planos — capa P0 auditada | 5 | C-08 | **[R]** | L | 2027-04-20 → 2027-04-30 | ALTA |
-| **C-18** | Storage S3 + estado distribuído | 5 | C-07 | **[R]** | L | 2027-05-03 → 2027-05-13 | MÉDIA |
-| **C-19** | RBAC customizado por tenant — FU-ROADMAP-03 | 6 | C-20 | **[R]** | XL | 2027-05-27 → 2027-06-17 | MÉDIA |
-| **C-20** | P0 de segurança restante (headers, CORS, refresh rotativo, MFA) | 6 | — | — | L | 2027-05-14 → 2027-05-26 | ALTA |
-| **C-21** | Schema-per-tenant (seleção de schema, mesmo PostgreSQL) | 7 | C-19 | **[R]** | XL | 2027-06-18 → 2027-07-09 | MÉDIA |
+| **C-05a** | Índice de busca de metadados — migration GIN + `idx_documents_current_version_id` + prova de plano (`MetadataIndexPlanIT`) | 1 | C-03 | **[D]** | S | 2026-11-17 → 2026-11-18 | ALTA |
+| **C-05b** | Filtro por metadado pesquisável (`metadataField`+`metadataValue`+`documentTypeId`) + allowlist `searchable` + anti-oracle (`MetadataFilterIT`) | 1 | C-03, C-05a | **[D]** | S | 2026-11-19 → 2026-11-21 | ALTA |
+| **C-06** | Versionamento MAJOR/MINOR | 1 | — (document já versiona denso) | — | M | 2026-11-22 → 2026-11-26 | ALTA |
+| **C-07** | Pacote on-premise single-tenant (embalagem) | 1 | — | — | M | 2026-11-27 → 2026-12-02 | ALTA |
+| **C-08** | Plataforma assíncrona confiável (outbox + relay) — capa P0 auditada | 2 | — | — | L | 2026-12-03 → 2026-12-15 | MÉDIA |
+| **C-09** | Check-in / check-out (lock de documento) | 2 | C-06 (base de versão), C-08 (evento de lock) | **[R]** | L | 2026-12-16 → 2026-12-29 | ALTA |
+| **C-10** | Audit trail append-only global — capa P0 auditada | 2 | — | — | L | 2026-12-30 → 2027-01-12 | MÉDIA |
+| **C-11** | Retenção e LGPD | 2 | C-10 | **[D]** | L | 2027-01-13 → 2027-01-25 | MÉDIA |
+| **C-12** | Taxonomia (categorias, hierarquia de assuntos, tags) — FU-ROADMAP-02 | 3 | C-03, C-04 | **[D]** | L | 2027-01-26 → 2027-02-05 | MÉDIA |
+| **C-13** | Busca full-text (conteúdo + metadado + taxonomia) | 3 | C-12 **[D]** + C-03 **[D]** | **[D]** | XL | 2027-02-10 → 2027-03-03 | MÉDIA |
+| **C-14** | Captura / digitalização (push e pull, lote, dedup, fila de exceção) | 4 | C-13, C-03 | **[R]** | XL | 2027-03-04 → 2027-03-25 | BAIXA |
+| **C-15** | OCR | 4 | C-14 | **[R]** | L | 2027-03-29 → 2027-04-08 | BAIXA |
+| **C-16** | Preview / rendition (chave = `versionId` imutável) | 4 | C-06 | **[D]** | L | 2027-04-09 → 2027-04-21 | BAIXA |
+| **C-17** | Quota com enforcement + planos — capa P0 auditada | 5 | C-08 | **[R]** | L | 2027-04-22 → 2027-05-04 | ALTA |
+| **C-18** | Storage S3 + estado distribuído | 5 | C-07 | **[R]** | L | 2027-05-05 → 2027-05-17 | MÉDIA |
+| **C-19** | RBAC customizado por tenant — FU-ROADMAP-03 | 6 | C-20 | **[R]** | XL | 2027-05-31 → 2027-06-21 | MÉDIA |
+| **C-20** | P0 de segurança restante (headers, CORS, refresh rotativo, MFA) | 6 | — | — | L | 2027-05-18 → 2027-05-28 | ALTA |
+| **C-21** | Schema-per-tenant (seleção de schema, mesmo PostgreSQL) | 7 | C-19 | **[R]** | XL | 2027-06-22 → 2027-07-13 | MÉDIA |
 | **C-22** | License server on-premise (controle de pagamento) | 7 | C-07, C-17 | **[R]** | XL | 2027-07-12 → 2027-08-02 | BAIXA |
 | **C-23** | API pública versionada (`/public/v1`) | 8 *(cond.)* | C-19, C-21 | **[R]** | L | 2027-08-03 → 2027-08-13 | MÉDIA |
-| **C-24** | Autenticação máquina-a-máquina (client credentials, escopos) | 8 *(cond.)* | C-23 | **[D]** | M | 2027-08-16 → 2027-08-19 | MÉDIA |
+| **C-24** | Autenticação máquina-a-máquina (client credentials, escopos) | 8 *(cond.)* | C-23 | **[D]** | M | 2027-08-18 → 2027-08-23 | MÉDIA |
 | **C-25** | Webhooks com entrega confiável (assinatura, retry, DLQ) | 8 *(cond.)* | C-08, C-23 | **[D]** | L | 2027-08-20 → 2027-09-01 | MÉDIA |
 
 Legenda de esforço — **taxa única de §3.2: `1u = 1 dia útil`** (~5u por semana útil): **S** = 1,5u (~1–2 dias úteis) · **M** = 4u (~1 semana útil) · **L** = 9u (~1,5–2 semanas úteis) · **XL** = 16u (~3–4 semanas úteis). Todos os prazos acima são **intervalos de dias úteis** — nenhum início nem fim cai em sábado, domingo ou feriado nomeado. Fator de confiança: ver §3.2.
@@ -382,8 +383,8 @@ Legenda de esforço — **taxa única de §3.2: `1u = 1 dia útil`** (~5u por se
 **Arestas revalidadas em 2026-10-16 — 5ª rodada, escala serial estrita em dias úteis** (auditoria completa das 24 arestas em §12.3; desenho das janelas em §6.1):
 
 - **Zero aresta invertida.** Com a escala serial (uma capacidade por vez, §6.1), toda aresta `[D]` e `[R]` é satisfeita por construção dentro de cada onda: a capacidade dependente começa no **próximo dia útil** ao fim da dependência. As 24 arestas foram conferidas uma a uma com as datas novas (§12.3) — **24/24 ✅, zero `[D]` violada**.
-- **D1 (`C-19 → C-20` [R], onda 6)** deixa de ser "correção de janela" e é ordem serial natural: `C-20` `2027-05-14 → 2027-05-26` (dependência, L) e `C-19` `2027-05-27 → 2027-06-17` (dependente, XL). A antiga "janela estendida em 1 semana" **não é mais necessária**.
-- **D2 (`C-24 → C-23` [D], onda 8)** resolvido por encadeamento: `C-23` `2027-08-03 → 2027-08-13`, `C-24` `2027-08-16 → 2027-08-19`, `C-25` `2027-08-20 → 2027-09-01`.
+- **D1 (`C-19 → C-20` [R], onda 6)** deixa de ser "correção de janela" e é ordem serial natural: `C-20` `2027-05-18 → 2027-05-28` (dependência, L) e `C-19` `2027-05-31 → 2027-06-21` (dependente, XL). A antiga "janela estendida em 1 semana" **não é mais necessária**.
+- **D2 (`C-24 → C-23` [D], onda 8)** resolvido por encadeamento: `C-23` `2027-08-03 → 2027-08-13`, `C-24` `2027-08-18 → 2027-08-23`, `C-25` `2027-08-20 → 2027-09-01`.
 - **Nenhuma capacidade mudou de onda; nenhum escopo, esforço (`S`/`M`/`L`/`XL`) ou confiança mudou; `Σ` total segue 222,5u.** Toda mudança de data está declarada em §6.1 (tabela + §6.1.1 + §6.1.4) e §12.3.
 
 
@@ -490,7 +491,9 @@ Não há ciclo: a ordem por onda em §6.1 respeita todas as arestas acima. Duas 
 | # | Aresta (dependente → dependência) | Tipo | Fim da dependência | Início do dependente | Veredito |
 |---|---|---|---|---|---|
 | 1 | C-04 → C-03 | [D] | 2026-11-10 | 2026-11-11 | ✅ 10/11 ≤ 11/11 (margem 1 dia útil) |
-| 2 | C-05 → C-03 | [D] | 2026-11-10 | 2026-11-17 | ✅ 10/11 ≤ 17/11 |
+| 2 | C-05a → C-03 | [D] | 2026-11-10 | 2026-11-17 | ✅ 10/11 ≤ 17/11 |
+| 2b | C-05b → C-03 | [D] | 2026-11-10 | 2026-11-19 | ✅ 10/11 ≤ 19/11 |
+| 2c | C-05b → C-05a | [D] | 2026-11-18 | 2026-11-19 | ✅ 18/11 ≤ 19/11 |
 | 3 | C-09 → C-06 | [R] | 2026-11-24 | 2026-12-14 | ✅ 24/11 ≤ 14/12 |
 | 4 | C-09 → C-08 | [R] | 2026-12-11 | 2026-12-14 | ✅ 11/12 ≤ 14/12 (próximo dia útil após sex 11/12) |
 | 5 | C-11 → C-10 | [D] | 2027-01-08 | 2027-01-11 | ✅ 08/01 ≤ 11/01 (próximo dia útil) |

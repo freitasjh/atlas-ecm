@@ -1,62 +1,10 @@
 {
   "artifacts": {
-    "roadmap_produto": ".doc/roadmap-produto.md",
-    "plan": ".spec/archive/20261026-l1-stage-b-default/PLAN.md",
-    "spec": ".spec/archive/20261026-l1-stage-b-default/SPEC.md",
-    "tasks": ".spec/archive/20261026-l1-stage-b-default/TASKS.md",
-    "verify": ".spec/archive/20261026-l1-stage-b-default/VERIFY.md",
-    "proposal": ".spec/archive/20261026-l1-stage-b-default/PROPOSAL.md",
-    "contract": ".spec/frontend/auth-onboarding/CONTRACT.md",
-    "bug_tasks": ".spec/bugs/acl-root-everyone-permissao-perdida/TASKS.md",
-    "refactor_plan": ".spec/backend/registration-extraction/PLAN.md",
-    "refactor_tasks": ".spec/backend/registration-extraction/TASKS.md",
-    "security_plan": ".spec/backend/security-extraction/PLAN.md",
-    "security_tasks": ".spec/backend/security-extraction/TASKS.md",
-    "reg_verify": ".spec/archive/20260907-registration-extraction/VERIFY.md",
-    "sec_verify": ".spec/archive/20260907-security-extraction/VERIFY.md",
-    "reg_archive": ".spec/archive/20260907-registration-extraction/",
-    "sec_archive": ".spec/archive/20260907-security-extraction/",
-    "verify_registration": ".spec/archive/20260907-registration-extraction/VERIFY.md",
-    "verify_security": ".spec/archive/20260907-security-extraction/VERIFY.md",
-    "usermgmt_proposal": ".spec/backend/tenant-user-management/PROPOSAL.md",
-    "usermgmt_spec": ".spec/backend/tenant-user-management/SPEC.md",
-    "usermgmt_plan": ".spec/backend/tenant-user-management/PLAN.md",
-    "usermgmt_tasks": ".spec/backend/tenant-user-management/TASKS.md",
-    "requirements_ecm": ".doc/especificacao-requisitos-ecm.md",
-    "roadmap_mvp_beta": ".doc/roadmap-mvp-beta.md",
-    "e1_proposal": ".spec/backend/access-control/PROPOSAL.md",
-    "e1_spec": ".spec/backend/access-control/SPEC.md",
-    "e1_tech_debts": ".spec/tech-debts/access-control/TASKS.md",
-    "e1_plan": ".spec/backend/access-control/PLAN.md",
-    "e1_tasks": ".spec/backend/access-control/TASKS.md",
-    "bug_root_everyone_tasks": ".spec/bugs/acl-root-everyone-permissao-perdida/TASKS.md",
-    "ux_parecer": ".spec/frontend/acl-panel/UX-PARECER-ROOT-EVERYONE.md",
-    "bug_harness": ".spec/bugs/acl-root-everyone-permissao-perdida/harness/",
-    "bug_group_delete_tasks": ".spec/bugs/acl-root-group-delete-lockout/TASKS.md",
-    "bug_last_admin_tasks": ".spec/bugs/acl-last-admin-removable/TASKS.md",
-    "l1_spec_review": ".spec/archive/20261026-l1-stage-b-default/REVIEW-SPEC.md",
-    "l1_security_review": ".spec/archive/20261026-l1-stage-b-default/REVIEW-SECURITY.md",
-    "l1_review_confirmation": ".spec/archive/20261026-l1-stage-b-default/REVIEW-CONFIRMATION.md",
-    "l1_harness": "harness/l1-stage-b-default.json",
-    "l1_tech_debts_security": ".spec/tech-debts/l1-stage-b-default-security/TASKS.md",
-    "l1_tech_debts_skip_switch": ".spec/tech-debts/integration-test-skip-switch/TASKS.md",
-    "prd_metadados_ricos": ".spec/prd/prd-metadados-ricos/PRD.md",
-    "metadata_rich_spec": ".spec/archive/20261031-metadata-rich-fields/SPEC.md",
-    "metadata_rich_plan": ".spec/archive/20261031-metadata-rich-fields/PLAN.md",
-    "metadata_rich_tasks": ".spec/archive/20261031-metadata-rich-fields/TASKS.md",
-    "metadata_rich_review_spec": ".spec/archive/20261031-metadata-rich-fields/REVIEW-SPEC.md",
-    "metadata_rich_review_security": ".spec/archive/20261031-metadata-rich-fields/REVIEW-SECURITY.md",
-    "metadata_rich_verify": ".spec/archive/20261031-metadata-rich-fields/VERIFY.md",
-    "metadata_rich_review_cycle": ".spec/archive/20261031-metadata-rich-fields/REVIEW-CYCLE.md",
-    "metadata_rich_harness": "harness/BE-37-closing.txt",
-    "metadata_rich_tech_debts_security": ".spec/tech-debts/l1-stage-b-default-security/TASKS.md",
-    "metadata_rich_tech_debts_skip_switch": ".spec/tech-debts/integration-test-skip-switch/TASKS.md",
-    "schema_versioned_spec": ".spec/archive/20261117-schema-versioned-types/SPEC.md",
-    "schema_versioned_plan": ".spec/archive/20261117-schema-versioned-types/PLAN.md",
-    "schema_versioned_tasks": ".spec/archive/20261117-schema-versioned-types/TASKS.md",
-    "schema_versioned_verify": ".spec/archive/20261117-schema-versioned-types/VERIFY.md",
-    "schema_versioned_review": ".spec/archive/20261117-schema-versioned-types/REVIEW-CYCLE.md",
-    "schema_versioned_harness": "harness/SV-42-closing.txt"
+    "c05a_spec": ".spec/archive/20261117-c-05a-gin-index/SPEC.md",
+    "c05a_plan": ".spec/archive/20261117-c-05a-gin-index/PLAN.md",
+    "c05a_tasks": ".spec/archive/20261117-c-05a-gin-index/TASKS.md",
+    "c05a_verify": ".spec/archive/20261117-c-05a-gin-index/VERIFY.md",
+    "c05a_review": ".spec/archive/20261117-c-05a-gin-index/REVIEW-CYCLE.md"
   },
   "code_review": {
     "last_invoked_at": "2026-10-01",
@@ -144,7 +92,7 @@
       "note": "G9B PASS; 1 atencao resolvida (atribuicao/escopo), 1 justificada (perf write-path N+1)"
     }
   },
-  "current_feature": "prd-metadados-ricos",
+  "current_feature": "c-05a-gin-index",
   "current_phase": "Completed",
   "harness_final": "B7.3-UX-A APPROVED (sub-batch A). 745 testes / 93 arquivos / 0 falhas; build limpo; harness 17/18 com o unico FAIL sendo o UX-B83-P1-01 aberto e medido (alvos 44x44 mas left=505..601 em viewport 375, inalcancaveis). O P1-09 do parecer foi REFUTADO por medicao e a recusa a corrigir as cegas evitou um stopPropagation que quebraria Esc nos outros 3 overlays; o defeito real (aria-modal duplicado por ConfirmDialog sem Teleport) foi corrigido e o bug doc reescrito. O stub Teleport que fabricava o bug foi removido. P1-05/06/07/08 + P2-05/06 corrigidos e medidos em browser real (backend + Postgres), com a captura-gate de P2-12 em 375. Proximo: sub-batch B (BaseDataTable + Drive). Brain MCP restaurado; H5.2 e H6 satisfeitos.",
   "archive_folder_management": {
@@ -822,7 +770,7 @@
     },
     "plan_tasks": "PLAN 190l + TASKS 269l, 5 fases, 28 microtasks"
   },
-  "next_phase": "C-04 encerrado. Proxima capacidade (C-05a, 17/11, com FU-ROADMAP-13 antes) a autorizar pelo owner.",
+  "next_phase": "C-05a encerrado. Proxima capacidade: C-05b (filtro + anti-oracle, 19/11-21/11).",
   "previous_phase": "Testing",
   "type": "feature",
   "roadmap_program": {
@@ -1018,11 +966,11 @@
       },
       "FU-ROADMAP-11_achado_grave": {
         "achado": ".agents/rules/security-standard.md NAO EXISTE em lugar nenhum do repositorio, mas e citado 13 vezes por 6 artefatos como a 'FONTE DA VERDADE' de seguranca: .agents/skills/security-review/SKILL.md (4 ocorrencias), .agents/agents/orchestrator/AGENT.md (4), .agents/agents/security-engineer/AGENT.md (2), .agents/agents/developer-engineer/AGENT.md (1), .agents/rules/workflow-rules.md (1), AGENTS.md (1)",
-        "agravante": "a skill security-review carrega 'license: TaskFlow Security Standard' - e um artefato propagado do projeto legado TaskFlow, apontando para um arquivo que nunca existiu aqui",
+        "agravante": "a skill security-review carrega 'license: Atlas ECM Security Standard' - e um artefato propagado do projeto legado TaskFlow, apontando para um arquivo que nunca existiu aqui",
         "consequencia": "todo portao de seguranca previsto pelo processo (Fase 1, Fase 3, Fase 4.5, bugfix) nao tem fonte normativa. O checklist zero-tolerance da skill nao e aplicavel contra o arquivo que ela nomeia. As revisoes de seguranca desta sessao foram invocadas como o processo exige, mas sem checklist ancorado - e isso precisa ser dito",
         "sev": "P0-governanca",
         "decisao_necessaria": "criar o security-standard.md (escopo grande) OU reapontar a skill e as regras para uma fonte que exista (por exemplo ASVS 4.x / OWASP direto), corrigindo as 13 referencias",
-        "RESOLVIDO_2026_10_16": "usuario escolheu CRIAR. Arquivo criado: .agents/rules/security-standard.md (717 linhas, 6 partes, 14 itens de checklist cada um com Verifica/Como/Falha bloqueante/Evidencia, 85 ocorrencias de URL com 54 unicas verificadas por curl 200). As 13 referencias passam a ser validas. Nenhum dos 6 artefatos citantes foi editado (inclusive a linha 'license: TaskFlow Security Standard' da skill, que e artefato propagado)"
+        "RESOLVIDO_2026_10_16": "usuario escolheu CRIAR. Arquivo criado: .agents/rules/security-standard.md (717 linhas, 6 partes, 14 itens de checklist cada um com Verifica/Como/Falha bloqueante/Evidencia, 85 ocorrencias de URL com 54 unicas verificadas por curl 200). As 13 referencias passam a ser validas. Nenhum dos 6 artefatos citantes foi editado (inclusive a linha 'license: Atlas ECM Security Standard' da skill, que e artefato propagado)"
       },
       "inventario_de_desvios_2026_10_16": {
         "fonte": ".agents/rules/security-standard.md secao 5 - 16 desvios confirmados com arquivo:linha",
@@ -1393,7 +1341,10 @@
       "achado": "C-05 fatida em C-05a (indice GIN + prova de plano) e C-05b (filtro por metadado + anti-oracle); as janelas e a recascata das ondas seguintes nao existem ainda",
       "sev": "governanca",
       "evidencia": ".spec/prd/prd-metadados-ricos/ADRs/ADR-003-indice-gin-e-consumidor/ADR.md secao Resolucao da escalacao; workflow-state escalacoes[0]",
-      "acao": "product-manager recalcular 6.1/12.3 com C-05a+C-05b e propagar a cascata (1u = 1 dia util, serial, 5 feriados), antes do inicio de C-05"
+      "acao": "product-manager recalcular 6.1/12.3 com C-05a+C-05b e propagar a cascata (1u = 1 dia util, serial, 5 feriados), antes do inicio de C-05",
+      "status": "closed",
+      "closed_at": "2026-11-17",
+      "result": "C-05a 2026-11-17->2026-11-18; C-05b 2026-11-19->2026-11-21; cascata +2 dias uteis propagada a C-06..C-25 em 9.1 e 12.3"
     }
   ],
   "follow_ups_created_at_basis": "sessao de planejamento de 2026-10-16, registrada no Brain em estudos/projetos/atlas-ecm/estado-do-produto-2026-10-16",
@@ -6091,5 +6042,12 @@
       "H3 parcial (5/12) declarado com justificativa"
     ],
     "duracao": "2026-11-09 a 2026-11-17"
+  },
+  "archive_c05a": {
+    "archived_at": "2026-11-17",
+    "archive_path": ".spec/archive/20261117-c-05a-gin-index/",
+    "verify": "APPROVED - 3/3 dimensoes, 0 bloqueadores",
+    "suite": "2226 = 1340 + 886, 0/0/0 (ambos os comandos)",
+    "duracao": "2026-11-17 (1 dia)"
   }
 }

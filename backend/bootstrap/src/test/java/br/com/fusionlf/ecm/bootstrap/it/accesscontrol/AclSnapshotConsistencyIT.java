@@ -375,7 +375,8 @@ class AclSnapshotConsistencyIT extends AbstractIT {
         // number has to say WHICH migration moved, instead of only that it moved.
         // C-03 (ADR-001 §9) adds 35: `metadata_definition` rich fields (V20261029001).
         // C-04 adds 36 (V20261111001) and 37 (V20261111002).
-        assertThat(applied).isEqualTo(37);
+        // C-05a adds 38 (V20261117001).
+        assertThat(applied).isEqualTo(38);
         assertThat(failed).isZero();
         assertThat(snapshot).isOne();
         assertThat(ownerEnabler)

@@ -3,7 +3,7 @@
 > **prd-id**: `prd-metadados-ricos` (casa com `.spec/prd/prd-metadados-ricos/`)
 > **Dono da aprovação**: owner do produto (humano) — portão humano **deste** PRD; **não** herda o veredito do programa
 > **Status**: draft
-> **Onda**: 1 do roadmap `.spec/prd/atlas-ecm-beta/PRD.md` (§6.1, §9.1, §12.2) — capacidades **C-03**, **C-04** e **C-05**; janelas aprovadas **C-03 2026-10-29 → 2026-11-10** (L, risco MÉDIA) · **C-04 2026-11-11 → 2026-11-16** (M) · **C-05 2026-11-17 → 2026-11-18** (S, risco ALTA); arestas `[D]` **C-04→C-03** e **C-05→C-03** (§12.3 linhas 492-493).
+> **Onda**: 1 do roadmap `.spec/prd/atlas-ecm-beta/PRD.md` (§6.1, §9.1, §12.2) — capacidades **C-03**, **C-04**, **C-05a**, **C-05b**; janelas aprovadas **C-03 2026-10-29 → 2026-11-10** (L, risco MÉDIA) · **C-04 2026-11-11 → 2026-11-16** (M) · **C-05a 2026-11-17 → 2026-11-18** (S) · **C-05b 2026-11-19 → 2026-11-21** (S, risco ALTA); arestas `[D]` **C-04→C-03** e **C-05a→C-03** (§12.3 linhas 492-493).
 > **ADRs previstos**: **3** (§14) — (a) modelos de campo e validação; (b) versionamento de schema + herança entre tipos; (c) estratégia de índice GIN.
 > **Mapa das 16 seções**: §1, §2, §5, §6, §7, §9 e §16 são **obrigatórias**; §3, §4, §8, §10–§15 recomendadas.
 > **Base de verificação**: fatos medidos em **2026-10-26** por leitura/grep no repositório — cada afirmação de código traz comando e `arquivo:linha` (§3). O **resultado** vem do roadmap §9.2 (linhas 398-400); a **estrutura** (campos, validação, versionamento, índice) é **proposta** aqui e o que é decisão de arquitetura fica aberto aos 3 ADRs (§14).

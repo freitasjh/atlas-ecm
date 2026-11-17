@@ -4,7 +4,7 @@ Use este template **obrigatoriamente** ao gerar relatórios de review de specifi
 
 ---
 
-# Relatório de Revisão de Specification — TaskFlow
+# Relatório de Revisão de Specification — Atlas ECM
 
 **Data de Revisão:** `[DD/MM/YYYY]`  
 **Revisor:** `[Nome/Skill]`  
@@ -265,10 +265,10 @@ Regras canônicas verificadas durante a análise:
 | Data de Revisão | [DD/MM/YYYY HH:MM] |
 | Revisor | [Nome / Skill] |
 | Tempo de Revisão | [X minutos] |
-| Versão do Checklist | v2.1 (TaskFlow) |
+| Versão do Checklist | v2.1 (Atlas ECM) |
 | Total de Gaps | [Críticos: X / Alta: X / Média: X / Baixa: X] |
 | Recomendação | [Aprovada / Com Ressalvas / Reprovada] |
 
 ---
 
-_Relatório gerado seguindo checklist TaskFlow `spec-review.v2.1`_
+_Relatório gerado seguindo checklist Atlas ECM `spec-review.v2.1`_

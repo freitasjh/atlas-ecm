@@ -1,12 +1,12 @@
-# Skill: Spec Review — TaskFlow
+# Skill: Spec Review — Atlas ECM
 
-**Revisor de Specifications TaskFlow** — Valida conformidade de specs com as regras de DDD Modular, padrões Maven multi-module, Vue 3 + Vuetify 3, identifica gaps e gera plano de ação.
+**Revisor de Specifications Atlas ECM** — Valida conformidade de specs com as regras de DDD Modular, padrões Maven multi-module, Vue 3 + shadcn-vue, identifica gaps e gera plano de ação.
 
 ---
 
 ## Propósito
 
-Esta skill foi criada para garantir que todas as specifications criadas no projeto **TaskFlow** (Spring Boot 3.5 + Vue 3) seguem as regras de arquitetura, segurança e qualidade definidas no repositório antes da implementação.
+Esta skill foi criada para garantir que todas as specifications criadas no projeto **Atlas ECM** (Spring Boot 4.1.1 + Vue 3) seguem as regras de arquitetura, segurança e qualidade definidas no repositório antes da implementação.
 
 **Objetivos:**
 - Validar conformidade com regras canônicas (`.agents/rules/`)
@@ -21,12 +21,12 @@ Esta skill foi criada para garantir que todas as specifications criadas no proje
 
 ```
 .agents/skills/spec-review/
-├── SKILL.md                    # Definição e procedure da skill (adaptada TaskFlow)
+├── SKILL.md                    # Definição e procedure da skill (adaptada Atlas ECM)
 ├── README.md                   # Este arquivo
 └── assets/
-    ├── checklist.md            # Checklist de validação TaskFlow (50+ itens)
-    ├── output-template.md      # Template de relatório (adaptado TaskFlow)
-    └── usage-guide.md          # Guia de uso (adaptado TaskFlow)
+    ├── checklist.md            # Checklist de validação Atlas ECM (50+ itens)
+    ├── output-template.md      # Template de relatório (adaptado Atlas ECM)
+    └── usage-guide.md          # Guia de uso (adaptado Atlas ECM)
 ```
 
 ---
@@ -159,7 +159,7 @@ Relatório com:
 
 ### 1. `SKILL.md` (Definição)
 
-Descreve o propósito, procedure e referências da skill adaptada para TaskFlow.
+Descreve o propósito, procedure e referências da skill adaptada para Atlas ECM.
 
 **Seções:**
 - When to Use (quando invocar)
@@ -169,7 +169,7 @@ Descreve o propósito, procedure e referências da skill adaptada para TaskFlow.
 
 ### 2. `assets/checklist.md` (50+ Itens)
 
-Checklist completo adaptado para TaskFlow.
+Checklist completo adaptado para Atlas ECM.
 
 **Categorias:**
 1. Estrutura (9 itens)
@@ -260,7 +260,7 @@ A skill consulta **sempre** as seguintes regras:
 
 ### Use spec-review quando:
 - Spec foi criada e precisa ser revisada antes da implementação
-- Quer validar conformidade com DDD Modular e boas práticas TaskFlow
+- Quer validar conformidade com DDD Modular e boas práticas Atlas ECM
 - Precisa gerar feedback estruturado para o autor
 - Quer criar um plano de ação para correções
 
@@ -282,7 +282,7 @@ A skill consulta **sempre** as seguintes regras:
 
 | Benefício | Descrição |
 |-----------|-----------|
-| **Qualidade** | Specs validadas contra 50+ critérios TaskFlow |
+| **Qualidade** | Specs validadas contra 50+ critérios Atlas ECM |
 | **Arquitetura** | Garante DDD Modular + padrões Maven multi-module |
 | **Consistência** | Estrutura api/impl/public, padrões Vue 3 |
 | **Eficiência** | Menos retrabalho durante implementação |
@@ -296,8 +296,8 @@ A skill consulta **sempre** as seguintes regras:
 |--------|------|----------|
 | v1.0 | 2026-06-17 | Versão inicial (PDV Java/JavaFX) |
 | v2.0 | 2026-06-20 | Adaptado para MedFlow (DDD Modular, Vue 3) |
-| v2.1 | 2026-07-17 | Adaptado para TaskFlow (Jira-alternative, Liquibase, @HasPermission) |
+| v2.1 | 2026-07-17 | Adaptado para Atlas ECM (Jira-alternative, Liquibase, @HasPermission) |
 
 ---
 
-_Skill `spec-review` v2.1 — Revisor de Specifications TaskFlow_
+_Skill `spec-review` v2.1 — Revisor de Specifications Atlas ECM_

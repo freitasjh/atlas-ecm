@@ -1,7 +1,7 @@
 ---
 name: security-review
-description: "Security review skill integrated into the SDD workflow. Validates security at each SDD phase gate against OWASP Top 10, ASVS 4.x, MASVS 2.x, and the TaskFlow security-standard.md (source of truth). Covers web, API, and mobile."
-license: TaskFlow Security Standard
+description: "Security review skill integrated into the SDD workflow. Validates security at each SDD phase gate against OWASP Top 10, ASVS 4.x, MASVS 2.x, and the Atlas ECM security-standard.md (source of truth). Covers web, API, and mobile."
+license: Atlas ECM Security Standard
 ---
 
 # Security Review — SDD Integrated Skill
@@ -34,7 +34,7 @@ Security review as a **phase-integrated gate** in the Spec-Driven Development (S
 
 | Document | Purpose |
 |----------|---------|
-| `.agents/rules/security-standard.md` | **Fonte da verdade** — OWASP Top 10, ASVS 4.x, MASVS 2.x, TaskFlow rules |
+| `.agents/rules/security-standard.md` | **Fonte da verdade** — OWASP Top 10, ASVS 4.x, MASVS 2.x, Atlas ECM rules |
 | `.agents/rules/backend-coding-standards.md` | Backend coding patterns (injection prevention, DTO projection) |
 | `.agents/rules/frontend-coding-standards.md` | Frontend security (XSS, CSP, CSRF, token storage) |
 | `.agents/rules/backend-integration-tests.md` | Security test patterns (401/403, IDOR, injection) |
