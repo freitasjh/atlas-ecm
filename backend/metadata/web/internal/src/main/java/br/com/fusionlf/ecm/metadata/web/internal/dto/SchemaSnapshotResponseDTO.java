@@ -12,7 +12,7 @@ public class SchemaSnapshotResponseDTO implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    private int schemaVersion;
+    private Integer schemaVersion;
     private UUID documentTypeId;
     private UUID parentTypeId;
     private String capturedAt;
@@ -21,11 +21,11 @@ public class SchemaSnapshotResponseDTO implements Serializable {
     public SchemaSnapshotResponseDTO() {
     }
 
-    public int getSchemaVersion() {
+    public Integer getSchemaVersion() {
         return schemaVersion;
     }
 
-    public void setSchemaVersion(int schemaVersion) {
+    public void setSchemaVersion(Integer schemaVersion) {
         this.schemaVersion = schemaVersion;
     }
 

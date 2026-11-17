@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.UUID;
 
 public record SchemaSnapshot(
-        int schemaVersion,
+        Integer schemaVersion,
         UUID documentTypeId,
         UUID parentTypeId,
         String capturedAt,

@@ -37,8 +37,8 @@
 | F3 | SV-23 | Repository | P0 | Medium | M | Done (B3) |
 | F4 | SV-24 | Service | P0 | High | L | Done (B3) |
 | F4 | SV-25 | Service | P0 | Medium | M | Done (B3) |
-| F4 | SV-26 | Service | P0 | High | L | Done (B3) |
-| F4 | SV-27 | Service | P0 | High | L | Done (B3) |
+| F4 | SV-26 | Service | P0 | High | L | Done (B3-fix) |
+| F4 | SV-27 | Service | P0 | High | L | Done (B3-fix) |
 | F4 | SV-28 | Service | P0 | High | L | Done (B3) |
 | F4 | SV-29 | Service | P0 | Medium | M | Done (B3) |
 | F4 | SV-30 | Service | P0 | Medium | M | Done (B3) |

@@ -6047,6 +6047,16 @@
         "historyRepository nullable no construtor antigo (compatibilidade)"
       ],
       "data": "2026-11-09"
+    },
+    "batch_3_fix": {
+      "status": "done - 3 criticos + 6 atencoes corrigidos",
+      "parciais_resolvidos": [
+        "SV-26 (historico append-only agora grava snapshot efetivo)",
+        "SV-30 (findSchemaSnapshot desserializa snapshot JSONB em List<SchemaFieldSnapshot>)",
+        "historyRepository nullable -> removido construtor de 4 args, so 5-arg @Autowired"
+      ],
+      "suite": "2225 = 1340 + 885, 0/0/0",
+      "data": "2026-11-09"
     }
   }
 }

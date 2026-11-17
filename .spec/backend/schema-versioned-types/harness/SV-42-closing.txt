@@ -1,0 +1,23 @@
+SV-42 — Fechamento C-04 (schema-versioned-types)
+Data: 2026-11-17
+
+Comandos:
+1. cd backend && JAVA_HOME=/home/joao/.sdkman/candidates/java/21.0.8-zulu ./mvnw clean install
+   Resultado: BUILD SUCCESS (04:21 min)
+   Sumário Maven (module-level): Tests run: 2225, Failures: 0, Errors: 0, Skipped: 0
+   (unit 1340 + IT 885)
+
+2. cd backend && JAVA_HOME=/home/joao/.sdkman/candidates/java/21.0.8-zulu ./mvnw clean install -Pintegration
+   Resultado: BUILD SUCCESS
+   Sumário Maven (module-level): Tests run: 2227, Failures: 0, Errors: 0, Skipped: 0
+   DocumentTypeSecurityIT: Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+
+Contagens:
+- ls backend/bootstrap/target/failsafe-reports/*.txt | wc -l = 108
+- find backend -name '*IT.java' -path '*/src/test/*' | wc -l = 110
+
+Gates estáticos:
+- SchemaAlignmentTest: Tests run: 7, Failures: 0, Errors: 0, Skipped: 0 (BUILD SUCCESS)
+- typeValidator.validate em backend/document/impl/src/main/java = 3
+- @HasPermission nas novas rotas: PUT /{id}/parent (TYPE_WRITE), GET /{id}/schema-history/{version} (TYPE_READ) — justificados
+">

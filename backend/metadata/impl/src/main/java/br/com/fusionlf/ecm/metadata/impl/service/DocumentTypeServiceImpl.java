@@ -9,6 +9,7 @@ import br.com.fusionlf.ecm.metadata.api.domain.DocumentType;
 import br.com.fusionlf.ecm.metadata.api.domain.DocumentTypeFilter;
 import br.com.fusionlf.ecm.metadata.api.domain.DocumentTypeStatus;
 import br.com.fusionlf.ecm.metadata.api.domain.MetadataDefinition;
+import br.com.fusionlf.ecm.metadata.api.domain.SchemaFieldSnapshot;
 import br.com.fusionlf.ecm.metadata.api.domain.SchemaSnapshot;
 import br.com.fusionlf.ecm.metadata.api.events.TypeChanged;
 import br.com.fusionlf.ecm.metadata.api.events.TypeCreated;
@@ -29,6 +30,7 @@ import br.com.fusionlf.ecm.metadata.api.vo.FieldKey;
 import br.com.fusionlf.ecm.metadata.api.vo.TypeCode;
 import br.com.fusionlf.ecm.metadata.impl.entity.DocumentTypeEntity;
 import br.com.fusionlf.ecm.metadata.impl.entity.DocumentTypeSchemaHistoryEntity;
+import br.com.fusionlf.ecm.metadata.impl.domain.SchemaHasher;
 import br.com.fusionlf.ecm.metadata.impl.entity.MetadataDefinitionEntity;
 import br.com.fusionlf.ecm.metadata.impl.mapper.DocumentTypeDomainMapper;
 import br.com.fusionlf.ecm.metadata.impl.repository.DocumentTypeRepository;
@@ -80,7 +82,7 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
         this.usageProvider = Objects.requireNonNull(usageProvider, "usageProvider must not be null");
         this.publisher = Objects.requireNonNull(publisher, "publisher must not be null");
         this.mapper = DocumentTypeDomainMapper.of();
-        this.historyRepository = historyRepository;
+        this.historyRepository = Objects.requireNonNull(historyRepository, "historyRepository must not be null");
     }
 
     @Override
@@ -300,6 +302,7 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
                 // (mesmo motivo do delete, SPEC §3.6.1/§3.6.3).
                 existing.setSchemaVersion((existing.getSchemaVersion() == null ? 1 : existing.getSchemaVersion()) + 1);
             repository.update(existing);
+            recordHistory(existing.getId(), companyId, existing.getSchemaVersion());
             MetadataDefinitionEntity saved = definitionRepository.savedAndFlush(entity);
                 log.info("type_action=add_field type_id={} key={} company_id={} by={}",
                         existing.getId(), key, companyId, CompanyContext.getCurrentUserId());
@@ -362,6 +365,7 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
             current.setValueRules(new LinkedHashMap<>(candidate.getValueRules()));
             existing.setSchemaVersion((existing.getSchemaVersion() == null ? 1 : existing.getSchemaVersion()) + 1);
             repository.update(existing);
+            recordHistory(existing.getId(), companyId, existing.getSchemaVersion());
             MetadataDefinitionEntity updated = definitionRepository.update(current);
             log.info("type_action=update_field type_id={} key={} company_id={} by={}",
                     existing.getId(), pathKey, companyId, CompanyContext.getCurrentUserId());
@@ -384,11 +388,15 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
             MetadataDefinitionEntity entity = definitionRepository
                     .findByTypeAndKey(existing.getId(), normalized)
                     .orElseThrow(() -> new ObjectNotFoundException("Field not found: " + key));
+            if (entity.getDeprecatedAt() != null) {
+                throw new ObjectNotFoundException("Field not found: " + key);
+            }
             entity.setDeprecatedAt(java.time.OffsetDateTime.now());
             entity.setSearchable(false);
             definitionRepository.update(entity);
             existing.setSchemaVersion((existing.getSchemaVersion() == null ? 1 : existing.getSchemaVersion()) + 1);
             repository.update(existing);
+            recordHistory(existing.getId(), companyId, existing.getSchemaVersion());
             log.info("type_action=remove_field type_id={} key={} company_id={} by={}",
                     existing.getId(), normalized, companyId, CompanyContext.getCurrentUserId());
         } catch (BaseException e) {
@@ -482,13 +490,16 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
     }
 
     private String schemaHash(UUID typeId) {
-        List<MetadataDefinitionEntity> fields = definitionRepository.findByType(typeId);
-        int hash = fields.stream()
-                .map(f -> f.getKey() + ":" + f.getFieldType() + ":" + f.isRequired())
-                .sorted()
-                .toList()
-                .hashCode();
-        return String.format("%08x", hash);
+        UUID companyId = CompanyContext.getCurrentCompanyId();
+        List<MetadataDefinitionEntity> fields = companyId == null
+                ? definitionRepository.findByType(typeId)
+                : definitionRepository.findEffectiveByType(typeId, companyId);
+        List<SchemaFieldSnapshot> snapshots = fields.stream().map(f -> new SchemaFieldSnapshot(
+                f.getKey(), f.getLabel(), f.getFieldType(), f.isRequired(), f.isMulti(),
+                f.getOrdinal(), f.getGroupKey(), f.isSearchable(), f.getLookupTypeId(),
+                f.getOptions(), f.getValueRules(), f.getDocumentTypeId(), false)).toList();
+        SchemaSnapshot snapshot = new SchemaSnapshot(0, typeId, null, null, snapshots);
+        return SchemaHasher.hash(snapshot);
     }
 
     private Pageable cap(Pageable pageable) {
@@ -531,10 +542,12 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
             }
             existing.setSchemaVersion((existing.getSchemaVersion() == null ? 1 : existing.getSchemaVersion()) + 1);
             DocumentTypeEntity updated = repository.update(existing);
+            recordHistory(existing.getId(), companyId, existing.getSchemaVersion());
             // bump descendants
             for (DocumentTypeEntity desc : repository.findDescendants(typeId, companyId)) {
                 desc.setSchemaVersion((desc.getSchemaVersion() == null ? 1 : desc.getSchemaVersion()) + 1);
                 repository.update(desc);
+                recordHistory(desc.getId(), companyId, desc.getSchemaVersion());
             }
             return attachFields(mapper.toDomain(updated));
         } catch (BaseException e) {
@@ -568,15 +581,17 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
             // anti-oracle: type must belong to company
             repository.findByIdAndCompanyId(typeId, companyId)
                     .orElseThrow(() -> new ObjectNotFoundException("Document type not found: " + typeId));
-            DocumentTypeSchemaHistoryEntity h = historyRepository.findByTypeAndVersion(typeId, version)
-                    .orElseThrow(() -> new ObjectNotFoundException("Schema snapshot not found"));
+            DocumentTypeSchemaHistoryEntity h = historyRepository.findByTypeAndVersion(typeId, version).orElse(null);
+            if (h == null) {
+                return new SchemaSnapshot(null, typeId, null, null, java.util.List.of());
+            }
             // build snapshot from stored map (best effort)
             return new SchemaSnapshot(
                     h.getSchemaVersion(),
                     typeId,
                     null,
                     h.getCreatedAt() == null ? null : h.getCreatedAt().toString(),
-                    java.util.List.of());
+                    deserializeFields(h.getSnapshot()));
         } catch (BaseException ex) {
             throw ex;
         } catch (Exception ex) {
@@ -601,11 +616,99 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
     }
 
     private int heightOf(UUID typeId, UUID companyId) {
+        List<DocumentTypeEntity> children = repository.findDescendants(typeId, companyId);
+        // findDescendants returns all descendants; height = max depth chain from typeId.
+        // Compute via children whose parent is typeId, recursively.
         int max = 0;
-        for (DocumentTypeEntity d : repository.findDescendants(typeId, companyId)) {
-            // approximate
+        for (DocumentTypeEntity d : repository.findByParentTypeId(typeId)) {
+            // ensure same company
+            if (!companyId.equals(d.getCompanyId())) continue;
+            int h = 1 + heightOf(d.getId(), companyId);
+            if (h > max) max = h;
         }
-        return 0;
+        return max;
+    }
+
+    private void recordHistory(UUID typeId, UUID companyId, int schemaVersion) {
+        DocumentTypeSchemaHistoryEntity h = new DocumentTypeSchemaHistoryEntity();
+        h.setDocumentTypeId(typeId);
+        h.setSchemaVersion(schemaVersion);
+        h.setCompanyId(companyId);
+        // snapshot fields
+        java.util.Map<String, Object> snap = new java.util.LinkedHashMap<>();
+        List<MetadataDefinitionEntity> fields = definitionRepository.findEffectiveByType(typeId, companyId);
+        List<java.util.Map<String, Object>> fieldMaps = new java.util.ArrayList<>();
+        for (MetadataDefinitionEntity f : fields) {
+            java.util.Map<String, Object> m = new java.util.LinkedHashMap<>();
+            m.put("fieldKey", f.getKey());
+            m.put("label", f.getLabel());
+            m.put("fieldType", f.getFieldType() == null ? null : f.getFieldType().name());
+            m.put("isRequired", f.isRequired());
+            m.put("isMulti", f.isMulti());
+            m.put("ordinal", f.getOrdinal());
+            m.put("groupKey", f.getGroupKey());
+            m.put("searchable", f.isSearchable());
+            m.put("lookupTypeId", f.getLookupTypeId());
+            m.put("options", f.getOptions());
+            m.put("valueRules", f.getValueRules());
+            fieldMaps.add(m);
+        }
+        snap.put("fields", fieldMaps);
+        h.setSnapshot(snap);
+        h.setSchemaHash(schemaHash(typeId));
+        h.setCreatedAt(java.time.LocalDateTime.now());
+        h.setCreatedBy(CompanyContext.getCurrentUserId());
+        historyRepository.save(h);
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<SchemaFieldSnapshot> deserializeFields(java.util.Map<String, Object> snapshot) {
+        if (snapshot == null) {
+            return java.util.List.of();
+        }
+        Object raw = snapshot.get("fields");
+        if (!(raw instanceof List<?> list)) {
+            return java.util.List.of();
+        }
+        List<SchemaFieldSnapshot> result = new java.util.ArrayList<>();
+        for (Object o : list) {
+            if (!(o instanceof Map<?, ?> m)) continue;
+            String fieldKey = stringOrNull(m.get("fieldKey"));
+            String label = stringOrNull(m.get("label"));
+            String ft = stringOrNull(m.get("fieldType"));
+            br.com.fusionlf.ecm.metadata.api.domain.MetadataFieldType fieldType = null;
+            if (ft != null) {
+                try { fieldType = br.com.fusionlf.ecm.metadata.api.domain.MetadataFieldType.valueOf(ft); } catch (Exception ignored) { fieldType = null; }
+            }
+            boolean isRequired = boolOr(m.get("isRequired"), false);
+            boolean isMulti = boolOr(m.get("isMulti"), false);
+            int ordinal = intOr(m.get("ordinal"), 0);
+            String groupKey = stringOrNull(m.get("groupKey"));
+            boolean searchable = boolOr(m.get("searchable"), false);
+            Object lt = m.get("lookupTypeId");
+            UUID lookupTypeId = null;
+            if (lt != null) {
+                try { lookupTypeId = lt instanceof UUID ? (UUID) lt : UUID.fromString(String.valueOf(lt)); } catch (Exception ignored) { lookupTypeId = null; }
+            }
+            String options = stringOrNull(m.get("options"));
+            Map<String, Object> valueRules = (m.get("valueRules") instanceof Map) ? (Map<String, Object>) m.get("valueRules") : java.util.Map.of();
+            result.add(new SchemaFieldSnapshot(fieldKey, label, fieldType, isRequired, isMulti, ordinal, groupKey, searchable, lookupTypeId, options, valueRules, null, false));
+        }
+        return result;
+    }
+
+    private static String stringOrNull(Object o) {
+        return o == null ? null : String.valueOf(o);
+    }
+    private static boolean boolOr(Object o, boolean d) {
+        if (o instanceof Boolean b) return b;
+        if (o == null) return d;
+        return Boolean.parseBoolean(String.valueOf(o));
+    }
+    private static int intOr(Object o, int d) {
+        if (o instanceof Number n) return n.intValue();
+        if (o == null) return d;
+        try { return Integer.parseInt(String.valueOf(o)); } catch (Exception e) { return d; }
     }
 
     private UUID requireCompanyId() {

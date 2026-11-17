@@ -118,7 +118,7 @@ public class DocumentVersionServiceImpl implements DocumentVersionService {
 
             Integer sv = null;
             if (typeService != null && doc.getDocumentTypeId() != null) {
-                try { sv = typeService.schemaVersionForWrite(doc.getDocumentTypeId()); } catch (Exception ignored) { sv = null; }
+                try { sv = typeService.schemaVersionForWrite(doc.getDocumentTypeId()); } catch (Exception e) { log.warn("schemaVersionForWrite failed for type {}", doc.getDocumentTypeId(), e); sv = null; }
             }
             byte[] head = peekHead(content, 64);
 
@@ -179,7 +179,7 @@ public class DocumentVersionServiceImpl implements DocumentVersionService {
             typeValidator.validate(doc.getDocumentTypeId(), metadataJson, companyId);
             Integer sv2 = null;
             if (typeService != null && doc.getDocumentTypeId() != null) {
-                try { sv2 = typeService.schemaVersionForWrite(doc.getDocumentTypeId()); } catch (Exception ignored) { sv2 = null; }
+                try { sv2 = typeService.schemaVersionForWrite(doc.getDocumentTypeId()); } catch (Exception e) { log.warn("schemaVersionForWrite failed for type {}", doc.getDocumentTypeId(), e); sv2 = null; }
             }
             if (doc.getCurrentVersionId() == null) {
                 throw new DomainException("File content is required for first version");

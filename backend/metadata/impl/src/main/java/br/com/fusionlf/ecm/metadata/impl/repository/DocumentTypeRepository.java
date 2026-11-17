@@ -41,7 +41,14 @@ public class DocumentTypeRepository extends AbstractRepository<DocumentTypeEntit
 
     @Transactional(propagation = Propagation.REQUIRED)
     public Optional<DocumentTypeEntity> findByIdAndCompanyIdForUpdate(UUID id, UUID companyId) {
-        return findByIdAndCompany(id, companyId);
+        TypedQuery<DocumentTypeEntity> query = entityManager.createQuery(
+                "SELECT t FROM DocumentTypeEntity t WHERE t.id = :id AND t.companyId = :companyId",
+                DocumentTypeEntity.class);
+        query.setParameter("id", id);
+        query.setParameter("companyId", companyId);
+        query.setLockMode(LockModeType.PESSIMISTIC_WRITE);
+        query.setMaxResults(1);
+        return query.getResultList().stream().findFirst();
     }
 
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
