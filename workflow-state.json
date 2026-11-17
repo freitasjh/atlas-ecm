@@ -50,7 +50,13 @@
     "metadata_rich_review_cycle": ".spec/archive/20261031-metadata-rich-fields/REVIEW-CYCLE.md",
     "metadata_rich_harness": "harness/BE-37-closing.txt",
     "metadata_rich_tech_debts_security": ".spec/tech-debts/l1-stage-b-default-security/TASKS.md",
-    "metadata_rich_tech_debts_skip_switch": ".spec/tech-debts/integration-test-skip-switch/TASKS.md"
+    "metadata_rich_tech_debts_skip_switch": ".spec/tech-debts/integration-test-skip-switch/TASKS.md",
+    "schema_versioned_spec": ".spec/archive/20261117-schema-versioned-types/SPEC.md",
+    "schema_versioned_plan": ".spec/archive/20261117-schema-versioned-types/PLAN.md",
+    "schema_versioned_tasks": ".spec/archive/20261117-schema-versioned-types/TASKS.md",
+    "schema_versioned_verify": ".spec/archive/20261117-schema-versioned-types/VERIFY.md",
+    "schema_versioned_review": ".spec/archive/20261117-schema-versioned-types/REVIEW-CYCLE.md",
+    "schema_versioned_harness": "harness/SV-42-closing.txt"
   },
   "code_review": {
     "last_invoked_at": "2026-10-01",
@@ -139,7 +145,7 @@
     }
   },
   "current_feature": "prd-metadados-ricos",
-  "current_phase": "Execution",
+  "current_phase": "Completed",
   "harness_final": "B7.3-UX-A APPROVED (sub-batch A). 745 testes / 93 arquivos / 0 falhas; build limpo; harness 17/18 com o unico FAIL sendo o UX-B83-P1-01 aberto e medido (alvos 44x44 mas left=505..601 em viewport 375, inalcancaveis). O P1-09 do parecer foi REFUTADO por medicao e a recusa a corrigir as cegas evitou um stopPropagation que quebraria Esc nos outros 3 overlays; o defeito real (aria-modal duplicado por ConfirmDialog sem Teleport) foi corrigido e o bug doc reescrito. O stub Teleport que fabricava o bug foi removido. P1-05/06/07/08 + P2-05/06 corrigidos e medidos em browser real (backend + Postgres), com a captura-gate de P2-12 em 375. Proximo: sub-batch B (BaseDataTable + Drive). Brain MCP restaurado; H5.2 e H6 satisfeitos.",
   "archive_folder_management": {
     "archived_at": "2026-09-11",
@@ -686,7 +692,7 @@
     },
     "status": "passed"
   },
-  "last_update": "2026-11-09",
+  "last_update": "2026-11-17",
   "code_review_status": "passed",
   "harness_status": "passed",
   "ratification_2026_09_16": {
@@ -816,7 +822,7 @@
     },
     "plan_tasks": "PLAN 190l + TASKS 269l, 5 fases, 28 microtasks"
   },
-  "next_phase": "C-03 encerrado. Proxima capacidade da onda 1 (C-04 ou C-05a) a autorizar pelo owner. FU-ROADMAP-13 (agenda) deve fechar antes de C-05.",
+  "next_phase": "C-04 encerrado. Proxima capacidade (C-05a, 17/11, com FU-ROADMAP-13 antes) a autorizar pelo owner.",
   "previous_phase": "Testing",
   "type": "feature",
   "roadmap_program": {
@@ -6058,5 +6064,32 @@
       "suite": "2225 = 1340 + 885, 0/0/0",
       "data": "2026-11-09"
     }
+  },
+  "archive_schema_versioned_types": {
+    "archived_at": "2026-11-17",
+    "archive_path": ".spec/archive/20261117-schema-versioned-types/",
+    "contents": [
+      "SPEC.md",
+      "PLAN.md",
+      "TASKS.md",
+      "VERIFY.md",
+      "REVIEW-CYCLE.md",
+      "REVIEW-BATCH-1..4.md",
+      "harness/"
+    ],
+    "verify": "APPROVED - 3/3 dimensoes, 0 bloqueadores absolutos",
+    "suite": "2225 = 1340 + 885, 0/0/0 (ambos os comandos)",
+    "commits": [
+      "8a4e9f0 (VERIFY + review)",
+      "commit de archive (este)"
+    ],
+    "delta_aplicado": "nenhum - a SPEC declarou \"nenhum .doc/ alterado nesta fase\" (§11). Delta fica para o archive, e o archive nao tem delta a aplicar",
+    "parciais_declarados": [
+      "SV-26 historico append-only nao grava snapshot efetivo (corrigido em fe5d509)",
+      "SV-30 findSchemaSnapshot retorna fields vazio (corrigido em fe5d509)",
+      "historyRepository nullable no construtor antigo (removido em fe5d509)",
+      "H3 parcial (5/12) declarado com justificativa"
+    ],
+    "duracao": "2026-11-09 a 2026-11-17"
   }
 }
