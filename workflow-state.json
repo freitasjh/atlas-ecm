@@ -4,7 +4,18 @@
     "c05a_plan": ".spec/archive/20261117-c-05a-gin-index/PLAN.md",
     "c05a_tasks": ".spec/archive/20261117-c-05a-gin-index/TASKS.md",
     "c05a_verify": ".spec/archive/20261117-c-05a-gin-index/VERIFY.md",
-    "c05a_review": ".spec/archive/20261117-c-05a-gin-index/REVIEW-CYCLE.md"
+    "c05a_review": ".spec/archive/20261117-c-05a-gin-index/REVIEW-CYCLE.md",
+    "rebaseline": ".spec/prd/atlas-ecm-beta/REBASELINE-2026-11-18.md",
+    "c05b_proposal": ".spec/archive/20261119-c-05b-filtro-metadado/PROPOSAL.md",
+    "c05b_spec": ".spec/archive/20261119-c-05b-filtro-metadado/SPEC.md",
+    "c05b_plan": ".spec/archive/20261119-c-05b-filtro-metadado/PLAN.md",
+    "c05b_tasks": ".spec/archive/20261119-c-05b-filtro-metadado/TASKS.md",
+    "c05b_verify": ".spec/archive/20261119-c-05b-filtro-metadado/VERIFY.md",
+    "c06_proposal": ".spec/archive/20261119-c-06-versionamento-major-minor/PROPOSAL.md",
+    "c06_spec": ".spec/archive/20261119-c-06-versionamento-major-minor/SPEC.md",
+    "c06_plan": ".spec/archive/20261119-c-06-versionamento-major-minor/PLAN.md",
+    "c06_tasks": ".spec/archive/20261119-c-06-versionamento-major-minor/TASKS.md",
+    "c06_verify": ".spec/archive/20261119-c-06-versionamento-major-minor/VERIFY.md"
   },
   "code_review": {
     "last_invoked_at": "2026-10-01",
@@ -92,7 +103,7 @@
       "note": "G9B PASS; 1 atencao resolvida (atribuicao/escopo), 1 justificada (perf write-path N+1)"
     }
   },
-  "current_feature": "c-05a-gin-index",
+  "current_feature": "c-06-versionamento-major-minor",
   "current_phase": "Completed",
   "harness_final": "B7.3-UX-A APPROVED (sub-batch A). 745 testes / 93 arquivos / 0 falhas; build limpo; harness 17/18 com o unico FAIL sendo o UX-B83-P1-01 aberto e medido (alvos 44x44 mas left=505..601 em viewport 375, inalcancaveis). O P1-09 do parecer foi REFUTADO por medicao e a recusa a corrigir as cegas evitou um stopPropagation que quebraria Esc nos outros 3 overlays; o defeito real (aria-modal duplicado por ConfirmDialog sem Teleport) foi corrigido e o bug doc reescrito. O stub Teleport que fabricava o bug foi removido. P1-05/06/07/08 + P2-05/06 corrigidos e medidos em browser real (backend + Postgres), com a captura-gate de P2-12 em 375. Proximo: sub-batch B (BaseDataTable + Drive). Brain MCP restaurado; H5.2 e H6 satisfeitos.",
   "archive_folder_management": {
@@ -640,7 +651,7 @@
     },
     "status": "passed"
   },
-  "last_update": "2026-11-17",
+  "last_update": "2026-11-19",
   "code_review_status": "passed",
   "harness_status": "passed",
   "ratification_2026_09_16": {
@@ -770,7 +781,7 @@
     },
     "plan_tasks": "PLAN 190l + TASKS 269l, 5 fases, 28 microtasks"
   },
-  "next_phase": "C-05a encerrado. Proxima capacidade: C-05b (filtro + anti-oracle, 19/11-21/11).",
+  "next_phase": "C-07 — Pacote on-premise single-tenant (27/11→02/12)",
   "previous_phase": "Testing",
   "type": "feature",
   "roadmap_program": {
@@ -1344,7 +1355,7 @@
       "acao": "product-manager recalcular 6.1/12.3 com C-05a+C-05b e propagar a cascata (1u = 1 dia util, serial, 5 feriados), antes do inicio de C-05",
       "status": "closed",
       "closed_at": "2026-11-17",
-      "result": "C-05a 2026-11-17->2026-11-18; C-05b 2026-11-19->2026-11-21; cascata +2 dias uteis propagada a C-06..C-25 em 9.1 e 12.3"
+      "result": "Rebaseline 2026-11-18 (fonte: .spec/prd/atlas-ecm-beta/REBASELINE-2026-11-18.md): C-05a 2026-11-17->2026-11-18; C-05b 2026-11-19->2026-11-20 (fim em sabado corrigido); C-06 2026-11-23->2026-11-26 (inicio em domingo corrigido); C-07 mantem 2026-11-27->2026-12-02. Onda 1 2026-10-29->2026-12-02 (24u/25 dias uteis); C-21 mantem 2027-06-22->2027-07-13; C-22 2027-07-14->2027-08-04; C-24 mantem 2027-08-18->2027-08-23; C-25 2027-08-24->2027-09-03. Onda 7 2027-06-22->2027-08-04; onda 8 2027-08-05->2027-09-03. Total 224u/225 dias uteis (antes 222,5u/223). Marco: 2027-09-07 (8 ondas, sem a onda 8 condicional) ou 2027-10-07 (9 ondas, com a onda 8); P-10 escolhe a variante. Escopo/dependencias/esforcos/confianca/9.2 intactos."
     }
   ],
   "follow_ups_created_at_basis": "sessao de planejamento de 2026-10-16, registrada no Brain em estudos/projetos/atlas-ecm/estado-do-produto-2026-10-16",
@@ -6049,5 +6060,300 @@
     "verify": "APPROVED - 3/3 dimensoes, 0 bloqueadores",
     "suite": "2226 = 1340 + 886, 0/0/0 (ambos os comandos)",
     "duracao": "2026-11-17 (1 dia)"
+  },
+  "delivery_rebaseline_2026_11_18": {
+    "decisao": "Aceitar os +2 dias uteis do fatamento C-05a/C-05b sem corte de escopo; rebaseline de calendario do PRD atlas-ecm-beta",
+    "decidido_em": "2026-11-18",
+    "decidido_por": "owner (\"Realize o Recomendado\")",
+    "escopo_alterado": false,
+    "marco_8_ondas": "2027-09-07",
+    "marco_9_ondas": "2027-10-07",
+    "artifact": ".spec/prd/atlas-ecm-beta/REBASELINE-2026-11-18.md"
+  },
+  "planning_c05b_2026_11_19": {
+    "current_feature": "c-05b-filtro-metadado",
+    "current_phase": "Execution",
+    "type": "feature",
+    "janela": "2026-11-19 a 2026-11-20",
+    "proveniencia": "ADR-003 §3.5/§3.6/§3.7/§7.2 + REBASELINE-2026-11-18.md",
+    "artifacts": {
+      "proposal": ".spec/archive/20261119-c-05b-filtro-metadado/PROPOSAL.md",
+      "spec": ".spec/archive/20261119-c-05b-filtro-metadado/SPEC.md",
+      "plan": ".spec/archive/20261119-c-05b-filtro-metadado/PLAN.md",
+      "tasks": ".spec/archive/20261119-c-05b-filtro-metadado/TASKS.md",
+      "verify": ".spec/archive/20261119-c-05b-filtro-metadado/VERIFY.md"
+    },
+    "spec_review_scorecard": "100% sobre itens aplicaveis; 0 criticos, 0 alta prioridade; 2 categorias N/A justificado (Flyway-legado, frontend)",
+    "gates": {
+      "proposal": "PASS",
+      "spec": "PASS",
+      "plan": "PASS",
+      "tasks": "PASS"
+    },
+    "nao_verificado": "Nenhum teste/code executado nesta fase; apenas artefatos SDD e ponteiros de estado",
+    "be01_inicio_execucao": "2026-11-19: contrato implementado e validado no unitario; IT escrita e inicialmente bloqueada por ausencia de Docker, posteriormente verde na suite completa de 2253 testes",
+    "fechamento": "2026-11-19: 5/5 tasks Done, 12/12 casos (a)-(l) verdes, VERIFY 3/3 APPROVED, ciclo arquivado em .spec/archive/20261119-c-05b-filtro-metadado/"
+  },
+  "execution_be01_2026_11_19": {
+    "task": "BE-01",
+    "status": "done",
+    "producao": [
+      "backend/document/web/internal/src/main/java/br/com/fusionlf/ecm/document/web/internal/dto/DocumentFilterDTO.java",
+      "backend/document/api/src/main/java/br/com/fusionlf/ecm/document/api/domain/DocumentFilter.java",
+      "backend/document/web/internal/src/main/java/br/com/fusionlf/ecm/document/web/internal/mapper/DocumentWebMapper.java"
+    ],
+    "testes": [
+      "backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/metadata/MetadataFilterIT.java",
+      "backend/document/web/internal/src/test/java/br/com/fusionlf/ecm/document/web/internal/dto/DocumentFilterDTOValidationTest.java"
+    ],
+    "prova_red": "unitario: Tests run: 5, Errors: 4 (metadataField inexistente); IT: compilou e falhou em AbstractIT.<clinit> por Docker indisponivel",
+    "prova_green": "unitario direcionado exit 0; ./mvnw -q test completo exit 0 (JDK 21, sem -DargLine manual); gate final: MetadataFilterIT 12/0/0/0 e suite completa 2253 = 1355 + 898, 0/0/0, com Docker/Testcontainers PostgreSQL 16.9",
+    "ressalva": "Nenhuma pendente. Os 5 pedidos HTTP do caso (a) foram verificados em PostgreSQL/Testcontainers no gate final e na suite completa",
+    "controller_sem_diff": true,
+    "convencoes": "sem Lombok, sem @Autowired de campo, getters/setters manuais"
+  },
+  "execution_be02_2026_11_19": {
+    "task": "BE-02",
+    "status": "done",
+    "producao": [
+      "backend/document/api/src/main/java/br/com/fusionlf/ecm/document/api/exception/MetadataFilterFieldNotSearchableException.java",
+      "backend/document/api/src/main/java/br/com/fusionlf/ecm/document/api/exception/MetadataFilterValueTypeMismatchException.java",
+      "backend/document/impl/src/main/java/br/com/fusionlf/ecm/document/impl/filter/MetadataPredicateResolver.java",
+      "backend/security/impl/src/main/java/br/com/fusionlf/ecm/security/impl/web/advice/GlobalExceptionHandler.java"
+    ],
+    "testes": [
+      "backend/document/impl/src/test/java/br/com/fusionlf/ecm/document/impl/filter/MetadataPredicateResolverTest.java",
+      "backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/metadata/MetadataFilterIT.java"
+    ],
+    "prova_red": "unitario e test-compile falharam antes da implementacao por classes ausentes",
+    "prova_green": "unitario direcionado exit 0 (10 cenarios); test-compile do bootstrap exit 0; GATE FINAL IT: em backend/, JAVA_HOME=/home/joao/.sdkman/candidates/java/21.0.8-zulu ./mvnw -q -Pintegration verify -pl bootstrap -am -Dit.test=MetadataFilterIT -Dsurefire.failIfNoSpecifiedTests=false -Dfailsafe.failIfNoSpecifiedTests=false com Docker autorizado => exit 0; relatorio backend/bootstrap/target/failsafe-reports/br.com.fusionlf.ecm.bootstrap.it.metadata.MetadataFilterIT.txt: Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.20 s; Docker Server 29.8.1 e PostgreSQL 16.9 via Testcontainers; (b), (h) e (i) verdes",
+    "ressalva": "Nenhuma pendente. Historico das tres correcoes da IT, todas aplicadas antes do gate final: (1) ResolverProbe sem @RestController => No mapping for GET /probe/resolve e 500; aplicado @RestController mantendo @GetMapping e asserts; (2) bearer aleatorio do default AuthenticatedRequests com companyId=UUID.randomUUID() contra a raiz de FIXTURE_COMPANY => 503 ROOT_REPAIR_REQUIRED; aplicado CompanyContext.clear() e bearerForCompany(FIXTURE_ADMIN_USER, FIXTURE_COMPANY, FIXTURE_ADMIN_MEMBERSHIP, COMPANY_ADMIN) na perna legacy; (3) total lido em $.total em vez de $.page.totalElements; corrigido somente na perna legacy do caso (b). O resultado verde em prova_green e posterior as tres correcoes.",
+    "escopo_preservado": "DocumentControllerV1, DocumentServiceImpl, DocumentRepository, migrations e frontend sem diff neste lote",
+    "convencoes": "sem Lombok, sem @Autowired de campo, CODE estatico sem CodedException, WARN sem rawValue"
+  },
+  "execution_be03_2026_11_19": {
+    "task": "BE-03",
+    "status": "done",
+    "producao": [
+      "backend/document/impl/src/main/java/br/com/fusionlf/ecm/document/impl/repository/DocumentRepository.java"
+    ],
+    "testes": [
+      "backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/metadata/MetadataFilterIT.java"
+    ],
+    "prova_red": "JAVA_HOME=/home/joao/.sdkman/candidates/java/21.0.8-zulu ./mvnw -q -pl bootstrap -am test-compile em backend/ => exit 1; 11 referencias ao caso j nao compilavam por metodos de repositorio ausentes",
+    "prova_green": "unitario: JAVA_HOME=/home/joao/.sdkman/candidates/java/21.0.8-zulu ./mvnw -q test em backend/, sem -DargLine manual => exit 0; IT: JAVA_HOME=/home/joao/.sdkman/candidates/java/21.0.8-zulu ./mvnw -q -Pintegration verify -pl bootstrap -am -Dit.test=MetadataFilterIT -Dsurefire.failIfNoSpecifiedTests=false -Dfailsafe.failIfNoSpecifiedTests=false em backend/, com Docker autorizado => exit 0; relatorio backend/bootstrap/target/failsafe-reports/br.com.fusionlf.ecm.bootstrap.it.metadata.MetadataFilterIT.txt: Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.88 s; PostgreSQL 16.9 via Testcontainers",
+    "caso_j": "company_id=B com document_type_id de A inserido por JDBC => 0 linhas para companyId=A; consulta de controle sem d.company_id => 1 linha; controle positivo com companyId=B => 1 linha; dois documentos B com created_at identico provam ordem id ASC nas janelas e hasBeyond coerente nos offsets 1 e 2",
+    "sql": "SELECT d.* FROM documents d JOIN document_versions v ON v.id = d.current_version_id WHERE d.company_id = :companyId AND d.deleted_at IS NULL AND d.document_type_id = :documentTypeId AND v.metadata_json @> CAST(:metadataPredicate AS jsonb) [AND LOWER(d.title) LIKE :q] [AND d.status = :status] ORDER BY d.created_at DESC, d.id ASC; todos os valores via setParameter e paginacao via setFirstResult/setMaxResults",
+    "escopo_preservado": "findActiveByCompanyWindow e hasActiveByCompanyCandidateBeyond sem diff; controller, service, migrations e frontend sem diff neste lote",
+    "ressalva": "Nenhuma pendente. Orchestrator confirmou a IT verde com Docker autorizado: 5 fatias (a),(b),(h),(i),(j) verdes em PostgreSQL 16.9 via Testcontainers; checkboxes de BE-03 marcados como done",
+    "convencoes": "sem migration, sem entidade/DTO/rota nova; @Transactional SUPPORTS readOnly nos dois metodos; nenhuma concatenacao de valor na SQL"
+  },
+  "execution_be04_2026_11_19": {
+    "task": "BE-04",
+    "status": "done",
+    "producao": [
+      "backend/document/impl/src/main/java/br/com/fusionlf/ecm/document/impl/service/DocumentServiceImpl.java"
+    ],
+    "testes_unitarios_ajustados_para_construtor": [
+      "backend/document/impl/src/test/java/br/com/fusionlf/ecm/document/impl/service/DocumentServiceImplTest.java",
+      "backend/document/impl/src/test/java/br/com/fusionlf/ecm/document/impl/service/DocumentParentFolderGuardTest.java",
+      "backend/document/impl/src/test/java/br/com/fusionlf/ecm/document/impl/service/DocumentServiceAclTest.java"
+    ],
+    "testes": [
+      "backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/metadata/MetadataFilterIT.java"
+    ],
+    "prova_red": "Seis fatias escritas e test-compile exit 0 antes da implementacao; sem Docker o Failsafe falhou em AbstractIT.<clinit> (Could not find a valid Docker environment), nao por asseracao",
+    "prova_green": "unitario: JAVA_HOME=/home/joao/.sdkman/candidates/java/21.0.8-zulu ./mvnw -q test em backend/, sem -DargLine manual => exit 0; IT: JAVA_HOME=/home/joao/.sdkman/candidates/java/21.0.8-zulu ./mvnw -q -Pintegration verify -pl bootstrap -am -Dit.test=MetadataFilterIT -Dsurefire.failIfNoSpecifiedTests=false -Dfailsafe.failIfNoSpecifiedTests=false em backend/, com Docker autorizado => exit 0; relatorio backend/bootstrap/target/failsafe-reports/br.com.fusionlf.ecm.bootstrap.it.metadata.MetadataFilterIT.txt: Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.76 s; Docker Server 29.8.1 e PostgreSQL 16.9 via Testcontainers",
+    "fatias": "(c) total=1 e pagina 100; (d) mesmo valor em B nao contado; (e) sem READ e sem casamento com corpos byte-identicos; (f) DRAFT herdado invisivel e irmao PUBLISHED visivel; (g) TAGS multi por containment e campo escalar com array gravado sem casamento; (l) 200 casados, 3 visiveis, total=3, content.length=3, page.size=10",
+    "ordem_resolver": "filter resolve o criterio depois de requireCompanyId() e antes de requireReadableRoot()/scanProjected(); sem par mantem CompanyDocumentWindow e o caminho JPQL atual",
+    "diff_congelado": "git diff --unified=0 de DocumentServiceImpl.java sem linhas alteradas em scanProjected, projectDocumentWindow, resolveInChunks, toPage, requireWithinDeadline, projectionUnavailable, constantes de budget, @Transactional e cap()",
+    "ressalva": "Nenhuma pendente. O review aprovou o lote com 0 criticos e confirmou o relatorio Failsafe com 11 fatias verdes em PostgreSQL/Testcontainers; checkboxes e status fechados no lote BE-05",
+    "convencoes": "construtor injection de MetadataPredicateResolver; sem Lombok, sem @Autowired de campo e sem overload Noop; controller, repository, migrations, frontend, SPEC e PLAN sem diff neste lote"
+  },
+  "execution_be05_2026_11_19": {
+    "task": "BE-05",
+    "status": "done",
+    "producao": [],
+    "testes": [
+      "backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/metadata/MetadataFilterIT.java"
+    ],
+    "caso_k": "Mesmo fixture do caso (c): janela HTTP sem metadado comparada com DocumentRepository.findActiveByCompanyWindow (JPQL intacto) por ids, page.totalElements e page.totalPages; segundo documento legivel com metadado diferente prova que o predicado GIN nao e aplicado no caminho legacy; requisicao sem nenhum parametro tem content e page.totalElements identicos; nenhum assert novo usa $.total",
+    "prova_red": "RED por mutacao temporaria do proprio teste (metadataField/metadataValue injetados no helper legacyFilterRequest): Failsafe direcionado Tests run: 1, Failures: 1, Errors: 0, AssertionFailedError expected: 2 but was: 1 em MetadataFilterIT.assertLegacyWindowMatchesRepository; mutacao revertida antes do gate final. Nao houve RED por asseracao na primeira escrita porque o caso (k) nao existia e a producao ja estava correta desde BE-04",
+    "prova_green": "JAVA_HOME=/home/joao/.sdkman/candidates/java/21.0.8-zulu ./mvnw -q -Pintegration verify -pl bootstrap -am -Dit.test=MetadataFilterIT,DocumentControllerIT,MetadataIndexPlanIT -Dsurefire.failIfNoSpecifiedTests=false -Dfailsafe.failIfNoSpecifiedTests=false em backend/, com Docker autorizado => exit 0; MetadataFilterIT Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.47 s; DocumentControllerIT Tests run: 26, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 23.39 s (D2/cap); MetadataIndexPlanIT Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.876 s; Docker Server 29.8.1 e PostgreSQL 16.9 via Testcontainers",
+    "suite_completa": {
+      "comando": "env JAVA_HOME=/home/joao/.sdkman/candidates/java/21.0.8-zulu ./mvnw -B clean install",
+      "diretorio": "backend/",
+      "resultado": "exit 0, BUILD SUCCESS, 49 modulos, 07:04 min, JDK 21 + Docker/Testcontainers PostgreSQL 16.9",
+      "surefire": "1355 testes, 0 falhas, 0 erros, 0 skips",
+      "failsafe": "898 completados em backend/bootstrap/target/failsafe-reports/failsafe-summary.xml, 0 falhas, 0 erros, 0 skips",
+      "total": "2253 = 1355 + 898, 0/0/0",
+      "fatias": "MetadataFilterIT 12/0/0/0 (casos a-l); DocumentControllerIT 26/0/0/0 (D2/cap); MetadataIndexPlanIT 1/0/0/0"
+    },
+    "escopo_preservado": "sem alteracao em producao, migrations, frontend, DocumentControllerIT ou MetadataIndexPlanIT; 11 fatias anteriores preservadas; backend/.flattened-pom.xml restaurado ao conteudo de HEAD",
+    "pendencias": "Nenhuma pendente. Review final com 0 criticos tecnicos; VERIFY.md aprovado nas 3 dimensoes; nenhum commit realizado",
+    "ressalvas": "3 @Autowired de campo preexistentes em MetadataFilterIT.java:82,85,88 (nao introduzidos por C-05b); RED do caso k por mutacao do teste, revertida antes do gate; selo do harness ausente (afeta contraprova, nao o gate tecnico)",
+    "validacoes": "python3 -m json.tool workflow-state.json OK; git diff --check limpo; git diff --quiet -- backend/.flattened-pom.xml => 0; nenhum commit"
+  },
+  "execution_c06_be01_2026_11_19": {
+    "status": "done",
+    "feature": "c-06-versionamento-major-minor",
+    "task": "BE-01",
+    "red": "Comando: JAVA_HOME=/home/joao/.sdkman/candidates/java/21.0.8-zulu ./mvnw -q -Pintegration verify -pl bootstrap -am -Dit.test=VersionKindIT -Dtest=NoSuchUnitTest -Dsurefire.failIfNoSpecifiedTests=false -Dfailsafe.failIfNoSpecifiedTests=false em backend/, Docker 29.8.1 e PostgreSQL 16.9. Resultado: exit 1; VersionKindIT Tests run: 1, Failures: 1, Errors: 0, AssertionError [V20261123001 must add document_versions.version_kind] Expected size: 1 but was: 0. Flyway estava em 38 migrations/20261117001. A IT foi escrita e executada ANTES da migration.",
+    "green": "Mesmo comando com -Dit.test=VersionKindIT,AclSnapshotConsistencyIT apos migration e pino: exit 0; Flyway aplicou 39 migrations e terminou em v20261123001; VersionKindIT 1/0/0/0; AclSnapshotConsistencyIT 12/0/0/0; Docker 29.8.1 e PostgreSQL 16.9.",
+    "unitario": "JAVA_HOME=/home/joao/.sdkman/candidates/java/21.0.8-zulu ./mvnw -q test em backend/, sem -DargLine manual: exit 0; 1355 testes Surefire, 0 falhas, 0 erros, 0 skips; SchemaAlignmentTest 7/0/0/0.",
+    "artefatos": [
+      "backend/document/dbupdate/src/main/resources/db/migration/document/V20261123001__document_version_kind.sql",
+      "backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/document/VersionKindIT.java",
+      "backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/accesscontrol/AclSnapshotConsistencyIT.java (apenas pino 38=>39 com V20261123001)",
+      ".spec/archive/20261119-c-06-versionamento-major-minor/TASKS.md"
+    ],
+    "escopo": "Nenhuma migration aplicada alterada; sem colunas major/minor; UNIQUE uq_document_versions_doc_number e FK para documents afirmadas no catalogo pela IT; nenhum Java de producao, frontend, .doc/, AGENTS.md, .github/, controller, service ou dominio tocado; backend/.flattened-pom.xml restaurado ao HEAD; nenhum commit.",
+    "pendencias": "Nenhuma pendente para BE-01.",
+    "proxima_tarefa": "BE-02 — VersionKind, VersionLabel e transporte aditivo do kind"
+  },
+  "execution_c06_be02_2026_11_19": {
+    "status": "done",
+    "feature": "c-06-versionamento-major-minor",
+    "task": "BE-02",
+    "red": "Comando: JAVA_HOME=/home/joao/.sdkman/candidates/java/21.0.8-zulu ./mvnw -q test -pl bootstrap -am -Dtest=VersionLabelTest,DocumentVersionKindMapperTest -Dsurefire.failIfNoSpecifiedTests=false em backend/, antes da implementacao. Falha de test-compile: cannot find symbol VersionKind, VersionLabel e setVersionKind. Os testes foram escritos antes dos arquivos de producao.",
+    "green": "Mesmo comando apos a implementacao: exit 0; VersionLabelTest 5/0/0/0 (1.0, 1.1, 1.3, 1.4, 2.0; primeiro MAJOR=1.0; MAJOR+MINOR=2.1; vazio/nulo lanca IllegalArgumentException); DocumentVersionKindMapperTest 5/0/0/0 (MAJOR e MINOR entidade->dominio->DTO, version=7 inteiro, fallback MINOR, VersionCreated com 7 componentes).",
+    "it_b": "Historico (fechado em BE-03): fatia escrita em VersionKindIT com quatro linhas via DEFAULT e a quinta com MINOR explicito, numeracao 1..5 e rotulos literais por VersionLabel.of. Pino por reflexao exigia createMetadataOnlyVersion(UUID,String,VersionKind); nenhum @Disabled foi usado. A primeira tentativa de Failsafe parou em AbstractIT.<clinit> com Could not find a valid Docker environment (docker info => permission denied): 2 errors de infraestrutura, 0 falhas de asserção. BE-03 substituiu o pino por chamada real, fechou 1.0..1.4 em PostgreSQL/Testcontainers e o gate canônico de BE-06 reconfirmou 8/0/0/0.",
+    "artefatos": [
+      "backend/document/api/src/main/java/br/com/fusionlf/ecm/document/api/domain/VersionKind.java",
+      "backend/document/api/src/main/java/br/com/fusionlf/ecm/document/api/domain/VersionLabel.java",
+      "backend/document/api/src/main/java/br/com/fusionlf/ecm/document/api/domain/DocumentVersion.java",
+      "backend/document/impl/src/main/java/br/com/fusionlf/ecm/document/impl/entity/DocumentVersionEntity.java",
+      "backend/document/impl/src/main/java/br/com/fusionlf/ecm/document/impl/mapper/DocumentDomainMapper.java",
+      "backend/document/web/internal/src/main/java/br/com/fusionlf/ecm/document/web/internal/dto/VersionResponseDTO.java",
+      "backend/document/web/internal/src/main/java/br/com/fusionlf/ecm/document/web/internal/mapper/DocumentWebMapper.java",
+      "backend/document/api/src/test/java/br/com/fusionlf/ecm/document/api/domain/VersionLabelTest.java",
+      "backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/mapper/DocumentVersionKindMapperTest.java",
+      "backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/document/VersionKindIT.java (fatia IT-b)",
+      ".spec/archive/20261119-c-06-versionamento-major-minor/TASKS.md"
+    ],
+    "escopo": "Controller, service, repository, migrations, VersionCreated, frontend, .doc/, AGENTS.md, .github/ e C-05b/archive intactos; enum em arquivo proprio; sem Lombok e sem @Autowired de campo; campo versionKind aditivo com entidade/dominio default MINOR; backend/.flattened-pom.xml restaurado ao HEAD; nenhum commit.",
+    "pendencias": "Nenhuma; IT-b fechada em BE-03 com rotulos 1.0..1.4 em PostgreSQL/Testcontainers (ver execution_c06_be03_2026_11_19).",
+    "validacoes": "python3 -m json.tool workflow-state.json OK; git diff --check limpo; TASKS BE-02 reescrita para assinatura String de VersionLabel.of (prefixos, sem lista de retorno)",
+    "proxima_tarefa": "BE-03 — persistir kind nos caminhos de cracao e fechar IT-b"
+  },
+  "execution_c06_be03_2026_11_19": {
+    "status": "done",
+    "feature": "c-06-versionamento-major-minor",
+    "task": "BE-03",
+    "red": "Comando: JAVA_HOME=/home/joao/.sdkman/candidates/java/21.0.8-zulu ./mvnw -q test -pl document/impl -am -Dtest=DocumentVersionKindServiceTest -Dsurefire.failIfNoSpecifiedTests=false em backend/, antes das sobrecargas. Exit 1 por test-compile: method createVersion e createMetadataOnlyVersion cannot be applied to given types. O ./mvnw -q -pl bootstrap -am test-compile tambem falhou antes da implementacao, cobrindo a fatia IT-c e o fechamento de IT-b.",
+    "green_unitario": "Mesmo comando apos a implementacao: exit 0; DocumentVersionKindServiceTest Tests run: 12, Failures: 0, Errors: 0, Skipped: 0. Cobre null=>MINOR nos dois caminhos, assinaturas legacy, MAJOR explicito nos dois caminhos, retry com MAJOR nos dois ramos de DataIntegrityViolationException, ordem tenant=>documento=>ACL=>validacao=>storage=>save e VersionCreated com 7 componentes e idempotencyKey doc:<id>:v<n>.",
+    "suite_unitaria": "JAVA_HOME=/home/joao/.sdkman/candidates/java/21.0.8-zulu ./mvnw -q test em backend/, sem -DargLine manual: exit 0; 136 XML Surefire somando 1377 testes, 0 falhas, 0 erros, 0 skips.",
+    "it": "JAVA_HOME=/home/joao/.sdkman/candidates/java/21.0.8-zulu ./mvnw -q -Pintegration verify -pl bootstrap -am -Dit.test=VersionKindIT -Dtest=NoSuchUnitTest -Dsurefire.failIfNoSpecifiedTests=false -Dfailsafe.failIfNoSpecifiedTests=false em backend/, com daemon Docker autorizado: exit 0; VersionKindIT Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.06 s (valor do relatorio Failsafe conferido no review); Flyway aplicou 39 migrations ate v20261123001; PostgreSQL 16.9 via Testcontainers. IT-b: 1.0, 1.1, 1.2, 1.3, 1.4 com numeracao 1..5; IT-c: 1.3=>2.0 com version_number=5 e version_kind=MAJOR. Gate de regressao da interface com -Dit.test=VersionKindIT,DocumentVersionControllerIT: exit 0; VersionKindIT 3/0/0/0 e DocumentVersionControllerIT 10/0/0/0 (stubs das assinaturas antigas preservados).",
+    "historico_fixture_resolvido": "A primeira execucao com Docker falhou por document_versions_created_by_fkey porque o ator aleatorio da IT nao existia em app_user; a correcao foi apenas da fixture da propria VersionKindIT (ator real por teste, company_user e grant direto de WRITE), sem tocar producao. Reexecucao final e suíte canônica verdes.",
+    "artefatos": [
+      "backend/document/api/src/main/java/br/com/fusionlf/ecm/document/api/service/DocumentVersionService.java",
+      "backend/document/impl/src/main/java/br/com/fusionlf/ecm/document/impl/service/DocumentVersionServiceImpl.java",
+      "backend/document/impl/src/test/java/br/com/fusionlf/ecm/document/impl/service/DocumentVersionKindServiceTest.java",
+      "backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/document/VersionKindIT.java",
+      ".spec/archive/20261119-c-06-versionamento-major-minor/TASKS.md"
+    ],
+    "escopo": "Controller, repository, migrations, VersionCreated, dominio/DTO/mappers, frontend, C-05b/archive, .github/ e CI intactos neste lote; construtor do servico, guardas de tenant/ACL, maxVersionNumber+1, storage, typeValidator, rateLimiter, refcount, logs e evento de 7 componentes preservados; backend/.flattened-pom.xml restaurado ao HEAD; nenhum commit.",
+    "pendencias": "Nenhuma pendente para BE-03.",
+    "validacoes": "python3 -m json.tool workflow-state.json OK; git diff --check limpo; TASKS BE-03 com todos os checkboxes fechados e BE-02 IT-b marcada como fechada.",
+    "proxima_tarefa": "BE-04 — persistir kind no restore e provar densidade/identidade"
+  },
+  "execution_c06_be04_2026_11_19": {
+    "status": "done",
+    "feature": "c-06-versionamento-major-minor",
+    "task": "BE-04",
+    "red": "Comando: JAVA_HOME=/home/joao/.sdkman/candidates/java/21.0.8-zulu ./mvnw -q test -pl document/impl -am -Dtest=DocumentVersionKindServiceTest -Dsurefire.failIfNoSpecifiedTests=false em backend/, antes da sobrecarga. Exit 1 por test-compile: cinco chamadas a restore(UUID,int,VersionKind)/restore(UUID,int,null) com method restore cannot be applied to given types; required: java.util.UUID,int. Os testes unitarios e as tres fatias IT foram gravados antes de qualquer edicao de producao.",
+    "green_unitario": "Mesmo comando apos a implementacao: exit 0; DocumentVersionKindServiceTest Tests run: 18, Failures: 0, Errors: 0, Skipped: 0. Cobre legacy restore=>MINOR, null=>MINOR, MAJOR com evento de 7 componentes e origem inalterada, retry com MAJOR, ordem tenant=>documento=>ACL=>source=>storage=>refcount=>save e tenant ausente sem efeitos colaterais.",
+    "suite_unitaria": "JAVA_HOME=/home/joao/.sdkman/candidates/java/21.0.8-zulu ./mvnw -q test em backend/, sem -DargLine manual: exit 0; 136 arquivos Surefire somando 1383 testes, 0 falhas, 0 erros, 0 skips (1377 anteriores + 6 novos).",
+    "it": "JAVA_HOME=/home/joao/.sdkman/candidates/java/21.0.8-zulu ./mvnw -q -Pintegration verify -pl bootstrap -am -Dit.test=VersionKindIT -Dtest=NoSuchUnitTest -Dsurefire.failIfNoSpecifiedTests=false -Dfailsafe.failIfNoSpecifiedTests=false em backend/, com daemon Docker autorizado: exit 0; relatorio backend/bootstrap/target/failsafe-reports/br.com.fusionlf.ecm.bootstrap.it.document.VersionKindIT.txt: Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.20 s; Flyway validou e aplicou 39 migrations ate v20261123001; Docker 29.8.1 e PostgreSQL 16.9 via Testcontainers.",
+    "fatias": "(d) restore(1, MAJOR) cria v5 MAJOR, rotulo 2.0 e origem v1 byte-identica por JdbcTemplate; (e) upload/metadata-only/restore com default gravam MINOR e restore(1) apos o MAJOR cria v6 MINOR com rotulo 2.1; (f) numeracao 1..N sem gap, INSERT duplicado rejeitado por uq_document_versions_doc_number, catalogo sem major/minor, UNIQUE/FK intactas e flyway_schema_history com 39 linhas bem-sucedidas incluindo 20261123001.",
+    "artefatos": [
+      "backend/document/api/src/main/java/br/com/fusionlf/ecm/document/api/service/DocumentVersionService.java",
+      "backend/document/impl/src/main/java/br/com/fusionlf/ecm/document/impl/service/DocumentVersionServiceImpl.java",
+      "backend/document/impl/src/test/java/br/com/fusionlf/ecm/document/impl/service/DocumentVersionKindServiceTest.java",
+      "backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/document/VersionKindIT.java",
+      ".spec/archive/20261119-c-06-versionamento-major-minor/TASKS.md"
+    ],
+    "escopo": "Controller, repository, migrations, dominio/DTO/mappers, frontend, C-05b/archive, .github/ e CI intactos neste lote. Construtor, guardas requireCompanyId=>loadActive=>requireDocument, ARCHIVED_IMMUTABLE, storage.exists, incrementRefCount, maxVersionNumber+1, doc.setCurrentVersionId, log, retry e VersionCreated com 7 componentes preservados; assinatura antiga restore(UUID,int) delegando com MINOR; backend/.flattened-pom.xml restaurado ao HEAD; nenhum commit.",
+    "correcao_review_be03": "Registro historico de tempo da IT no BE-03 corrigido para 11.06 s em TASKS.md e neste bloco; o valor 10.20 s do bloco it acima e o relatorio real desta execucao BE-04, que sobrescreveu o arquivo Failsafe.",
+    "pendencias": "Nenhuma pendente para BE-04.",
+    "validacoes": "python3 -m json.tool workflow-state.json OK; git diff --check limpo; TASKS BE-04 com todos os checkboxes fechados.",
+    "proxima_tarefa": "BE-05 — expor versionKind no HTTP e provar o 400 sem escrita"
+  },
+  "execution_c06_be05_2026_11_19": {
+    "status": "done",
+    "feature": "c-06-versionamento-major-minor",
+    "task": "BE-05",
+    "red": "JAVA_HOME=/home/joao/.sdkman/candidates/java/21.0.8-zulu ./mvnw -q -Pintegration verify -pl bootstrap -am -Dit.test=VersionKindIT -Dtest=NoSuchUnitTest -Dsurefire.failIfNoSpecifiedTests=false -Dfailsafe.failIfNoSpecifiedTests=false em backend/, com Docker autorizado e controller ainda intacto: exit 1; VersionKindIT Tests run: 8, Failures: 2, Errors: 0, Skipped: 0. IT-g falhou porque major produziu 201 e MAJOR explicito devolveu versionKind MINOR.",
+    "green_it": "Mesmo comando apos a implementacao com -Dit.test=VersionKindIT,DocumentVersionControllerIT: exit 0; VersionKindIT Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 30.49 s; DocumentVersionControllerIT Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.27 s. Docker 29.8.1, PostgreSQL 16.9/Testcontainers, Flyway 39 migrations ate v20261123001.",
+    "prova_green": "Caso (g): major, PATCH e string vazia nos dois ramos de criacao e no restore => 9 pedidos 400 com {message,status}, sem code/content/total e COUNT(*) de document_versions inalterado; MAJOR explicito => 201, Location com o inteiro e versionKind MAJOR; parâmetro omitido => MINOR e assinaturas antigas do servico.",
+    "suite_unitaria": "JAVA_HOME=/home/joao/.sdkman/candidates/java/21.0.8-zulu ./mvnw -q test em backend/, sem -DargLine manual: exit 0; 136 arquivos Surefire somando 1383 testes, 0 falhas, 0 erros, 0 skips.",
+    "observacao_conversao": "major e PATCH ja eram recusados pelo conversor de enum via TypeMismatchException; string vazia era convertida para null e gravava versao. O controller registrou @InitBinder local para VersionKind que rejeita texto vazio como type mismatch, mantendo a omissao do parametro como MINOR. GlobalExceptionHandler nao foi alterado.",
+    "artefatos": [
+      "backend/document/web/internal/src/main/java/br/com/fusionlf/ecm/document/web/internal/controller/DocumentVersionControllerV1.java",
+      "backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/document/VersionKindIT.java",
+      "backend/document/impl/src/test/java/br/com/fusionlf/ecm/document/impl/service/DocumentVersionKindServiceTest.java",
+      ".spec/archive/20261119-c-06-versionamento-major-minor/TASKS.md"
+    ],
+    "rastreabilidade_review_be04": "Javadoc de VersionKindIT verificado como IT-a…IT-g; cabecalho de DocumentVersionKindServiceTest verificado como BE-03 and BE-04.",
+    "escopo": "Service, repository, dominio, DTO, mapper, migration, GlobalExceptionHandler, DocumentVersionControllerIT, frontend, C-05b/archive e CI sem diff neste lote; backend/.flattened-pom.xml restaurado ao HEAD; nenhum commit.",
+    "pendencias": "Nenhuma pendente para BE-05; BE-06 consolidou os gates de regressao e a suíte completa.",
+    "proxima_tarefa": "BE-06 — consolidar VersionKindIT, gates de regressao e suíte completa"
+  },
+  "execution_be06_2026_11_19": {
+    "status": "done",
+    "feature": "c-06-versionamento-major-minor",
+    "task": "BE-06",
+    "comando": "env JAVA_HOME=/home/joao/.sdkman/candidates/java/21.0.8-zulu ./mvnw -B clean install",
+    "diretorio": "backend/",
+    "resultado": "exit 0, BUILD SUCCESS, 49 modulos, 05:53 min, JDK 21 + Docker/Testcontainers PostgreSQL 16.9",
+    "suite_completa": {
+      "surefire": "1383 testes, 0 falhas, 0 erros, 0 skips",
+      "failsafe": "906 completados em backend/bootstrap/target/failsafe-reports/failsafe-summary.xml, 0 falhas, 0 erros, 0 skips",
+      "total": "2289 = 1383 + 906, 0/0/0",
+      "flyway": "39 migrations ate v20261123001"
+    },
+    "gates": "VersionKindIT 8/0/0/0; DocumentVersionControllerIT 10/0/0/0; MetadataFilterIT 12/0/0/0; MetadataIndexPlanIT 1/0/0/0; ConcurrencyIT 5/0/0/0",
+    "primeira_suite": "Primeira execucao completa falhou por flakiness de p95 em AclPerformanceIT e pelo planner em MetadataIndexPlanIT. AclPerformanceIT passou isoladamente e novamente na segunda suite, sem edicao.",
+    "correcao_plano": "MetadataIndexPlanIT ajustado no tier (c) aceito do ADR-003: @Transactional na classe e SET LOCAL enable_seqscan/enable_hashjoin/enable_mergejoin = off antes dos EXPLAIN. Assert do GIN mantido, assert de idx_documents_current_version_id acrescentado, discriminador sem predicado, ANALYZE e mutacao DROP INDEX/recriacao preservados; gate direcionado 1/0/0/0.",
+    "fechamento_sdd": "VERIFY.md APPROVED em Completude/Corretude/Coerencia; 6/6 tasks Done; todos os checkboxes fechados; ciclo arquivado em .spec/archive/20261119-c-06-versionamento-major-minor/",
+    "escopo": "Sem alteracao de producao nesta task; nenhum frontend, lock/audit, permissao, migration aplicada, CI, .doc/ ou rebaseline alterado por C-06; backend/.flattened-pom.xml restaurado ao HEAD",
+    "ressalvas": "Primeiro RED de BE-01 nao preservado em target (registrado em TASKS/estado); AclPerformanceIT flaky na primeira suite e verde depois; @InitBinder local para versionKind vazio; selo do harness ausente; nenhum commit",
+    "pendencias": "Nenhuma pendente.",
+    "validacoes": "python3 -m json.tool workflow-state.json OK; git diff --check limpo; git diff --quiet -- backend/.flattened-pom.xml => 0; find do archive com 5 arquivos; nenhum commit",
+    "proxima_fase": "C-07 — Pacote on-premise single-tenant (27/11→02/12)"
+  },
+  "planning_c06_2026_11_19": {
+    "current_feature": "c-06-versionamento-major-minor",
+    "current_phase": "Planning",
+    "previous_phase": "Completed",
+    "next_phase": "Execution",
+    "type": "feature",
+    "janela": "2026-11-23 a 2026-11-26",
+    "proveniencia": "PRD atlas-ecm-beta §9.2 (C-06) e REBASELINE-2026-11-18.md; .doc/especificacao-sistema.md:97-101; .doc/especificacao-requisitos-ecm.md RF13/BDD 7",
+    "artifacts": {
+      "proposal": ".spec/archive/20261119-c-06-versionamento-major-minor/PROPOSAL.md",
+      "spec": ".spec/archive/20261119-c-06-versionamento-major-minor/SPEC.md",
+      "plan": ".spec/archive/20261119-c-06-versionamento-major-minor/PLAN.md",
+      "tasks": ".spec/archive/20261119-c-06-versionamento-major-minor/TASKS.md",
+      "verify": ".spec/archive/20261119-c-06-versionamento-major-minor/VERIFY.md"
+    },
+    "gates": {
+      "proposal": "PASS",
+      "spec": "PASS",
+      "plan": "PASS",
+      "tasks": "PASS"
+    },
+    "spec_review_scorecard": "100% sobre itens aplicaveis; 0 criticos, 0 alta prioridade; 2 categorias N/A justificado (performance, frontend)",
+    "decisoes_registradas": {
+      "D-01": "Migration nova V20261123001__document_version_kind.sql em document/dbupdate; a prosa antiga V20260912003 e historica e colide com document_lock",
+      "D-02": "version_number permanece denso, imutavel e chave de identidade; sem colunas major/minor e sem alteracao da UNIQUE",
+      "D-03": "Rotulo MAJOR.MINOR derivado do historico ordenado: primeira versao 1.0; MINOR incrementa minor; MAJOR incrementa major e zera minor; 1.3->1.4 / 2.0",
+      "D-04": "Assinaturas antigas de DocumentVersionService e VersionCreated (7 componentes) preservadas; overloads com VersionKind; null=>MINOR; DTO aditivo versionKind",
+      "D-05": "Pino de migrations em AclSnapshotConsistencyIT: 38=>39, com precedente C-05a (37=>38)"
+    },
+    "rastreabilidade": "10 RF + 5 RNF + 8 casos (a)-(h) com correspondencia 1:1 SPEC -> PLAN -> TASKS; 6 tasks TDD (BE-01..BE-06)",
+    "nao_verificado_nesta_fase": "Historico de planejamento: nenhum build, teste, commit ou codigo de producao nessa fase; apenas quatro artefatos SDD e ponteiros de estado. Selo do harness ausente conforme AGENTS.md.",
+    "proxima_tarefa_inicial": "BE-01 — migration V20261123001 + pino 39 + IT-a",
+    "fechamento": "2026-11-19: 6/6 tasks Done, suíte 2289 = 1383 + 906 0/0/0, VERIFY 3/3 APPROVED, ciclo arquivado em .spec/archive/20261119-c-06-versionamento-major-minor/"
   }
 }

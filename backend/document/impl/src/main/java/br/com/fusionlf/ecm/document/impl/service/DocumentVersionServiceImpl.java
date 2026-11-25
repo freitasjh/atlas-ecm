@@ -10,6 +10,7 @@ import br.com.fusionlf.ecm.commons.api.exceptions.BaseException;
 import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
 import br.com.fusionlf.ecm.document.api.domain.DocumentStatus;
 import br.com.fusionlf.ecm.document.api.domain.DocumentVersion;
+import br.com.fusionlf.ecm.document.api.domain.VersionKind;
 import br.com.fusionlf.ecm.document.api.events.ContentDownloaded;
 import br.com.fusionlf.ecm.document.api.events.DocumentEventPublisher;
 import br.com.fusionlf.ecm.document.api.events.VersionCreated;
@@ -100,7 +101,15 @@ public class DocumentVersionServiceImpl implements DocumentVersionService {
     @Transactional(propagation = Propagation.REQUIRED)
     public DocumentVersion createVersion(UUID documentId, InputStream content, String filename, String mimeType,
                                          String metadataJson) throws BaseException {
+        return createVersion(documentId, content, filename, mimeType, metadataJson, VersionKind.MINOR);
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.REQUIRED)
+    public DocumentVersion createVersion(UUID documentId, InputStream content, String filename, String mimeType,
+                                         String metadataJson, VersionKind versionKind) throws BaseException {
         try {
+            VersionKind effectiveKind = versionKind == null ? VersionKind.MINOR : versionKind;
             UUID companyId = requireCompanyId();
             DocumentEntity doc = loadActive(documentId, companyId);
             requireDocument(companyId, doc.getId(), PermissionLevel.WRITE);
@@ -132,7 +141,7 @@ public class DocumentVersionServiceImpl implements DocumentVersionService {
                     stored.sizeBytes(), stored.mimeType(), stored.storageKey());
 
             int next = versionRepository.maxVersionNumber(documentId) + 1;
-            DocumentVersionEntity version = buildVersion(documentId, next, stored, metadataJson);
+            DocumentVersionEntity version = buildVersion(documentId, next, stored, metadataJson, effectiveKind);
             version.setSchemaVersion(sv);
             DocumentVersionEntity saved;
 
@@ -140,7 +149,7 @@ public class DocumentVersionServiceImpl implements DocumentVersionService {
                 saved = versionRepository.save(version);
             } catch (DataIntegrityViolationException race) {
                 next = versionRepository.maxVersionNumber(documentId) + 1;
-                DocumentVersionEntity v2 = buildVersion(documentId, next, stored, metadataJson);
+                DocumentVersionEntity v2 = buildVersion(documentId, next, stored, metadataJson, effectiveKind);
                 v2.setSchemaVersion(sv);
                 saved = versionRepository.save(v2);
             }
@@ -168,7 +177,15 @@ public class DocumentVersionServiceImpl implements DocumentVersionService {
     @Override
     @Transactional(propagation = Propagation.REQUIRED)
     public DocumentVersion createMetadataOnlyVersion(UUID documentId, String metadataJson) throws BaseException {
+        return createMetadataOnlyVersion(documentId, metadataJson, VersionKind.MINOR);
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.REQUIRED)
+    public DocumentVersion createMetadataOnlyVersion(UUID documentId, String metadataJson,
+                                                     VersionKind versionKind) throws BaseException {
         try {
+            VersionKind effectiveKind = versionKind == null ? VersionKind.MINOR : versionKind;
             UUID companyId = requireCompanyId();
             DocumentEntity doc = loadActive(documentId, companyId);
             requireDocument(companyId, doc.getId(), PermissionLevel.WRITE);
@@ -200,12 +217,14 @@ public class DocumentVersionServiceImpl implements DocumentVersionService {
             created.setStorageKey(source.getStorageKey());
             created.setMetadataJson(metadataJson == null || metadataJson.isBlank() ? "{}" : metadataJson);
             created.setSchemaVersion(sv2);
+            created.setVersionKind(effectiveKind);
             created.setCreatedBy(CompanyContext.getCurrentUserId());
             DocumentVersionEntity saved;
             try {
                 saved = versionRepository.save(created);
             } catch (DataIntegrityViolationException race) {
                 next = versionRepository.maxVersionNumber(documentId) + 1;
+                created.setVersionKind(effectiveKind);
                 created.setVersionNumber(next);
                 saved = versionRepository.save(created);
             }
@@ -267,7 +286,14 @@ public class DocumentVersionServiceImpl implements DocumentVersionService {
     @Override
     @Transactional(propagation = Propagation.REQUIRED)
     public DocumentVersion restore(UUID documentId, int version) throws BaseException {
+        return restore(documentId, version, VersionKind.MINOR);
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.REQUIRED)
+    public DocumentVersion restore(UUID documentId, int version, VersionKind versionKind) throws BaseException {
         try {
+            VersionKind effectiveKind = versionKind == null ? VersionKind.MINOR : versionKind;
             UUID companyId = requireCompanyId();
             DocumentEntity doc = loadActive(documentId, companyId);
             requireDocument(companyId, doc.getId(), PermissionLevel.WRITE);
@@ -289,12 +315,14 @@ public class DocumentVersionServiceImpl implements DocumentVersionService {
             created.setMimeType(source.getMimeType());
             created.setStorageKey(source.getStorageKey());
             created.setMetadataJson(source.getMetadataJson());
+            created.setVersionKind(effectiveKind);
             created.setCreatedBy(CompanyContext.getCurrentUserId());
             DocumentVersionEntity saved;
             try {
                 saved = versionRepository.save(created);
             } catch (DataIntegrityViolationException race) {
                 next = versionRepository.maxVersionNumber(documentId) + 1;
+                created.setVersionKind(effectiveKind);
                 created.setVersionNumber(next);
                 saved = versionRepository.save(created);
             }
@@ -383,10 +411,11 @@ public class DocumentVersionServiceImpl implements DocumentVersionService {
     }
 
     private DocumentVersionEntity buildVersion(UUID documentId, int number, ContentStorage.StoredContent stored,
-                                               String metadataJson) {
+                                               String metadataJson, VersionKind versionKind) {
         DocumentVersionEntity version = new DocumentVersionEntity();
         version.setDocumentId(documentId);
         version.setVersionNumber(number);
+        version.setVersionKind(versionKind == null ? VersionKind.MINOR : versionKind);
         version.setContentHash(stored.contentHash());
         version.setSizeBytes(stored.sizeBytes());
         version.setMimeType(stored.mimeType());

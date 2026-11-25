@@ -18,6 +18,7 @@ import br.com.fusionlf.ecm.document.fake.FolderFake;
 import br.com.fusionlf.ecm.document.impl.acl.AclContextAssembler;
 import br.com.fusionlf.ecm.document.impl.entity.DocumentEntity;
 import br.com.fusionlf.ecm.document.impl.entity.FolderEntity;
+import br.com.fusionlf.ecm.document.impl.filter.MetadataPredicateResolver;
 import br.com.fusionlf.ecm.document.impl.repository.ContentRepository;
 import br.com.fusionlf.ecm.document.impl.repository.DocumentRepository;
 import br.com.fusionlf.ecm.document.impl.repository.DocumentVersionRepository;
@@ -66,6 +67,8 @@ class DocumentParentFolderGuardTest {
     private RootAccessStateReader rootAccessStateReader;
     @Mock
     private AclContextAssembler acl;
+    @Mock
+    private MetadataPredicateResolver metadataPredicateResolver;
 
     private DocumentServiceImpl service;
     private final UUID companyId = DocumentFake.companyId();
@@ -75,7 +78,7 @@ class DocumentParentFolderGuardTest {
         CompanyContext.set(companyId, UUID.randomUUID(), List.of("TENANT_ADMIN"));
         service = new DocumentServiceImpl(repository, versionRepository, contentRepository, storage,
                 typeValidator, malwareScanner, publisher, rateLimiter, folderRepository,
-                rootAccessStateReader, permissionService, null, acl, true, 2000);
+                rootAccessStateReader, permissionService, null, acl, metadataPredicateResolver, true, 2000);
     }
 
     @AfterEach

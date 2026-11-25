@@ -24,6 +24,7 @@ import br.com.fusionlf.ecm.document.impl.acl.AclContextAssembler;
 import br.com.fusionlf.ecm.document.impl.entity.DocumentEntity;
 import br.com.fusionlf.ecm.document.impl.entity.DocumentVersionEntity;
 import br.com.fusionlf.ecm.document.impl.entity.FolderEntity;
+import br.com.fusionlf.ecm.document.impl.filter.MetadataPredicateResolver;
 import br.com.fusionlf.ecm.document.impl.repository.ContentRepository;
 import br.com.fusionlf.ecm.document.impl.repository.DocumentRepository;
 import br.com.fusionlf.ecm.document.impl.repository.DocumentVersionRepository;
@@ -82,6 +83,8 @@ class DocumentServiceAclTest {
     private RootAccessStateReader rootAccessStateReader;
     @Mock
     private AclContextAssembler acl;
+    @Mock
+    private MetadataPredicateResolver metadataPredicateResolver;
 
     private DocumentServiceImpl service;
 
@@ -94,7 +97,8 @@ class DocumentServiceAclTest {
         CompanyContext.set(companyId, userId, companyUserId, List.of("COMPANY_MEMBER"));
         service = new DocumentServiceImpl(repository, versionRepository, contentRepository, storage,
                 typeValidator, malwareScanner, publisher, rateLimiter, folderRepository,
-                rootAccessStateReader, permissionService, grantService, acl, true, 2000);
+                rootAccessStateReader, permissionService, grantService, acl, metadataPredicateResolver,
+                true, 2000);
         FolderEntity readableRoot = FolderFake.fakeRootEntity();
         readableRoot.setInheritPermissions(false);
         org.mockito.Mockito.lenient().doReturn(Optional.of(readableRoot))

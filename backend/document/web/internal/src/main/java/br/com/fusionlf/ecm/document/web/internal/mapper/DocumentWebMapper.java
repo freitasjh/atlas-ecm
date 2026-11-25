@@ -3,6 +3,7 @@ package br.com.fusionlf.ecm.document.web.internal.mapper;
 import br.com.fusionlf.ecm.document.api.domain.Document;
 import br.com.fusionlf.ecm.document.api.domain.DocumentFilter;
 import br.com.fusionlf.ecm.document.api.domain.DocumentVersion;
+import br.com.fusionlf.ecm.document.api.domain.VersionKind;
 import br.com.fusionlf.ecm.document.web.internal.dto.DocumentFilterDTO;
 import br.com.fusionlf.ecm.document.web.internal.dto.DocumentResponseDTO;
 import br.com.fusionlf.ecm.document.web.internal.dto.DocumentUpdateDTO;
@@ -51,6 +52,8 @@ public final class DocumentWebMapper {
             filter.setQ(dto.getQ());
             filter.setStatus(dto.getStatus());
             filter.setDocumentTypeId(dto.getDocumentTypeId());
+            filter.setMetadataField(dto.getMetadataField());
+            filter.setMetadataValue(dto.getMetadataValue());
         }
         return filter;
     }
@@ -92,6 +95,8 @@ public final class DocumentWebMapper {
         dto.setId(version.getId());
         dto.setDocumentId(version.getDocumentId());
         dto.setVersion(version.getVersionNumber());
+        dto.setVersionKind(version.getVersionKind() == null
+                ? VersionKind.MINOR : version.getVersionKind());
         dto.setContentHash(version.getContentHash());
         dto.setSizeBytes(version.getSizeBytes());
         dto.setMimeType(version.getMimeType());

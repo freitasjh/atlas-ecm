@@ -7,8 +7,10 @@
 > **Dono da aprovação**: owner do produto (humano) — portão P0→P1 do **roadmap de programa** (ver §16)
 > **Status**: `approved` — veredito do roadmap transportado em §16; **não** aprova nenhum PRD de domínio
 > **Contrato estrutural**: 16 seções; §1, §2, §5, §6, §7, §9 e §16 obrigatórias; headings `## <N>. <título>` em linha única e marcador `> ❓ Validação:` preservados do original sem reescrita.
-> **Transporte fiel**: o corpo abaixo (do sumário de conformidade ao §16) é o conteúdo do roadmap **transportado sem reescrita**. Nenhum requisito, capacidade, onda, data, estimativa, métrica, confiança ou decisão foi criado, corrigido ou removido nesta materialização; ambiguidades do original permanecem em §14.
-> **Divergências medidas em 2026-10-26 — registradas e NÃO corrigidas no corpo** (o corpo permanece datado de 2026-10-16): a contagem de ITs do roadmap (**104**) difere da medição desta data — `find backend -name '*IT.java' -path '*/src/test/*' | wc -l` ⇒ **106** arquivos (105 em `backend/bootstrap/src/test`, dos quais 1 é a base abstrata `AbstractIT`; 1 em `backend/metadata/web/internal`). A contagem de componentes de UI (**37**) confere (`find frontend/src/modules -name '*.vue' | wc -l` ⇒ 37). Nada além desta nota foi tocado.
+> **Transporte fiel**: o corpo abaixo (do sumário de conformidade ao §16) é o conteúdo do roadmap **transportado sem reescrita**. Nenhum requisito, capacidade, onda, data, estimativa, métrica, confiança ou decisão foi criado, corrigido ou removido nesta materialização; ambiguidades do original permanecem em §14. Esta afirmação vale para o transporte original de 2026-10-26; datas, somatórios e marcos foram rebaselineados em 2026-11-18 — ver errata no topo e o artefato de rebaseline.
+> **Divergências medidas em 2026-10-26 — registradas e NÃO corrigidas no corpo** (o corpo permanece datado de 2026-10-16): a contagem de ITs do roadmap (**104**) difere da medição desta data — `find backend -name '*IT.java' -path '*/src/test/*' | wc -l` ⇒ **106** arquivos (105 em `backend/bootstrap/src/test`, dos quais 1 é a base abstrata `AbstractIT`; 1 em `backend/metadata/web/internal`). A contagem de componentes de UI (**37**) confere (`find frontend/src/modules -name '*.vue' | wc -l` ⇒ 37). Nada além desta nota foi tocado. **Medição histórica, superada pelo rebaseline 2026-11-18: 111 ITs (110 bootstrap + 1 metadata/web/internal).**
+
+> **Errata de calendário (2026-11-18):** datas, somatórios e marcos rebaselineados por `.spec/prd/atlas-ecm-beta/REBASELINE-2026-11-18.md`; escopo, dependências, esforços, confiança e critérios de pronto §9.2 permanecem intactos. Em caso de conflito, o artefato de rebaseline prevalece.
 
 ---
 
@@ -27,7 +29,7 @@
 
 Um ECM sem membro capaz de escrever, sem trilha de auditoria, sem busca por conteúdo e sem controle comercial de licença **não é vendável**: o comprador de ECM compra prova de conformidade e de localização do documento, não um repositório de arquivos.
 
-Hoje o Atlas ECM tem fundação sólida e produto quase inerte: a ACL por nó, o isolamento multi-tenant e o enforcement L1 existem e são provados por 104 ITs, mas o **default de produção (`atlas.acl.l1.stage=A`) deixa um `COMPANY_MEMBER` sem `FOLDER_WRITE`/`FOLDER_MOVE`/`DOCUMENT_WRITE`** — o membro comum não cria pasta nem sobe documento. A busca só filtra nome/status/tipo. Não existe taxa de auditoria global, taxonomia, OCR, preview, quota aplicada ou licenciamento.
+Hoje o Atlas ECM tem fundação sólida e produto quase inerte: a ACL por nó, o isolamento multi-tenant e o enforcement L1 existem e são provados por **111 ITs (110 bootstrap + 1 metadata/web/internal), re-baseline 2026-11-18**, mas o **default de produção (`atlas.acl.l1.stage=A`) deixa um `COMPANY_MEMBER` sem `FOLDER_WRITE`/`FOLDER_MOVE`/`DOCUMENT_WRITE`** — o membro comum não cria pasta nem sobe documento. A busca só filtra nome/status/tipo. Não existe taxa de auditoria global, taxonomia, OCR, preview, quota aplicada ou licenciamento.
 
 > ❓ Validação: a dor existe hoje e dói o bastante para justificar a mudança? (sim — a alavanca desligada é reproduzível: `application.properties:26` + `L1EnforcementIT:240`)
 
@@ -35,7 +37,7 @@ Hoje o Atlas ECM tem fundação sólida e produto quase inerte: a ACL por nó, o
 
 Ao fim do programa, o Atlas ECM é **demonstrável e vendável em dois modos** — SaaS multi-tenant e on-premise single-tenant — com: um membro comum operando conteúdo ponta-a-ponta; todo documento localizável por conteúdo, metadado e classificação; todo acesso e edição rastreável em trilha imutável; e consumo controlado por franquia (SaaS) ou licença (on-premise).
 
-Objetivo mensurável: **9 ondas fechadas, cada uma com harness E2E verde** (8 comprometidas; a 9ª é condicional a gatilho comercial declarado), com o **marco de programa decidido em §14 P-12 — rota A (deslocar o marco), escopo intacto**. A cadência é de **5 dias úteis por semana**, com taxa única de **`1u = 1 dia útil`** (§3.2). Sob essa cadência o plano serial fecha as **8 ondas comprometidas em `2027-08-02`** e as **9 ondas (com a 8 condicional) em `2027-09-01`** — o marco histórico **`2027-07-02` não cabe** (§6.1.3). O marco **vigente** preserva a reserva bruta de **24u (4,8 semanas úteis)** sobre o término do plano: **`2027-09-03`** no cenário de 8 ondas e **`2027-10-05`** no de 9 (§6.1.3).
+Objetivo mensurável: **9 ondas fechadas, cada uma com harness E2E verde** (8 comprometidas; a 9ª é condicional a gatilho comercial declarado), com o **marco de programa decidido em §14 P-12 — rota A (deslocar o marco), escopo intacto**. A cadência é de **5 dias úteis por semana**, com taxa única de **`1u = 1 dia útil`** (§3.2). Sob essa cadência, conforme o rebaseline 2026-11-18 (`.spec/prd/atlas-ecm-beta/REBASELINE-2026-11-18.md`), o plano serial fecha as **8 ondas comprometidas em `2027-08-04`** e as **9 ondas (com a 8 condicional) em `2027-09-03`** — o marco histórico **`2027-07-02` não cabe** (§6.1.3). O marco **vigente** preserva a reserva bruta de **24u (4,8 semanas úteis)** sobre o término do plano: **`2027-09-07`** no cenário de 8 ondas e **`2027-10-07`** no de 9 (§6.1.3). Total rebaselineado: **224u / 225 dias úteis**.
 
 > ❓ Validação: o objetivo é mensurável e não é uma solução? (sim — conta ondas fechadas com evidência, não descreve implementação)
 
@@ -48,7 +50,7 @@ Objetivo mensurável: **9 ondas fechadas, cada uma com harness E2E verde** (8 co
 | **Sólido** | Multi-tenancy row-level: 26 tabelas com `company_id` (50 arquivos SQL); resolução per-request por `CompanyContextFilter` + `CompanyContextTenantResolver` + `TenantContextInterceptor` (claim JWT) | varredura de `backend/**` |
 | **Sólido** | ACL por nó completa: `node_grant` + `acl_resolution_snapshot` + `acl_grant_revision` + `acl_audit_operation` + `node_grant_seed_manifest`; dado derivado convergido em migration real | `V20260927001__converge_tenant_roots.sql` |
 | **Sólido** | Enforcement L1 real: `PermissionCatalog` (**27** códigos — *errata 2026-10-28: o texto dizia 28; `grep -c "catalog.put(" = 27`. O 28 vinha de contar `@HasPermission`, que inclui o fixture `SOME_UNKNOWN_CODE` de `PermissionInterceptorTest:47`; mesma família do erro já corrigido no `prd-habilitacao-acl-l1` em 2026-10-16*) + `PermissionEvaluator` + `PermissionInterceptor`; sweep de rotas `@HasPermission`; código desconhecido → 403 fail-closed | `L1EnforcementIT`, `AclSecuritySweepIT`, `TenantScopedRouteSweepIT` |
-| **Sólido** | Escala de teste: 118 classes `*Test`, 104 `*IT` (53 em `it/accesscontrol`, 17 em `it/document`), 34 migrations, 12 contexts, frontend com 37 componentes | `find backend -name '*IT.java'` |
+| **Sólido** | Escala de teste: 118 classes `*Test` e 34 migrations (medição de 2026-10-16); **111 ITs (110 bootstrap + 1 metadata/web/internal), re-baseline 2026-11-18**; 12 contexts, frontend com 37 componentes | `find backend -name '*IT.java'`; proveniência: `.spec/prd/atlas-ecm-beta/REBASELINE-2026-11-18.md` |
 | **Alavanca desligada** | `stage A` do L1 → membro só tem READ | `bootstrap/.../application.properties:26`; documentado como transitório em `L1EnforcementIT:240` |
 | **Ausente** | taxonomia, captura/digitalização, OCR, check-in/check-out (`document_lock` = 0 hits), preview/rendition (0 hits), busca full-text (0 hits), audit global (só `acl_audit_*`), RBAC customizado (sem `role_permission`), API pública/M2M (superfície 100% `/internal/*`), webhooks/outbox (0 hits), Dockerfile/compose da aplicação, enforcement de quota (`storage_quota_bytes` só como coluna), security headers/CORS, refresh token (0 hits), MFA (0 hits), `S3ContentStorage` (port existe, impl não) | varredura dirigida por literal |
 | **Raso** | `document_type` + `metadata_definition` com `field_type ∈ {TEXT,NUMBER,DATE,ENUM}` e `options TEXT`; `metadata_json` JSONB por versão | `metadata/.../V20260910002__create_metadata.sql` |
@@ -60,7 +62,7 @@ Objetivo mensurável: **9 ondas fechadas, cada uma com harness E2E verde** (8 co
 - **Defeito de modelo reconciliado nesta rodada**: o documento carregava **duas** definições incompatíveis de `1u` — (a) a desta §3.2, que dizia `1 semana ≈ 7u` e implicava `1u = 1 dia de calendário`; e (b) a legenda de esforço de **§9.1** (`S = 1,5u (~1–2 dias)`, `M = 4u (~1 semana)`, `L = 9u (~1,5–2 semanas)`, `XL = 16u (~3–4 semanas)`), que implica **~5u por semana útil** e `1u = 1 dia útil`. **A legenda governa**, por duas razões: é o único lugar do documento onde a unidade está ancorada em tempo real observável (`M = 4u ≈ 1 semana`), e é a única concordante com a cadência de 5 dias úteis decidida pelo usuário. A leitura de 7 unidades por **semana de calendário** está **descartada** e não é usada em nenhum cálculo deste documento. As duas definições conviviam e produziam prazos ~7 semanas mais cedo do que a legenda — era o defeito; agora há uma só.
 - **Calibração observada (contexto histórico — não é taxa de conversão)**: `git log` = **33 commits entre 2026-09-03 e 2026-10-14**, **1 humano + agentes**, entregando 6 bounded contexts ponta-a-ponta (company, identity, organization, metadata, document, access-control), registration e security, 34 migrations, 222 classes de teste e 37 componentes de UI. Esse intervalo cobre ~6 semanas de **calendário**, isto é **~30 dias úteis**: 6 semanas de calendário não são 7 dias de trabalho por semana. A observação é compatível com a taxa fixada e **não** é usada como rateio.
 - **Modelo derivado**: `S = 1,5u`, `M = 4u`, `L = 9u`, `XL = 16u`, sob a taxa única **`1u = 1 dia útil`**. O número já embute (a) a aceleração por agentes e (b) a reserva de **25–30%** para portões HITL, code review e harness E2E (§5 H3, 30–60 min por sub-fase).
-- **Regra de conversão (única — usada em §6.1, §6.1.2, §6.1.3, §9.1 e §12.3)**: cada capacidade ocupa **`⌈unidades⌉` dias úteis** (`S` = 2, `M` = 4, `L` = 9, `XL` = 16); **semanas úteis = Σ ÷ 5**. Dias úteis = segunda a sexta, excluídos os feriados nomeados abaixo. `Σ` total do programa = **222,5u** ⇒ **223 dias úteis** ⇒ **44,6 semanas úteis**. Folga por onda e folga de programa declaradas em §6.1 e §6.1.3.
+- **Regra de conversão (única — usada em §6.1, §6.1.2, §6.1.3, §9.1 e §12.3)**: cada capacidade ocupa **`⌈unidades⌉` dias úteis** (`S` = 2, `M` = 4, `L` = 9, `XL` = 16); **semanas úteis = Σ ÷ 5**. Dias úteis = segunda a sexta, excluídos os feriados nomeados abaixo. `Σ` total rebaselineado = **224u** ⇒ **225 dias úteis** ⇒ **45,0 semanas úteis** (rebaseline 2026-11-18; antes 222,5u/223/44,6). Folga por onda e folga de programa declaradas em §6.1 e §6.1.3.
 - **Feriados nomeados (dias úteis não-avançáveis, com data)**: **2026-12-25** (Natal, sexta-feira) · **2027-01-01** (Ano Novo, sexta-feira) · **2027-02-08** (Carnaval, segunda-feira) · **2027-02-09** (Carnaval, terça-feira) · **2027-03-26** (Sexta-feira Santa). São **5 dias úteis** pulados pela escala de §6.1: nenhuma capacidade tem dia de trabalho neles, e eles **não** são "desconto de folga" — são dias que simplesmente não existem para o avanço.
 - **Fator de confiança por capacidade** (§9.1):
   - **ALTA** — o mecanismo já existe no código e há IT de referência para estender.
@@ -106,20 +108,20 @@ Impacto negativo explícito: nas ondas 6 e 7 o repositório passa por cirurgia e
 | Onda | Janela serial (dia-exata, dias úteis) | Capacidades (ordem serial) | Σ / cap | Folga | Fronteira vendável (o que fica demonstrável por harness) | Escopo congelado ao fim da onda |
 |---|---|---|---|---|---|---|
 | **0 — Habilitação P0** | 2026-10-19 → 2026-10-28 | C-01, C-02 | 8u / 8u | 0u (0,0%) | Um membro comum **cria pasta e sobe documento**; isolamento por tenant e ACL por nó provados por IT; documentação de governança re-baselinada no estado real do código | Stage B do L1 ativo por default com rollback provado; dívida FU-04/05/06 zerada |
-| **1 — Conteúdo rico, versionado e instalável** | 2026-10-29 → 2026-11-30 | C-03, C-04, C-05, C-06, C-07 | 22,5u / 23u | +0,5u (2,2%) | Tipos de documento com **formulário rico validado no servidor** e revisões **MAJOR/MINOR**; o produto **instala numa VM sem internet** | Modelo de metadados congelado (tipo, validação, versionamento de schema, herança) |
-| **2 — Ciclo de vida controlado, auditável e conforme** | 2026-12-01 → 2027-01-21 | C-08, C-09, C-10, C-11 | 36u / 36u | 0u (0,0%) | **Ninguém edita sem check-out**; toda ação fica em **trilha imutável**; retenção e legal hold aplicáveis por tipo | Contrato de eventos (outbox) congelado; modelo de `audit_event` congelado; política de retenção congelada |
-| **3 — Encontrar** | 2027-01-22 → 2027-03-01 | C-12, C-13 | 25u / 25u | 0u (0,0%) | **Achar qualquer documento por conteúdo, metadado e classificação** — com corte por ACL no índice | Vocabulário de taxonomia e schema de índice congelados; contrato de busca congelado |
-| **4 — Digitalizar e visualizar (integração 1)** | 2027-03-02 → 2027-04-19 | C-14, C-15, C-16 | 34u / 34u | 0u (0,0%) | **Digitalizar papel em lote, indexar por OCR e visualizar no browser sem baixar** | Contrato de ingestão (push/pull) congelado; pipeline de OCR congelado; chave de rendition congelada (`versionId`) |
-| **5 — Escala de armazenamento e planos SaaS** | 2027-04-20 → 2027-05-13 | C-17, C-18 | 18u / 18u | 0u (0,0%) | **SaaS com franquia aplicada** e conteúdo em **S3**, com estado compartilhado entre instâncias | Modelo de planos/franquia e contrato de storage congelados |
-| **6 — Identidade e segurança comercial** | 2027-05-14 → 2027-06-17 | C-20 → C-19 (**dependência primeiro**) | 25u / 25u | 0u (0,0%) | **Papéis definidos pelo próprio tenant** + MFA + headers/CORS/refresh rotativo | Modelo de RBAC por tenant congelado; política de MFA congelada |
-| **7 — Multi-tenant em escala e distribuição** | 2027-06-18 → 2027-08-02 | C-21, C-22 | 32u / 32u | 0u (0,0%) | **Schema-per-tenant no mesmo PostgreSQL** + **licença on-premise com controle de pagamento** | Modelo de seleção de schema e contrato de licença congelados |
-| **8 — API pública e integração M2M** *(condicional)* | 2027-08-03 → 2027-09-01 | C-23, C-24, C-25 | 22u / 22u | 0u (0,0%) | **Superfície pública versionada** com auth máquina-a-máquina e **webhooks com entrega confiável** | Contrato público v1 congelado |
+| **1 — Conteúdo rico, versionado e instalável** | 2026-10-29 → 2026-12-02 | C-03, C-04, C-05a, C-05b, C-06, C-07 | 24u / 25u | +1u (4,0%) | Tipos de documento com **formulário rico validado no servidor** e revisões **MAJOR/MINOR**; o produto **instala numa VM sem internet** | Modelo de metadados congelado (tipo, validação, versionamento de schema, herança) |
+| **2 — Ciclo de vida controlado, auditável e conforme** | 2026-12-03 → 2027-01-25 | C-08, C-09, C-10, C-11 | 36u / 36u | 0u (0,0%) | **Ninguém edita sem check-out**; toda ação fica em **trilha imutável**; retenção e legal hold aplicáveis por tipo | Contrato de eventos (outbox) congelado; modelo de `audit_event` congelado; política de retenção congelada |
+| **3 — Encontrar** | 2027-01-26 → 2027-03-03 | C-12, C-13 | 25u / 25u | 0u (0,0%) | **Achar qualquer documento por conteúdo, metadado e classificação** — com corte por ACL no índice | Vocabulário de taxonomia e schema de índice congelados; contrato de busca congelado |
+| **4 — Digitalizar e visualizar (integração 1)** | 2027-03-04 → 2027-04-21 | C-14, C-15, C-16 | 34u / 34u | 0u (0,0%) | **Digitalizar papel em lote, indexar por OCR e visualizar no browser sem baixar** | Contrato de ingestão (push/pull) congelado; pipeline de OCR congelado; chave de rendition congelada (`versionId`) |
+| **5 — Escala de armazenamento e planos SaaS** | 2027-04-22 → 2027-05-17 | C-17, C-18 | 18u / 18u | 0u (0,0%) | **SaaS com franquia aplicada** e conteúdo em **S3**, com estado compartilhado entre instâncias | Modelo de planos/franquia e contrato de storage congelados |
+| **6 — Identidade e segurança comercial** | 2027-05-18 → 2027-06-21 | C-20 → C-19 (**dependência primeiro**) | 25u / 25u | 0u (0,0%) | **Papéis definidos pelo próprio tenant** + MFA + headers/CORS/refresh rotativo | Modelo de RBAC por tenant congelado; política de MFA congelada |
+| **7 — Multi-tenant em escala e distribuição** | 2027-06-22 → 2027-08-04 | C-21, C-22 | 32u / 32u | 0u (0,0%) | **Schema-per-tenant no mesmo PostgreSQL** + **licença on-premise com controle de pagamento** | Modelo de seleção de schema e contrato de licença congelados |
+| **8 — API pública e integração M2M** *(condicional)* | 2027-08-05 → 2027-09-03 | C-23, C-24, C-25 | 22u / 22u | 0u (0,0%) | **Superfície pública versionada** com auth máquina-a-máquina e **webhooks com entrega confiável** | Contrato público v1 congelado |
 
-**Data de marco — decidida em §14 P-12 (rota A, 2026-10-16): `2027-07-02` não cabe e é substituído.** Sob a taxa fixada (`1u = 1 dia útil`) e a cadência de **5 dias úteis por semana**, o plano serial fecha a **onda 7 em `2027-08-02`** e a **onda 8 (condicional) em `2027-09-01`**. Contra o marco `2027-07-02` isso era **+31 dias (4,4 semanas)** para as 8 ondas comprometidas e **+61 dias (8,7 semanas)** para as 9. O marco **não** é preservado por folga: ele não cabia no calendário útil disponível — **180 dias úteis** até `2027-07-02` contra **223 dias úteis** de esforço, déficit de **42,5u ≈ 8,5 semanas úteis**. O usuário **decidiu deslocar o marco (rota A), com escopo intacto** (§14 P-12). O marco **vigente** preserva a reserva bruta de **24u (4,8 semanas úteis)** e é **`2027-09-03`** (8 ondas) ou **`2027-10-05`** (9 ondas) — derivação e conta em §6.1.3.
+**Data de marco — decidida em §14 P-12 (rota A, 2026-10-16; calendário rebaselineado em 2026-11-18): `2027-07-02` não cabe e é substituído.** Sob a taxa fixada (`1u = 1 dia útil`) e a cadência de **5 dias úteis por semana**, o plano serial fecha a **onda 7 em `2027-08-04`** e a **onda 8 (condicional) em `2027-09-03`**. Contra o marco `2027-07-02` isso era **+33 dias (4,7 semanas)** para as 8 ondas comprometidas e **+63 dias (9,0 semanas)** para as 9. O marco **não** é preservado por folga: ele não cabia no calendário útil disponível — **180 dias úteis** até `2027-07-02` contra **225 dias úteis** de esforço, déficit de **44u ≈ 8,8 semanas úteis**. O usuário **decidiu deslocar o marco (rota A), com escopo intacto** (§14 P-12). O marco **vigente** preserva a reserva bruta de **24u (4,8 semanas úteis)** e é **`2027-09-07`** (8 ondas) ou **`2027-10-07`** (9 ondas) — derivação em `.spec/prd/atlas-ecm-beta/REBASELINE-2026-11-18.md`.
 
-**Condição de disparo da onda 8**: existência de demanda comercial declarada por escrito (contrato, LOI ou pedido nomeado de cliente), **até 2027-08-03** (primeiro dia da janela serial da onda 8); gatilho posterior desloca a onda 8 sem tocar as 8 ondas comprometidas. Sem gatilho, a onda 8 não entra no calendário e o plano encerra na onda 7 (**`2027-08-02`**) — o produto não depende dela para ser vendável. O gatilho **também seleciona qual das duas variantes do marco vigora** (§14 P-12, rota A): **sem** a onda 8 o marco é **`2027-09-03`**; **com** a onda 8, **`2027-10-05`**. O marco histórico `2027-07-02` **não** é honrado em nenhum dos dois cenários — foi substituído pela decisão de rota A. Ver §6.1.3 e §14 **P-12**.
+**Condição de disparo da onda 8**: existência de demanda comercial declarada por escrito (contrato, LOI ou pedido nomeado de cliente), **até 2027-08-05** (primeiro dia da janela serial da onda 8); gatilho posterior desloca a onda 8 sem tocar as 8 ondas comprometidas. Sem gatilho, a onda 8 não entra no calendário e o plano encerra na onda 7 (**`2027-08-04`**) — o produto não depende dela para ser vendável. O gatilho **também seleciona qual das duas variantes do marco vigora** (§14 P-12, rota A): **sem** a onda 8 o marco é **`2027-09-07`**; **com** a onda 8, **`2027-10-07`**. O marco histórico `2027-07-02` **não** é honrado em nenhum dos dois cenários — foi substituído pela decisão de rota A. Ver `.spec/prd/atlas-ecm-beta/REBASELINE-2026-11-18.md` e §14 **P-12**.
 
-#### 6.1.1 Correção FU-ROADMAP-09 — janelas redesenhadas como escala serial estrita (3ª rodada, 2026-10-16) — *registro histórico; as datas citadas aqui foram novamente redesenhadas na 5ª rodada — a grade vigente é a de §6.1/§6.1.2/§6.1.3/§6.1.4*
+#### 6.1.1 Correção FU-ROADMAP-09 — janelas redesenhadas como escala serial estrita (3ª rodada, 2026-10-16) — *registro histórico; todas as datas desta subseção são históricas e foram superadas por `.spec/prd/atlas-ecm-beta/REBASELINE-2026-11-18.md`; a grade vigente é a de §6.1/§6.1.2/§6.1.3/§6.1.4*
 
 **Defeito corrigido.** O documento calculava folga por onda (`Σ ≤ cap`) e **ignorava a serialização**: com 1 humano + agentes, duas capacidades não podem ocupar a mesma janela. Cinco pares de capacidades estavam, de fato, sobrepostos — quatro apontados na auditoria do orquestrador e **um novo** encontrado nesta varredura:
 
@@ -133,18 +135,20 @@ Impacto negativo explícito: nas ondas 6 e 7 o repositório passa por cirurgia e
 
 Agravantes também corrigidos: as ondas **6 e 7 tinham janelas sobrepostas** (`2027-05-03 → 2027-06-04` × `2027-05-31 → 2027-07-02`, 5 dias de contato entre fronteiras vendáveis) e a onda 1 tinha **contatos de fronteira de 1 dia** (`C-04`/`C-05` em 11-20 e `C-05`/`C-06` em 11-23 — tratados como não-sobreposição apenas porque o fim era inclusivo). Agora **não há nem contato**: o início de cada capacidade é estritamente o **próximo dia útil** ao fim da anterior (regra vigente em §6.1, com sábado, domingo e feriados pulados).
 
-**Correção.** Redisposição como **escala serial estrita**: uma capacidade por vez (§6.1), encadeada dia a dia. Cada par é provado não-sobreposto em **§6.1.2** e o encadeamento entre ondas em **§6.1.3**. `Σ` total permanece **222,5u** — a redisposição move datas, não escopo nem esforço. Nenhuma capacidade mudou de onda; nenhum `S`/`M`/`L`/`XL` nem nenhuma confiança mudou.
+**Correção.** Redisposição como **escala serial estrita**: uma capacidade por vez (§6.1), encadeada dia a dia. Cada par é provado não-sobreposto em **§6.1.2** e o encadeamento entre ondas em **§6.1.3**. `Σ` total permanece **222,5u** — a redisposição move datas, não escopo nem esforço. Nenhuma capacidade mudou de onda; nenhum `S`/`M`/`L`/`XL` nem nenhuma confiança mudou. Valores desta rodada históricos; Σ vigente = 224u (rebaseline 2026-11-18).
 
 **Reordenações `[R]` (justificativa em uma linha):**
 
 - **onda 4 — `C-15` antes de `C-16`**: não há aresta entre eles (`C-15 → C-14` **[R]**, `C-16 → C-06` **[D]**); mantida a ordem de listagem e resolvido o empate pela serialização (`C-15` `2027-03-29 → 2027-04-08`; `C-16` `2027-04-09 → 2027-04-21` — datas vigentes de §6.1).
 - **onda 5 — `C-17` antes de `C-18`**: `C-17 → C-08` **[R]** e `C-18 → C-07` **[R]** já satisfeitas; ordem de listagem mantida.
 - **onda 6 — `C-20` antes de `C-19`**: aresta `C-19 → C-20` **[R]** — a dependência (P0 de segurança) roda primeiro, o dependente (RBAC) depois. É a correção D1, agora consequência natural da serialização, **sem** precisar de janela estendida (`C-20` `2027-05-18 → 2027-05-28`; `C-19` `2027-05-31 → 2027-06-21`).
-- **onda 8 — `C-23` antes de `C-24`/`C-25`**: `C-24 → C-23` **[D]** e `C-25 → C-23` **[D]** obrigam a ordem; `C-24` precede `C-25` por listagem (empate livre) — `C-23` `2027-08-03 → 2027-08-13`, `C-24` `2027-08-18 → 2027-08-23`, `C-25` `2027-08-20 → 2027-09-01`.
+- **onda 8 — `C-23` antes de `C-24`/`C-25`**: `C-24 → C-23` **[D]** e `C-25 → C-23` **[D]** obrigam a ordem; `C-24` precede `C-25` por listagem (empate livre) — `C-23` `2027-08-03 → 2027-08-13`, `C-24` `2027-08-18 → 2027-08-23`, `C-25` `2027-08-24 → 2027-09-03` (**datas históricas**, exceto a janela rebaselineada de C-25).
 
 **Ajustes que a serialização torna desnecessários** (declarados, não silenciosos): a "janela estendida em 1 semana" da onda 6 (D1) e a "semana ociosa para a onda 7" (item 3 da nota anterior) **deixam de existir** — a onda 6 tem janela real `2027-05-14 → 2027-06-17` (25 dias úteis) e a onda 7 tem janela real `2027-06-18 → 2027-08-02` (32 dias úteis), **sem nenhum dia ocioso contado como capacidade**.
 
-#### 6.1.2 Prova de não-sobreposição — tabela exaustiva de pares (27 pares, datas da 5ª rodada)
+#### 6.1.2 Prova de não-sobreposição — registro histórico da 5ª rodada (superseded pelo REBASELINE-2026-11-18; prova vigente no artefato de rebaseline)
+
+**Aviso:** as datas e os 27 pares abaixo são históricos, não vigentes; a prova vigente está em `.spec/prd/atlas-ecm-beta/REBASELINE-2026-11-18.md`.
 
 Critério: para cada par `(A, B)`, `fim(A) ≤ início(B)` ⇒ **zero dias úteis em comum**. Datas em `MM-DD`; o ano segue a onda (ondas 0–1 começam em 2026; a onda 2 cruza 2026→2027; ondas 3–8 são 2027). **Todas** as datas abaixo são **dias úteis** (§3.2) — nenhuma cai em sábado, domingo ou nos feriados nomeados (2026-12-25, 2027-01-01, 2027-02-08, 2027-02-09, 2027-03-26).
 
@@ -220,7 +224,7 @@ Critério: para cada par `(A, B)`, `fim(A) ≤ início(B)` ⇒ **zero dias útei
 | C-23 × C-25 | 08-13 < 08-20 ✅ |
 | C-24 × C-25 | 08-19 < 08-20 ✅ |
 
-**Resultado:** **27/27 pares** não-sobrepostos (1+10+6+1+3+1+1+1+3), **zero** dias úteis em comum em qualquer onda, e **zero** dia de trabalho em sábado, domingo ou feriado. Os cinco pares defeituosos (ondas 1, 4, 5, 7 e 8) seguem resolvidos.
+**Resultado:** **27/27 pares** não-sobrepostos (1+10+6+1+3+1+1+1+3), **zero** dias úteis em comum em qualquer onda, e **zero** dia de trabalho em sábado, domingo ou feriado. Os cinco pares defeituosos (ondas 1, 4, 5, 7 e 8) seguem resolvidos (registro histórico; a prova vigente está no artefato de rebaseline).
 
 #### 6.1.3 Encadeamento entre ondas, folga recalculada, buffer de programa e as duas rotas de marco
 
@@ -229,13 +233,13 @@ Critério: para cada par `(A, B)`, `fim(A) ≤ início(B)` ⇒ **zero dias útei
 | Transição | Fim da onda N | Início da onda N+1 | Teste |
 |---|---|---|---|
 | 0 → 1 | 2026-10-28 | 2026-10-29 | 10-28 < 10-29 ✅ |
-| 1 → 2 | 2026-11-30 | 2026-12-01 | ✅ |
-| 2 → 3 | 2027-01-21 | 2027-01-22 | ✅ |
-| 3 → 4 | 2027-03-01 | 2027-03-02 | ✅ |
-| 4 → 5 | 2027-04-19 | 2027-04-20 | ✅ |
-| 5 → 6 | 2027-05-13 | 2027-05-14 | ✅ |
-| 6 → 7 | 2027-06-17 | 2027-06-18 | ✅ |
-| 7 → 8 | 2027-08-02 | 2027-08-03 | ✅ |
+| 1 → 2 | 2026-12-02 | 2026-12-03 | ✅ |
+| 2 → 3 | 2027-01-25 | 2027-01-26 | ✅ |
+| 3 → 4 | 2027-03-03 | 2027-03-04 | ✅ |
+| 4 → 5 | 2027-04-21 | 2027-04-22 | ✅ |
+| 5 → 6 | 2027-05-17 | 2027-05-18 | ✅ |
+| 6 → 7 | 2027-06-21 | 2027-06-22 | ✅ |
+| 7 → 8 | 2027-08-04 | 2027-08-05 | ✅ |
 
 Nenhuma janela de onda se sobrepõe (fronteiras vendáveis sequenciais) e nenhuma capacidade começa antes do fim da anterior.
 
@@ -243,51 +247,51 @@ Nenhuma janela de onda se sobrepõe (fronteiras vendáveis sequenciais) e nenhum
 
 | Onda | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|---|
-| `Σ` | 8u | 22,5u | 36u | 25u | 34u | 18u | 25u | 32u | 22u |
-| `cap` (dias úteis) | 8u | 23u | 36u | 25u | 34u | 18u | 25u | 32u | 22u |
-| **Folga** | **0,0%** | **+0,5u (2,2%)** | **0,0%** | **0,0%** | **0,0%** | **0,0%** | **0,0%** | **0,0%** | **0,0%** |
+| `Σ` | 8u | 24u | 36u | 25u | 34u | 18u | 25u | 32u | 22u |
+| `cap` (dias úteis) | 8u | 25u | 36u | 25u | 34u | 18u | 25u | 32u | 22u |
+| **Folga** | **0,0%** | **+1u (4,0%)** | **0,0%** | **0,0%** | **0,0%** | **0,0%** | **0,0%** | **0,0%** | **0,0%** |
 
-A leitura é a mesma da rodada anterior: em escala serial a janela de uma onda **é** o seu esforço, e a folga de onda tende a zero *por construção* (único resíduo: `⌈1,5u⌉ = 2 dias úteis` de `C-05`, que dá `+0,5u` na onda 1). A reserva de 25–30% para portões HITL, code review e harness E2E **já está embutida em §3.2**, dentro das unidades. A folga verdadeira é de **programa**:
+A leitura é a mesma da rodada anterior: em escala serial a janela de uma onda **é** o seu esforço, e a folga de onda tende a zero *por construção* — o fatamento C-05a/C-05b (2+2 dias úteis) dá +1u de folga na onda 1 no rebaseline 2026-11-18. A reserva de 25–30% para portões HITL, code review e harness E2E **já está embutida em §3.2**, dentro das unidades. A folga verdadeira é de **programa**:
 
 | Folga de programa | Valor |
 |---|---|
 | Calendário até o marco histórico (`2026-10-19 → 2027-07-02`) — medição do déficit que motivou P-12 | 257 dias corridos = **180 dias úteis = 180u = 36,0 semanas úteis** |
-| `Σ` de todas as capacidades (inalterado) | **222,5u = 223 dias úteis = 44,6 semanas úteis** |
-| **Buffer bruto** | **−42,5u ≈ −8,5 semanas úteis** (déficit, não folga) |
+| `Σ` de todas as capacidades (rebaseline 2026-11-18) | **224u = 225 dias úteis = 45,0 semanas úteis** |
+| **Buffer bruto** | **−44u ≈ −8,8 semanas úteis** (déficit, não folga) |
 | Feriados nomeados (5 dias úteis: 2026-12-25, 2027-01-01, 2027-02-08, 2027-02-09, 2027-03-26) | **0u de desconto adicional** — são dias não-avançáveis por construção, já ausentes dos **dois** lados da conta |
-| **Buffer residual** | **−42,5u ≈ −8,5 semanas úteis** (igual ao bruto) |
+| **Buffer residual** | **−44u ≈ −8,8 semanas úteis** (igual ao bruto) |
 
-**Término do plano e deslocamento contra o marco histórico `2027-07-02`** (sexta-feira) — registro do déficit que motivou P-12:
+**Término do plano e deslocamento contra o marco histórico `2027-07-02`** (sexta-feira) — grade vigente do rebaseline 2026-11-18:
 
 | Medida | 8 ondas comprometidas (0–7) | 9 ondas (com a 8 condicional) |
 |---|---|---|
-| Término do plano serial | **2027-08-02** (segunda-feira) | **2027-09-01** (quarta-feira) |
-| Deslocamento contra `2027-07-02` | **+31 dias ≈ +4,4 semanas** | **+61 dias ≈ +8,7 semanas** |
-| Buffer | **−42,5u** (déficit) | **−42,5u** (déficit) |
+| Término do plano serial | **2027-08-04** (quarta-feira) | **2027-09-03** (sexta-feira) |
+| Deslocamento contra `2027-07-02` | **+33 dias ≈ +4,7 semanas** | **+63 dias ≈ +9,0 semanas** |
+| Buffer | **−44u** (déficit contra o marco histórico) | **−44u** (déficit contra o marco histórico) |
 
-**Correção de conta, declarada.** A medição preliminar do orquestrador projetou `~2027-08-26/27`, multiplicando `223 × 7/5 = 312` dias corridos. Esse número **não desconta os feriados nomeados**: com os 5 dias úteis de feriado, o plano consome **228 dias de semana** (223 de trabalho + 5 de feriado), o que ocupa **318 dias corridos** a partir de `2026-10-19` e fecha em **`2027-09-01`** — ou **`2027-08-02`** sem a onda 8. A diferença `318 − 312 = 6` dias é exatamente a semana de trabalho que os 5 feriados adicionam à projeção bruta. O número auditado neste documento é o de **dia-exato**, não o aproximado.
+**Correção de conta, declarada.** A conta antiga (223 unidades de trabalho, 228 dias de semana, 318 dias corridos) foi superada pelo rebaseline 2026-11-18: **225 dias de trabalho + 5 feriados = 230 dias de semana = 320 dias corridos inclusive**, de `2026-10-19` a `2027-09-03`, com as 8 ondas comprometidas terminando em `2027-08-04`. Derivação em `.spec/prd/atlas-ecm-beta/REBASELINE-2026-11-18.md`.
 
 **As duas rotas foram publicadas com o efeito medido; a escolha foi do usuário (§14 P-12).** Em **2026-10-16** o usuário escolheu a **rota A — deslocar o marco, escopo intacto**, com a reserva preservada. Os efeitos das duas rotas ficam registrados abaixo; a **rota B permanece não escolhida** (memória apenas).
 
-- **Rota A — deslocar o marco para o término do plano + reserva. ✅ ESCOLHIDA pelo usuário em 2026-10-16.** Efeito: o marco sai de `2027-07-02` para o término do plano **acrescido** da reserva bruta preservada de **24u (4,8 semanas úteis)** — sem reserva (marco colado ao término) os números seriam `2027-08-02` (+31 dias) e `2027-09-01` (+61 dias), com buffer **0u**; a decisão **preserva os 24u**. Com a reserva, o marco vigente é **`2027-09-03`** no cenário de 8 ondas comprometidas (onda 8 sem gatilho comercial) e **`2027-10-05`** no cenário de 9 ondas (onda 8 condicional) — derivação e conta abaixo. Escopo, esforço, confiança e ordem das ondas ficam **intactos**.
-- **Rota B — cortar escopo (não escolhida).** Efeito: o déficit é de **42,5u ≈ 8,5 semanas úteis**; para o plano fechar em `2027-07-02` é preciso remover **≥42,5u** de `Σ` (o corte de exatamente `42,5u` faz o plano terminar em `2027-07-02` com buffer `0u`). A onda 8 (condicional, 22u = 4,4 semanas úteis ≈ 31 dias corridos) cobre **52%** do déficit e, cortada sozinha, ainda deixa **20,5u ≈ 4,1 semanas úteis** de estouro (o plano terminaria em `2027-08-02`, +31 dias) — **insuficiente sozinha**. O restante teria de sair das 8 ondas comprometidas, e **qual** escopo comprometido sairia **não pertence a este documento**: as ondas 0, 2 e 5 contêm capas P0 (C-01, C-08, C-10, C-17) e as ondas 1–7 contêm as fronteiras vendáveis — nenhuma capacidade poderia sair sem redefinir a fronteira da onda e recalcular §6.1, §6.1.2 e §12.3.
+- **Rota A — deslocar o marco para o término do plano + reserva. ✅ ESCOLHIDA pelo usuário em 2026-10-16; datas rebaselineadas em 2026-11-18.** Efeito: o marco sai de `2027-07-02` para o término do plano **acrescido** da reserva bruta preservada de **24u (4,8 semanas úteis)** — sem reserva (marco colado ao término) os números seriam `2027-08-04` (+33 dias) e `2027-09-03` (+63 dias), com buffer **0u**; a decisão **preserva os 24u**. Com a reserva, o marco vigente é **`2027-09-07`** no cenário de 8 ondas comprometidas (onda 8 sem gatilho comercial) e **`2027-10-07`** no cenário de 9 ondas (onda 8 condicional) — derivação e conta abaixo. Escopo, esforço, confiança e ordem das ondas ficam **intactos**.
+- **Rota B — cortar escopo (não escolhida; números históricos de 2026-10-16, superados pelo rebaseline 2026-11-18).** Efeito medido então: o déficit era de **42,5u ≈ 8,5 semanas úteis**; para o plano fechar em `2027-07-02` seria preciso remover **≥42,5u** de `Σ` (o corte de exatamente `42,5u` faria o plano terminar em `2027-07-02` com buffer `0u`). A onda 8 (condicional, 22u = 4,4 semanas úteis ≈ 31 dias corridos) cobria **52%** do déficit e, cortada sozinha, ainda deixava **20,5u ≈ 4,1 semanas úteis** de estouro (o plano terminaria em `2027-08-02`, +31 dias) — **insuficiente sozinha**. O restante teria de sair das 8 ondas comprometidas, e **qual** escopo comprometido sairia **não pertence a este documento**: as ondas 0, 2 e 5 contêm capas P0 (C-01, C-08, C-10, C-17) e as ondas 1–7 contêm as fronteiras vendáveis — nenhuma capacidade poderia sair sem redefinir a fronteira da onda e recalcular §6.1, §6.1.2 e §12.3.
 
 **Derivação do marco vigente (P-12, rota A) — base, conta e as duas variantes.** Base declarada: **marco = término do plano serial + reserva bruta preservada de 24u (= 4,8 semanas úteis; `1u = 1 dia útil`, §3.2)**, contada em **dias úteis** e pulando sábado, domingo e os cinco feriados nomeados (nenhum feriado cai depois de `2027-03-26`, logo nenhum incide sobre a reserva). Publicadas **as duas** variantes:
 
 | Base (término do plano serial) | + reserva bruta | **Marco vigente** |
 |---|---|---|
-| 8 ondas comprometidas (0–7) — término **`2027-08-02`** (segunda-feira) | +24 dias úteis | **`2027-09-03`** (sexta-feira) |
-| 9 ondas, com a 8 condicional — término **`2027-09-01`** (quarta-feira) | +24 dias úteis | **`2027-10-05`** (terça-feira) |
+| 8 ondas comprometidas (0–7) — término **`2027-08-04`** (quarta-feira) | +24 dias úteis | **`2027-09-07`** (terça-feira) |
+| 9 ondas, com a 8 condicional — término **`2027-09-03`** (sexta-feira) | +24 dias úteis | **`2027-10-07`** (quinta-feira) |
 
-**Conta verificada** (por encadeamento de dias úteis): `2027-08-02` + 24 dias úteis = `2027-09-03`; `2027-09-01` + 24 dias úteis = `2027-10-05`. **Divergência com a recomendação aceita: nenhuma.** A recomendação apontava `2027-10-05` partindo do término de **9 ondas**; a conta refeita reproduz exatamente esse número. A variante de **8 ondas** (`2027-09-03`), que a recomendação não publicava, é derivada pela mesma base — sem arredondamento e sem copiar o número de 9 ondas.
+**Conta verificada** (por encadeamento de dias úteis, rebaseline 2026-11-18): `2027-08-04` + 24 dias úteis = `2027-09-07`; `2027-09-03` + 24 dias úteis = `2027-10-07`. Ambas as variantes derivam da mesma reserva bruta de 24u, sem arredondamento; a derivação completa está em `.spec/prd/atlas-ecm-beta/REBASELINE-2026-11-18.md`.
 
 #### 6.1.4 Registro da 5ª rodada (2026-10-16) — taxa única e janelas em dias úteis
 
 **Defeito corrigido (modelo).** Duas definições de `1u` conviviam no mesmo documento: a de §3.2 (`1 semana ≈ 7u`, implicando `1u = 1 dia de calendário` com avanço em **dias corridos**) e a legenda de §9.1 (implicando **~5u por semana útil** e `1u = 1 dia útil`). A escala serial da rodada anterior usou a primeira e encadeou capacidades em dias corridos — daí todas as datas saírem ~7 semanas mais cedo do que as janelas ancoradas na legenda.
 
-**Correção aplicada.** (1) **Uma única taxa**: `1u = 1 dia útil`, ~5u por semana útil — declarada em §3.2 e repetida na legenda de §9.1, que agora concordam. (2) **Janelas redesenhadas em dias úteis**: cada capacidade ocupa `⌈unidades⌉` dias úteis, encadeados, pulando sábado, domingo e os cinco feriados nomeados. (3) **Nada mais mudou**: `Σ` segue **222,5u**; nenhum `S`/`M`/`L`/`XL`, nenhuma confiança, nenhum escopo e nenhuma ordem de onda foi tocada.
+**Correção aplicada.** (1) **Uma única taxa**: `1u = 1 dia útil`, ~5u por semana útil — declarada em §3.2 e repetida na legenda de §9.1, que agora concordam. (2) **Janelas redesenhadas em dias úteis**: cada capacidade ocupa `⌈unidades⌉` dias úteis, encadeados, pulando sábado, domingo e os cinco feriados nomeados. (3) **Nada mais mudou**: `Σ` segue **222,5u**; nenhum `S`/`M`/`L`/`XL`, nenhuma confiança, nenhum escopo e nenhuma ordem de onda foi tocada. **Valores desta rodada, inclusive `Σ`, são históricos e foram superados pelo rebaseline 2026-11-18 (§6.1).**
 
-**Efeito líquido.** A grade inteira desloca para a direita: onda 0 termina `2026-10-28` (antes `2026-10-26`), onda 7 termina `2027-08-02` (antes `2027-05-07`), onda 8 termina `2027-09-01` (antes `2027-05-29`). O marco `2027-07-02` deixa de caber (§6.1.3) e a decisão de marco × escopo fica publicada como **P-12** em §14 — **decidida em 2026-10-16 (rota A): marco vigente `2027-09-03`/`2027-10-05`, derivação em §6.1.3**.
+**Efeito líquido.** A grade inteira desloca para a direita: onda 0 termina `2026-10-28` (antes `2026-10-26`), onda 7 termina `2027-08-04` (antes `2027-05-07`), onda 8 termina `2027-09-03` (antes `2027-05-29`). O marco `2027-07-02` deixa de caber (§6.1.3) e a decisão de marco × escopo fica publicada como **P-12** em §14 — **decidida em 2026-10-16 (rota A), com datas rebaselineadas em 2026-11-18: marco vigente `2027-09-07`/`2027-10-07`, derivação em `.spec/prd/atlas-ecm-beta/REBASELINE-2026-11-18.md`**.
 
 
 ### 6.2 O que ENTRA
@@ -354,8 +358,8 @@ Cada linha de §9.1 **é** uma tarefa datada (granularidade escolhida: prazo por
 | **C-03** | Metadados ricos — núcleo de tipos e validação | 1 | — | — | L | 2026-10-29 → 2026-11-10 | MÉDIA |
 | **C-04** | Schema de metadados versionado + herança entre tipos | 1 | C-03 | **[D]** | M | 2026-11-11 → 2026-11-16 | MÉDIA |
 | **C-05a** | Índice de busca de metadados — migration GIN + `idx_documents_current_version_id` + prova de plano (`MetadataIndexPlanIT`) | 1 | C-03 | **[D]** | S | 2026-11-17 → 2026-11-18 | ALTA |
-| **C-05b** | Filtro por metadado pesquisável (`metadataField`+`metadataValue`+`documentTypeId`) + allowlist `searchable` + anti-oracle (`MetadataFilterIT`) | 1 | C-03, C-05a | **[D]** | S | 2026-11-19 → 2026-11-21 | ALTA |
-| **C-06** | Versionamento MAJOR/MINOR | 1 | — (document já versiona denso) | — | M | 2026-11-22 → 2026-11-26 | ALTA |
+| **C-05b** | Filtro por metadado pesquisável (`metadataField`+`metadataValue`+`documentTypeId`) + allowlist `searchable` + anti-oracle (`MetadataFilterIT`) | 1 | C-03, C-05a | **[D]** | S | 2026-11-19 → 2026-11-20 | ALTA |
+| **C-06** | Versionamento MAJOR/MINOR | 1 | — (document já versiona denso) | — | M | 2026-11-23 → 2026-11-26 | ALTA |
 | **C-07** | Pacote on-premise single-tenant (embalagem) | 1 | — | — | M | 2026-11-27 → 2026-12-02 | ALTA |
 | **C-08** | Plataforma assíncrona confiável (outbox + relay) — capa P0 auditada | 2 | — | — | L | 2026-12-03 → 2026-12-15 | MÉDIA |
 | **C-09** | Check-in / check-out (lock de documento) | 2 | C-06 (base de versão), C-08 (evento de lock) | **[R]** | L | 2026-12-16 → 2026-12-29 | ALTA |
@@ -371,10 +375,10 @@ Cada linha de §9.1 **é** uma tarefa datada (granularidade escolhida: prazo por
 | **C-19** | RBAC customizado por tenant — FU-ROADMAP-03 | 6 | C-20 | **[R]** | XL | 2027-05-31 → 2027-06-21 | MÉDIA |
 | **C-20** | P0 de segurança restante (headers, CORS, refresh rotativo, MFA) | 6 | — | — | L | 2027-05-18 → 2027-05-28 | ALTA |
 | **C-21** | Schema-per-tenant (seleção de schema, mesmo PostgreSQL) | 7 | C-19 | **[R]** | XL | 2027-06-22 → 2027-07-13 | MÉDIA |
-| **C-22** | License server on-premise (controle de pagamento) | 7 | C-07, C-17 | **[R]** | XL | 2027-07-12 → 2027-08-02 | BAIXA |
-| **C-23** | API pública versionada (`/public/v1`) | 8 *(cond.)* | C-19, C-21 | **[R]** | L | 2027-08-03 → 2027-08-13 | MÉDIA |
+| **C-22** | License server on-premise (controle de pagamento) | 7 | C-07, C-17 | **[R]** | XL | 2027-07-14 → 2027-08-04 | BAIXA |
+| **C-23** | API pública versionada (`/public/v1`) | 8 *(cond.)* | C-19, C-21 | **[R]** | L | 2027-08-05 → 2027-08-17 | MÉDIA |
 | **C-24** | Autenticação máquina-a-máquina (client credentials, escopos) | 8 *(cond.)* | C-23 | **[D]** | M | 2027-08-18 → 2027-08-23 | MÉDIA |
-| **C-25** | Webhooks com entrega confiável (assinatura, retry, DLQ) | 8 *(cond.)* | C-08, C-23 | **[D]** | L | 2027-08-20 → 2027-09-01 | MÉDIA |
+| **C-25** | Webhooks com entrega confiável (assinatura, retry, DLQ) | 8 *(cond.)* | C-08, C-23 | **[D]** | L | 2027-08-24 → 2027-09-03 | MÉDIA |
 
 Legenda de esforço — **taxa única de §3.2: `1u = 1 dia útil`** (~5u por semana útil): **S** = 1,5u (~1–2 dias úteis) · **M** = 4u (~1 semana útil) · **L** = 9u (~1,5–2 semanas úteis) · **XL** = 16u (~3–4 semanas úteis). Todos os prazos acima são **intervalos de dias úteis** — nenhum início nem fim cai em sábado, domingo ou feriado nomeado. Fator de confiança: ver §3.2.
 
@@ -384,8 +388,8 @@ Legenda de esforço — **taxa única de §3.2: `1u = 1 dia útil`** (~5u por se
 
 - **Zero aresta invertida.** Com a escala serial (uma capacidade por vez, §6.1), toda aresta `[D]` e `[R]` é satisfeita por construção dentro de cada onda: a capacidade dependente começa no **próximo dia útil** ao fim da dependência. As 24 arestas foram conferidas uma a uma com as datas novas (§12.3) — **24/24 ✅, zero `[D]` violada**.
 - **D1 (`C-19 → C-20` [R], onda 6)** deixa de ser "correção de janela" e é ordem serial natural: `C-20` `2027-05-18 → 2027-05-28` (dependência, L) e `C-19` `2027-05-31 → 2027-06-21` (dependente, XL). A antiga "janela estendida em 1 semana" **não é mais necessária**.
-- **D2 (`C-24 → C-23` [D], onda 8)** resolvido por encadeamento: `C-23` `2027-08-03 → 2027-08-13`, `C-24` `2027-08-18 → 2027-08-23`, `C-25` `2027-08-20 → 2027-09-01`.
-- **Nenhuma capacidade mudou de onda; nenhum escopo, esforço (`S`/`M`/`L`/`XL`) ou confiança mudou; `Σ` total segue 222,5u.** Toda mudança de data está declarada em §6.1 (tabela + §6.1.1 + §6.1.4) e §12.3.
+- **D2 (`C-24 → C-23` [D], onda 8)** resolvido por encadeamento: `C-23` `2027-08-05 → 2027-08-17`, `C-24` `2027-08-18 → 2027-08-23`, `C-25` `2027-08-24 → 2027-09-03`.
+- **Nenhuma capacidade mudou de onda; nenhum escopo, esforço (`S`/`M`/`L`/`XL`) ou confiança mudou; `Σ` total rebaselineado é 224u (225 dias úteis).** Toda mudança de data está declarada em `.spec/prd/atlas-ecm-beta/REBASELINE-2026-11-18.md`, §6.1 e §12.3.
 
 
 ### 9.2 Critério de pronto — verificável por comando ou IT nomeado
@@ -494,30 +498,30 @@ Não há ciclo: a ordem por onda em §6.1 respeita todas as arestas acima. Duas 
 | 2 | C-05a → C-03 | [D] | 2026-11-10 | 2026-11-17 | ✅ 10/11 ≤ 17/11 |
 | 2b | C-05b → C-03 | [D] | 2026-11-10 | 2026-11-19 | ✅ 10/11 ≤ 19/11 |
 | 2c | C-05b → C-05a | [D] | 2026-11-18 | 2026-11-19 | ✅ 18/11 ≤ 19/11 |
-| 3 | C-09 → C-06 | [R] | 2026-11-24 | 2026-12-14 | ✅ 24/11 ≤ 14/12 |
-| 4 | C-09 → C-08 | [R] | 2026-12-11 | 2026-12-14 | ✅ 11/12 ≤ 14/12 (próximo dia útil após sex 11/12) |
-| 5 | C-11 → C-10 | [D] | 2027-01-08 | 2027-01-11 | ✅ 08/01 ≤ 11/01 (próximo dia útil) |
-| 6 | C-12 → C-03 | [D] | 2026-11-10 | 2027-01-22 | ✅ 10/11 ≤ 22/01 |
-| 7 | C-12 → C-04 | [D] | 2026-11-16 | 2027-01-22 | ✅ 16/11 ≤ 22/01 |
-| 8 | C-13 → C-12 | [D] | 2027-02-03 | 2027-02-04 | ✅ 03/02 ≤ 04/02 (margem 1 dia útil) |
-| 9 | C-13 → C-03 | [D] | 2026-11-10 | 2027-02-04 | ✅ 10/11 ≤ 04/02 |
-| 10 | C-14 → C-13 | [R] | 2027-03-01 | 2027-03-02 | ✅ 01/03 ≤ 02/03 (margem 1 dia útil) |
-| 11 | C-14 → C-03 | [R] | 2026-11-10 | 2027-03-02 | ✅ 10/11 ≤ 02/03 |
-| 12 | C-15 → C-14 | [R] | 2027-03-23 | 2027-03-24 | ✅ 23/03 ≤ 24/03 (margem 1 dia útil) |
-| 13 | C-16 → C-06 | [D] | 2026-11-24 | 2027-04-07 | ✅ 24/11 ≤ 07/04 |
-| 14 | C-17 → C-08 | [R] | 2026-12-11 | 2027-04-20 | ✅ 11/12 ≤ 20/04 |
-| 15 | C-18 → C-07 | [R] | 2026-11-30 | 2027-05-03 | ✅ 30/11 ≤ 03/05 |
-| 16 | C-19 → C-20 | [R] | 2027-05-26 | 2027-05-27 | ✅ 26/05 ≤ 27/05 (margem 1 dia útil) — dependência primeiro |
-| 17 | C-21 → C-19 | [R] | 2027-06-17 | 2027-06-18 | ✅ 17/06 ≤ 18/06 (margem 1 dia útil) |
-| 18 | C-22 → C-07 | [R] | 2026-11-30 | 2027-07-12 | ✅ 30/11 ≤ 12/07 |
-| 19 | C-22 → C-17 | [R] | 2027-04-30 | 2027-07-12 | ✅ 30/04 ≤ 12/07 |
-| 20 | C-23 → C-19 | [R] | 2027-06-17 | 2027-08-03 | ✅ 17/06 ≤ 03/08 |
-| 21 | C-23 → C-21 | [R] | 2027-07-09 | 2027-08-03 | ✅ 09/07 ≤ 03/08 |
-| 22 | C-24 → C-23 | [D] | 2027-08-13 | 2027-08-16 | ✅ 13/08 ≤ 16/08 (próximo dia útil após sex 13/08) |
-| 23 | C-25 → C-08 | [D] | 2026-12-11 | 2027-08-20 | ✅ 11/12 ≤ 20/08 |
-| 24 | C-25 → C-23 | [D] | 2027-08-13 | 2027-08-20 | ✅ 13/08 ≤ 20/08 |
+| 3 | C-09 → C-06 | [R] | 2026-11-26 | 2026-12-16 | ✅ 26/11 ≤ 16/12 |
+| 4 | C-09 → C-08 | [R] | 2026-12-15 | 2026-12-16 | ✅ 15/12 ≤ 16/12 (próximo dia útil) |
+| 5 | C-11 → C-10 | [D] | 2027-01-12 | 2027-01-13 | ✅ 12/01 ≤ 13/01 (próximo dia útil) |
+| 6 | C-12 → C-03 | [D] | 2026-11-10 | 2027-01-26 | ✅ 10/11 ≤ 26/01 |
+| 7 | C-12 → C-04 | [D] | 2026-11-16 | 2027-01-26 | ✅ 16/11 ≤ 26/01 |
+| 8 | C-13 → C-12 | [D] | 2027-02-05 | 2027-02-10 | ✅ 05/02 ≤ 10/02 (08–09/02 feriado) |
+| 9 | C-13 → C-03 | [D] | 2026-11-10 | 2027-02-10 | ✅ 10/11 ≤ 10/02 |
+| 10 | C-14 → C-13 | [R] | 2027-03-03 | 2027-03-04 | ✅ 03/03 ≤ 04/03 (margem 1 dia útil) |
+| 11 | C-14 → C-03 | [R] | 2026-11-10 | 2027-03-04 | ✅ 10/11 ≤ 04/03 |
+| 12 | C-15 → C-14 | [R] | 2027-03-25 | 2027-03-29 | ✅ 25/03 ≤ 29/03 (26/03 feriado) |
+| 13 | C-16 → C-06 | [D] | 2026-11-26 | 2027-04-09 | ✅ 26/11 ≤ 09/04 |
+| 14 | C-17 → C-08 | [R] | 2026-12-15 | 2027-04-22 | ✅ 15/12 ≤ 22/04 |
+| 15 | C-18 → C-07 | [R] | 2026-12-02 | 2027-05-05 | ✅ 02/12 ≤ 05/05 |
+| 16 | C-19 → C-20 | [R] | 2027-05-28 | 2027-05-31 | ✅ 28/05 ≤ 31/05 (margem 1 dia útil) — dependência primeiro |
+| 17 | C-21 → C-19 | [R] | 2027-06-21 | 2027-06-22 | ✅ 21/06 ≤ 22/06 (margem 1 dia útil) |
+| 18 | C-22 → C-07 | [R] | 2026-12-02 | 2027-07-14 | ✅ 02/12 ≤ 14/07 |
+| 19 | C-22 → C-17 | [R] | 2027-05-04 | 2027-07-14 | ✅ 04/05 ≤ 14/07 |
+| 20 | C-23 → C-19 | [R] | 2027-06-21 | 2027-08-05 | ✅ 21/06 ≤ 05/08 |
+| 21 | C-23 → C-21 | [R] | 2027-07-13 | 2027-08-05 | ✅ 13/07 ≤ 05/08 |
+| 22 | C-24 → C-23 | [D] | 2027-08-17 | 2027-08-18 | ✅ 17/08 ≤ 18/08 (próximo dia útil) |
+| 23 | C-25 → C-08 | [D] | 2026-12-15 | 2027-08-24 | ✅ 15/12 ≤ 24/08 |
+| 24 | C-25 → C-23 | [D] | 2027-08-17 | 2027-08-24 | ✅ 17/08 ≤ 24/08 |
 
-**Resultado da revalidação (5ª rodada, escala serial estrita em dias úteis):** **24/24 arestas satisfeitas**. **Zero** aresta `[D]` com fim da dependência posterior ao início do dependente; **zero** aresta `[R]` invertida. Toda mudança de data está declarada em §6.1 (tabela, §6.1.1, §6.1.3 e §6.1.4) e §9.1 — nada foi obtido por reordenação sem registro. As arestas `[R]` reordenadas (§6.1.1) tiveram as justificativas registradas em uma linha. **Data de marco `2027-07-02`: não cabe** sob a taxa única e a cadência de 5 dias úteis de §3.2 — o plano serial fecha a onda 7 em `2027-08-02` e a onda 8 (condicional) em `2027-09-01`, com déficit de `42,5u`. A decisão foi tomada em **§14 P-12 (rota A, 2026-10-16)**: o marco é **deslocado**, com escopo intacto, para **`2027-09-03`** (8 ondas) ou **`2027-10-05`** (9 ondas), preservando a reserva bruta de 24u — derivação em §6.1.3.
+**Resultado da revalidação (5ª rodada, escala serial estrita em dias úteis; datas rebaselineadas em 2026-11-18):** **24/24 arestas satisfeitas**. **Zero** aresta `[D]` com fim da dependência posterior ao início do dependente; **zero** aresta `[R]` invertida. Toda mudança de data está declarada em `.spec/prd/atlas-ecm-beta/REBASELINE-2026-11-18.md`, §6.1 e §9.1 — nada foi obtido por reordenação sem registro. As arestas `[R]` reordenadas (§6.1.1) tiveram as justificativas registradas em uma linha. **Data de marco `2027-07-02`: não cabe** sob a taxa única e a cadência de 5 dias úteis de §3.2 — o plano serial fecha a onda 7 em `2027-08-04` e a onda 8 (condicional) em `2027-09-03`, com déficit de `44u`. A decisão foi tomada em **§14 P-12 (rota A, 2026-10-16)**: o marco é **deslocado**, com escopo intacto, para **`2027-09-07`** (8 ondas) ou **`2027-10-07`** (9 ondas), preservando a reserva bruta de 24u — derivação em `.spec/prd/atlas-ecm-beta/REBASELINE-2026-11-18.md`.
 
 
 ## 13. Segurança
@@ -563,9 +567,9 @@ Não há ciclo: a ordem por onda em §6.1 respeita todas as arestas acima. Duas 
 | **P-07** | Multi-região, DR geográfico e criptografia de campo por tenant entram no Beta ou no pós-Beta? | não bloqueia; declarado fora em §7 | — |
 | **P-08** | `harness.config.json` precisa de `commands.frontendTest`/`frontendBuild` para o gate de UI deixar de ser prosa? | 🟡 documentado em R6 | — |
 | **P-09** | Semântica de franquia: bytes de storage, contagem de documentos, ou ambos? Com quantas aulas de tolerância (soft limit)? | muda o enforcement de C-17 | C-17 |
-| **P-10** | Gatilho comercial da onda 8: qual evidência escrita conta como "demanda declarada"? | decide se o plano encerra na onda 7 (**2027-08-02**) ou inclui a onda 8 (**2027-09-01**). O gatilho **não** resolve o marco: sob a cadência decidida em P-11, `2027-07-02` não cabe em nenhum dos dois cenários — ver P-12 | C-23/C-24/C-25 |
+| **P-10** | Gatilho comercial da onda 8: qual evidência escrita conta como "demanda declarada"? | decide se o plano encerra na onda 7 (**2027-08-04**) ou inclui a onda 8 (**2027-09-03**). O gatilho **não** resolve o marco: sob a cadência decidida em P-11, `2027-07-02` não cabe em nenhum dos dois cenários — ver P-12 e `.spec/prd/atlas-ecm-beta/REBASELINE-2026-11-18.md` | C-23/C-24/C-25 |
 | **P-11** | **Cadência do roadmap — DECIDIDA pelo usuário em 2026-10-16.** A cadência é de **5 dias úteis por semana**: sábado, domingo e os feriados nomeados (2026-12-25 Natal, 2027-01-01 Ano Novo, 2027-02-08 e 2027-02-09 Carnaval, 2027-03-26 Sexta-feira Santa) **não** são dias de avanço. A taxa única fixada é **`1u = 1 dia útil`** ⇒ **~5u por semana útil**, declarada em §3.2 e na legenda de §9.1 (as duas agora concordam). Instrução textual do usuário: "pode arrumar com os 5 dias de trabalho". | **decidida** — a ambiguidade de `1u` (7 unidades por semana de calendário × ~5u por semana útil) foi removida e a taxa única vale em §3.2, §6.1, §9.1 e §12.3. O que a decisão **revela** — o estouro do marco `2027-07-02` — passa a ser o item **P-12** | **nada** (a decisão destrava o calendário; não bloqueia mais) |
-| **P-12** | **Marco `2027-07-02` × cadência de 5 dias úteis — DECIDIDA pelo usuário em 2026-10-16: rota A (deslocar o marco), escopo intacto.** Decisão textual do usuário: **"rota A"** — a recomendação que acompanhava a rota A foi **aceita** e a **reserva explícita preservada**; nada de corte de escopo. O marco histórico `2027-07-02` **não cabe** sob a cadência de P-11: o plano serial termina em **`2027-08-02`** (8 ondas) ou **`2027-09-01`** (com a onda 8 condicional), déficit de **42,5u ≈ 8,5 semanas úteis** contra os 180 dias úteis até o marco antigo. **Marco vigente** (rota A — término do plano **+** reserva bruta de 24u = 4,8 semanas úteis preservada): **`2027-09-03`** no cenário de 8 ondas e **`2027-10-05`** no de 9 — derivação e conta em §6.1.3. **Rota B — cortar escopo: NÃO escolhida** (o déficit de 42,5u exigiria remover ≥42,5u de `Σ`; registrada em §6.1.3 só para memória). Escopo, esforço, confiança e ordem das ondas **intactos**; `Σ` segue **222,5u**. | **decidida** — o compromisso de data está fixado em `2027-09-03`/`2027-10-05`; o que segue em aberto é apenas o **gatilho comercial da onda 8** (P-10), que seleciona entre as duas variantes do marco | **nada** (a decisão destrava o marco; P-10 apenas escolhe a variante) |
+| **P-12** | **Marco `2027-07-02` × cadência de 5 dias úteis — DECIDIDA pelo usuário em 2026-10-16: rota A (deslocar o marco), escopo intacto; calendário rebaselineado em 2026-11-18 por `.spec/prd/atlas-ecm-beta/REBASELINE-2026-11-18.md`.** Decisão textual do usuário: **"rota A"** — a recomendação que acompanhava a rota A foi **aceita** e a **reserva explícita preservada**; nada de corte de escopo. O marco histórico `2027-07-02` **não cabe** sob a cadência de P-11: o plano serial termina em **`2027-08-04`** (8 ondas) ou **`2027-09-03`** (com a onda 8 condicional), déficit de **44u ≈ 8,8 semanas úteis** contra os 180 dias úteis até o marco antigo. **Marco vigente** (rota A — término do plano **+** reserva bruta de 24u = 4,8 semanas úteis preservada): **`2027-09-07`** no cenário de 8 ondas e **`2027-10-07`** no de 9 — derivação em `.spec/prd/atlas-ecm-beta/REBASELINE-2026-11-18.md`. **Rota B — cortar escopo: NÃO escolhida** (o déficit de 44u exigiria remover ≥44u de `Σ`; registrada em §6.1.3 só para memória). Escopo, esforço, confiança e ordem das ondas **intactos**; `Σ` rebaselineado é **224u / 225 dias úteis**. | **decidida** — o compromisso de data está fixado em `2027-09-07`/`2027-10-07`; o que segue em aberto é apenas o **gatilho comercial da onda 8** (P-10), que seleciona entre as duas variantes do marco | **nada** (a decisão destrava o marco; P-10 apenas escolhe a variante) |
 
 ## 15. PICCO (prompt da demanda)
 
@@ -577,8 +581,8 @@ As seções 1–14 acima são a resposta. O prompt desta demanda, normalizado:
 com cada capacidade decomposta em tarefa datada e sequenciada por dependência real do código,
 e cada onda terminando em estado vendável e demonstrável por harness.</task>
 <context>atlas-ecm: Java 21 + Spring Boot 4.1.1 + Vue 3, monólito modular Maven multi-módulo.
-Estado verificado em 2026-10-16: ACL por nó, isolamento multi-tenant e enforcement L1 sólidos
-(104 ITs); stage A do L1 desligado; taxonomia, captura, OCR, lock, preview, busca full-text,
+Estado verificado em 2026-10-16 (contagem de ITs re-baselineada em 2026-11-18): ACL por nó, isolamento multi-tenant e enforcement L1 sólidos
+(111 ITs (110 bootstrap + 1 metadata/web/internal), re-baseline 2026-11-18); stage A do L1 desligado; taxonomia, captura, OCR, lock, preview, busca full-text,
 audit global, RBAC customizado, API pública, outbox, quota aplicada, S3, headers/CORS/refresh/MFA
 ausentes. Calibração: 33 commits / ~6 semanas, 1 humano + agentes.</context>
 <constraints>sequenciar por dependência verificada (metadados antes de taxonomia e busca;

@@ -3,6 +3,7 @@ package br.com.fusionlf.ecm.document.impl.mapper;
 import br.com.fusionlf.ecm.document.api.domain.ContentInfo;
 import br.com.fusionlf.ecm.document.api.domain.Document;
 import br.com.fusionlf.ecm.document.api.domain.DocumentVersion;
+import br.com.fusionlf.ecm.document.api.domain.VersionKind;
 import br.com.fusionlf.ecm.document.impl.entity.ContentEntity;
 import br.com.fusionlf.ecm.document.impl.entity.DocumentEntity;
 import br.com.fusionlf.ecm.document.impl.entity.DocumentVersionEntity;
@@ -56,6 +57,8 @@ public final class DocumentDomainMapper {
         version.setId(entity.getId());
         version.setDocumentId(entity.getDocumentId());
         version.setVersionNumber(entity.getVersionNumber());
+        version.setVersionKind(entity.getVersionKind() == null
+                ? VersionKind.MINOR : entity.getVersionKind());
         version.setContentHash(entity.getContentHash());
         version.setSizeBytes(entity.getSizeBytes());
         version.setMimeType(entity.getMimeType());

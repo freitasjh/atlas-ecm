@@ -1,5 +1,7 @@
 package br.com.fusionlf.ecm.document.web.internal.dto;
 
+import br.com.fusionlf.ecm.document.api.domain.VersionKind;
+
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -8,6 +10,7 @@ public class VersionResponseDTO {
     private UUID id;
     private UUID documentId;
     private int version;
+    private VersionKind versionKind = VersionKind.MINOR;
     private String contentHash;
     private long sizeBytes;
     private String mimeType;
@@ -42,6 +45,14 @@ public class VersionResponseDTO {
 
     public void setVersion(int version) {
         this.version = version;
+    }
+
+    public VersionKind getVersionKind() {
+        return versionKind;
+    }
+
+    public void setVersionKind(VersionKind versionKind) {
+        this.versionKind = versionKind;
     }
 
     public String getContentHash() {

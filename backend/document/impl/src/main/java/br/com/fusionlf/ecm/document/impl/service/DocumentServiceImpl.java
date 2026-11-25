@@ -40,6 +40,7 @@ import br.com.fusionlf.ecm.document.impl.acl.AclContextAssembler;
 import br.com.fusionlf.ecm.document.impl.entity.DocumentEntity;
 import br.com.fusionlf.ecm.document.impl.entity.DocumentVersionEntity;
 import br.com.fusionlf.ecm.document.impl.entity.FolderEntity;
+import br.com.fusionlf.ecm.document.impl.filter.MetadataPredicateResolver;
 import br.com.fusionlf.ecm.document.impl.infra.validation.MagicBytesValidator;
 import br.com.fusionlf.ecm.document.impl.mapper.DocumentDomainMapper;
 import br.com.fusionlf.ecm.document.impl.repository.ContentRepository;
@@ -109,6 +110,7 @@ public class DocumentServiceImpl implements DocumentService {
     private final AclGate permissionService;
     private final NodeGrantService grantService;
     private final AclContextAssembler acl;
+    private final MetadataPredicateResolver metadataPredicateResolver;
     private final boolean enforcementEnabled;
     private final long projectionDeadlineMs;
 
@@ -125,6 +127,7 @@ public class DocumentServiceImpl implements DocumentService {
                                AclGate permissionService,
                                NodeGrantService grantService,
                                AclContextAssembler acl,
+                               MetadataPredicateResolver metadataPredicateResolver,
                                @Value("${atlas.acl.enforcement.enabled:true}") boolean enforcementEnabled,
                                @Value("${atlas.acl.projection.deadline-ms:2000}") long projectionDeadlineMs) {
         this.repository = Objects.requireNonNull(repository, "repository must not be null");
@@ -145,6 +148,8 @@ public class DocumentServiceImpl implements DocumentService {
         this.permissionService = permissionService;
         this.grantService = grantService;
         this.acl = acl;
+        this.metadataPredicateResolver = Objects.requireNonNull(metadataPredicateResolver,
+                "metadataPredicateResolver must not be null");
         this.enforcementEnabled = enforcementEnabled;
         this.projectionDeadlineMs = projectionDeadlineMs;
         this.mapper = DocumentDomainMapper.of();
@@ -238,6 +243,15 @@ public class DocumentServiceImpl implements DocumentService {
     public Page<Document> filter(DocumentFilter filter, Pageable pageable) throws BaseException {
         try {
             UUID companyId = requireCompanyId();
+            String metadataField = filter == null ? null : filter.getMetadataField();
+            String metadataValue = filter == null ? null : filter.getMetadataValue();
+            String metadataPredicateJson = null;
+            if (metadataField != null && metadataValue != null) {
+                // RF-08: resolve the criterion before any root readiness check or candidate window,
+                // so a 400/404/422 refusal cannot encode document existence or quantity.
+                metadataPredicateJson = metadataPredicateResolver.resolve(companyId,
+                        filter.getDocumentTypeId(), metadataField, metadataValue);
+            }
             // RF-01: the readiness check runs first and hands the root id to the projection step, so
             // hiding a row never switches the readiness off (INV-08) and the total stays exact.
             UUID rootId = requireReadableRoot(companyId);
@@ -247,8 +261,12 @@ public class DocumentServiceImpl implements DocumentService {
             DocumentStatus status = filter == null ? null : filter.getStatus();
             UUID typeId = filter == null ? null : filter.getDocumentTypeId();
 
+            CandidateWindow<DocumentEntity> source = metadataPredicateJson == null
+                    ? new CompanyDocumentWindow(repository, companyId, q, status, typeId)
+                    : new CompanyDocumentMetadataWindow(repository, companyId, q, status, typeId,
+                            metadataPredicateJson);
             Projection<DocumentEntity> projection = scanProjected(OP_DOCUMENT_LIST, companyId,
-                    new CompanyDocumentWindow(repository, companyId, q, status, typeId),
+                    source,
                     (stepCompanyId, window) -> projectDocumentWindow(stepCompanyId, window, rootId));
             return toPage(projection, capped, entity -> {
                 Document doc = mapper.toDomain(entity);
@@ -803,6 +821,25 @@ public class DocumentServiceImpl implements DocumentService {
         @Override
         public boolean hasBeyond(int offset) {
             return repository.hasActiveByCompanyCandidateBeyond(companyId, q, status, documentTypeId, offset);
+        }
+    }
+
+    /** ADR-003 §3.5.4: native containment sibling, chosen only when a metadata pair is present. */
+    private record CompanyDocumentMetadataWindow(DocumentRepository repository, UUID companyId, String q,
+                                                 DocumentStatus status, UUID documentTypeId,
+                                                 String metadataPredicateJson)
+            implements CandidateWindow<DocumentEntity> {
+
+        @Override
+        public List<DocumentEntity> load(int offset, int limit) {
+            return repository.findActiveByCompanyWindowWithMetadata(companyId, q, status, documentTypeId,
+                    metadataPredicateJson, offset, limit);
+        }
+
+        @Override
+        public boolean hasBeyond(int offset) {
+            return repository.hasActiveByCompanyCandidateBeyondWithMetadata(companyId, q, status,
+                    documentTypeId, metadataPredicateJson, offset);
         }
     }
 }

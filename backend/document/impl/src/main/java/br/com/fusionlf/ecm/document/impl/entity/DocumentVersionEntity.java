@@ -1,8 +1,11 @@
 package br.com.fusionlf.ecm.document.impl.entity;
 
 import br.com.fusionlf.atlas.ecm.impl.entity.BaseEntity;
+import br.com.fusionlf.ecm.document.api.domain.VersionKind;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -22,6 +25,10 @@ public class DocumentVersionEntity extends BaseEntity {
 
     @Column(name = "version_number", nullable = false)
     private int versionNumber;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "version_kind", nullable = false, length = 8)
+    private VersionKind versionKind = VersionKind.MINOR;
 
     @Column(name = "content_hash", nullable = false, length = 64)
     private String contentHash;
@@ -62,6 +69,14 @@ public class DocumentVersionEntity extends BaseEntity {
 
     public void setVersionNumber(int versionNumber) {
         this.versionNumber = versionNumber;
+    }
+
+    public VersionKind getVersionKind() {
+        return versionKind;
+    }
+
+    public void setVersionKind(VersionKind versionKind) {
+        this.versionKind = versionKind;
     }
 
     public String getContentHash() {

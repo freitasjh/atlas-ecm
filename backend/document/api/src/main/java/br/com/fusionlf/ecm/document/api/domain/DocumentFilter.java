@@ -7,6 +7,8 @@ public class DocumentFilter {
     private String q;
     private DocumentStatus status;
     private UUID documentTypeId;
+    private String metadataField;
+    private String metadataValue;
 
     public DocumentFilter() {
     }
@@ -33,5 +35,21 @@ public class DocumentFilter {
 
     public void setDocumentTypeId(UUID documentTypeId) {
         this.documentTypeId = documentTypeId;
+    }
+
+    public String getMetadataField() {
+        return metadataField;
+    }
+
+    public void setMetadataField(String metadataField) {
+        this.metadataField = metadataField;
+    }
+
+    public String getMetadataValue() {
+        return metadataValue;
+    }
+
+    public void setMetadataValue(String metadataValue) {
+        this.metadataValue = metadataValue;
     }
 }

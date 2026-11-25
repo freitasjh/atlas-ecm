@@ -4,6 +4,7 @@ import br.com.fusionlf.atlas.ecm.security.api.permission.HasPermission;
 import br.com.fusionlf.ecm.commons.api.web.AbstractController;
 import br.com.fusionlf.ecm.commons.api.tenant.TenantScoped;
 import br.com.fusionlf.ecm.document.api.domain.DocumentVersion;
+import br.com.fusionlf.ecm.document.api.domain.VersionKind;
 import br.com.fusionlf.ecm.document.api.exception.RateLimitedException;
 import br.com.fusionlf.ecm.document.api.service.DocumentVersionService;
 import br.com.fusionlf.ecm.document.web.internal.dto.VersionResponseDTO;
@@ -20,8 +21,10 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -30,6 +33,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.beans.PropertyEditorSupport;
 import java.io.InputStream;
 import java.net.URI;
 import java.util.LinkedHashMap;
@@ -51,6 +55,19 @@ public class DocumentVersionControllerV1 extends AbstractController {
         this.mapper = DocumentWebMapper.of();
     }
 
+    @InitBinder
+    public void bindVersionKind(WebDataBinder binder) {
+        binder.registerCustomEditor(VersionKind.class, new PropertyEditorSupport() {
+            @Override
+            public void setAsText(String text) {
+                if (text == null || text.isEmpty()) {
+                    throw new IllegalArgumentException("versionKind must be MAJOR or MINOR");
+                }
+                setValue(VersionKind.valueOf(text));
+            }
+        });
+    }
+
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @HasPermission("DOCUMENT_WRITE")
     @Operation(summary = "Create new document version (D7)")
@@ -66,15 +83,24 @@ public class DocumentVersionControllerV1 extends AbstractController {
     public ResponseEntity<VersionResponseDTO> createVersion(
             @PathVariable UUID documentId,
             @RequestParam(value = "metadataJson", required = false) String metadataJson,
-            @RequestParam(value = "file", required = false) MultipartFile file) throws Exception {
+            @RequestParam(value = "file", required = false) MultipartFile file,
+            @RequestParam(value = "versionKind", required = false) VersionKind versionKind) throws Exception {
         if (file == null || file.isEmpty()) {
-            DocumentVersion created = versionService.createMetadataOnlyVersion(documentId, metadataJson);
+            DocumentVersion created = versionKind == null
+                    ? versionService.createMetadataOnlyVersion(documentId, metadataJson)
+                    : versionService.createMetadataOnlyVersion(documentId, metadataJson, versionKind);
             VersionResponseDTO response = mapper.toResponseDTO(created);
             URI location = URI.create("/internal/documents/" + documentId + "/versions/" + created.getVersionNumber());
             return buildSuccessResponseCreated(response, location);
         }        try (InputStream in = file.getInputStream()) {
-            DocumentVersion created = versionService.createVersion(documentId, in,
-                    file.getOriginalFilename(), file.getContentType(), metadataJson);
+            DocumentVersion created;
+            if (versionKind == null) {
+                created = versionService.createVersion(documentId, in,
+                        file.getOriginalFilename(), file.getContentType(), metadataJson);
+            } else {
+                created = versionService.createVersion(documentId, in,
+                        file.getOriginalFilename(), file.getContentType(), metadataJson, versionKind);
+            }
             VersionResponseDTO response = mapper.toResponseDTO(created);
             URI location = URI.create("/internal/documents/" + documentId + "/versions/" + created.getVersionNumber());
             return buildSuccessResponseCreated(response, location);
@@ -119,8 +145,11 @@ public class DocumentVersionControllerV1 extends AbstractController {
     })
     public ResponseEntity<VersionResponseDTO> restore(
             @PathVariable UUID documentId,
-            @PathVariable int v) {
-        DocumentVersion restored = versionService.restore(documentId, v);
+            @PathVariable int v,
+            @RequestParam(value = "versionKind", required = false) VersionKind versionKind) {
+        DocumentVersion restored = versionKind == null
+                ? versionService.restore(documentId, v)
+                : versionService.restore(documentId, v, versionKind);
         VersionResponseDTO response = mapper.toResponseDTO(restored);
         URI location = URI.create("/internal/documents/" + documentId + "/versions/" + restored.getVersionNumber());
         return buildSuccessResponseCreated(response, location);

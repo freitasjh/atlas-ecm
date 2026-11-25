@@ -22,7 +22,8 @@
         <java-jwt.version>4.4.0</java-jwt.version>
         <h2.database.version>2.2.220</h2.database.version>
         <jacoco.version>0.8.12</jacoco.version>
-        <spring.boot.version>4.1.0</spring.boot.version>
+        <!-- Keep the BOM property aligned with the Spring Boot parent (4.1.1). -->
+        <spring.boot.version>4.1.1</spring.boot.version>
         <logstash.version>7.4</logstash.version>
         <apache-compress.version>1.28.0</apache-compress.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

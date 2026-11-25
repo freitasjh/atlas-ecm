@@ -96,6 +96,52 @@ public class DocumentRepository extends AbstractRepository<DocumentEntity, UUID>
         return !findActiveByCompanyWindow(companyId, q, status, documentTypeId, offset, 1).isEmpty();
     }
 
+    /**
+     * ADR-003 §3.5.4 — native sibling of {@link #findActiveByCompanyWindow(UUID, String,
+     * DocumentStatus, UUID, int, int)} for the metadata containment predicate. The tenant,
+     * live-state and type cuts stay in the same SQL as the JSONB predicate; the total order
+     * {@code created_at DESC, id ASC} keeps consecutive windows duplicate-free and omission-free.
+     * The non-metadata JPQL path above is deliberately untouched.
+     */
+    @SuppressWarnings("unchecked")
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public List<DocumentEntity> findActiveByCompanyWindowWithMetadata(UUID companyId, String q,
+                                                                      DocumentStatus status,
+                                                                      UUID documentTypeId,
+                                                                      String metadataPredicateJson,
+                                                                      int offset, int limit) {
+        StringBuilder sql = new StringBuilder(
+                "SELECT d.* FROM documents d JOIN document_versions v ON v.id = d.current_version_id "
+                        + "WHERE d.company_id = :companyId AND d.deleted_at IS NULL "
+                        + "AND d.document_type_id = :documentTypeId "
+                        + "AND v.metadata_json @> CAST(:metadataPredicate AS jsonb)");
+        if (q != null && !q.isBlank()) {
+            sql.append(" AND LOWER(d.title) LIKE :q");
+        }
+        if (status != null) {
+            sql.append(" AND d.status = :status");
+        }
+        sql.append(" ORDER BY d.created_at DESC, d.id ASC");
+
+        jakarta.persistence.Query query = entityManager.createNativeQuery(sql.toString(), DocumentEntity.class);
+        query.setParameter("companyId", companyId);
+        query.setParameter("documentTypeId", documentTypeId);
+        query.setParameter("metadataPredicate", metadataPredicateJson);
+        bindMetadataWindow(query, q, status);
+        return (List<DocumentEntity>) query.setFirstResult(offset).setMaxResults(limit).getResultList();
+    }
+
+    /** Existence probe for the metadata candidate budget; reuses the exact window above with limit 1. */
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public boolean hasActiveByCompanyCandidateBeyondWithMetadata(UUID companyId, String q,
+                                                                 DocumentStatus status,
+                                                                 UUID documentTypeId,
+                                                                 String metadataPredicateJson,
+                                                                 int offset) {
+        return !findActiveByCompanyWindowWithMetadata(companyId, q, status, documentTypeId,
+                metadataPredicateJson, offset, 1).isEmpty();
+    }
+
     /** B7.1 candidate window of the documents-in-folder listing, same total order. */
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     public List<DocumentEntity> findLiveByFolderWindow(UUID companyId, UUID folderId, int offset, int limit) {
@@ -138,6 +184,15 @@ public class DocumentRepository extends AbstractRepository<DocumentEntity, UUID>
         }
         if (typeId != null) {
             query.setParameter("typeId", typeId);
+        }
+    }
+
+    private void bindMetadataWindow(jakarta.persistence.Query query, String q, DocumentStatus status) {
+        if (q != null && !q.isBlank()) {
+            query.setParameter("q", "%" + q.trim().toLowerCase() + "%");
+        }
+        if (status != null) {
+            query.setParameter("status", status.name());
         }
     }
 

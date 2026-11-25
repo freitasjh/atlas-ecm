@@ -12,6 +12,7 @@ public class DocumentVersion extends BaseDomain {
 
     private UUID documentId;
     private int versionNumber;
+    private VersionKind versionKind = VersionKind.MINOR;
     private String contentHash;
     private long sizeBytes;
     private String mimeType;
@@ -42,6 +43,14 @@ public class DocumentVersion extends BaseDomain {
 
     public void setVersionNumber(int versionNumber) {
         this.versionNumber = versionNumber;
+    }
+
+    public VersionKind getVersionKind() {
+        return versionKind;
+    }
+
+    public void setVersionKind(VersionKind versionKind) {
+        this.versionKind = versionKind;
     }
 
     public String getContentHash() {

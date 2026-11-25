@@ -4,6 +4,7 @@ import br.com.fusionlf.ecm.bootstrap.it.AbstractIT;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
@@ -11,6 +12,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@Transactional
 class MetadataIndexPlanIT extends AbstractIT {
 
     private static final UUID COMPANY_ID = UUID.fromString("c05a0000-0000-4000-8000-000000000001");
@@ -25,12 +27,20 @@ class MetadataIndexPlanIT extends AbstractIT {
         jdbcTemplate.execute("ANALYZE document_versions");
         jdbcTemplate.execute("ANALYZE documents");
 
+        // ADR-003 §7.1 tier (c): declared SET LOCAL removes planner alternatives so both index
+        // paths are observable. It does not fabricate a GIN plan: the DROP INDEX mutation below
+        // still fails. Disabling hash/merge joins only reveals idx_documents_current_version_id.
+        jdbcTemplate.execute("SET LOCAL enable_seqscan = off");
+        jdbcTemplate.execute("SET LOCAL enable_hashjoin = off");
+        jdbcTemplate.execute("SET LOCAL enable_mergejoin = off");
+
         String withPredicate = explain(
                 "SELECT d.id FROM documents d JOIN document_versions dv ON dv.id = d.current_version_id "
                         + "WHERE d.company_id = ? AND dv.metadata_json @> ?::jsonb",
                 COMPANY_ID, "{\"color\":\"red\"}");
 
         assertThat(withPredicate).contains("idx_document_versions_metadata_json");
+        assertThat(withPredicate).contains("idx_documents_current_version_id");
 
         String withoutPredicate = explain(
                 "SELECT d.id FROM documents d JOIN document_versions dv ON dv.id = d.current_version_id "

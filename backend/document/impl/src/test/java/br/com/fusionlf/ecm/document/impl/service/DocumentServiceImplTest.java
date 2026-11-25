@@ -30,6 +30,7 @@ import br.com.fusionlf.ecm.document.impl.acl.AclContextAssembler;
 import br.com.fusionlf.ecm.document.impl.entity.DocumentEntity;
 import br.com.fusionlf.ecm.document.impl.entity.DocumentVersionEntity;
 import br.com.fusionlf.ecm.document.impl.entity.FolderEntity;
+import br.com.fusionlf.ecm.document.impl.filter.MetadataPredicateResolver;
 import br.com.fusionlf.ecm.document.impl.repository.ContentRepository;
 import br.com.fusionlf.ecm.document.impl.repository.DocumentRepository;
 import br.com.fusionlf.ecm.document.impl.repository.DocumentVersionRepository;
@@ -98,6 +99,8 @@ class DocumentServiceImplTest {
     private RootAccessStateReader rootAccessStateReader;
     @Mock
     private AclContextAssembler acl;
+    @Mock
+    private MetadataPredicateResolver metadataPredicateResolver;
 
     private DocumentServiceImpl service;
     private final UUID companyId = DocumentFake.companyId();
@@ -108,7 +111,8 @@ class DocumentServiceImplTest {
         CompanyContext.set(companyId, userId, List.of("TENANT_ADMIN"));
         service = new DocumentServiceImpl(repository, versionRepository, contentRepository, storage,
                 typeValidator, malwareScanner, publisher, rateLimiter, folderRepository,
-                rootAccessStateReader, permissionService, grantService, acl, true, 2000);
+                rootAccessStateReader, permissionService, grantService, acl, metadataPredicateResolver,
+                true, 2000);
         FolderEntity readableRoot = FolderFake.fakeRootEntity();
         readableRoot.setInheritPermissions(false);
         org.mockito.Mockito.lenient().doReturn(Optional.of(readableRoot))
@@ -334,7 +338,8 @@ class DocumentServiceImplTest {
     void whenAclEnforcementDisabled_thenFilterFailsClosed() {
         DocumentServiceImpl disabled = new DocumentServiceImpl(repository, versionRepository, contentRepository,
                 storage, typeValidator, malwareScanner, publisher, rateLimiter, folderRepository,
-                rootAccessStateReader, permissionService, grantService, acl, false, 2000);
+                rootAccessStateReader, permissionService, grantService, acl, metadataPredicateResolver,
+                false, 2000);
 
         assertThatThrownBy(() -> disabled.filter(new DocumentFilter(), PageRequest.of(0, 20)))
                 .isInstanceOfSatisfying(BaseException.class,
@@ -497,7 +502,8 @@ class DocumentServiceImplTest {
     void whenDeadlineIsBlown_thenTimeout() {
         DocumentServiceImpl expiring = new DocumentServiceImpl(repository, versionRepository,
                 contentRepository, storage, typeValidator, malwareScanner, publisher, rateLimiter,
-                folderRepository, rootAccessStateReader, permissionService, grantService, acl, true, 0);
+                folderRepository, rootAccessStateReader, permissionService, grantService, acl,
+                metadataPredicateResolver, true, 0);
 
         // The deadline is checked before the first window is read, so no candidate is ever loaded.
         assertThatThrownBy(() -> expiring.filter(new DocumentFilter(), PageRequest.of(0, 20)))

@@ -19,6 +19,8 @@ import br.com.fusionlf.ecm.commons.api.exceptions.RateLimitExceededException;
 import br.com.fusionlf.ecm.commons.api.exceptions.RootRepairRequiredException;
 import br.com.fusionlf.ecm.document.api.exception.PersonalFolderImmutableException;
 import br.com.fusionlf.ecm.document.api.exception.PersonalFolderMoveForbiddenException;
+import br.com.fusionlf.ecm.document.api.exception.MetadataFilterFieldNotSearchableException;
+import br.com.fusionlf.ecm.document.api.exception.MetadataFilterValueTypeMismatchException;
 import br.com.fusionlf.ecm.identity.api.exception.AccountLockedException;
 import br.com.fusionlf.ecm.identity.api.exception.TenantRequiredException;
 import br.com.fusionlf.ecm.identity.api.exception.TooManyRequestsException;
@@ -206,6 +208,14 @@ public class GlobalExceptionHandler {
         Map<String, Object> payload = body(ex.getMessage(), status.value());
         if (ex instanceof UserInactiveException inactive) {
             payload.put("code", inactive.getCode());
+        }
+        // ADR-003 §3.6: the code is stable and equals the message; these exceptions deliberately
+        // do not implement CodedException, so the generic branch below cannot add a second code.
+        if (ex instanceof MetadataFilterFieldNotSearchableException) {
+            payload.put("code", MetadataFilterFieldNotSearchableException.CODE);
+        }
+        if (ex instanceof MetadataFilterValueTypeMismatchException) {
+            payload.put("code", MetadataFilterValueTypeMismatchException.CODE);
         }
         if (ex instanceof RootRepairRequiredException root) {
             // The stable root contract: `message` and `status` above are the literals this endpoint
