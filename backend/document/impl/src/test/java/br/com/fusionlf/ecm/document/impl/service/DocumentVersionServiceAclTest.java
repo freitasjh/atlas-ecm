@@ -58,6 +58,8 @@ class DocumentVersionServiceAclTest {
     private AclGate permissionService;
     @Mock
     private AclContextAssembler acl;
+    @Mock
+    private DocumentLockGuard lockGuard;
 
     private DocumentVersionServiceImpl service;
 
@@ -69,7 +71,7 @@ class DocumentVersionServiceAclTest {
         CompanyContext.set(companyId, UUID.randomUUID(), companyUserId, List.of("COMPANY_MEMBER"));
         service = new DocumentVersionServiceImpl(documentRepository, versionRepository, contentRepository,
                 storage, typeValidator, malwareScanner, publisher, rateLimiter, permissionService, acl,
-                true);
+                lockGuard, true);
         NodeSubject subject = new NodeSubject(companyId, companyUserId, List.of());
         org.mockito.Mockito.lenient().doReturn(subject).when(acl).currentSubject();
         org.mockito.Mockito.lenient().doReturn(List.of()).when(acl)

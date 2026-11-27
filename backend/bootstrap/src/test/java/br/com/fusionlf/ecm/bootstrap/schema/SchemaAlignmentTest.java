@@ -9,6 +9,7 @@ import br.com.fusionlf.ecm.accesscontrol.impl.entity.ProcessedEventEntity;
 import br.com.fusionlf.ecm.company.impl.entity.CompanyEntity;
 import br.com.fusionlf.ecm.document.impl.entity.ContentEntity;
 import br.com.fusionlf.ecm.document.impl.entity.DocumentEntity;
+import br.com.fusionlf.ecm.document.impl.entity.DocumentLockEntity;
 import br.com.fusionlf.ecm.document.impl.entity.DocumentVersionEntity;
 import br.com.fusionlf.ecm.document.impl.entity.FolderEntity;
 import br.com.fusionlf.ecm.identity.impl.entity.CompanyUserEntity;
@@ -21,6 +22,7 @@ import br.com.fusionlf.ecm.metadata.impl.entity.DocumentTypeSchemaHistoryEntity;
 import br.com.fusionlf.ecm.metadata.impl.entity.MetadataDefinitionEntity;
 import br.com.fusionlf.ecm.organization.impl.entity.GroupEntity;
 import br.com.fusionlf.ecm.organization.impl.entity.GroupMemberEntity;
+import br.com.fusionlf.ecm.platform.impl.entity.OutboxEventEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
@@ -77,6 +79,7 @@ class SchemaAlignmentTest {
             MetadataDefinitionEntity.class,
             DocumentTypeSchemaHistoryEntity.class,
             DocumentEntity.class,
+            DocumentLockEntity.class,
             DocumentVersionEntity.class,
             ContentEntity.class,
             FolderEntity.class,
@@ -85,7 +88,8 @@ class SchemaAlignmentTest {
             AclAuditOperationEntity.class,
             AclAuditEventEntity.class,
             AclResolutionSnapshotEntity.class,
-            ProcessedEventEntity.class
+            ProcessedEventEntity.class,
+            OutboxEventEntity.class
     );
 
     private static final Map<String, Set<String>> CRITICAL_COLUMNS = Map.ofEntries(
@@ -104,6 +108,8 @@ class SchemaAlignmentTest {
             Map.entry("folders", Set.of("company_id", "parent_id", "code", "name", "path", "depth",
                     "created_by", "created_at", "updated_at", "inherit_permissions", "owner_company_user_id")),
             Map.entry("document_versions", Set.of("version_number", "content_hash", "storage_key", "metadata_json", "schema_version")),
+            Map.entry("document_lock", Set.of("document_id", "company_id", "holder_company_user_id",
+                    "lock_token", "base_version_id", "comment", "acquired_at", "expires_at", "reason")),
             Map.entry("document_type_schema_history", Set.of("document_type_id", "schema_version", "company_id", "snapshot", "schema_hash", "created_at")),
             Map.entry("contents", Set.of("content_hash", "storage_key", "ref_count")),
             Map.entry("node_grant", Set.of("resource_type", "resource_id", "subject_user_id",
@@ -121,7 +127,10 @@ class SchemaAlignmentTest {
             Map.entry("acl_resolution_snapshot", Set.of("snapshot_id", "company_id", "filter_hash",
                     "grant_revision", "last_sort_key", "created_at", "refreshed_at", "expires_at")),
             Map.entry("acl_grant_revision", Set.of("company_id", "revision", "updated_at")),
-            Map.entry("processed_event", Set.of("consumer", "idempotency_key", "event_id", "processed_at"))
+            Map.entry("processed_event", Set.of("consumer", "idempotency_key", "event_id", "processed_at")),
+            Map.entry("domain_event_outbox", Set.of("id", "company_id", "event_type", "aggregate_type",
+                    "aggregate_id", "idempotency_key", "payload_json", "status", "attempts",
+                    "next_attempt_at", "created_at", "occurred_at", "delivered_at", "last_error"))
     );
 
     @Test
@@ -152,6 +161,33 @@ class SchemaAlignmentTest {
         assertThat(missing)
                 .as("entity columns without migration counterpart (add an ALTER TABLE amend, never edit applied migrations)")
                 .isEmpty();
+    }
+
+    @Test
+    @DisplayName("whenDocumentLockMigrated_thenPkFksCheckUniqueAndExpiryIndexArePresent")
+    void whenDocumentLockMigrated_thenPkFksCheckUniqueAndExpiryIndexArePresent() {
+        Path migration = findMigration(migrationSqlFiles(), 20261216001L)
+                .orElseThrow(() -> new AssertionError("C-09 migration V20261216001 is missing"));
+        String sql = stripComments(readFile(migration));
+
+        assertThat(sql)
+                .as("document_lock is a new table; documents gains no lock column")
+                .containsPattern("(?is)CREATE\\s+TABLE\\s+IF\\s+NOT\\s+EXISTS\\s+document_lock")
+                .doesNotContainPattern("(?is)ALTER\\s+TABLE\\s+documents");
+        assertThat(sql).containsPattern("(?is)document_id\\s+UUID\\s+PRIMARY\\s+KEY\\s+REFERENCES\\s+documents\\s*"
+                + "\\(\\s*id\\s*\\)\\s+ON\\s+DELETE\\s+CASCADE");
+        assertThat(sql).containsPattern("(?is)company_id\\s+UUID\\s+NOT\\s+NULL\\s+REFERENCES\\s+company\\s*"
+                + "\\(\\s*id\\s*\\)");
+        assertThat(sql).containsPattern("(?is)base_version_id\\s+UUID\\s+NOT\\s+NULL\\s+REFERENCES\\s+"
+                + "document_versions\\s*\\(\\s*id\\s*\\)\\s+ON\\s+DELETE\\s+RESTRICT");
+        assertThat(sql).containsPattern("(?is)FOREIGN\\s+KEY\\s*\\(\\s*company_id\\s*,\\s*"
+                + "holder_company_user_id\\s*\\)\\s+REFERENCES\\s+company_user\\s*"
+                + "\\(\\s*company_id\\s*,\\s*id\\s*\\)\\s+ON\\s+DELETE\\s+RESTRICT");
+        assertThat(sql).containsPattern("(?is)CHECK\\s*\\(\\s*expires_at\\s*>\\s*acquired_at\\s*\\)");
+        assertThat(sql).containsPattern("(?is)UNIQUE\\s*\\(\\s*lock_token\\s*\\)");
+        assertThat(sql).containsPattern("(?is)CREATE\\s+INDEX\\s+IF\\s+NOT\\s+EXISTS\\s+"
+                + "idx_document_lock_tenant_expiry\\s+ON\\s+document_lock\\s*"
+                + "\\(\\s*company_id\\s*,\\s*expires_at\\s*\\)");
     }
 
     @Test
@@ -405,6 +441,9 @@ class SchemaAlignmentTest {
         assertThat(properties)
                 .as("flyway locations must cover access-control migrations (E1 node_grant)")
                 .contains("db/migration/access-control");
+        assertThat(properties)
+                .as("C-08: flyway locations must include the platform outbox migration")
+                .contains("db/migration/platform");
     }
 
     private static String tableNameOf(Class<?> entityClass) {
@@ -537,12 +576,15 @@ class SchemaAlignmentTest {
                         .resolve("dbupdate/src/main/resources/db/migration/document").normalize(),
                 here.resolve("..").resolve("access-control")
                         .resolve("dbupdate/src/main/resources/db/migration/access-control").normalize(),
+                here.resolve("..").resolve("platform")
+                        .resolve("dbupdate/src/main/resources/db/migration/platform").normalize(),
                 here.resolve("backend/company/dbupdate/src/main/resources/db/migration/company").normalize(),
                 here.resolve("backend/identity/dbupdate/src/main/resources/db/migration/identity").normalize(),
                 here.resolve("backend/organization/dbupdate/src/main/resources/db/migration/organization").normalize(),
                 here.resolve("backend/metadata/dbupdate/src/main/resources/db/migration/metadata").normalize(),
                 here.resolve("backend/document/dbupdate/src/main/resources/db/migration/document").normalize(),
-                here.resolve("backend/access-control/dbupdate/src/main/resources/db/migration/access-control").normalize());
+                here.resolve("backend/access-control/dbupdate/src/main/resources/db/migration/access-control").normalize(),
+                here.resolve("backend/platform/dbupdate/src/main/resources/db/migration/platform").normalize());
     }
 
     private static final Pattern CREATE_TABLE =

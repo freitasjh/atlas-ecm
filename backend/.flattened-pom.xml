@@ -29,6 +29,7 @@
     <module>access-control</module>
     <module>security</module>
     <module>registration</module>
+    <module>platform</module>
     <module>bootstrap</module>
   </modules>
   <properties>
@@ -87,6 +88,7 @@
       <plugin>
         <artifactId>maven-surefire-plugin</artifactId>
         <configuration>
+          <argLine>-javaagent:${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar</argLine>
           <includes>
             <include>**/*Test*.java</include>
           </includes>

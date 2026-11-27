@@ -32,9 +32,9 @@ export function resolveCommand(config, key) {
   return cmd;
 }
 
-// ADR-009: gates.* in the config is informative/audited, never authoritative.
-// Only the host env HARNESS_GATES=off disables enforcement. This function
-// exists so the rule is executable and tested, not prose.
+// ADR-009: gates.* in the config never disables the SUITE and never picks a mode;
+// the downgrade lives in the host-process env (HARNESS_GATE_<GATE> + _REASON) and
+// requires a motive; configGatesDisableEnforcement stays false. Executable, not prose.
 export function configGatesDisableEnforcement(_gates) {
   return false;
 }

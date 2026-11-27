@@ -377,7 +377,9 @@ class AclSnapshotConsistencyIT extends AbstractIT {
         // C-04 adds 36 (V20261111001) and 37 (V20261111002).
         // C-05a adds 38 (V20261117001).
         // C-06 adds 39 (V20261123001, document_versions.version_kind).
-        assertThat(applied).isEqualTo(39);
+        // C-08 adds 40 (V20261203001, domain_event_outbox).
+        // C-09 adds 41 (V20261216001, document_lock).
+        assertThat(applied).isEqualTo(41);
         assertThat(failed).isZero();
         assertThat(snapshot).isOne();
         assertThat(ownerEnabler)

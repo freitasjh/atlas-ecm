@@ -74,6 +74,8 @@ class DocumentVersionServiceImplTest {
     private AclGate permissionService;
     @Mock
     private AclContextAssembler acl;
+    @Mock
+    private DocumentLockGuard lockGuard;
 
     private DocumentVersionServiceImpl service;
 
@@ -85,7 +87,7 @@ class DocumentVersionServiceImplTest {
         CompanyContext.set(companyId, userId, List.of("TENANT_ADMIN"));
         service = new DocumentVersionServiceImpl(documentRepository, versionRepository, contentRepository,
                 storage, typeValidator, malwareScanner, publisher, rateLimiter, permissionService, acl,
-                true);
+                lockGuard, true);
         org.mockito.Mockito.lenient().doReturn(new EffectivePermission(PermissionLevel.MANAGE, false, null))
                 .when(permissionService).load(any(), any(), any(), any());
     }
@@ -323,7 +325,7 @@ class DocumentVersionServiceImplTest {
         doReturn(Optional.of(doc)).when(documentRepository).findActiveByIdAndCompany(doc.getId(), companyId);
         DocumentVersionServiceImpl disabled = new DocumentVersionServiceImpl(documentRepository,
                 versionRepository, contentRepository, storage, typeValidator, malwareScanner, publisher,
-                rateLimiter, permissionService, acl, false);
+                rateLimiter, permissionService, acl, lockGuard, false);
 
         assertThatThrownBy(() -> disabled.listVersions(doc.getId(),
                 org.springframework.data.domain.PageRequest.of(0, 20)))

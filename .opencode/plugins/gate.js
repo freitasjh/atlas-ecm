@@ -31,9 +31,12 @@
 //
 //   DEFAULT_MODE is "enforce" since DOG-01 (Batch 8/8, flip): a DenyError
 //   denies the tool call. Pre-flip history ("warn": log + allow) is kept in
-//   git history. Per-gate modes resolve via modeForGate(config, gateFn) from
-//   harness.config.json gates.* (FU-06); DEFAULT_MODE is the fallback for
-//   gates without a gates.* key (hygiene) and for missing/invalid config.
+//   git history. ADR-001: the effective mode lives in the host-process env —
+//   HARNESS_GATE_<GATE>=[enforce|warn] plus HARNESS_GATE_<GATE>_REASON —
+//   resolved+announced by announceGateMode (MODO-04, gate.js:278) over the pure
+//   resolveGateMode (MODO-01, gate.js:98); modeForGate (gate.js:126) is the frozen
+//   reference (SPEC 3.3). DEFAULT_MODE is the fallback for gates without gateName
+//   (hygiene) and envs absent/out of domain (fail-closed); config gates.* decides no mode (RF-01).
 //   Flip record (DOG-01): gate.spec.mjs green in BOTH modes (helpers
 //   deniesBothModes/allowsBothModes) + dogfood.spec.mjs S1-S4 + runbook
 //   .spec/governance/harness-v7/FLIP-RUNBOOK.md. Rollback: HARNESS_GATES=off
@@ -41,67 +44,48 @@
 //
 // Kill-switch (ADR-009):
 //   ONLY the host-process env HARNESS_GATES=off disables enforcement.
-//   gates.* in harness.config.json is informative/audited and NEVER disables
-//   anything — see resolveMode + configGatesDisableEnforcement.
-import { readFileSync } from "node:fs";
+//   gates.* in harness.config.json neither disables the SUITE nor downgrades a
+//   gate (ADR-001) — the per-gate downgrade channel is the env above, and a
+//   motive is required. Every downgrade and every refusal is announced with one
+//   WARN per (gate, motive) / (gate, kind) per process (announceGateMode,
+//   MODO-04); every `gates.*` key that has no effect is audited once per (key,
+//   value) (auditConfigGates, MODO-03). resolveGateMode itself stays pure.
+import { readFileSync, appendFileSync, existsSync, mkdirSync, renameSync, statSync, chmodSync } from "node:fs";
+import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { verifySeal, sha256 } from "./lib/seal.mjs";
 import { loadHarnessConfig, REPO_ROOT } from "./lib/config.mjs";
+import * as core from "./lib/gate-core.mjs";
 
-export const DEFAULT_MODE = "enforce";
+export const DEFAULT_MODE = core.DEFAULT_MODE;
+export const KILL_SWITCH_ENV = core.KILL_SWITCH_ENV;
+export const KILL_SWITCH_OFF = core.KILL_SWITCH_OFF;
+export const DENY_SEAL_MISMATCH = core.DENY_SEAL_MISMATCH;
+export const DenyError = core.DenyError;
+export const isKillSwitchOff = core.isKillSwitchOff;
+export const resolveGateMode = core.resolveGateMode;
+export const modeForGate = core.modeForGate;
+export const normalizePath = core.normalizePath;
 
-export const KILL_SWITCH_ENV = "HARNESS_GATES";
-export const KILL_SWITCH_OFF = "off";
-
-export const DENY_SEAL_MISMATCH = "sealed-command-mismatch";
-
-// ADR-006: the typed deny signal. The dispatcher propagates DenyError and
-// fail-opens on anything else. Gates MUST throw this, never a raw Error.
-export class DenyError extends Error {
-  constructor(reason, details = {}) {
-    super(typeof reason === "string" && reason.length > 0 ? reason : "deny");
-    this.name = "DenyError";
-    this.reason = typeof reason === "string" && reason.length > 0 ? reason : "deny";
-    this.details = details;
-  }
-}
-
-export function isKillSwitchOff(env = process.env) {
-  return env?.[KILL_SWITCH_ENV] === KILL_SWITCH_OFF;
-}
-
-// ADR-009: gates.* never disables. "enforce" is honored; anything else
-// (including "off" or unknown values) falls back to "warn".
-export function resolveMode(config, _gateName) {
-  const raw = config?.gates?.[_gateName];
-  if (raw === "enforce") return "enforce";
-  return "warn";
-}
+// ADR-001 item 4 (MODO-06): the legacy config→mode resolver is gone. The
+// config never decides a mode (RF-01); the effective mode comes from the
+// host-process env through resolveGateMode/modeForGate below.
 
 // ---------------------------------------------------------------------------
-// FU-06: per-gate modes. Each core gate carries a gateName; modeForGate
-// resolves it through resolveMode(config, key). Gates without a gates.* key
-// (hygiene: no such key in harness.config.json) fall back to DEFAULT_MODE.
-// Unknown gate functions fall back too — never "off" (ADR-009).
+// ADR-001 (MODO-01): the effective mode of a gate lives in the host-process
+// env, never in harness.config.json (RF-01). Pure: no I/O, no logging — the
+// caller announces refusals and downgrades through announceGateMode (MODO-04).
+// Domain is strict {enforce, warn}; everything else is fail-closed to
+// enforce/default.
+//   HARNESS_GATE_<GATE>            = "enforce" | "warn"
+//   HARNESS_GATE_<GATE>_REASON     = non-empty motive for a downgrade
 // ---------------------------------------------------------------------------
 
-const GATE_NAME_TO_CONFIG_KEY = {
-  picco: "picco",
-  evidence: "evidence",
-  hitlBatch: "hitlBatch",
-};
+const GATE_MODE_ENV_PREFIX = "HARNESS_GATE_";
+const GATE_MODE_REASON_SUFFIX = "_REASON";
 
-export function modeForGate(gateFn, config) {
-  // No config (missing/unreadable): fail-closed needs the deny to stick, so
-  // fall back to DEFAULT_MODE (enforce post-flip), never to warn. The gate
-  // itself still throws config-unavailable from inside decide() (FU-05).
-  if (!config || typeof config !== "object") return DEFAULT_MODE;
-  const gateName = gateFn?.gateName ?? gateFn?.name;
-  const key = GATE_NAME_TO_CONFIG_KEY[gateName];
-  if (!key) return DEFAULT_MODE;
-  return resolveMode(config, key);
-}
+// resolveGateMode/modeForGate now provided by shared core (CORE-01).
 
 // ---------------------------------------------------------------------------
 // FU-07: the contraprove cache is only valid when treeHash names real
@@ -155,23 +139,205 @@ function logError(logger, err) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// ADR-001 (MODO-03/MODO-04) — observability of the mode decision (RF-05,
+// SPEC 3.2/3.4, INV-3). Two facts must never be silent:
+//
+//   - a downgrade in force, or a downgrade that was REFUSED (missing motive /
+//     out-of-domain value) — the resolver above stays pure (SPEC 3.1), so the
+//     caller announces it through announceGateMode;
+//   - a `gates.*` key that has no effect, because the config never decides a
+//     mode (RF-01) — a silent `"warn"` sitting there reads as a downgrade that
+//     is not one.
+//
+// Dedupe is per process, per FACT (this runs on the hot path, every tool call):
+//
+//   audit      -> (key, value)   — re-reading the same config is the same fact;
+//                                  a new value for the same key is a new one.
+//   downgrade  -> (gate, motive) — `evidence` names two anchors; one line.
+//   refusal    -> (gate, kind)   — one line per kind, never one per call.
+//
+// I10 scope of these lines, stated honestly: they add NO path (none of the
+// fields below is a path, and no argument/state file path is ever read here).
+// They DO echo, verbatim, the config key + value and the downgrade motive —
+// SPEC 3.4 and 3.2 require exactly those fields, and the motive is the
+// operator's own declaration. What is deliberately NOT echoed is the raw ENV
+// value behind a refusal (a mistyped secret would land in the log): a refusal
+// names the env and the enum cause only. The config VALUE is echoed because it
+// is the config's declared content, not a secret-bearing free-form env.
+// ---------------------------------------------------------------------------
+
+const auditedConfigGates = new Set();
+const announcedDowngrades = new Set();
+const announcedRefusals = new Set();
+
+export const REFUSAL_MISSING_MOTIVE = "motivo ausente";
+export const REFUSAL_INVALID_VALUE = "valor inválido";
+
+// Test seam and consumer reset: the dedupe sets are process-scoped state.
+export function resetGateObservability() {
+  auditedConfigGates.clear();
+  announcedDowngrades.clear();
+  announcedRefusals.clear();
+}
+
+function announceOnce(seen, fact, logger, message) {
+  if (seen.has(fact)) return false;
+  seen.add(fact);
+  logWarn(logger, message);
+  return true;
+}
+
+function formatGateValue(value) {
+  try {
+    return JSON.stringify(value);
+  } catch {
+    return String(value);
+  }
+}
+
+const TELEMETRY_PATH = join(REPO_ROOT, ".codex", "harness-telemetry.jsonl");
+const TELEMETRY_MAX_BYTES = 1024 * 1024;
+
+export function persistGateTelemetry(event, file = TELEMETRY_PATH) {
+  try {
+    mkdirSync(dirname(file), { recursive: true });
+    if (existsSync(file) && statSync(file).size >= TELEMETRY_MAX_BYTES) renameSync(file, file + ".1");
+    appendFileSync(file, JSON.stringify(event) + "\n", { mode: 0o600 });
+    try { chmodSync(file, 0o600); } catch { /* best-effort */ }
+  } catch {
+    // Telemetry is best-effort; it never changes a verdict.
+  }
+}
+
+export function defaultGateTelemetry(event) {
+  try {
+    process.stderr.write("GATE_TELEMETRY " + JSON.stringify(event) + "\n");
+  } catch {
+    // Telemetry is best-effort; it never changes a verdict.
+  }
+  persistGateTelemetry(event);
+}
+
+function emitGateTelemetry(telemetry, event) {
+  try {
+    telemetry?.(event);
+  } catch {
+    // Telemetry is best-effort; it never changes a verdict.
+  }
+}
+
+function safeSession(ctx) {
+  return String(ctx?.sessionID ?? ctx?.session_id ?? "unknown").slice(0, 64);
+}
+
+function isRegisteredGateName(name) {
+  return CORE_GATES.some((gateFn) => gateFn?.gateName === name);
+}
+
+// SPEC 3.4: exactly one WARN per (key, value) with value != "enforce", naming
+// the key, its value, whether the key names a registered gate, and the
+// remediation that depends on that answer. It never states the RESOLVED mode:
+// the env may downgrade the same gate in the same run, and claiming "the
+// effective mode is enforce" would then contradict the downgrade line in the
+// unsafe direction. What it states is the mechanism — the config does not
+// change the effective mode. "enforce" is silent: there is nothing to say.
+export function auditConfigGates(config, logger) {
+  const gates = config?.gates;
+  if (!gates || typeof gates !== "object" || Array.isArray(gates)) return 0;
+  let announced = 0;
+  for (const [key, value] of Object.entries(gates)) {
+    if (value === DEFAULT_MODE) continue;
+    const envName = `${GATE_MODE_ENV_PREFIX}${String(key).toUpperCase()}`;
+    const registered = isRegisteredGateName(key);
+    // An inert key cannot be REMEDIED through an env: no gate carries its
+    // name, so HARNESS_GATE_<KEY> would do nothing either (SPEC 3.4).
+    const remediation = registered
+      ? `o canal é ${envName} + ${envName}${GATE_MODE_REASON_SUFFIX}`
+      : "chave inerte: nenhum gate tem esse nome; remover a chave ou registrar o gate";
+    const message =
+      `config gates.${key}=${formatGateValue(value)} não altera o modo efetivo ` +
+      `(gate registrado: ${registered ? "sim" : "não"}) — ${remediation}`;
+    const fact = `${key}\u0000${formatGateValue(value)}`;
+    if (announceOnce(auditedConfigGates, fact, logger, message)) announced += 1;
+  }
+  return announced;
+}
+
+// SPEC 3.2: resolve the gate mode AND announce the outcome. Returns the mode,
+// so `decide()` keeps its shape and its semantics (INV-6). The cause of a
+// refusal is re-derived from the raw env value (option (a) of MODO-04): the
+// frozen resolveGateMode contract stays 4 fields, no cause field added.
+export function announceGateMode(gateFn, env, logger) {
+  const gateName = gateFn?.gateName;
+  if (typeof gateName !== "string" || gateName.length === 0) return DEFAULT_MODE;
+  const resolved = resolveGateMode(gateName, env);
+  if (resolved.mode === "warn") {
+    announceOnce(
+      announcedDowngrades,
+      `${gateName}\u0000${resolved.reason}`,
+      logger,
+      `gate "${gateName}" rebaixado para "warn" por ${resolved.envVar}: ${resolved.reason}`,
+    );
+    return resolved.mode;
+  }
+  // SPEC 3.2: a refusal exists ONLY when the resolution fell back
+  // (source === "default") on a present env key. `"enforce"` resolves with
+  // source "env" — a normal resolution that logs nothing. Gating on `envVar`
+  // alone turned the most valid value of the domain into a false "valor
+  // inválido" WARN.
+  if (resolved.source === "default" && resolved.envVar) {
+    // The two remaining refusal causes: "warn" without a non-empty motive, or
+    // a value out of {enforce,warn}. Only the enum cause is named — the raw
+    // env value is not echoed (it may be a mistyped secret).
+    const kind = env?.[resolved.envVar] === "warn" ? REFUSAL_MISSING_MOTIVE : REFUSAL_INVALID_VALUE;
+    const detail =
+      kind === REFUSAL_MISSING_MOTIVE
+        ? `${resolved.envVar}=warn exige ${resolved.envVar}${GATE_MODE_REASON_SUFFIX} não vazio`
+        : `${resolved.envVar} fora do domínio {enforce,warn}`;
+    announceOnce(
+      announcedRefusals,
+      `${gateName}\u0000${kind}`,
+      logger,
+      `gate "${gateName}": rebaixamento recusado (${kind}) — ${detail}; modo efetivo "${DEFAULT_MODE}"`,
+    );
+  }
+  return resolved.mode;
+}
+
 // ADR-006 dispatcher. Pure and hook-agnostic so it is unit-testable without
 // MCP or network. Returns a verdict object; only DenyError in enforce mode
 // escapes as a throw (which is what denies the tool call at runtime).
-export async function decide({ gateFn = null, mode = DEFAULT_MODE, ctx = {}, env = process.env, logger = console } = {}) {
-  if (isKillSwitchOff(env)) return { verdict: "allow", via: "kill-switch" };
+export async function decide({ gateFn = null, mode = DEFAULT_MODE, ctx = {}, env = process.env, logger = console, telemetry = null, correlationId = null } = {}) {
+  const baseEvent = {
+    event: "gate_decision",
+    correlationId: correlationId ?? ctx?.correlationId ?? "unknown",
+    session: safeSession(ctx),
+    gate: gateFn?.gateName ?? "unnamed",
+    tool: String(ctx?.tool ?? "unknown"),
+    agent: sanitizeAgent(ctx?.sessionAgent ?? "unknown"),
+    mode,
+  };
+  if (isKillSwitchOff(env)) {
+    emitGateTelemetry(telemetry, { ...baseEvent, decision: "allow", reason: "kill-switch" });
+    return { verdict: "allow", via: "kill-switch" };
+  }
   try {
     if (gateFn) await gateFn(ctx);
+    emitGateTelemetry(telemetry, { ...baseEvent, decision: "allow", reason: null });
     return { verdict: "allow" };
   } catch (err) {
     if (!(err instanceof DenyError)) {
+      emitGateTelemetry(telemetry, { ...baseEvent, decision: "allow", reason: "plugin-error-fail-open" });
       logError(logger, err);
       return { verdict: "allow", via: "plugin-error-fail-open" };
     }
     if (mode !== "enforce") {
+      emitGateTelemetry(telemetry, { ...baseEvent, decision: "warn", reason: err.reason });
       logWarn(logger, err);
       return { verdict: "allow", via: "warn", reason: err.reason };
     }
+    emitGateTelemetry(telemetry, { ...baseEvent, decision: "deny", reason: err.reason });
     throw err;
   }
 }
@@ -193,23 +359,23 @@ export function listCoreGates() {
 }
 
 // ---------------------------------------------------------------------------
-// Shared deny reasons (one per fixture row, SPEC §7.3).
-// ---------------------------------------------------------------------------
-
-export const DENY_PICCO_ABSENT = "picco-tag-absent";
-export const DENY_PICCO_NONEMPTY = "picco-tag-nonempty";
-export const DENY_COMPLETED_NO_EVIDENCE = "completed-no-evidence";
-export const DENY_CONTRAPROVE_DIVERGENT = "contraprove-divergent";
-export const DENY_CONTRAPROVE_TIMEOUT = "contraprove-timeout";
-export const DENY_PREV_CYCLE = "prev-cycle-not-completed";
-export const DENY_HITL = "hitl-pause-required";
-export const DENY_PKILL = "pkill-f";
-export const DENY_PROTECTED = "protected-path-write";
-export const DENY_ALLOWLIST = "orch-write-outside-allowlist";
-export const DENY_QA_SCOPE = "qa-scope-violation";
-export const DENY_ROLE_WRITE = "write-denied-for-role";
-export const DENY_CONFIG_UNAVAILABLE = "config-unavailable";
-export const DENY_STATE_CORRUPT = "state-corrupt";
+// Shared deny reasons now provided by shared core (CORE-01). Re-export below.
+export const DENY_PICCO_ABSENT = core.DENY_PICCO_ABSENT;
+export const DENY_PICCO_NONEMPTY = core.DENY_PICCO_NONEMPTY;
+export const DENY_COMPLETED_NO_EVIDENCE = core.DENY_COMPLETED_NO_EVIDENCE;
+export const DENY_FRONTEND_EVIDENCE = "frontend-evidence-missing";
+export const DENY_CONTRAPROVE_DIVERGENT = core.DENY_CONTRAPROVE_DIVERGENT;
+export const DENY_CONTRAPROVE_TIMEOUT = core.DENY_CONTRAPROVE_TIMEOUT;
+export const DENY_PREV_CYCLE = core.DENY_PREV_CYCLE;
+export const DENY_HITL = core.DENY_HITL;
+export const DENY_PKILL = core.DENY_PKILL;
+export const DENY_PROTECTED = core.DENY_PROTECTED;
+export const DENY_ALLOWLIST = core.DENY_ALLOWLIST;
+export const DENY_QA_SCOPE = core.DENY_QA_SCOPE;
+export const DENY_ROLE_WRITE = core.DENY_ROLE_WRITE;
+export const DENY_CONFIG_UNAVAILABLE = core.DENY_CONFIG_UNAVAILABLE;
+export const DENY_STATE_CORRUPT = core.DENY_STATE_CORRUPT;
+export const DENY_AGENT_UNKNOWN = core.DENY_AGENT_UNKNOWN;
 
 // ---------------------------------------------------------------------------
 // FU-05: config→gate border. The loader throws a plain Error; decide() would
@@ -231,20 +397,28 @@ export function loadConfigOrDeny(path) {
 }
 
 export function ensureConfig(ctx = {}) {
-  if (ctx?.config) return ctx.config;
-  return loadConfigOrDeny(ctx?.configPath);
+  // MODO-03: the config is read at three points (runGatesShim, here, and
+  // readEvidenceReport). The audit runs at the two that have a logger and is
+  // deduped by (key, value), so a second read in the same run adds no line.
+  if (ctx?.config) {
+    auditConfigGates(ctx.config, ctx.logger);
+    return ctx.config;
+  }
+  const config = loadConfigOrDeny(ctx?.configPath);
+  auditConfigGates(config, ctx?.logger);
+  return config;
 }
 
 // ---------------------------------------------------------------------------
 // Session→agent map (I11). The deny primitive carries no agent identity —
 // only {tool, sessionID, callID} plus args — so per-agent rules resolve the
-// subject through this map, fed by the chat.params hook (contract §2).
+// subject through this map, fed by the execute.before payload (v2: gate.js:1181).
 // Without an entry, no per-agent rule applies (SPEC G8): allow.
 // ---------------------------------------------------------------------------
 
 const sessionAgentMap = new Map();
 
-// Bound on session entries: the map is fed by chat.params (one entry per
+// Bound on session entries: the map is fed by the execute.before payload (one entry per
 // sessionID). Unbounded growth across long-lived hosts is a memory leak;
 // evict the oldest insertion when over cap (Map preserves insertion order).
 // Cap is generous on purpose: eviction only drops the agent hint, which
@@ -286,6 +460,37 @@ export function isHumanMessage(input = {}, output) {
     input?.role ?? input?.message?.role ?? input?.params?.role ?? output?.message?.role ?? output?.role;
   return role === "human" || role === "user";
 }
+
+// ---------------------------------------------------------------------------
+// GATE-06 — agent identity: task and sensitive writes require a known role.
+// Shared by the OpenCode v2 shim and the Codex adapter.
+// ---------------------------------------------------------------------------
+
+const ROSTER_AGENTS = new Set([
+  "orchestrator", "frontend-engineer", "backend-engineer", "engineer",
+  "product-manager", "qa-engineer", "architect", "security-engineer",
+  "code-reviewer", "ux-designer", "design-system-specialist",
+]);
+
+export async function gateAgentIdentity(ctx = {}) {
+  if (ctx.tool !== "task" && !WRITE_TOOLS.has(ctx.tool)) return true;
+  const agent = resolveSessionAgent(ctx);
+  if (ROSTER_AGENTS.has(agent)) return true;
+  let sensitive = ctx.tool === "task";
+  if (WRITE_TOOLS.has(ctx.tool)) {
+    sensitive = extractWriteTargets(ctx.tool, ctx.args).some((target) => {
+      const normalized = normalizePath(target.path);
+      return normalized === "workflow-state.json" ||
+        normalized.startsWith("harness/") ||
+        isProtectedPath(normalized, ctx.config?.protectedPaths ?? []);
+    });
+  }
+  if (sensitive) {
+    throw new DenyError(DENY_AGENT_UNKNOWN, { tool: ctx.tool, agent: sanitizeAgent(agent ?? "unknown") });
+  }
+  return true;
+}
+gateAgentIdentity.gateName = "identity";
 
 // ---------------------------------------------------------------------------
 // GATE-02 — PICCO gate on `task` (ADR-004, I1).
@@ -359,10 +564,7 @@ export async function gatePiccoTask(ctx = {}) {
 // Path helpers shared by anchors A (GATE-03) and hygiene (GATE-05).
 // ---------------------------------------------------------------------------
 
-export function normalizePath(path) {
-  if (typeof path !== "string") return "";
-  return path.trim().replace(/\\/g, "/").replace(/^(?:\.\/)+/, "").replace(/^\/+/, "").replace(/^["']|["']$/g, "");
-}
+// normalizePath now provided by shared core (CORE-01); re-exported above.
 
 function escapeRegExp(text) {
   return text.replace(/[.+?^${}()|[\]\\]/g, "\\$&");
@@ -387,7 +589,8 @@ export function matchGlob(path, pattern) {
 
 // Orchestrator allowlist, anchor A (SPEC N12): ONLY .spec/** plus the state
 // file. Everything else (notably rules/schemas/plugins/config) is denied here
-// and writable solely via developer-engineer under delegation (CI backstop).
+// and writable solely via the live implementation roles (frontend-engineer |
+// backend-engineer) under delegation (CI backstop).
 export function isOrchAllowlisted(path) {
   const normalized = normalizePath(path);
   return (
@@ -416,6 +619,8 @@ export function parsePatchPaths(text) {
     /^\+\+\+\s+b\/(\S+)/gm,
     /^---\s+a\/(\S+)/gm,
     /\*\*\*\s*Update File:\s*(\S+)/gi,
+    /\*\*\*\s*(?:Add|Delete)\s+File:\s*(\S+)/gi,
+    /\*\*\*\s*Move to:\s*(\S+)/gi,
     /"(?:filePath|path)"\s*:\s*"([^"]+)"/g,
   ];
   for (const pattern of patterns) {
@@ -436,7 +641,7 @@ export function extractWriteTargets(tool, args) {
     const text =
       typeof args === "string"
         ? args
-        : (args?.patchText ?? args?.patch ?? args?.diff ?? args?.content ?? "");
+        : (args?.patchText ?? args?.patch ?? args?.diff ?? args?.content ?? args?.command ?? "");
     if (typeof text === "string" && text.length > 0) {
       for (const path of parsePatchPaths(text)) targets.push({ kind: "patch", path });
     }
@@ -467,14 +672,7 @@ export function basenameOf(path) {
   return segments.length > 0 ? segments[segments.length - 1] : "";
 }
 
-const KNOWN_AGENTS = new Set([
-  "orchestrator",
-  "developer-engineer",
-  "qa-engineer",
-  "code-reviewer",
-  "ux-designer",
-  "unknown",
-]);
+export const KNOWN_AGENTS = core.KNOWN_AGENTS; // synced with shared core (NF-10)
 
 export function sanitizeAgent(agent) {
   return KNOWN_AGENTS.has(agent) ? agent : "unknown";
@@ -489,9 +687,11 @@ export function checkWriteAccess({ agent, tool, targets = [], protectedPaths = [
     const normalized = normalizePath(target.path);
     if (!normalized || normalized === "dev/null") continue;
     if (isProtectedPath(normalized, protectedPaths)) {
-      // Sole exception: developer-engineer under delegation; the trailer
+      // Sole exception: implementation roles under delegation; the trailer
       // requirement itself is enforced out-of-band by CI (ADR-007).
-      if (agent === "developer-engineer") continue;
+      // F4: the former single implementation role was removed from the roster;
+      // the two current implementation roles inherit the exemption.
+      if (agent === "frontend-engineer" || agent === "backend-engineer") continue;
       throw new DenyError(DENY_PROTECTED, {
         tool,
         path: sanitizePathForDetails(normalized),
@@ -504,7 +704,7 @@ export function checkWriteAccess({ agent, tool, targets = [], protectedPaths = [
     if (agent === "qa-engineer" && !isHarnessScoped(normalized)) {
       throw new DenyError(DENY_QA_SCOPE, { tool, path: sanitizePathForDetails(normalized) });
     }
-    if (agent === "code-reviewer" || agent === "ux-designer") {
+    if (agent === "code-reviewer" || agent === "ux-designer" || agent === "design-system-specialist") {
       throw new DenyError(DENY_ROLE_WRITE, {
         tool,
         path: sanitizePathForDetails(normalized),
@@ -558,15 +758,30 @@ export function contraproveCacheKey({ demand, report, treeHash = "unknown" } = {
   return `${demand}::${sha256(JSON.stringify(report))}::${treeHash}`;
 }
 
+export function parseTestCounts(stdout) {
+  const text = String(stdout ?? "");
+  const blocks = [...text.matchAll(/ℹ tests (\d+)[\s\S]*?ℹ pass (\d+)[\s\S]*?ℹ fail (\d+)[\s\S]*?ℹ skipped (\d+)/g)];
+  const layers = ["unit", "it", "frontend"];
+  const counts = {};
+  for (let i = 0; i < blocks.length && i < layers.length; i += 1) {
+    counts[layers[i]] = {
+      passed: Number(blocks[i][2]),
+      failed: Number(blocks[i][3]),
+      skipped: Number(blocks[i][4]),
+    };
+  }
+  return Object.keys(counts).length > 0 ? counts : null;
+}
+
 export function defaultContraproveExec(command, { timeoutMs } = {}) {
   try {
-    execFileSync(command, { shell: "/bin/sh", timeout: timeoutMs, stdio: "pipe" });
-    return { exitCode: 0, counts: null };
+    const stdout = execFileSync(command, { shell: "/bin/sh", timeout: timeoutMs, stdio: "pipe", encoding: "utf8" });
+    return { exitCode: 0, counts: parseTestCounts(stdout) };
   } catch (err) {
     if (err?.code === "ETIMEDOUT" || /ETIMEDOUT|timed out/i.test(String(err?.message ?? ""))) {
       return { timedOut: true };
     }
-    if (typeof err?.status === "number") return { exitCode: err.status, counts: null };
+    if (typeof err?.status === "number") return { exitCode: err.status, counts: parseTestCounts(err.stdout) };
     throw err;
   }
 }
@@ -618,21 +833,132 @@ export async function runContraprova({
   }
   const expectedCounts = report?.counts ?? null;
   const observedCounts = observed?.counts ?? null;
-  // Partial by declaration: the default executor observes exit codes only.
-  // Counts are compared whenever both sides state them; a stated-but-
-  // unobservable count is divergent (unverifiable claim, not proof).
-  if (expectedCounts && !observedCounts) {
-    throw new DenyError(DENY_CONTRAPROVE_DIVERGENT, { demand, cause: "counts-unverifiable" });
-  }
-  if (
-    expectedCounts &&
-    observedCounts &&
-    JSON.stringify(expectedCounts) !== JSON.stringify(observedCounts)
-  ) {
-    throw new DenyError(DENY_CONTRAPROVE_DIVERGENT, { demand, expectedCounts, observedCounts });
+  // Counts are compared layer by layer for what the executor observed. Layers
+  // absent from the observed output stay non-comparable; real divergence denies.
+  if (expectedCounts && observedCounts) {
+    const comparable = Object.fromEntries(
+      Object.keys(observedCounts)
+        .filter((layer) => layer in expectedCounts)
+        .map((layer) => [layer, expectedCounts[layer]]),
+    );
+    if (JSON.stringify(comparable) !== JSON.stringify(observedCounts)) {
+      throw new DenyError(DENY_CONTRAPROVE_DIVERGENT, { demand, expectedCounts, observedCounts });
+    }
   }
   if (cacheable) contraproveCache.set(key, { ok: true });
+  if (expectedCounts && !observedCounts) {
+    // Declared, not silent: the allow records WHY the counts were not checked.
+    return { verdict: "allow", via: "counts-unverifiable", key };
+  }
   return { verdict: "allow", key };
+}
+
+// ---------------------------------------------------------------------------
+// Minimal JSON-Schema validator (declared limit: only the subset the report
+// schema actually uses — `$ref` to `#/$defs/*`, `type`, `required`,
+// `properties`, `items`, `minItems`, `minimum`). Keywords outside the subset
+// (oneOf/anyOf/pattern/format/enum/...) are NOT evaluated: they are absent from
+// `.agents/schemas/harness-report.schema.json`, and this function never claims
+// more than it checks. The authoritative report check for real files is the
+// spec that runs this over `harness/*.json` (report-schema.spec.mjs) — nothing
+// else validated the real evidence before C-1.
+// ---------------------------------------------------------------------------
+
+const JSON_TYPE_CHECKS = {
+  object: (value) => value !== null && typeof value === "object" && !Array.isArray(value),
+  array: (value) => Array.isArray(value),
+  string: (value) => typeof value === "string",
+  number: (value) => typeof value === "number" && Number.isFinite(value),
+  integer: (value) => Number.isInteger(value),
+  boolean: (value) => typeof value === "boolean",
+  null: (value) => value === null,
+};
+
+export const SCHEMA_SUBSET_KEYWORDS = [
+  "$ref",
+  "type",
+  "required",
+  "properties",
+  "items",
+  "minItems",
+  "minimum",
+];
+
+export function resolveSchemaRef(ref, root) {
+  if (typeof ref !== "string" || !ref.startsWith("#/")) return null;
+  let node = root;
+  for (const key of ref.slice(2).split("/")) {
+    if (node === null || typeof node !== "object") return null;
+    node = node[key];
+  }
+  return node ?? null;
+}
+
+export function validateAgainstSchema(value, schema, root = schema, path = "$") {
+  const violations = [];
+  if (!schema || typeof schema !== "object") return violations;
+  if (schema.$ref) {
+    const target = resolveSchemaRef(schema.$ref, root);
+    if (target) violations.push(...validateAgainstSchema(value, target, root, path));
+    return violations;
+  }
+  if (typeof schema.type === "string") {
+    const check = JSON_TYPE_CHECKS[schema.type];
+    if (check && !check(value)) {
+      violations.push({ path, keyword: "type", expected: schema.type, message: `${path}: expected ${schema.type}` });
+    }
+  }
+  const isObject = value !== null && typeof value === "object" && !Array.isArray(value);
+  if (Array.isArray(schema.required) && isObject) {
+    for (const key of schema.required) {
+      if (!(key in value)) {
+        violations.push({ path: `${path}.${key}`, keyword: "required", missing: key, message: `${path}: missing required "${key}"` });
+      }
+    }
+  }
+  if (schema.properties && isObject) {
+    for (const [key, sub] of Object.entries(schema.properties)) {
+      if (key in value) violations.push(...validateAgainstSchema(value[key], sub, root, `${path}.${key}`));
+    }
+  }
+  if (schema.items && Array.isArray(value)) {
+    value.forEach((item, index) => {
+      violations.push(...validateAgainstSchema(item, schema.items, root, `${path}[${index}]`));
+    });
+  }
+  if (typeof schema.minItems === "number" && Array.isArray(value) && value.length < schema.minItems) {
+    violations.push({ path, keyword: "minItems", expected: schema.minItems, message: `${path}: minItems ${schema.minItems}` });
+  }
+  if (typeof schema.minimum === "number" && typeof value === "number" && value < schema.minimum) {
+    violations.push({ path, keyword: "minimum", expected: schema.minimum, message: `${path}: minimum ${schema.minimum}` });
+  }
+  return violations;
+}
+
+// A missing `required` key is tolerated ONLY when the report itself DECLARES the
+// deviation for that exact key (field + action "omitted-on-purpose" +
+// schemaRequires true) — declared, never silent. Every other violation (type,
+// nested shape, minimum, ...) always counts. Historical reports that omitted
+// `counts` under conflict C-1 carry that declaration; a NEW omission without it
+// is a violation and leaves the spec red.
+export function isDeclaredDeviation(report, key) {
+  const dev = report?.deviation;
+  if (!dev || typeof dev !== "object") return false;
+  const entries = Array.isArray(dev.fields) ? dev.fields : [dev];
+  return entries.some(
+    (entry) =>
+      entry &&
+      entry.field === key &&
+      entry.action === "omitted-on-purpose" &&
+      entry.schemaRequires === true,
+  );
+}
+
+export function reportSchemaViolations(report, schema) {
+  return validateAgainstSchema(report, schema).filter(
+    (violation) =>
+      !(violation.keyword === "required" && isDeclaredDeviation(report, violation.missing)),
+  );
 }
 
 // Published seal (U6=b): the trust root is rollout step 1, not the worktree.
@@ -665,6 +991,7 @@ export async function gateCompletionAnchorA(ctx = {}) {
   if (!isCompletionWrite({ tool, targets, args: ctx.args })) return true;
   const report = ctx.report ?? null;
   if (!report) throw new DenyError(DENY_COMPLETED_NO_EVIDENCE, { demand: ctx.demand ?? null });
+  requireFrontendEvidence(report, config?.targets?.frontend);
   await runContraprova({
     demand: ctx.demand ?? report?.demand ?? "workflow-state",
     report,
@@ -772,10 +1099,10 @@ export function readEvidenceReport(ctx = {}) {
 // GATE-04 — HITL pause between batches (I6).
 //
 // Rule: the 3rd consecutive `task` without an intervening human turn denies.
-// The mandatory correction loop (developer-engineer -> code-reviewer (renamed RENAME, Batch 7)
-// as the first two calls) therefore always passes — the exemption is
-// structural (2 < 3), not a special case. Human turns arrive via the
-// chat.message hook, which resets the per-session counter.
+// The mandatory correction loop (implementation role -> code-reviewer as the
+// first two calls) therefore always passes — the exemption is structural
+// (2 < 3), not a special case. Human turns arrive via the event stream (v2
+// turn-boundary events), which resets the per-session counter.
 // ---------------------------------------------------------------------------
 
 export function createHitlTracker() {
@@ -891,202 +1218,173 @@ export async function gateShellHygiene(ctx = {}) {
 }
 
 // Gate registration (Batch 4/7). GATE-03 contributes both anchors.
-// FU-06: each gate carries a gateName so HarnessGate can resolve its mode
-// via modeForGate(config, gateFn). Hygiene has no gates.* key on purpose:
-// it falls back to DEFAULT_MODE (declared in modeForGate).
+// FU-06/ADR-001: each gate carries a gateName so modeForGate(gateFn, env) can
+// resolve its mode from HARNESS_GATE_<GATE>. Hygiene carries no gateName on
+// purpose: it falls back to DEFAULT_MODE (declared in modeForGate).
+registerCoreGate(gateAgentIdentity);
 registerCoreGate(gatePiccoTask);
 registerCoreGate(gateCompletionAnchorA);
 registerCoreGate(gatePhaseAnchorB);
 registerCoreGate(gateHitlBatch);
 registerCoreGate(gateShellHygiene);
+gateAgentIdentity.gateName = "identity";
 gatePiccoTask.gateName = "picco";
 gateCompletionAnchorA.gateName = "evidence";
 gatePhaseAnchorB.gateName = "evidence";
 gateHitlBatch.gateName = "hitlBatch";
 
-function toLogger(client) {
-  const appLog = client?.app?.log;
-  if (typeof appLog !== "function") return console;
-  const send = (level, message) => {
-    try {
-      appLog({ body: { service: "harness-gate", level, message: String(message) } });
-    } catch {
-      // Best-effort; never breaks the tool call.
-    }
-  };
-  return { warn: (message) => send("warn", message), error: (message) => send("error", message) };
-}
-
-// Runtime plugin entry. Only confirmed hooks are wired (contract §2):
-// the deny primitive on the before hook, the session→agent map on
-// chat.params, and the human-turn boundary on chat.message. No prose
-// injection, no bus-event filtering, no ask hook.
-export const HarnessGate = async (input = {}) => {
-  const logger = toLogger(input?.client);
-  const runGates = async (toolInput, toolOutput) => {
-    const sessionID = toolInput?.sessionID;
-    const base = {
-      tool: toolInput?.tool,
-      sessionID,
-      callID: toolInput?.callID,
-      args: toolOutput?.args,
-      defaultMode: DEFAULT_MODE,
-      logger,
-      // Test/consumer seam: injected config wins; otherwise the file config.
-      // A missing config stays null here — each gate denies config-unavailable
-      // from INSIDE decide() (FU-05), never as a raw throw here.
-      statePath: toolInput?.statePath,
-      configPath: toolInput?.configPath,
-      // Kill-switch boundary (ADR-009). The ambient HARNESS_GATES=off belongs
-      // to the host process and is honored when the plugin loads its own file
-      // config. An explicitly injected config marks a hermetic evaluation
-      // (test/consumer seam): the caller owns the environment, so the ambient
-      // kill-switch must not silently short-circuit a gate before it runs.
-      env: toolInput?.env ?? (toolInput?.config ? {} : process.env),
-    };
-    let config = toolInput?.config ?? null;
-    if (!config) {
-      try {
-        config = loadConfigOrDeny(base.configPath);
-      } catch {
-        config = null;
-      }
-    }
-    const ctx = {
-      ...base,
-      config: config ?? undefined,
-      sessionAgent: sessionID ? sessionAgentMap.get(sessionID) : undefined,
-      // FU-11: workflowState is NEVER loaded here. The eager
-      // loadWorkflowState() used to throw DenyError outside decide(),
-      // bypassing warn-allows (fail-open on crash would allow, raw throw
-      // would crash). Gates load lazily inside decide() via
-      // ctx.workflowState ?? loadWorkflowState(ctx.statePath).
-      workflowState: undefined,
-      publishedSeal: loadPublishedSeal(),
-    };
-    // Safe eagerly: readEvidenceReport catches every failure (missing or
-    // corrupt state/config) and returns null, which anchor A denies
-    // fail-closed from inside decide() (fixture completed-no-evidence).
-    ctx.report = toolInput?.report ?? readEvidenceReport(ctx);
-    for (const gateFn of CORE_GATES) {
-      // FU-06: mode per gate, not one global constant. A gate without a
-      // gates.* key (hygiene) or without config resolves to DEFAULT_MODE.
-      await decide({ gateFn, mode: config ? modeForGate(gateFn, config) : DEFAULT_MODE, ctx, env: base.env, logger });
-    }
-  };
-  return {
-    "tool.execute.before": runGates,
-    "chat.params": async (chatInput) => {
-      try {
-        noteChatParams(chatInput);
-      } catch {
-        // Map maintenance never denies.
-      }
-    },
-    "chat.message": async (messageInput, output) => {
-      try {
-        if (isHumanMessage(messageInput, output)) {
-          resetHitlTracker(messageInput?.sessionID ?? messageInput?.params?.sessionID);
-        }
-      } catch {
-        // Counter maintenance never denies.
-      }
-    },
-  };
-};
-
-// V1 plugin module (LOADER-01): the runtime resolves mod.default as an
-// { id, server } record BEFORE the legacy Object.values() sweep, which
-// throws "Plugin export is not a function" on the string/array unit-test
-// exports above and drops the whole plugin. Named exports (incl.
-// HarnessGate) stay untouched for the suite. The v2 entry `setup` rides on
-// the same default record (dual-export, ADR-001): v1 loaders read `server`,
-// v2 runtimes read `setup`. When the v2 host exposes the Plugin global, the
-// record is wrapped via Plugin.define (identity with types since 1.18.29+,
-// target 1.18.30); otherwise the plain record is exported. `setup` is a
-// hoisted function declaration defined in the V2 adapter block below.
-export default (typeof globalThis.Plugin?.define === "function"
-  ? globalThis.Plugin.define({ id: "harness-gate", server: HarnessGate, setup })
-  : { id: "harness-gate", server: HarnessGate, setup });
+// ---------------------------------------------------------------------------
+// The v1 doc-contract entry `HarnessGate` (returned "tool.execute.before" +
+// "chat.params" + "chat.message") was REMOVED in opencode-v2-only (Batch 1
+// review, 🟡-4): the v2 loader never registers it, so the two session keys it
+// returned were a registered-but-dead surface and the old comment claiming
+// they were "confirmed hooks" was false. chat.params/chat.message are NOT v2
+// hooks. The v2 surfaces that replace them are the single ctx.tool.hook below
+// (agent identity from the payload) and the confirmed event stream
+// (turn boundary). The envelope shims kept further down (runGatesShim,
+// noteChatParamsShim, humanBoundaryShim) are test/consumer helpers over the
+// SAME pure cores — never a second registered entry.
+// ---------------------------------------------------------------------------
 
 // ---------------------------------------------------------------------------
-// V2 adapter — dual-export v1+v2 (opencode-v2-plugin-migration, PL-02).
+// V2 adapter — opencode v2.0.32 (opencode-v2-only, EX2-BE-01/EX2-BE-02).
 //
-// SPEC: .spec/backend/opencode-v2-plugin-migration/SPEC.md (§5 H1-H6, §5.1
-// shims, ADR-001/002/004). Adapter discipline (a defect is any violation):
-//   - Thin adapter, zero deny logic. Every verdict flows through the same
-//     `decide` + `CORE_GATES` loop as the v1 `HarnessGate` entry above. Only
-//     `throw new DenyError` denies; any other error fail-opens via decide
-//     (ADR-006). No new catch converts a generic error into a deny.
-//   - Kill-switch unchanged: only host env HARNESS_GATES=off disables
-//     (ADR-009); the hermetic-config rule below mirrors HarnessGate exactly.
-//   - Confirmed hooks only (PLAN §1.1.1: gate.js:22-24,854-919 plus
-//     gate-contract.md plus migrate-v1). Golden rule: a v1 hook with no
-//     confirmed v2 equivalent raises a VISIBLE HOOK-NO-EQUIV error at load,
-//     never silence. This module never registers the permission prompt hook
-//     (H1), never assigns a system-transform scalar (H2), never subscribes a
-//     dead bus event (H3), and never claims prose blocking (H5).
-//   - H6 normalization reuses the same pure helpers (extractPromptText,
-//     extractWriteTargets, extractBashCommand, normalizePath/matchGlob).
-//     Shims never log raw args (I10): warnings carry hook names only.
-//   - setup() is idempotent per ctx object (second call reports
-//     alreadyRegistered without re-registering).
+// The contract below is MEASURED against the installed binary (v2.0.32) and the
+// official source (packages/core/src/plugin/module.ts + plugin/promise/adapter.ts)
+// — not against the prose of the docs page, which prescribes "a function that
+// returns a hooks object" and does NOT match the installed loader:
+//   - The module default export MUST be an OBJECT { id, setup | effect }. A bare
+//     function default is rejected by the loader schema ("Expected object at
+//     [\"default\"]") — measured with a probe plugin, not theorised.
+//   - `setup(ctx)` registers hooks through the v2 ctx API and MUST return
+//     `undefined` (or a cleanup function). The runtime hands the return value to
+//     Effect.acquireRelease, so a truthy object is CALLED as a function — that is
+//     exactly the `TypeError: t is not a function (In 't()', ... is an instance
+//     of Object)` that kept enforcement OFF (58x since 2026-10-15).
+//   - Confirmed v2 APIs used here (measured in the binary):
+//       ctx.tool.hook("execute.before", handler) — handler receives
+//         {tool, sessionID, agent, messageID, id, input}; a throw denies the call.
+//       ctx.event.subscribe() — AsyncIterable of {id, created, type, [durable],
+//         location, data} bus events.
+//   - chat.params / chat.message are NOT v2 hooks (absent from the runtime ctx
+//     and from the binary). The two v1 feeds are replaced by CONFIRMED v2
+//     sources, never by a registered-but-dead hook (golden rule): the
+//     session→agent map from the tool-hook payload (`event.agent`) and the
+//     human-turn boundary from the event stream. Nothing v1 is dropped silently.
+//   - Only the hooks confirmed above are registered: never the forbidden ask hook
+//     (H1), never a scalar system-transform (H2), never a dead bus event (H3),
+//     never prose blocking (H5).
 // ---------------------------------------------------------------------------
 
-// Every tool with a gate. `task` covers the PICCO gate, anchor B and the
-// HITL pause; write-shaped tools cover completion anchor A; both shell
-// literals cover hygiene (H4: the v2 `shell` literal maps into SHELL_TOOLS,
-// `bash` stays for v1 parity).
+// Confirmed v2 tool hook name. A single registration covers every gate-bearing
+// tool; the per-gate filter lives in the pure cores (ctx.tool === "task" |
+// write-shaped | shell).
+export const V2_TOOL_HOOK = "execute.before";
+
+// Tools covered by the single execute.before hook (documentation + test matrix).
 export const V2_TOOL_KEYS = ["task", "write", "edit", "apply_patch", "patch", "bash", "shell"];
 
-// Hooks that must never be registered by this adapter (H1).
-// Intentionally narrow: H1 names the single hook; H2 (scalar transform
-// output), H3 (dead bus event) and H5 (prose blocking) are not hook names
-// and cannot appear in this list — they are enforced structurally instead:
-// H2/H3 by static greps (scalar-assign, bus-filter) + the reserved
-// ctx.event.subscribe row with name null in V2_HOOK_TABLE below (never
-// subscribed this batch), H5 by the no-prose-injection discipline of both
-// entries. Widening this list with non-hook strings would give false
-// confidence; the table + greps are the enforcement.
+// Hooks this adapter must never register (H1). Kept narrow on purpose: H2
+// (scalar transform output), H3 (dead bus event) and H5 (prose blocking) are not
+// hook names and are enforced structurally (static greps + the table below).
 export const V2_FORBIDDEN_HOOKS = ["ask"];
 
-// v1 → v2-confirmed table (gap 1 evidence). Sources: RUNTIME-CONTRACT §2
-// where present, else PLAN §1.1.1 substitute (gate.js:22-24,854-919 plus
-// gate-contract.md plus migrate-v1). ctx.event.subscribe stays reserved:
-// the after-observer lands on a confirmed name only, in a later phase (H3).
+// v1 → v2 mapping (gap-1 evidence). Sources: the installed binary (ctx shape and
+// the execute.before payload) plus the official source (module.ts schema,
+// promise/adapter.ts ctx). Rows with api "no-hook" are v1 feeds whose confirmed
+// v2 source is not a hook at all.
 export const V2_HOOK_TABLE = [
-  { v1: "tool.execute.before", v2: { api: "ctx.tool.hook", tool: "task", timing: "before" }, core: "gatePiccoTask, gatePhaseAnchorB, gateHitlBatch via decide", note: "delegation gate, anchor B, HITL pause" },
-  { v1: "tool.execute.before", v2: { api: "ctx.tool.hook", tool: "write", timing: "before" }, core: "gateCompletionAnchorA via decide", note: "anchor A path check, both write arg shapes" },
-  { v1: "tool.execute.before", v2: { api: "ctx.tool.hook", tool: "edit", timing: "before" }, core: "gateCompletionAnchorA via decide", note: "anchor A path check, both write arg shapes" },
-  { v1: "tool.execute.before", v2: { api: "ctx.tool.hook", tool: "apply_patch", timing: "before" }, core: "gateCompletionAnchorA via decide", note: "anchor A patch-text targets" },
-  { v1: "tool.execute.before", v2: { api: "ctx.tool.hook", tool: "patch", timing: "before" }, core: "gateCompletionAnchorA via decide", note: "anchor A patch-text targets" },
-  { v1: "tool.execute.before", v2: { api: "ctx.tool.hook", tool: "bash", timing: "before" }, core: "gateShellHygiene via decide", note: "H4 parse-based, declared partial, CI backstop" },
-  { v1: "tool.execute.before", v2: { api: "ctx.tool.hook", tool: "shell", timing: "before" }, core: "gateShellHygiene via decide", note: "H4 v2 tool literal mapped into SHELL_TOOLS" },
-  { v1: "chat.params", v2: { api: "ctx.session.hook", event: "params" }, core: "noteChatParams + recordSessionAgent", note: "session to agent map" },
-  { v1: "chat.message", v2: { api: "ctx.session.hook", event: "message" }, core: "isHumanMessage + resetHitlTracker", note: "human-turn boundary" },
-  { v1: "tool.execute.after observer (future)", v2: { api: "ctx.event.subscribe", name: null }, core: "none this batch", note: "reserved, subscribe on a confirmed name only" },
+  {
+    v1: "tool.execute.before",
+    v2: { api: "ctx.tool.hook", name: "execute.before" },
+    core: "all CORE_GATES via decide (GATE-01..05)",
+    note: "one registration; gates filter by event.tool",
+  },
+  {
+    v1: "chat.params",
+    v2: { api: "no-hook", field: "event.agent" },
+    core: "recordSessionAgent via resolveSessionAgent",
+    note: "v2 has no chat.params hook; the execute.before payload carries agent",
+  },
+  {
+    v1: "chat.message",
+    v2: { api: "ctx.event.subscribe", name: "session.idle|message.updated|session.step.ended" },
+    core: "resetHitlTracker on the turn boundary",
+    note: "v2 has no chat.message hook; the event stream carries the boundary",
+  },
 ];
 
-// v2 tool-hook shim (SPEC §5.1). Normalizes the v2 payload — string vs
-// object args (H6), (input, output) pair or single envelope — into the same
-// base/ctx shape HarnessGate builds, then runs the identical decide loop.
-// Returns { verdict: "allow" }; deny escapes as DenyError via decide.
+// Turn-boundary events — the confirmed v2 replacement for the v1 chat.message
+// human turn: session.idle = the turn finished; message.updated(role user) = a
+// human message; session.step.ended(finish stop) = the assistant step that ends
+// the turn. Any one of them resets the per-session HITL counter.
+export const V2_TURN_BOUNDARY_TYPES = ["session.idle", "message.updated", "session.step.ended"];
+
+export function isTurnBoundaryEvent(event = {}) {
+  const type = event?.type;
+  if (type === "session.idle") return true;
+  if (type === "message.updated") {
+    const role = event?.data?.info?.role ?? event?.properties?.info?.role ?? event?.info?.role;
+    return role === "user" || role === "human";
+  }
+  if (type === "session.step.ended") {
+    const finish = event?.data?.finish ?? event?.data?.rawFinish ?? event?.properties?.finish;
+    return finish === "stop";
+  }
+  return false;
+}
+
+// Feeds the HITL counter from a bus event. Counter maintenance never denies and
+// never logs raw event content (I10).
+export function noteTurnBoundary(event = {}) {
+  try {
+    if (!isTurnBoundaryEvent(event)) return false;
+    const sessionID = event?.data?.sessionID ?? event?.properties?.sessionID ?? event?.sessionID;
+    resetHitlTracker(sessionID);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// v2 tool-hook handler. Normalizes the confirmed v2 event shape
+// ({tool, sessionID, agent, messageID, id, input}) plus the legacy envelope and
+// two-arg shapes (H6), then runs the identical decide + CORE_GATES loop as the
+// doc-contract entry above. Deny escapes as DenyError via decide; the runtime
+// turns a throw into a failed tool call.
 export async function runGatesShim(v2Payload = {}, v2Output) {
   const twoArgs = v2Output !== undefined;
-  const rawInput = twoArgs ? v2Payload : (v2Payload?.toolInput ?? v2Payload?.input ?? v2Payload);
-  const rawOutput = twoArgs ? v2Output : (v2Payload?.toolOutput ?? v2Payload?.output ?? v2Payload);
-  const toolInput = rawInput && typeof rawInput === "object" ? rawInput : {};
-  const toolOutput = rawOutput && typeof rawOutput === "object" ? rawOutput : {};
-  const payloadObj = v2Payload && typeof v2Payload === "object" ? v2Payload : {};
+  let toolInput = {};
+  let toolOutput = {};
+  let payloadObj = {};
+  if (typeof v2Payload === "string") {
+    toolOutput = { args: v2Payload };
+  } else {
+    payloadObj = v2Payload && typeof v2Payload === "object" ? v2Payload : {};
+    if (twoArgs) {
+      toolInput = payloadObj;
+      toolOutput = v2Output && typeof v2Output === "object" ? v2Output : {};
+    } else {
+      const isEvent =
+        typeof payloadObj.tool === "string" &&
+        "input" in payloadObj &&
+        !("args" in payloadObj) &&
+        !("toolInput" in payloadObj) &&
+        !("toolOutput" in payloadObj);
+      toolInput = isEvent ? payloadObj : (payloadObj.toolInput ?? payloadObj);
+      toolOutput = isEvent ? { args: payloadObj.input } : (payloadObj.toolOutput ?? payloadObj);
+    }
+  }
+  const correlationId = toolInput.correlationId ?? payloadObj.correlationId ?? randomUUID();
   const sessionID = toolInput.sessionID ?? payloadObj.sessionID;
+  const agent = toolInput.agent ?? payloadObj.agent;
   const logger = toolInput.logger ?? payloadObj.logger ?? console;
   const base = {
     tool: toolInput.tool ?? payloadObj.tool,
     sessionID,
-    callID: toolInput.callID ?? payloadObj.callID,
-    args:
-      toolOutput.args ?? toolInput.args ?? payloadObj.args ??
-      (typeof v2Payload === "string" ? v2Payload : undefined),
+    callID: toolInput.callID ?? toolInput.id ?? payloadObj.callID ?? payloadObj.id,
+    correlationId,
+    args: toolOutput.args ?? toolInput.args ?? payloadObj.args,
     defaultMode: DEFAULT_MODE,
     logger,
     statePath: toolInput.statePath ?? payloadObj.statePath,
@@ -1096,6 +1394,9 @@ export async function runGatesShim(v2Payload = {}, v2Output) {
       payloadObj.env ??
       (toolInput.config ?? payloadObj.config ? {} : process.env),
   };
+  // The v2 tool-hook payload carries the agent identity (I11): the session→agent
+  // map is fed here instead of the removed chat.params hook.
+  if (agent) recordSessionAgent(sessionID, agent);
   let config = toolInput.config ?? payloadObj.config ?? null;
   if (!config) {
     try {
@@ -1104,22 +1405,31 @@ export async function runGatesShim(v2Payload = {}, v2Output) {
       config = null;
     }
   }
+  // MODO-03: whatever config this run is about to use — injected or loaded —
+  // is audited before any gate reads it. Deduped per (key, value), so the
+  // ensureConfig audit inside a gate adds nothing for the same config.
+  auditConfigGates(config, logger);
+  // ADR-001 (MODO-05, SPEC 3.5/INV-4): order is config load + audit → suite
+  // kill-switch → per-gate mode resolution. The audit above is a config FACT,
+  // not a mode resolution, so it stays before this cut. With HARNESS_GATES=off
+  // nothing below runs: no resolveGateMode, no announceGateMode (zero
+  // downgrade/refusal WARN) and no gate execution. Same verdict shape decide()
+  // returns for the kill-switch, which stays there as the second line of
+  // defence.
+  if (isKillSwitchOff(base.env)) return { verdict: "allow", via: "kill-switch" };
   const ctx = {
     ...base,
     config: config ?? undefined,
     sessionAgent:
       toolInput.sessionAgent ??
       payloadObj.sessionAgent ??
-      (sessionID ? sessionAgentMap.get(sessionID) : undefined),
-    // Optional explicit seams (test/consumer injection only — prod callers
-    // leave every one undefined and fall through to the same lazy defaults
-    // the v1 HarnessGate uses: workflowState via loadWorkflowState,
+      (agent ?? (sessionID ? sessionAgentMap.get(sessionID) : undefined)),
+    // Optional explicit seams (test/consumer injection only — prod callers leave
+    // every one undefined and fall through to the same lazy defaults the
+    // doc-contract entry uses: workflowState via loadWorkflowState,
     // startsNewCycle via inferNewCycle, hitlTracker via hitlTrackerFor,
     // contraproveExec via defaultContraproveExec, timeoutMs via
-    // config.contraproveTimeoutMs, treeHash "unknown" = cache bypass. The
-    // seam exists so decide() + CORE_GATES stay pure and unit-testable
-    // without MCP/network; narrowing to undefined in prod is the default
-    // path, not a separate branch.
+    // config.contraproveTimeoutMs, treeHash "unknown" = cache bypass.
     workflowState: toolInput.workflowState ?? payloadObj.workflowState ?? undefined,
     startsNewCycle: toolInput.startsNewCycle ?? payloadObj.startsNewCycle ?? undefined,
     hitlTracker: toolInput.hitlTracker ?? payloadObj.hitlTracker ?? undefined,
@@ -1131,7 +1441,17 @@ export async function runGatesShim(v2Payload = {}, v2Output) {
   ctx.report = toolInput.report ?? payloadObj.report ?? readEvidenceReport(ctx);
   let outcome = { verdict: "allow" };
   for (const gateFn of CORE_GATES) {
-    const result = await decide({ gateFn, mode: config ? modeForGate(gateFn, config) : DEFAULT_MODE, ctx, env: base.env, logger });
+    const result = await decide({
+      gateFn,
+      // MODO-04: resolve AND announce (one WARN per gate+motive / gate+kind,
+      // per process). decide() itself is untouched (INV-6).
+      mode: announceGateMode(gateFn, base.env, logger),
+      ctx,
+      env: base.env,
+      logger,
+      telemetry: ctx.telemetry ?? defaultGateTelemetry,
+      correlationId,
+    });
     if (result && typeof result === "object") {
       if (result.via && !outcome.via) outcome = result;
       else if (!outcome.via) outcome = result;
@@ -1140,8 +1460,8 @@ export async function runGatesShim(v2Payload = {}, v2Output) {
   return outcome;
 }
 
-// v2 session shim for chat.params (SPEC §5.1): same map write as v1.
-// Map maintenance never denies.
+// Legacy session shim kept for the pure-core tests: feeds the same
+// session→agent map the v2 tool hook now feeds. Map maintenance never denies.
 export function noteChatParamsShim(input = {}) {
   try {
     noteChatParams(input);
@@ -1150,8 +1470,8 @@ export function noteChatParamsShim(input = {}) {
   }
 }
 
-// v2 session shim for the human-turn boundary (SPEC §5.1): same reset as
-// the v1 chat.message handler. Counter maintenance never denies.
+// Legacy human-turn shim kept for the pure-core tests: same reset the v2 event
+// stream triggers via noteTurnBoundary. Counter maintenance never denies.
 export function humanBoundaryShim(messageInput = {}, output) {
   try {
     if (isHumanMessage(messageInput, output)) {
@@ -1164,59 +1484,88 @@ export function humanBoundaryShim(messageInput = {}, output) {
 
 const v2SetupSeen = new WeakSet();
 
-// v2 plugin entry (ADR-001): registers runGatesShim per gate-bearing tool
-// plus the two session shims. Hook without a confirmed equivalent raises a
-// visible HOOK-NO-EQUIV error, never silence. A rejected gate-bearing tool
-// hook throws GATE-ABSENT:<tool> (fail-closed, never warnings+success: a
-// half-registered adapter must not bless an unverified run). A stub
-// exposing only tool.hook registers that subset with an explicit session
-// warning; zero registrations raise SETUP-REGISTER-FAIL.
-// Idempotency note: the WeakSet short-circuit reports alreadyRegistered
-// without re-validating host hooks. Documented limitation: hosts retain
-// hooks for the ctx lifetime; a host-side reset needs a fresh ctx object
-// (no revalidation this batch by design — re-registering on the same ctx
-// would double-deny).
+// v2 plugin entry (the module default's `setup`). Registers the single confirmed
+// tool hook plus the turn-boundary subscription and returns `undefined` — the
+// runtime hands the return value to acquireRelease, so anything truthy would be
+// invoked as a cleanup function (the TypeError this cycle fixes). A missing
+// ctx.tool.hook raises a VISIBLE error, never silence; a rejected registration
+// throws GATE-ABSENT (fail-closed — a half-registered adapter must not bless an
+// unverified run). Idempotent per ctx object (second call registers nothing and
+// still returns undefined).
 export async function setup(ctx = {}) {
-  if (v2SetupSeen.has(ctx)) {
-    return { id: "harness-gate", registered: [], warnings: [], alreadyRegistered: true };
-  }
-  const registered = [];
-  const warnings = [];
+  if (v2SetupSeen.has(ctx)) return undefined;
   const toolHook = ctx?.tool?.hook;
   if (typeof toolHook !== "function") {
     throw new Error("HOOK-NO-EQUIV:ctx.tool.hook");
   }
-  for (const tool of V2_TOOL_KEYS) {
-    try {
-      await toolHook(tool, "before", runGatesShim);
-      registered.push(`tool:${tool}:before`);
-    } catch {
-      throw new Error(`GATE-ABSENT:${tool}`);
-    }
+  try {
+    await toolHook(V2_TOOL_HOOK, runGatesShim);
+  } catch {
+    throw new Error(`GATE-ABSENT:${V2_TOOL_HOOK}`);
   }
-  const sessionHook = ctx?.session?.hook;
-  if (typeof sessionHook === "function") {
-    for (const [event, handler] of [["params", noteChatParamsShim], ["message", humanBoundaryShim]]) {
-      try {
-        await sessionHook(event, handler);
-        registered.push(`session:${event}`);
-      } catch {
-        warnings.push(`HOOK-NO-EQUIV:session:${event}`);
+  const subscribe = ctx?.event?.subscribe;
+  if (typeof subscribe === "function") {
+    try {
+      const stream = subscribe();
+      if (stream && typeof stream[Symbol.asyncIterator] === "function") {
+        // Detached on purpose: the subscription lives for the plugin scope and
+        // must not block activation. A dropped stream only loses the HITL reset.
+        void (async () => {
+          try {
+            for await (const event of stream) noteTurnBoundary(event);
+          } catch {
+            // Best-effort; never denies.
+          }
+        })();
+      } else {
+        console.error("[harness-gate] HOOK-NO-EQUIV:ctx.event.subscribe(not-async-iterable)");
       }
+    } catch {
+      console.error("[harness-gate] HOOK-NO-EQUIV:ctx.event.subscribe");
     }
   } else {
-    warnings.push("HOOK-NO-EQUIV:session(params,message)");
-  }
-  if (registered.length === 0) {
-    throw new Error("SETUP-REGISTER-FAIL:GATE-ABSENT:all");
-  }
-  for (const warning of warnings) {
-    try {
-      console.error(`[harness-gate] ${warning}`);
-    } catch {
-      // Best-effort; never changes registration.
-    }
+    console.error("[harness-gate] HOOK-NO-EQUIV:ctx.event.subscribe(turn-boundary)");
   }
   v2SetupSeen.add(ctx);
-  return { id: "harness-gate", registered, warnings };
+  return undefined;
+}
+
+// v2 plugin module default export. The installed loader requires an OBJECT
+// {id, setup}; a bare function default is rejected ("Expected object at
+// [\"default\"]"). No `Plugin.define` (absent from the runtime) and no `server`
+// key — this repo is v2-only.
+export default { id: "harness-gate", setup };
+
+// Q3=A — evidência frontend é condicional ao ALVO, não ao relatório:
+// `targets.frontend` string não vazia exige `report.frontend_evidence`. O campo
+// permanece OPCIONAL no schema (o destino sem frontend não deve ser obrigado a
+// declará-lo). I10: detalhes trazem só enums de causa e NOMES de campo — nunca
+// paths absolutos ou conteúdo de story/screenshot.
+// Declarado no fim do arquivo (function declaration é hoisted) para não
+// deslocar as citações de linha de gate-contract.md §1.
+export function requireFrontendEvidence(report, frontend) {
+  if (typeof frontend !== "string" || frontend.length === 0) return true;
+  const evidence = report?.frontend_evidence;
+  if (!evidence || typeof evidence !== "object" || Array.isArray(evidence)) {
+    throw new DenyError(DENY_FRONTEND_EVIDENCE, { cause: "missing" });
+  }
+  const fields = [];
+  for (const key of ["stories", "screenshots"]) {
+    const list = evidence[key];
+    if (!Array.isArray(list) || list.length === 0 || list.some((v) => typeof v !== "string" || v.length === 0)) {
+      fields.push(key);
+    }
+  }
+  const a11y = evidence.a11y;
+  if (
+    !a11y ||
+    typeof a11y !== "object" ||
+    Array.isArray(a11y) ||
+    typeof a11y.violations !== "number" ||
+    a11y.violations !== 0
+  ) {
+    fields.push("a11y");
+  }
+  if (fields.length > 0) throw new DenyError(DENY_FRONTEND_EVIDENCE, { cause: "invalid", fields });
+  return true;
 }

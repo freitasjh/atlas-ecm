@@ -1,83 +1,8 @@
-# prd-adr-pipeline — política descritiva da esteira PRD → ADR → SDD (RF-06)
+# prd-adr-pipeline — stub de compatibilidade
 
-> **Descritivo, não enforcement.** Mesmo estatuto de `gate-contract.md`: prosa
-> descreve, runtime nega (SPEC ADR-003). Toda afirmação de gate abaixo cita o
-> mecanismo que a sustenta (DOC-01). Nenhuma linha aqui nega tool por si só.
+Fonte canônica: .agents/skills/harness-prd/SKILL.md e .agents/skills/harness-adr/SKILL.md.
+Mecanismo: .opencode/plugins/lib/prd-adr-pipeline/checks.mjs via static-checks.
 
-## 1. Layout (SPEC §4.1)
-
-```
-.spec/prd/{prd-id}/
-├── PRD.md            # 16 seções; bloco §16 = aprovação humana
-├── RESEARCH.md       # ≥2 alternativas com fonte (http) + trade-off + 1 recomendação
-├── ADR-INDEX.md      # ledger 1:1 com o disco
-└── ADRs/ADR-00N-{slug}/ADR.md   # decisão + depende-de + interface congelada
-```
-
-**PRD.md**: 16 seções; **7 obrigatórias** (§1, §2, §5, §6, §7, §9, §16 — SPEC
-§4.4), as demais recomendadas. `PRD-01` só exige as obrigatórias.
-
-**Direção obrigatória**: PRD aprovado → RESEARCH → ADR-INDEX → ADR → branch → SDD.
-Nenhum `ADRs/**` nasce antes do bloco §16 do PRD estar preenchido.
-
-## 2. Contrato de `ADR-INDEX.md` (SPEC §4.2)
-
-Colunas: `order` `id` `title` `status` `depends_on` `dir` `branch` `merge`.
-
-- **Imposto por `ADR-01`/`ADR-02`** (mecanismo: o checker
-  `.agents/skills/prd-adr-pipeline/checks.mjs` — **🟡 processo** neste repo: o runner
-  `scripts/static-checks.mjs` **não existe** e o `commands.suiteFull` **não** o invoca
-  (este repo não tem CI); execução é manual do checker. 🟡 processo no repo-destino até F3):
-  `order` inteiro ≥1 e `status` no enum; `id` único; `dir` no padrão
-  `ADRs/ADR-00N-{slug}/`; `branch` casando `^adr/[a-z0-9-]+/\d{2}-[a-z0-9-]+$`;
-  `merge` preenchido quando `status=merged`; ≤1 `in-progress`; sem pulo de `order`.
-- **Descritivo** (a tabela declara a forma; os checks **não** impõem): texto de
-  `title`, conteúdo de `depends_on`, formato de `merge`, continuidade de `order`
-  (buraco não reprova), coerência `id`×`dir`.
-
-## 3. Cerimônia — limites explícitos (SPEC §4.4)
-
-- **Isenção** (não gera PRD nem ADR): typo, doc, rename interno, formatação,
-  refactor sem comportamento observável, bump de patch. Arquitetural sem valor de
-  produto novo ⇒ ADR sem PRD.
-- **Teto** (🟡 processo — sem mecanismo; a recusa é humana): 5 ADRs por PRD;
-  acima disso o PRD se divide em dois escopos.
-- **Destino** (🟡 processo — sem mecanismo; a recusa é humana): todos `merged`
-  ⇒ `.spec/archive/[YYYYMMDD]-prd-{prd-id}/`; `prd_status: archived` só
-  **depois** do move.
-- **ADR decision-only**: exceção declarada quando o SDD do ADR já é o ciclo
-  corrente ⇒ só `ADR.md`; `ADR-01` valida `ADR.md` + 1:1 com o índice.
-
-## 4. Operação de branch/PR sem `gh` (RF-09)
-
-Por ADR: `git checkout -b adr/{prd-id}/{nn}-{slug}` → `git push -u origin <branch>`
-→ imprimir a URL de compare (`<remote>/compare/main...<branch>`). O **merge é
-humano** — 🟡 processo, sem mecanismo (1 ADR = 1 PR = 1 revisão). Nenhum passo
-exige `gh`; nenhum push automático.
-
-## 5. Escopo de escrita e níveis de garantia
-
-- `product-manager`/`architect` escrevem apenas `.spec/prd/**` — **mitigação de
-  processo** do gap D11 (⚠️ lacuna aberta: o `gate.js` deste repo **não** impõe escopo de
-  escrita em `.spec/prd/**` — não há deny; `gate.js` fica intocado — SPEC §12.1).
-  O bloqueio é o PR humano.
-- `prompt-optimizer` valida a **demanda** (E1..E6), **nunca** o PRD (fecha o
-  parcial D13; `workflow-rules.md` §0).
-- `.agents/skills/prd-adr-pipeline/` é **path propagável** (installer). O
-  enforcement da esteira no repo-destino é 🟡 processo até F3 — não há CI
-  prometido no destino; **neste repo o check também não roda automaticamente**
-  (o runner `scripts/static-checks.mjs` não existe): a execução é manual do checker.
-
-## 6. O que cada afirmação prova (SPEC §5)
-
-| Check | Mecanismo citado | Nível |
-|---|---|---|
-| `PRD-01` | o checker `checks.mjs` (`runPrdChecks`), em `.agents/skills/prd-adr-pipeline/checks.mjs` — **execução manual** (o runner `scripts/static-checks.mjs` não existe) | 🟡 repo · 🟡 destino |
-| `ADR-01` | idem `checks.mjs` | 🟡 repo · 🟡 destino |
-| `ADR-02` | idem `checks.mjs` | 🟡 repo · 🟡 destino |
-| `V4`/`SDD-01..03`/`R-NODENY` | `scripts/sdd-checks.mjs` — **não existe neste repo** (o script vive no repo do harness, não no destino) | ⚠️ inexistente neste repo (sem CI) · ⚠️ inexistente no destino (processo até F3) |
-| `V17` | idem `scripts/sdd-checks.mjs` — prova só o **marcador** da tabela, não o conteúdo das linhas | ⚠️ inexistente neste repo (sem CI) · ⚠️ inexistente no destino (processo até F3) |
-| merge de path protegido | trailer `Harness-Gate-Change` — **exigência de convenção** neste repo (sem pre-commit e sem CI aqui) | ⚠️ sem mecanismo neste repo · ⚠️ inexistente no destino (processo até F3) |
-
-Invariante **sem mecanismo** (🟡 processo): rótulo da esteira não cria valor novo
-de `current_phase` — `gate.js` só compara com `Completed`; a recusa é humana.
+PRD-01/ADR-01/ADR-02 medem PRD, RESEARCH, ADR-INDEX e ADR.
+PRD aprovado no §16 antes de ADR. 1 ADR = 1 branch = 1 PR = 1 revisão humana.
+unit: adr exige SPEC.md + TASKS.md no diretório do ADR; merged exige VERIFY.md.

@@ -1,0 +1,23 @@
+# Mantidos no contexto: backend/, docker/, POMs e mvnw (usados pelo builder).
+.git
+.github
+.gitignore
+**/target
+**/node_modules
+frontend/node_modules
+frontend/dist
+.spec
+.agents
+.codex
+.harness-install.json
+.env
+*.pem
+*.key
+.aws
+bkp
+harness
+.doc
+.idea
+.vscode
+*.log
+**/*.log

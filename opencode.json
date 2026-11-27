@@ -1,10 +1,10 @@
 {
   "$schema": "https://opencode.ai/config.json",
-   "$comment": "Dual-runtime config (opencode v1+v2 migration, PL-05): v2 keys (plugins, permissions, agents system) win when both shapes are present; v1 keys (plugin, permission task, agent prompt) are the fallback. Removal of v1 keys is out of scope. Plugins and config load at boot — restart the runtime to reload.",
-  "plugin": ["./.opencode/plugins/gate.js", "./.opencode/plugins/harness-validator.js", "./.opencode/plugins/hitl-guardrail.js"],
-  "plugins": [{ "id": "harness-gate", "path": "./.opencode/plugins/gate.js" }, { "id": "harness-validator", "path": "./.opencode/plugins/harness-validator.js" }, { "id": "hitl-guardrail", "path": "./.opencode/plugins/hitl-guardrail.js" }],
+  "$comment": "v2-only config (opencode v2.0.32). Shape unico: chave `agent` (singular) com `description` OBRIGATORIA + `permission`; `plugin`/`plugins` VAZIOS (plugin local e auto-carregado de `.opencode/plugins/`). O shape v1/dual (`server`, mapa `agents`/`system`, chave `permissions`, `plugin` com caminhos locais) foi REMOVIDO — ver ciclo `.spec/backend/opencode-v2-only/`. Contrato de plugin MEDIDO: `export default { id, setup }` com `setup(ctx)` retornando `undefined` (retorno truthy e CHAMADO pelo runtime => `TypeError` => `failed to reload plugins` => registry global de agentes cai).",
+  "plugin": [],
+  "plugins": [],
   "instructions": [
-    ".agents/rules/*.md"
+    ".agents/rules/always-on.md"
   ],
   "permission": {
     "task": "ask"
@@ -13,14 +13,22 @@
     "subagent": "ask",
     "shell": "ask"
   },
-   "agent": {
-     "orchestrator": {
+  "agent": {
+    "orchestrator": {
       "mode": "primary",
       "prompt": "{file:./.agents/agents/orchestrator/AGENT.md}",
       "tools": {
         "write": false,
         "edit": false,
         "bash": true
+      },
+      "description": "Triagem, governance, SPEC/PLAN/TASKS e orquestracao do harness. NAO implementa codigo.",
+      "permission": {
+        "edit": {
+          "*": "deny",
+          ".spec/**": "allow"
+        },
+        "bash": "allow"
       }
     },
     "developer-engineer": {
@@ -48,6 +56,14 @@
         "write": true,
         "edit": false,
         "bash": true
+      },
+      "description": "Validacao de negocio: escopo, aceite e riscos de produto.",
+      "permission": {
+        "edit": {
+          "*": "deny",
+          ".spec/**": "allow"
+        },
+        "bash": "allow"
       }
     },
     "qa-engineer": {
@@ -57,6 +73,11 @@
         "write": true,
         "edit": false,
         "bash": true
+      },
+      "description": "Execucao do harness/qualidade e verificacao independente (nao corrige).",
+      "permission": {
+        "edit": "allow",
+        "bash": "allow"
       }
     },
     "architect": {
@@ -66,6 +87,14 @@
         "write": true,
         "edit": false,
         "bash": true
+      },
+      "description": "Decisoes arquiteturais, ADRs e integridade estrutural.",
+      "permission": {
+        "edit": {
+          "*": "deny",
+          ".spec/**": "allow"
+        },
+        "bash": "allow"
       }
     },
     "security-engineer": {
@@ -75,6 +104,11 @@
         "write": true,
         "edit": false,
         "bash": true
+      },
+      "description": "Auditoria de seguranca (OWASP/ASVS) por fase do SDD.",
+      "permission": {
+        "edit": "deny",
+        "bash": "allow"
       }
     },
     "code-reviewer": {
@@ -84,6 +118,11 @@
         "write": false,
         "edit": false,
         "bash": true
+      },
+      "description": "Code review com veredito por severidade; parecer, nao bloqueio.",
+      "permission": {
+        "edit": "deny",
+        "bash": "allow"
       }
     },
     "ux-designer": {
@@ -93,6 +132,50 @@
         "write": false,
         "edit": false,
         "bash": true
+      },
+      "description": "Parecer de UX/interface; vinculante no escopo visual.",
+      "permission": {
+        "edit": "deny",
+        "bash": "allow"
+      }
+    },
+    "frontend-engineer": {
+      "mode": "subagent",
+      "prompt": "{file:./.agents/agents/frontend-engineer/AGENT.md}",
+      "description": "Implementa codigo e testes frontend (Vue/React): Composition API/hooks, Storybook-first, i18n, a11y e deepsearch.",
+      "permission": {
+        "edit": "allow",
+        "bash": "allow"
+      }
+    },
+    "backend-engineer": {
+      "mode": "subagent",
+      "prompt": "{file:./.agents/agents/backend-engineer/AGENT.md}",
+      "description": "Implementa codigo e testes backend por eixo: DDD/Clean, transacoes, IT com banco real, TDD e deepsearch.",
+      "permission": {
+        "edit": "allow",
+        "bash": "allow"
+      }
+    },
+    "engineer": {
+      "mode": "subagent",
+      "prompt": "{file:./.agents/agents/engineer/AGENT.md}",
+      "description": "Analise e insumo de decisao em .spec/prd/: RESEARCH.md e design-decisions; co-assina PRD/ADR, mas nao decide. md-only.",
+      "permission": {
+        "edit": {
+          "*": "deny",
+          ".spec/**": "allow"
+        },
+        "bash": "allow"
+      }
+    },
+    "design-system-specialist": {
+      "mode": "subagent",
+      "prompt": "{file:./.agents/agents/design-system-specialist/AGENT.md}",
+      "description": "Templates de componentes reutilizáveis do design system (props/slots/estados/variantes); nao decide UX nem implementa framework.",
+      "permission": {
+        "edit": "deny",
+        "bash": "allow"
       }
     }
   },
@@ -178,5 +261,6 @@
         "bash": true
       }
     }
-  }
+  },
+  "$experiment": "v2-only (2026-10-18, RT-02/opencode-v2-only): agent + description obrigatoria + permission (tools deprecated); removidos os mapas agents/system e permissions; `plugin` vazio (local plugins de .opencode/plugins/ sao AUTO-CARREGADOS; a chave e para pacotes npm). Backup pre-v2-only: opencode.json.rt02.bak"
 }

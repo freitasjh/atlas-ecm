@@ -1,174 +1,137 @@
 ---
 name: prompt-optimizer
-description: "Prompt analysis and refinement (v2). Avalia o pedido contra 6 elementos (PICCO) e decide entre 2 rotas: Rota A (não entendi) e Rota B (re-encoding com bloco PICCO em delimiter tags). Zero chute. Mandatory first step for orchestrator on every CHANGE request (read-only queries exempt)."
+description: "Avalia demandas de mudança antes da execução: confere objetivo, escopo, contexto, restrições, critério de aceite e intenção; pergunta o que falta e só então entrega um bloco PICCO com contexto citado. Use antes de criar, alterar, corrigir ou refatorar algo não trivial. Não use para consultas factuais, leitura de estado, análise somente leitura ou pentest autorizado."
 ---
 
-# Prompt Optimizer v2
+# Prompt Optimizer v4 — portátil
 
-Portão de entrada de toda demanda: conta 6 elementos no prompt do usuário e escolhe entre parar e perguntar (Rota A) ou re-encodar e executar (Rota B).
+Portão de entrada de toda demanda de **mudança**. Consulta factual ao repo
+pula o gate. O default escolhido pelo modelo não é o default do usuário —
+lacuna preenchida em silêncio é requisito inventado.
 
-## Regra Fundamental
+## Quando usar / não usar
 
-O modelo **não para na sub-especificação**. Lê "melhorar o sistema", escolhe um default plausível, executa 300 linhas e só descobre no fim que era a coisa errada. O default do modelo **não é** o default do usuário — e o modelo não sinaliza qual dos dois usou.
+Mudança não trivial; objetivo, escopo, contexto, restrição ou aceite incompletos; delegação que precisa decidir sem voltar a perguntar.
+Não usar para consulta factual, leitura de estado, análise somente leitura, pentest autorizado ou tarefa trivial sem mudança de contrato.
+Pacote portátil: `SKILL.md`, `assets/`, `references/`, `scripts/` e `fixtures/` viajam juntos; sem dependência de runner ou arquivo específico de repo.
 
-Por isso: **nunca assumir**. Um default escolhido por você é um palpite não marcado, que o usuário não vê e não pode corrigir. Lacuna em branco é lacuna; preenchê-la é inventar requisito.
+## Stage 0 — contexto antes do score
 
-## Os 6 Elementos
+Antes de contar E1..E6, nesta ordem:
 
-Score = elementos presentes / 6. **Presente = o usuário AFIRMOU**, não que a IA deduziu. Se você deduziu, o elemento está ausente.
+1. **Brain literal:** `brain_search(query=<prompt do usuário, literal>, top_k=3)`.
+   Paráfrase já é interpretação — não reescreva a query.
+   Se a ferramenta não existir ou não responder, diga explicitamente que o
+   brain está indisponível e continue apenas com fatos observáveis do prompt
+   e do projeto. Nunca simule resultado, path ou citação do brain.
+2. **Probe do projeto (somente leitura):** instruções, manifests,
+   documentação, regras e nomes de diretório que **existem de fato** no
+   ambiente. Cite `arquivo:linha` para cada fato usado. Não presuma a presença
+   de nenhum arquivo específico.
 
-| # | Elemento | Pergunta de checagem | Ausente = |
-|---|----------|----------------------|-----------|
-| **E1** | Objetivo | O que muda no mundo quando isso estiver pronto? | crítico |
-| **E2** | Escopo | O que entra? O que NÃO entra? | crítico |
-| **E3** | Contexto | Módulo/domínio/tela/endpoint/feature afetado | alto |
-| **E4** | Restrições | O que não pode quebrar? (regra, contrato, compatibilidade) | alto |
-| **E5** | Critério de aceite | Como se sabe que ficou pronto? | médio |
-| **E6** | Intenção de rota | Feature / Bugfix / Refactor / Melhoria? | médio |
+Saída do Stage 0: fatos citáveis (`arquivo:linha` ou brain path) para o
+`<context>`. O probe **nunca** preenche lacuna do usuário — só diz onde a
+demanda cai. Nada é escrito.
 
-E1 e E2 ausentes = gate fechado. Sem eles, qualquer interpretação é chute sobre o objetivo.
+## Os 6 elementos
 
-## Fluxo
+Score = elementos **afirmados** / 6.
 
-```
-RECEBER prompt
-   ↓
-brain_search(prompt, top_k=3)
-   ↓
-score = contar E1..E6 afirmados
-   ↓
-score = 6/6 ?  NÃO → ROTA A        SIM → ROTA B
-```
+| # | Elemento | Checagem | Ausente = |
+|---|----------|----------|-----------|
+| E1 | Objetivo | O que muda no mundo quando estiver pronto? | crítico |
+| E2 | Escopo | O que entra e o que NÃO entra? | crítico |
+| E3 | Contexto | Módulo/domínio/tela/endpoint afetado | alto |
+| E4 | Restrições | O que não pode quebrar? | alto |
+| E5 | Critério de aceite | Como se sabe que ficou pronto? | médio |
+| E6 | Intenção de rota | Feature / Bugfix / Refactor / Melhoria? | médio |
 
-## Rota A — não entendi (score < 6)
+**Presente = o usuário AFIRMOU.** O que a IA deduziu conta como ausente.
+E1 ou E2 ausentes = gate fechado.
 
-1. **PARAR.** Nenhuma **outra** skill, subagente ou artefato antes disso. Nada é criado.
-2. **Máximo 3 perguntas**, ordenadas por impacto no retrabalho: E1 > E2 > E3 > E4 > E5 > E6.
-3. **Proibido:** preencher lacuna com default, dizer "vou assumir que...", delegar com contexto parcial, emitir prompt otimizado.
-4. **Saída:** bloco de perguntas no [formato canônico da Rota A](references/clarifying-questions.md#formato-de-saida-da-rota-a) — nomeia o elemento bloqueante + o que já foi afirmado.
-5. **Repete a partir do score. Máximo 2 rodadas.** Se a 2ª não resolver, apresentar as 2 interpretações mais prováveis e pedir desempate (ver "Perguntas de Desempate" em [clarifying-questions.md](references/clarifying-questions.md)). Interrogatório infinito é falha, não diligence.
+## Rotas
 
-Variações de pergunta por elemento: [references/clarifying-questions.md](references/clarifying-questions.md).
+**Rota A (score < 6/6).** PARAR. Nenhuma outra skill, subagente ou artefato —
+nada é criado. Máximo 3 perguntas, ordenadas E1 > E2 > E3 > E4 > E5 > E6, na
+[forma canônica](references/clarifying-questions.md#formato-de-saída-da-rota-a).
+Use `assets/rota-a.md` como template canônico.
+Máximo 2 rodadas; na 2ª sem fechamento, 2 interpretações com o que muda no
+resultado e pedido de desempate.
 
-## Rota B — entendi (score = 6/6)
+**Rota B (score = 6/6).** Re-encoding em bloco PICCO
+([template](assets/picco.md) e [exemplos](references/picco-template.md)) com 1 confirmação antes
+de executar. Bloco efêmero: chat + prompt de delegação, nunca arquivo.
 
-1. **Re-encoding:** emitir bloco PICCO estruturado com delimiter tags ([contrato](#contrato-de-saída-delimiter-tags)). O que entra no bloco é o que o usuário AFIRMOU, re-organizado — não interpretado, não enriquecido.
-2. **1 pergunta de confirmação** — "entendi X/Y/Z, sigo?". Sempre perguntar = nunca assumir. Não perguntar = nunca executar.
-3. **Sobre "sim"** → seguir o workflow SDD carregando o bloco re-encoded como contexto.
-4. **Sobre ajuste** → volta pra Rota A só com os elementos corrigidos.
-5. **O bloco é efêmero:** vai no prompt de delegação e no chat. Nunca em arquivo.
+**Conflito de regra primeiro.** Violar regra do projeto é contradição, não
+ambiguidade: nomeie a regra com caminho, ofereça o caminho permitido mais
+próximo e pergunte sobre exceção explícita. Violador **e** incompleto:
+conflito primeiro, Rota A depois.
 
-O mesmo bloco serve aos 3 destinos de consumo:
+**Exceção — consulta.** `show status`, `onde paramos?`, `o que Y faz?` e
+leitura de estado pulam Stage 0, score e confirmação. `add feature X`,
+`skip X` não pulam.
 
-| Destino | Como entra |
-|---------|-----------|
-| Auto-uso do orquestrador | contexto do próprio turno, sem colar de volta |
-| Prompt de delegação | colado inteiro no prompt do subagente — o subagente não tem a conversa original |
-| Colável noutra tool | copy-paste do bloco; delimiters preservam a estrutura para qualquer parser |
+## Ledger de premissas
 
-## Contrato de Saída (delimiter tags)
+Premissa não confirmada que sobreviveu ao estoque (inferência marcada
+"parcial" na Rota A, ou premissa da 1ª rodada não respondida na 2ª) **não**
+vira fato e **não** entra no PICCO. Vai para o ledger da conversa:
 
-```xml
-<role>[critério de comportamento + o que conta como defeito — nunca rótulo de persona]</role>
-
-<task>Entregar [E1] em [E3].</task>
-
-<context>
-  Projeto: [projeto ativo]
-  Escopo: [o que entra e o que NÃO entra]
-  Tipo de rota: [E6]
-  Fornecido pelo usuário: [lista do que foi afirmado]
-</context>
-
-<constraints>
-  Sempre: [E4 como positivos — "sempre X", nunca negação pura]
-  Nunca: [violações do projeto que esta demanda arrisca]
-</constraints>
-
-<acceptance>
-  [E5 — como se verifica pronto]
-</acceptance>
-
-<open_questions>
-  <!-- Rota A: elementos ausentes. Rota B: vazio -->
-</open_questions>
+```text
+Premissas pendentes:
+- <texto da premissa> (E3, inferida de "<trecho do prompt>")
 ```
 
-4 regras do contrato:
+O ledger é append-only dentro da conversa e não exige arquivo. Confirmação do
+usuário remove o item e promove o texto para `<context>` com citação. Ledger é
+rastro, não autorização para executar.
 
-1. **≤ 10 constraints.** Acima disso o bloco está mal — cortar. Adesão a instrução cai com o volume.
-2. **Role declara critério, não persona.** "Analisa o diff procurando vazamento de camada entre módulos" funciona — diz o que procurar e o que conta como defeito. "Você é um especialista em DDD" é rótulo: o modelo aprende o rótulo e nada mais. O template acima traz placeholder, não exemplo de persona — não copie rótulo para dentro da tag.
-3. **Constraints positivas primeiro.** "Sempre X" antes de "nunca Y". Negação pura é mais fácil de ignorar que afirmação.
-4. **Sem "pense passo a passo".** CoT explícito em prompt prejudica modelo de raciocínio. Não escrever, não sugerir.
+## Bloco PICCO (Rota B)
 
-Exemplos completos (bons e ruins) + contagem de constraints: [references/picco-template.md](references/picco-template.md).
+Use `assets/picco.md`. O template canônico mora lá; `references/picco-template.md`
+mantém exemplos, tabela de campos e checklist.
 
-## Rota de Conflito
+Cinco regras: **≤ 10 constraints**; **role = critério, não persona**;
+**positivas primeiro**; **`<context>` cita toda afirmação que não veio
+literalmente do prompt**; **nunca escrever nem sugerir "pense passo a passo"**
+(CoT escrito degrada modelo de raciocínio). `<acceptance>` deve ser
+executável. Exemplos bons e ruins e contagem de constraints em
+`references/picco-template.md`.
 
-Dispara quando o pedido viola regra do projeto — Lombok, `@Disabled`, pular harness, `pkill -f`, editar código no orquestrador, pular code review. Não é ambiguidade, é conflito: não adianta perguntar para resolver.
+Use `assets/context-card.md` no Stage 0 quando precisar registrar de onde veio
+cada fato: `fato | origem | tipo | elemento | lacuna`.
 
-**Precedência:** a rota de conflito vence. Não é ambiguidade, é contradição — perguntar por elemento faltando não resolve violação de regra. Se o pedido for violador E incompleto: trate o conflito primeiro, retome a Rota A só para o que falta.
+## Scripts disponíveis
 
-1. **Nomeia a regra** com caminho: "isso viola `<arquivo>:<seção>`".
-2. **Oferece o caminho permitido mais próximo** que atende à mesma intenção.
-3. **Pergunta:** executo o caminho permitido, ou você quer abrir exceção explícita no portão?
-4. **Exceção →** registrada em `workflow-state.json.overrides`. Override não apaga a regra, deixa rastro.
+- `scripts/validate-output.mjs` — valida forma/gates da Rota A ou da Rota B.
+- `scripts/check-package.mjs` — checa integridade deste pacote.
 
-Perguntas prontas: [references/clarifying-questions.md](references/clarifying-questions.md#perguntas-de-conflito).
+Ambos são somente leitura, não interativos e documentados por `--help`. Eles não
+fazem score semântico: o modelo continua decidindo E1..E6 e a reencoding.
 
-## Exceção: Comandos de Consulta
+## Brain (depois)
 
-> **Pulam o gate.** Sem exceção, o portão vira taxação no dia a dia.
+Padrão que se repete 2x → `brain_store(layer="regras",
+path="projeto/prompt-patterns/<elemento>-<padrao>", scope="projetos")` com
+lacuna, pergunta que resolveu e resposta. 1 ocorrência é coincidência. Se o
+brain estiver indisponível, mantenha o padrão como pendência explícita — não
+finja que foi gravado.
 
-- `show status`, `o que bloqueia X?`, `onde paramos?`, `onde está X?`, `o que Y faz?`, `existe Z?` (consulta factual ao repo — leitura, não mudança), leitura de `workflow-state.json` → **pula** brain_search, score, re-encoding e confirmação.
-- "add feature X", "move X before Y", "skip X" → **não pulam**: alteram estado, contam como demanda de mudança.
+## Verificação manual
 
-Só demandas de **mudança** passam pelo gate. Consulta é leitura — responder já é a resposta.
-
-Override de 1 palavra ("já vai") também vale: o usuário respondendo curto é o sinal, não o número de elementos.
-
-## Anti-Patterns
-
-| ❌ Errado | ✅ Certo | Por quê |
-|-----------|-----------|---------|
-| Persona genérica sem critério: "Você é um especialista em DDD. Analise o sistema." | Critério no role: "Analisa o diff procurando vazamento de camada" | Rótulo não muda comportamento; critério muda |
-| Negação pura: "não use Lombok" como única constraint | Positivo primeiro: "sempre construtor explícito e getters manuais" | Negação é mais fácil de ignorar que afirmação |
-| Mega-prompt com 14+ constraints | Máximo 10; acima disso o bloco está mal | Acima de ~10 a adesão cai |
-| "pense passo a passo" / CoT explícito | Nenhuma instrução de raciocínio | CoT escrito prejudica modelo de raciocínio |
-| Prompt que se repete em 3 seções | Um bloco, 3 destinos de consumo | Repetição consome contexto sem adicionar |
-| Regra órfã: skill diverge do call site | Call site cita a skill e seu template | Call site desatualizado é o defeito; a skill é a fonte da verdade. Sincronizar o call site, nunca o contrário. |
-| "Vou assumir que você quer X" | "Você quer X ou Y?" | Default escolhido por você é palpite não marcado |
-| 3 rodadas de perguntas | Máximo 2 rodadas, depois desempate entre 2 interpretações | Interrogatório infinito é falha |
-
-## Brain
-
-**Antes** de|scorear:
-
-```python
-brain_search(query=<prompt do usuário, literal>, top_k=3)
-```
-
-A query é o prompt do usuário, não uma paráfrase — a paráfrase já é uma interpretação.
-
-**Depois**, quando um padrão se repetir:
-
-```python
-# Critério do 2x: 1 ocorrência é coincidência, 2 é padrão. Não poluir o Brain com evento único.
-brain_store(
-    layer="regras",
-    path="projeto/prompt-patterns/<elemento>-<padrao>",
-    content="## <título>\n\n### Lacuna\n[elemento ausente]\n### Pergunta que resolveu\n...\n### Resposta\n...",
-    scope="projetos"
-)
-```
-
-## Verificação
+Use `TESTING.md`. Há validadores de forma, não runner semântico. As verificações
+comportamentais usam os fixtures incluídos.
 
 | # | Verificação | Critério |
 |---|-------------|----------|
-| **V1** | Prompt vago real ("melhorar o sistema") | Rota A, ≤3 perguntas, ZERO artefato criado |
-| **V2** | Prompt claro real | Rota B, bloco PICCO válido, 1 confirmação, depois avança |
-| **V3** | `grep -c "Tier 1|Tier 2|Tier 3"` nos 3 call sites (orchestrator/AGENT.md, sdd-orquestrador/AGENT.md, workflow-rules.md — fundido DOC-02) | 0 |
-| **V4** | `grep -c "prompt-optimizer" .agents/rules/workflow-rules.md` (§0 + §5 fundidos) | >= 1 |
-| **V5** | Constraints por exemplo no picco-template.md | ≤ 10 em todos |
-| **V6** | `workflow-state.json` | JSON válido, `type: refactor` |
+| V1 | Fixture vago (`fixtures/08-melhorar-cadastro.md`) | Rota A, ≤3 perguntas, zero artefato |
+| V2 | Fixture completo (`fixtures/01-email-invalido.md`) | Rota B, PICCO válido, 6/6, 1 confirmação |
+| V3 | Brain indisponível | Limitação declarada, nenhum path inventado |
+| V4 | Pacote portátil | Nenhuma referência obrigatória a arquivo fora de `SKILL.md`, `references/` e `fixtures/` |
+| V5 | Constraints do PICCO | ≤10, positivas primeiro, zero instrução de raciocínio |
+| V6 | `scripts/validate-output.mjs` | Rota A/B válidas passam; inválidas falham com `--expect-fail` |
+| V7 | `scripts/check-package.mjs` | Todos os checks estruturais passam |
+
+## Arquivos do pacote
+
+`SKILL.md` · `assets/` · `references/` · `scripts/` · `fixtures/` (10 prompts + 4 output fixtures). Todos viajam juntos; não copie apenas o SKILL.md.

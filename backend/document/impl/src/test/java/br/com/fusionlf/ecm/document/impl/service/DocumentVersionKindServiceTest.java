@@ -86,6 +86,8 @@ class DocumentVersionKindServiceTest {
     private AclGate permissionService;
     @Mock
     private AclContextAssembler acl;
+    @Mock
+    private DocumentLockGuard lockGuard;
 
     private DocumentVersionServiceImpl service;
 
@@ -99,7 +101,8 @@ class DocumentVersionKindServiceTest {
     void setUp() {
         CompanyContext.set(companyId, userId, companyUserId, List.of("TENANT_ADMIN"));
         service = new DocumentVersionServiceImpl(documentRepository, versionRepository, contentRepository,
-                storage, typeValidator, malwareScanner, publisher, rateLimiter, permissionService, acl, true);
+                storage, typeValidator, malwareScanner, publisher, rateLimiter, permissionService, acl,
+                lockGuard, true);
         lenient().doReturn(new NodeSubject(companyId, companyUserId, List.of()))
                 .when(acl).currentSubject();
         lenient().doReturn(List.of()).when(acl).documentChain(any(UUID.class), eq(companyId));

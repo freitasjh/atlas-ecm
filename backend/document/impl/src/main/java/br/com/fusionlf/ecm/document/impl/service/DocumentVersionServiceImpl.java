@@ -21,6 +21,7 @@ import br.com.fusionlf.ecm.document.api.port.ContentStorage;
 import br.com.fusionlf.ecm.document.api.port.DocumentTypeValidator;
 import br.com.fusionlf.ecm.document.api.port.MalwareScanner;
 import br.com.fusionlf.ecm.document.api.port.UploadRateLimiter;
+import br.com.fusionlf.ecm.document.api.service.DocumentVersionCheckInWriter;
 import br.com.fusionlf.ecm.document.api.service.DocumentVersionService;
 import br.com.fusionlf.ecm.document.impl.acl.AclContextAssembler;
 import br.com.fusionlf.ecm.document.impl.entity.DocumentEntity;
@@ -53,7 +54,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 @Service
-public class DocumentVersionServiceImpl implements DocumentVersionService {
+public class DocumentVersionServiceImpl implements DocumentVersionService, DocumentVersionCheckInWriter {
 
     private static final Logger log = LoggerFactory.getLogger(DocumentVersionServiceImpl.class);
 
@@ -69,6 +70,7 @@ public class DocumentVersionServiceImpl implements DocumentVersionService {
     private final DocumentDomainMapper mapper;
     private final AclGate permissionService;
     private final AclContextAssembler acl;
+    private final DocumentLockGuard lockGuard;
     private final boolean enforcementEnabled;
 
     public DocumentVersionServiceImpl(DocumentRepository documentRepository,
@@ -81,6 +83,7 @@ public class DocumentVersionServiceImpl implements DocumentVersionService {
                                       UploadRateLimiter rateLimiter,
                                       AclGate permissionService,
                                       AclContextAssembler acl,
+                                      DocumentLockGuard lockGuard,
                                       @Value("${atlas.acl.enforcement.enabled:true}") boolean enforcementEnabled) {
         this.documentRepository = Objects.requireNonNull(documentRepository, "documentRepository must not be null");
         this.versionRepository = Objects.requireNonNull(versionRepository, "versionRepository must not be null");
@@ -93,6 +96,7 @@ public class DocumentVersionServiceImpl implements DocumentVersionService {
         this.rateLimiter = Objects.requireNonNull(rateLimiter, "rateLimiter must not be null");
         this.permissionService = permissionService;
         this.acl = acl;
+        this.lockGuard = Objects.requireNonNull(lockGuard, "lockGuard");
         this.enforcementEnabled = enforcementEnabled;
         this.mapper = DocumentDomainMapper.of();
     }
@@ -101,6 +105,7 @@ public class DocumentVersionServiceImpl implements DocumentVersionService {
     @Transactional(propagation = Propagation.REQUIRED)
     public DocumentVersion createVersion(UUID documentId, InputStream content, String filename, String mimeType,
                                          String metadataJson) throws BaseException {
+        lockGuard.assertNotLocked(documentId, CompanyContext.getCurrentCompanyId());
         return createVersion(documentId, content, filename, mimeType, metadataJson, VersionKind.MINOR);
     }
 
@@ -108,6 +113,15 @@ public class DocumentVersionServiceImpl implements DocumentVersionService {
     @Transactional(propagation = Propagation.REQUIRED)
     public DocumentVersion createVersion(UUID documentId, InputStream content, String filename, String mimeType,
                                          String metadataJson, VersionKind versionKind) throws BaseException {
+        lockGuard.assertNotLocked(documentId, CompanyContext.getCurrentCompanyId());
+        return createVersionForCheckIn(documentId, content, filename, mimeType, metadataJson, versionKind);
+    }
+
+    // C-09/BE-05: check-in creates the version inside the lock transaction without reapplying the guard.
+    @Override
+    public DocumentVersion createVersionForCheckIn(UUID documentId, InputStream content, String filename,
+                                                   String mimeType, String metadataJson,
+                                                   VersionKind versionKind) throws BaseException {
         try {
             VersionKind effectiveKind = versionKind == null ? VersionKind.MINOR : versionKind;
             UUID companyId = requireCompanyId();
@@ -177,6 +191,7 @@ public class DocumentVersionServiceImpl implements DocumentVersionService {
     @Override
     @Transactional(propagation = Propagation.REQUIRED)
     public DocumentVersion createMetadataOnlyVersion(UUID documentId, String metadataJson) throws BaseException {
+        lockGuard.assertNotLocked(documentId, CompanyContext.getCurrentCompanyId());
         return createMetadataOnlyVersion(documentId, metadataJson, VersionKind.MINOR);
     }
 
@@ -184,6 +199,7 @@ public class DocumentVersionServiceImpl implements DocumentVersionService {
     @Transactional(propagation = Propagation.REQUIRED)
     public DocumentVersion createMetadataOnlyVersion(UUID documentId, String metadataJson,
                                                      VersionKind versionKind) throws BaseException {
+        lockGuard.assertNotLocked(documentId, CompanyContext.getCurrentCompanyId());
         try {
             VersionKind effectiveKind = versionKind == null ? VersionKind.MINOR : versionKind;
             UUID companyId = requireCompanyId();
@@ -286,12 +302,14 @@ public class DocumentVersionServiceImpl implements DocumentVersionService {
     @Override
     @Transactional(propagation = Propagation.REQUIRED)
     public DocumentVersion restore(UUID documentId, int version) throws BaseException {
+        lockGuard.assertNotLocked(documentId, CompanyContext.getCurrentCompanyId());
         return restore(documentId, version, VersionKind.MINOR);
     }
 
     @Override
     @Transactional(propagation = Propagation.REQUIRED)
     public DocumentVersion restore(UUID documentId, int version, VersionKind versionKind) throws BaseException {
+        lockGuard.assertNotLocked(documentId, CompanyContext.getCurrentCompanyId());
         try {
             VersionKind effectiveKind = versionKind == null ? VersionKind.MINOR : versionKind;
             UUID companyId = requireCompanyId();

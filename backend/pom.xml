@@ -24,6 +24,7 @@
         <module>access-control</module>
         <module>security</module>
         <module>registration</module>
+        <module>platform</module>
         <module>bootstrap</module>
     </modules>
 
