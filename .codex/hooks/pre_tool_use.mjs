@@ -13,9 +13,15 @@ export const ALLOWED_TOOLS = new Set([
   "Agent", "spawn_agent", "send_input", "wait_agent", "close_agent",
 ]);
 
+// O runtime Codex publica ferramentas multi-agente com prefixo v1, com ou sem
+// underscore; os gates e a allowlist usam os nomes canônicos.
+export function canonicalToolName(name) {
+  return String(name).replace(/^multi_agent_v1_?/i, "");
+}
+
 export function isAllowedToolName(name) {
   if (typeof name !== "string" || name.length === 0) return false;
-  if (ALLOWED_TOOLS.has(name)) return true;
+  if (ALLOWED_TOOLS.has(canonicalToolName(name))) return true;
   // MCP: apenas nomes com separador real (mcp__server__tool ou mcp-server-tool)
   if (/^mcp[_-].+[_-].+/i.test(name)) return true;
   if (/^mcp__/.test(name)) return true;
@@ -250,7 +256,7 @@ export async function runAdapter(event, opts = {}) {
   };
 
   // build payload for runGatesShim
-  const toolNameLower = String(event.tool_name).toLowerCase();
+  const toolNameLower = canonicalToolName(event.tool_name).toLowerCase();
   const orchestrationTools = new Set(["send_input", "wait_agent", "close_agent"]);
   const delegationTools = new Set(["task", "agent", "spawn_agent"]);
   const needsOrchestrator = delegationTools.has(toolNameLower) || orchestrationTools.has(toolNameLower);
