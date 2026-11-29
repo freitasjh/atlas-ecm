@@ -735,6 +735,4 @@ Todas verificadas em **2026-10-16** por requisição HTTP com `curl -sS -o /dev/
 | Auditoria profunda | `.agents/agents/security-engineer/AGENT.md` |
 | Comandos canônicos da suite | `harness.config.json` (`commands.suiteFull`) |
 
-> `harness.config.json` marca `**/security/**` e `**/auth/**` como `riskPaths` com
-> `escalateOnRisk.e2eGreenfield = "enforce"`: mudança nessas áreas exige **evidência E2E do fluxo
-> afetado**, não apenas suite verde.
+> Histórico: `harness.config.json` já declarou `riskPaths`/`escalateOnRisk` como mecanismo de escalada E2E; as chaves eram inertes e foram removidas em 2026-11-28. Hoje a exigência de evidência para `**/security/**` e `**/auth/**` vem de `gates.evidence=enforce` e do bloqueio H3 em `e2e.steps`, não de chaves mortas.

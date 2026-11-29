@@ -1,9 +1,9 @@
 {
   "version": 1,
   "project": "atlas-ecm",
-  "stack": {
-    "backend": "java+vue backend (declared via Q&A)",
-    "frontend": "java+vue frontend (declared via Q&A)"
+  "targets": {
+    "frontend": "vue",
+    "backend": "java"
   },
   "moduleMap": {
     "plugins": ".opencode/plugins",
@@ -15,11 +15,21 @@
     "unit": "mvn clean install"
   },
   "infra": {
-    "composeFile": null,
+    "composeFile": "docker/docker-compose.onprem.yml",
     "ports": {
-      "backend": null,
-      "frontend": null
+      "backend": 8080,
+      "frontend": 5173
     }
+  },
+  "e2e": {
+    "baseUrl": "http://localhost:5173",
+    "steps": [
+      "/login",
+      "/select-company",
+      "/drive"
+    ],
+    "browserRequired": true,
+    "skipPolicy": "n/a-explicit"
   },
   "mcp": {
     "required": [
@@ -37,16 +47,7 @@
   "gates": {
     "picco": "enforce",
     "evidence": "enforce",
-    "hitlBatch": "enforce",
-    "e2eGreenfield": "warn"
-  },
-  "riskPaths": [
-    "**/security/**",
-    "**/auth/**"
-  ],
-  "escalateOnRisk": {
-    "e2eGreenfield": "enforce",
-    "evidenceScenario": "required"
+    "hitlBatch": "enforce"
   },
   "contraproveTimeoutMs": 900000,
   "evidence": {
