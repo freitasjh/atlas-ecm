@@ -100,20 +100,22 @@ async function onSubmit(): Promise<void> {
     if (parsed.success === false && fieldErrors.name === '' && fieldErrors.code === '' && fieldErrors.description === '') fieldErrors.name = 'validation.required'
     return
   }
-  const seen = new Set<string>()
-  for (const field of fields.value) {
-    if (!field.key.trim() || !field.label.trim()) {
-      fieldErrors.schema = 'types.errors.SCHEMA_INVALID'
-      return
-    }
-    if (seen.has(field.key.trim())) {
-      fieldErrors.schema = 'types.errors.SCHEMA_INVALID'
-      return
-    }
-    seen.add(field.key.trim())
-    if (field.type === 'ENUM' && (!field.options || field.options.length === 0)) {
-      fieldErrors.schema = 'types.errors.SCHEMA_INVALID'
-      return
+  if (!isEdit.value) {
+    const seen = new Set<string>()
+    for (const field of fields.value) {
+      if (!field.key.trim() || !field.label.trim()) {
+        fieldErrors.schema = 'types.errors.SCHEMA_INVALID'
+        return
+      }
+      if (seen.has(field.key.trim())) {
+        fieldErrors.schema = 'types.errors.SCHEMA_INVALID'
+        return
+      }
+      seen.add(field.key.trim())
+      if (field.type === 'ENUM' && (!field.options || field.options.length === 0)) {
+        fieldErrors.schema = 'types.errors.SCHEMA_INVALID'
+        return
+      }
     }
   }
   isSubmitting.value = true
@@ -122,11 +124,14 @@ async function onSubmit(): Promise<void> {
       name: form.name.trim(),
       description: form.description.trim() || undefined,
       status: form.status,
-      schema: { fields: fields.value.map((field) => ({ ...field, key: field.key.trim(), label: field.label.trim() })) },
     }
     const saved = isEdit.value
       ? await store.updateType((props.editing as DocumentType).id, payload)
-      : await store.createType({ ...payload, code: form.code.trim() })
+      : await store.createType({
+          ...payload,
+          code: form.code.trim(),
+          schema: { fields: fields.value.map((field) => ({ ...field, key: field.key.trim(), label: field.label.trim() })) },
+        })
     if (saved) emit('saved', saved)
     else submitError.value = store.error ? `types.errors.${store.error}` : 'types.form.saveError'
   } catch {
@@ -219,35 +224,35 @@ function close(): void {
             <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <label class="flex flex-col gap-1 text-xs">
                 <span>{{ t('types.form.fieldKey') }}</span>
-                <input v-model="field.key" type="text" :name="`field-key-${index}`" :aria-label="t('types.form.fieldKey')" class="rounded-lg border border-zinc-300 bg-white px-2 py-1.5 font-mono dark:border-zinc-700 dark:bg-zinc-900" />
+                <input v-model="field.key" type="text" :name="`field-key-${index}`" :aria-label="t('types.form.fieldKey')" :disabled="isEdit" class="rounded-lg border border-zinc-300 bg-white px-2 py-1.5 font-mono disabled:opacity-70 dark:border-zinc-700 dark:bg-zinc-900" />
               </label>
               <label class="flex flex-col gap-1 text-xs">
                 <span>{{ t('types.form.fieldLabel') }}</span>
-                <input v-model="field.label" type="text" :name="`field-label-${index}`" :aria-label="t('types.form.fieldLabel')" class="rounded-lg border border-zinc-300 bg-white px-2 py-1.5 dark:border-zinc-700 dark:bg-zinc-900" />
+                <input v-model="field.label" type="text" :name="`field-label-${index}`" :aria-label="t('types.form.fieldLabel')" :disabled="isEdit" class="rounded-lg border border-zinc-300 bg-white px-2 py-1.5 disabled:opacity-70 dark:border-zinc-700 dark:bg-zinc-900" />
               </label>
               <label class="flex flex-col gap-1 text-xs">
                 <span>{{ t('types.form.fieldType') }}</span>
-                <select v-model="field.type" :name="`field-type-${index}`" :aria-label="t('types.form.fieldType')" class="rounded-lg border border-zinc-300 bg-white px-2 py-1.5 dark:border-zinc-700 dark:bg-zinc-900">
+                <select v-model="field.type" :name="`field-type-${index}`" :aria-label="t('types.form.fieldType')" :disabled="isEdit" class="rounded-lg border border-zinc-300 bg-white px-2 py-1.5 disabled:opacity-70 dark:border-zinc-700 dark:bg-zinc-900">
                   <option v-for="kind in fieldKinds" :key="kind" :value="kind">{{ t(`types.fieldTypes.${kind}`) }}</option>
                 </select>
               </label>
               <label class="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-xs">
-                <input v-model="field.required" type="checkbox" :name="`field-required-${index}`" :aria-label="t('types.form.fieldRequired')" class="h-5 w-5 accent-pulse" />
+                <input v-model="field.required" type="checkbox" :name="`field-required-${index}`" :aria-label="t('types.form.fieldRequired')" :disabled="isEdit" class="h-5 w-5 accent-pulse disabled:opacity-70" />
                 <span>{{ t('types.form.fieldRequired') }}</span>
               </label>
             </div>
             <div v-if="field.type === 'ENUM'" class="flex flex-col gap-1 text-xs">
               <span>{{ t('types.form.fieldOptions') }}: {{ (field.options ?? []).join(', ') }}</span>
-              <div class="flex gap-2">
+              <div v-if="!isEdit" class="flex gap-2">
                 <input v-model="newOption" type="text" :aria-label="t('types.form.fieldOptions')" class="flex-1 rounded-lg border border-zinc-300 bg-white px-2 py-1.5 dark:border-zinc-700 dark:bg-zinc-900" @keydown.enter.prevent="addOption(index)" />
                 <Button type="button" variant="ghost" class="min-h-[44px]" @click="addOption(index)">{{ t('types.form.addOption') }}</Button>
               </div>
             </div>
-            <Button type="button" variant="ghost" class="min-h-[44px] self-start" :aria-label="`${t('types.form.removeField')}: ${field.key}`" @click="removeField(index)">
+            <Button v-if="!isEdit" type="button" variant="ghost" class="min-h-[44px] self-start" :aria-label="`${t('types.form.removeField')}: ${field.key}`" @click="removeField(index)">
               {{ t('types.form.removeField') }}
             </Button>
           </div>
-          <Button type="button" variant="ghost" data-testid="type-field-add" class="min-h-[44px] self-start" @click="addField">
+          <Button v-if="!isEdit" type="button" variant="ghost" data-testid="type-field-add" class="min-h-[44px] self-start" @click="addField">
             {{ t('types.form.addField') }}
           </Button>
           <span v-if="fieldErrors.schema" role="alert" class="text-xs text-red-600 dark:text-red-400">{{ t(fieldErrors.schema) }}</span>

@@ -5,6 +5,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import ptBR from '@/i18n/messages/pt-BR'
 import enUS from '@/i18n/messages/en-US'
 import TypeFormModal from '@/modules/types/components/TypeFormModal.vue'
+import { useTypeStore } from '@/modules/types/store/useDocumentTypeStore'
 import { http } from '@/lib/axios'
 
 function mountModal(props: Record<string, unknown> = {}) {
@@ -74,6 +75,61 @@ describe('TypeFormModal', () => {
   it('does not crash when editing type has no schema', () => {
     const wrapper = mountModal({ open: true, editing: { id: 't2', code: 'X', name: 'X', description: null, status: 'ACTIVE', schema: undefined, documentCount: 0 } })
     expect((wrapper.vm as unknown as { fields: unknown[] }).fields).toEqual([])
+    wrapper.unmount()
+  })
+
+  it('omits schema from update payload', async () => {
+    const editing = {
+      id: 't1', code: 'QA_BROWSER_FINAL', name: 'QA Browser', description: null, status: 'ACTIVE' as const,
+      schema: { fields: [
+        { key: 'campo_1', label: 'Campo 1', type: 'TEXT' as const, required: false },
+        { key: 'campo_2', label: 'Campo 2', type: 'NUMBER' as const, required: false },
+      ] },
+      documentCount: 0,
+    }
+    const wrapper = mountModal({ editing })
+    const store = useTypeStore()
+    const updateSpy = vi.spyOn(store, 'updateType').mockResolvedValue(editing as never)
+    await new DOMWrapper(document.body.querySelector('form') as Element).trigger('submit')
+    expect(updateSpy).toHaveBeenCalledTimes(1)
+    expect(updateSpy.mock.calls[0][1]).toMatchObject({ name: 'QA Browser', status: 'ACTIVE' })
+    expect(updateSpy.mock.calls[0][1]).not.toHaveProperty('schema')
+    wrapper.unmount()
+  })
+
+  it('keeps schema fields in create payload', async () => {
+    const wrapper = mountModal()
+    const store = useTypeStore()
+    const createSpy = vi.spyOn(store, 'createType').mockResolvedValue({ id: 't2' } as never)
+    await new DOMWrapper(document.body.querySelector('input[name="code"]') as Element).setValue('QA_NEW_TYPE')
+    await new DOMWrapper(document.body.querySelector('input[name="name"]') as Element).setValue('Novo tipo')
+    await new DOMWrapper(document.body.querySelector('[data-testid="type-field-add"]') as Element).trigger('click')
+    await new DOMWrapper(document.body.querySelector('input[name="field-key-0"]') as Element).setValue('chave_1')
+    await new DOMWrapper(document.body.querySelector('input[name="field-label-0"]') as Element).setValue('Rotulo')
+    await new DOMWrapper(document.body.querySelector('form') as Element).trigger('submit')
+    expect(createSpy).toHaveBeenCalledTimes(1)
+    const payload = createSpy.mock.calls[0][0]
+    expect(payload.code).toBe('QA_NEW_TYPE')
+    expect(payload.schema.fields).toHaveLength(1)
+    expect(payload.schema.fields[0]).toMatchObject({ key: 'chave_1', label: 'Rotulo' })
+    wrapper.unmount()
+  })
+
+  it('renders existing fields read-only in edit mode', () => {
+    const wrapper = mountModal({ editing: {
+      id: 't1', code: 'QA_BROWSER_FINAL', name: 'QA Browser', description: null, status: 'ACTIVE' as const,
+      schema: { fields: [
+        { key: 'campo_1', label: 'Campo 1', type: 'TEXT' as const, required: false },
+        { key: 'campo_2', label: 'Campo 2', type: 'NUMBER' as const, required: false },
+      ] },
+      documentCount: 0,
+    } })
+    expect(document.body.querySelectorAll('[data-testid^="type-field-"]').length).toBe(2)
+    expect(document.body.querySelector('[data-testid="type-field-add"]')).toBeNull()
+    expect(document.body.querySelector('button[aria-label^="Remover campo"]')).toBeNull()
+    const controls = document.body.querySelectorAll('[data-testid^="type-field-"] input, [data-testid^="type-field-"] select')
+    expect(controls.length).toBeGreaterThan(0)
+    controls.forEach((control) => expect((control as HTMLInputElement).disabled).toBe(true))
     wrapper.unmount()
   })
 })
