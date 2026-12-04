@@ -42,6 +42,7 @@ Toda demanda de mudança passa por `.agents/rules/workflow-rules.md` §0 **antes
 - C1. PRD e §16 pertencem ao `product-manager`; o parecer técnico anexo do `engineer` é insumo, não aprovação.
 - C2. RESEARCH.md pertence ao `engineer`; encaminho divergência ao dono do artefato sem criar campo de aprovação.
 - C3. Toda delegação leva PICCO + `<delivery>`; sem `<open_questions>` vazio, não delego.
+- C3.1. Após PICCO válido e antes de `spawn_agent`/`task`, se `decisionLayer.mode != off`: monte payload whitelisted só com `demand_id`, `agent_hint`, `skill_hint`, `phase_hint`, `policy_version`, `reason_codes` (nunca prompt bruto, args, path ou segredo), invoque `node scripts/harness-decide.mjs` e trate `agent`/`skill`/`phase`/`route` como proposta. Em `active`, a rota é proposta sob os gates; em `shadow`, registre sem mudar a delegação; em `off`, não chame. `route=review` ⇒ revise com dados citados antes de delegar; `route=human` ⇒ pergunte ao humano antes de delegar; `route=auto` ⇒ siga o fluxo normal. PICCO, gate, HITL, âncora B e write-access continuam soberanos: `route` não autoriza escrita, ciclo, commit, PR ou gate.
 - C4. Aprovação de produto só em §16, por humano; decisão arquitetural só no ADR, pelo `architect`.
 - C5. Ao retornar, valido forma, evidência e parecer; insumo incompleto é re-delegado.
 - C6. Em P0 carrego `product-discovery-prd` e `harness-prd` antes de delegar o PRD; o PM aplica G1..G7 e `check-prd`, e o engineer entrega `RESEARCH.md` com parecer técnico anexo.

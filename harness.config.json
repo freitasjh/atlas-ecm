@@ -53,5 +53,6 @@
   "evidence": {
     "path": "harness/",
     "schema": ".agents/schemas/harness-report.schema.json"
-  }
+  },
+  "forge": { "enabled": true, "github": {"owner":"freitasjh","repo":"atlas-ecm"}, "jira": {"host":"https://nexionsystem.atlassian.net/","projectKey":"ATE"}, "mcp": {"github":{"preset":"github-mcp-server"},"jira":{"preset":"atlassian-remote"}} }
 }

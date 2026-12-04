@@ -5,7 +5,8 @@ import { POLICY_VERSION, applyDecisionPolicy } from "./lib/decision-policy.mjs";
 import { predictLaya, resolveLayaExecutable } from "./lib/laya-provider.mjs";
 import { buildDecisionEvent, persistDecisionTelemetry } from "./lib/decision-telemetry.mjs";
 
-const HERE = fileURLToPath(import.meta.url);
+const HERE_FILE = fileURLToPath(import.meta.url);
+const HERE = dirname(HERE_FILE);
 export const DEFAULT_ROOT_DIR = resolve(HERE, "..");
 export const DEFAULT_CONFIG_PATH = resolve(DEFAULT_ROOT_DIR, "harness.config.json");
 export const DEFAULT_TELEMETRY_PATH = resolve(DEFAULT_ROOT_DIR, ".codex", "harness-telemetry.jsonl");
@@ -123,7 +124,7 @@ export async function main({
   return result;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === HERE) {
+if (process.argv[1] && resolve(process.argv[1]) === HERE_FILE) {
   main().catch(() => {
     process.stdout.write(`${JSON.stringify(applyDecisionPolicy({
       mode: "off",
