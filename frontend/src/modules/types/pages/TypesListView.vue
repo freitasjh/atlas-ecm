@@ -10,7 +10,7 @@ import BaseDataTable, { type DataTableColumn } from '@/components/ui/BaseDataTab
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import TypeFormModal from '@/modules/types/components/TypeFormModal.vue'
 import { useTypeStore } from '@/modules/types/store/useDocumentTypeStore'
-import type { DocumentType } from '@/modules/types/model/documentType'
+import type { DocumentType, TypeFilter } from '@/modules/types/model/documentType'
 
 // UX-B83-P1-01: a card-linha não tem hover, então as ações da linha ficam sempre visíveis abaixo de 768px.
 const rowActionReveal = useRowActionRevealClass()
@@ -27,6 +27,9 @@ const editing = ref<DocumentType | null>(null)
 const deleteTarget = ref<DocumentType | null>(null)
 const isDeleting = ref(false)
 const actionError = ref<string | null>(null)
+const loadingEditId = ref<string | null>(null)
+const detailErrorRow = ref<Record<string, unknown> | null>(null)
+const listError = ref<string | null>(null)
 
 const globalFilterFields = ['code', 'name', 'description']
 
@@ -58,7 +61,7 @@ const hasActiveFilters = computed(() =>
   [filter.q, filter.status, quick.value].some((value) => value.trim() !== ''),
 )
 const isFreshEmpty = computed(
-  () => !store.isLoading && !store.error && filteredRows.value.length === 0 && !hasActiveFilters.value,
+  () => !store.isLoading && !listError.value && filteredRows.value.length === 0 && !hasActiveFilters.value,
 )
 
 const activeTags = computed<FilterTag[]>(() => {
@@ -80,8 +83,13 @@ function asType(row: Record<string, unknown>): DocumentType {
   return row as unknown as DocumentType
 }
 
+async function fetchList(filter: TypeFilter): Promise<void> {
+  await store.fetchPage(filter)
+  listError.value = store.error
+}
+
 async function search(): Promise<void> {
-  await store.fetchPage({
+  await fetchList({
     q: filter.q.trim() || undefined,
     status: (filter.status || undefined) as DocumentType['status'] | undefined,
     page: 0,
@@ -93,7 +101,7 @@ async function reset(): Promise<void> {
   filter.q = ''
   filter.status = ''
   quick.value = ''
-  await store.fetchPage({ page: 0, size: size.value })
+  await fetchList({ page: 0, size: size.value })
 }
 
 async function removeTag(key: string): Promise<void> {
@@ -103,7 +111,7 @@ async function removeTag(key: string): Promise<void> {
 }
 
 async function goToPage(page: number): Promise<void> {
-  await store.fetchPage({ ...store.lastFilter, page, size: size.value })
+  await fetchList({ ...store.lastFilter, page, size: size.value })
 }
 
 function onFiltersKeydown(event: KeyboardEvent): void {
@@ -117,17 +125,26 @@ function openCreate(): void {
 
 async function openEdit(row: Record<string, unknown>): Promise<void> {
   // listagem '/filter' devolve fields:null — detalhe por id é a fonte do schema.
-  await store.loadById(asType(row).id)
-  const detail = store.current
-  if (!detail || !Array.isArray(detail.schema?.fields)) return
-  editing.value = detail
-  modalOpen.value = true
+  const id = asType(row).id
+  detailErrorRow.value = null
+  loadingEditId.value = id
+  try {
+    const detail = await store.loadById(id)
+    if (!detail || detail.id !== id) {
+      detailErrorRow.value = row
+      return
+    }
+    editing.value = detail
+    modalOpen.value = true
+  } finally {
+    loadingEditId.value = null
+  }
 }
 
 async function onSaved(): Promise<void> {
   modalOpen.value = false
   editing.value = null
-  await store.fetchPage(store.lastFilter)
+  await fetchList(store.lastFilter)
 }
 
 function askDelete(row: Record<string, unknown>): void {
@@ -140,6 +157,7 @@ async function confirmDelete(): Promise<void> {
   actionError.value = null
   const target = deleteTarget.value
   const ok = await store.removeType(target.id, target.documentCount > 0)
+  listError.value = store.error
   isDeleting.value = false
   if (!ok) {
     actionError.value = store.error ? `types.errors.${store.error}` : 'types.list.actionError'
@@ -149,7 +167,7 @@ async function confirmDelete(): Promise<void> {
 }
 
 onMounted(() => {
-  void store.fetchPage({ page: 0, size: size.value })
+  void fetchList({ page: 0, size: size.value })
 })
 </script>
 
@@ -258,9 +276,14 @@ onMounted(() => {
       {{ t('types.list.showing', { count: filteredRows.length, total: store.page.totalElements }) }}
     </p>
 
-    <p v-if="store.error" role="alert" class="rounded-xl border border-red-300 bg-red-50 p-2.5 text-[13px] text-red-700 dark:border-red-800 dark:bg-red-950">
+    <p v-if="listError" role="alert" class="rounded-xl border border-red-300 bg-red-50 p-2.5 text-[13px] text-red-700 dark:border-red-800 dark:bg-red-950">
       {{ t('types.list.loadError') }}
       <button type="button" class="underline focus-visible:outline-pulse" @click="search">{{ t('common.actions.retry') }}</button>
+    </p>
+
+    <p v-if="detailErrorRow" role="alert" class="rounded-xl border border-red-300 bg-red-50 p-2.5 text-[13px] text-red-700 dark:border-red-800 dark:bg-red-950">
+      {{ t('types.list.detailLoadError') }}
+      <button type="button" class="underline focus-visible:outline-pulse" @click="openEdit(detailErrorRow)">{{ t('common.actions.retry') }}</button>
     </p>
 
     <p v-if="actionError" role="alert" class="rounded-xl border border-red-300 bg-red-50 p-2.5 text-[13px] text-red-700 dark:border-red-800 dark:bg-red-950">
@@ -292,7 +315,9 @@ onMounted(() => {
           <button
             type="button"
             :aria-label="`${t('common.actions.edit')}: ${displayName(row)}`"
-            class="inline-flex items-center gap-1 rounded-lg px-1.5 text-[13px] text-pulse hover:underline focus-visible:opacity-100 focus-visible:outline-pulse"
+            :disabled="loadingEditId !== null"
+            :aria-busy="loadingEditId === row.id"
+            class="inline-flex items-center gap-1 rounded-lg px-1.5 text-[13px] text-pulse hover:underline focus-visible:opacity-100 focus-visible:outline-pulse disabled:opacity-50"
             :class="ROW_ACTION_TARGET_SIZE"
             @click="openEdit(row)"
           >

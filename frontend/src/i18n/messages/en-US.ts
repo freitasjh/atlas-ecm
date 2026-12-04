@@ -460,6 +460,7 @@ export default {
       emptyFresh: 'No types registered yet.',
       emptyFreshHint: 'Create the first type to classify documents.',
       loadError: 'Could not load types.',
+      detailLoadError: 'Could not load the type details.',
       delete: 'Delete',
       actionError: 'Could not complete the action.',
     },

@@ -34,4 +34,25 @@ describe('useTypeStore', () => {
     const ok = await store.removeType('t1')
     expect(ok).toBe(true)
   })
+
+  it('loadById returns the normalized detail without touching isLoading', async () => {
+    vi.spyOn(http, 'get').mockResolvedValue({
+      data: { id: 't1', code: 'A', name: 'A', status: 'ACTIVE', fields: [{ key: 'k', label: 'K', fieldType: 'TEXT', required: false }], documentCount: 0 },
+    } as never)
+    const store = useTypeStore()
+    store.isLoading = true
+    const detail = await store.loadById('t1')
+    expect(detail?.id).toBe('t1')
+    expect(detail?.schema.fields).toHaveLength(1)
+    expect(store.current?.id).toBe('t1')
+    expect(store.isLoading).toBe(true)
+  })
+
+  it('loadById captures the TypeApiError code on failure', async () => {
+    vi.spyOn(http, 'get').mockRejectedValue({ response: { status: 500, data: { message: 'detail failed', code: 'DETAIL_LOAD_FAILED' } } })
+    const store = useTypeStore()
+    const detail = await store.loadById('t1')
+    expect(detail).toBeNull()
+    expect(store.error).toBe('DETAIL_LOAD_FAILED')
+  })
 })

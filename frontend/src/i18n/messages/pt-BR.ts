@@ -459,6 +459,7 @@ export default {
       emptyFresh: 'Nenhum tipo cadastrado ainda.',
       emptyFreshHint: 'Crie o primeiro tipo para classificar os documentos.',
       loadError: 'Não foi possível carregar os tipos.',
+      detailLoadError: 'Não foi possível carregar os detalhes do tipo.',
       delete: 'Excluir',
       actionError: 'Não foi possível concluir a ação.',
     },

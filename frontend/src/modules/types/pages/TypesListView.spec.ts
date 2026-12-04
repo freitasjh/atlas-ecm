@@ -5,6 +5,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import ptBR from '@/i18n/messages/pt-BR'
 import enUS from '@/i18n/messages/en-US'
 import TypesListView from '@/modules/types/pages/TypesListView.vue'
+import { useTypeStore } from '@/modules/types/store/useDocumentTypeStore'
 import { http } from '@/lib/axios'
 
 function mountList() {
@@ -103,27 +104,92 @@ describe('TypesListView', () => {
     vi.restoreAllMocks()
   })
 
-  it('keeps edit modal closed and surfaces error when detail load fails', async () => {
+  it('keeps list rows visible and the edit button disabled while detail loads', async () => {
     const row = { id: 'type-qa', code: 'QA_BROWSER_FINAL', name: 'QA Browser Final', description: null, status: 'ACTIVE', documentCount: 0, fields: null }
+    let resolveDetail: (value: unknown) => void = () => {}
     vi.spyOn(http, 'get').mockImplementation(((url: string) => {
-      if (url.includes('/filter')) {
-        return Promise.resolve({ data: { content: [row], totalElements: 1, totalPages: 1, number: 0, size: 20 } })
-      }
-      return Promise.reject(new Error('detail-load-failed'))
+      if (url.includes('/filter')) return Promise.resolve({ data: { content: [row], totalElements: 1, totalPages: 1, number: 0, size: 20 } })
+      if (url === '/internal/types/type-qa') return new Promise((resolve) => { resolveDetail = resolve })
+      return Promise.resolve({ data: {} })
     }) as never)
 
     const wrapper = mountList()
     await new Promise((resolve) => setTimeout(resolve, 0))
     await wrapper.vm.$nextTick()
-    const editButton = wrapper.findAll('button').find((button) => button.attributes('aria-label')?.startsWith('Editar'))
-    await editButton!.trigger('click')
+    const store = useTypeStore()
+    expect(store.isLoading).toBe(false)
+    const editButton = wrapper.findAll('button').find((button) => button.attributes('aria-label')?.startsWith('Editar'))!
+    await editButton.trigger('click')
+    await wrapper.vm.$nextTick()
+
+    expect(store.isLoading).toBe(false)
+    expect(wrapper.findAll('[data-testid="skeleton-row"]')).toHaveLength(0)
+    expect(wrapper.find('[data-testid="data-row"]').exists()).toBe(true)
+    expect(editButton.attributes('disabled')).toBeDefined()
+    expect(wrapper.findComponent({ name: 'TypeFormModal' }).props('open')).toBe(false)
+
+    resolveDetail({ data: { ...row, fields: [{ key: 'departamento', label: 'Departamento', fieldType: 'TEXT', required: true }] } })
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    await wrapper.vm.$nextTick()
+    expect(wrapper.findComponent({ name: 'TypeFormModal' }).props('open')).toBe(true)
+    vi.restoreAllMocks()
+  })
+
+  it('does not open the modal when the returned detail id differs from the row', async () => {
+    const row = { id: 'type-qa', code: 'QA_BROWSER_FINAL', name: 'QA Browser Final', description: null, status: 'ACTIVE', documentCount: 0, fields: null }
+    vi.spyOn(http, 'get').mockImplementation(((url: string) => {
+      if (url.includes('/filter')) return Promise.resolve({ data: { content: [row], totalElements: 1, totalPages: 1, number: 0, size: 20 } })
+      if (url === '/internal/types/type-qa') return Promise.resolve({ data: { ...row, id: 'other-id', fields: [{ key: 'k', label: 'K', fieldType: 'TEXT', required: false }] } })
+      return Promise.resolve({ data: {} })
+    }) as never)
+
+    const wrapper = mountList()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    await wrapper.vm.$nextTick()
+    const editButton = wrapper.findAll('button').find((button) => button.attributes('aria-label')?.startsWith('Editar'))!
+    await editButton.trigger('click')
     await new Promise((resolve) => setTimeout(resolve, 0))
     await wrapper.vm.$nextTick()
 
     const modal = wrapper.findComponent({ name: 'TypeFormModal' })
     expect(modal.props('open')).toBe(false)
     expect(modal.props('editing')).toBeNull()
-    expect(wrapper.text()).toContain('Não foi possível carregar os tipos.')
+    expect(wrapper.text()).toContain('Não foi possível carregar os detalhes do tipo.')
+    vi.restoreAllMocks()
+  })
+
+  it('retries the detail GET (not the list filter) and exposes the detail error code', async () => {
+    const row = { id: 'type-qa', code: 'QA_BROWSER_FINAL', name: 'QA Browser Final', description: null, status: 'ACTIVE', documentCount: 0, fields: null }
+    const get = vi.spyOn(http, 'get').mockImplementation(((url: string) => {
+      if (url.includes('/filter')) return Promise.resolve({ data: { content: [row], totalElements: 1, totalPages: 1, number: 0, size: 20 } })
+      return Promise.reject({ response: { status: 500, data: { message: 'detail failed', code: 'DETAIL_LOAD_FAILED' } } })
+    }) as never)
+
+    const wrapper = mountList()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    await wrapper.vm.$nextTick()
+    const editButton = wrapper.findAll('button').find((button) => button.attributes('aria-label')?.startsWith('Editar'))!
+    await editButton.trigger('click')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    await wrapper.vm.$nextTick()
+
+    const modal = wrapper.findComponent({ name: 'TypeFormModal' })
+    expect(modal.props('open')).toBe(false)
+    expect(modal.props('editing')).toBeNull()
+    expect(useTypeStore().error).toBe('DETAIL_LOAD_FAILED')
+    expect(wrapper.text()).not.toContain('Não foi possível carregar os tipos.')
+    expect(wrapper.text()).toContain('Não foi possível carregar os detalhes do tipo.')
+
+    const countCalls = (suffix: string) => get.mock.calls.filter((call) => String(call[0]).includes(suffix)).length
+    const filterBefore = countCalls('/filter')
+    const detailBefore = countCalls('/internal/types/type-qa')
+    const retry = wrapper.findAll('button').find((button) => button.text() === 'Tentar novamente')!
+    await retry.trigger('click')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    await wrapper.vm.$nextTick()
+
+    expect(countCalls('/internal/types/type-qa')).toBe(detailBefore + 1)
+    expect(countCalls('/filter')).toBe(filterBefore)
     vi.restoreAllMocks()
   })
 })

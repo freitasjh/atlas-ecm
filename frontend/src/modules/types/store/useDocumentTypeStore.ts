@@ -31,16 +31,16 @@ export const useTypeStore = defineStore('documentTypes', () => {
     }
   }
 
-  async function loadById(id: string): Promise<void> {
-    isLoading.value = true
+  async function loadById(id: string): Promise<DocumentType | null> {
     error.value = null
     try {
-      current.value = await service.findById(id)
+      const found = await service.findById(id)
+      current.value = found
+      return found
     } catch (err: unknown) {
       current.value = null
       error.value = err instanceof TypeApiError && err.code ? err.code : err instanceof Error ? err.message : 'request-failed'
-    } finally {
-      isLoading.value = false
+      return null
     }
   }
 
