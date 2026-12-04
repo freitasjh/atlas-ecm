@@ -115,8 +115,12 @@ function openCreate(): void {
   modalOpen.value = true
 }
 
-function openEdit(row: Record<string, unknown>): void {
-  editing.value = asType(row)
+async function openEdit(row: Record<string, unknown>): Promise<void> {
+  // listagem '/filter' devolve fields:null — detalhe por id é a fonte do schema.
+  await store.loadById(asType(row).id)
+  const detail = store.current
+  if (!detail || !Array.isArray(detail.schema?.fields)) return
+  editing.value = detail
   modalOpen.value = true
 }
 

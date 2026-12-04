@@ -14,8 +14,8 @@ function mountList() {
     global: {
       plugins: [i18n],
       stubs: {
-        ConfirmDialog: { template: '<div />', props: ['open', 'title', 'message', 'confirmLabel', 'danger', 'loading'] },
-        TypeFormModal: { template: '<div />', props: ['open', 'editing'] },
+        ConfirmDialog: { name: 'ConfirmDialog', template: '<div />', props: ['open', 'title', 'message', 'confirmLabel', 'danger', 'loading'] },
+        TypeFormModal: { name: 'TypeFormModal', template: '<div />', props: ['open', 'editing'] },
       },
     },
   })
@@ -63,6 +63,67 @@ describe('TypesListView', () => {
     expect(wrapper.find('[data-testid="types-filters-popover"]').exists()).toBe(false)
     await wrapper.find('[data-testid="filter-tags-toggle"]').trigger('click')
     expect(wrapper.find('[data-testid="types-filters-popover"]').exists()).toBe(true)
+    vi.restoreAllMocks()
+  })
+
+  it('loads full type by id on edit so modal receives existing schema fields', async () => {
+    const row = { id: 'type-qa', code: 'QA_BROWSER_FINAL', name: 'QA Browser Final', description: null, status: 'ACTIVE', documentCount: 0, fields: null }
+    const detail = {
+      ...row,
+      fields: [
+        { key: 'departamento', label: 'Departamento', fieldType: 'TEXT', required: true },
+        { key: 'projeto', label: 'Projeto', fieldType: 'TEXT', required: false },
+      ],
+    }
+    const get = vi.spyOn(http, 'get').mockImplementation(((url: string) => {
+      if (url.includes('/filter')) {
+        return Promise.resolve({ data: { content: [row], totalElements: 1, totalPages: 1, number: 0, size: 20 } })
+      }
+      if (url === '/internal/types/type-qa') return Promise.resolve({ data: detail })
+      return Promise.resolve({ data: {} })
+    }) as never)
+
+    const wrapper = mountList()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    await wrapper.vm.$nextTick()
+
+    const editButton = wrapper.findAll('button').find((button) => button.attributes('aria-label')?.startsWith('Editar'))
+    expect(editButton).toBeDefined()
+    await editButton!.trigger('click')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    await wrapper.vm.$nextTick()
+
+    expect(get.mock.calls.some((call) => String(call[0]).endsWith('/internal/types/type-qa'))).toBe(true)
+    const modal = wrapper.findComponent({ name: 'TypeFormModal' })
+    const editing = modal.props('editing') as { schema: { fields: unknown[] } } | null
+    expect(editing).not.toBeNull()
+    expect(editing!.schema.fields).toHaveLength(2)
+    expect(editing!.schema.fields.map((field) => (field as { key: string }).key)).toEqual(['departamento', 'projeto'])
+    expect(modal.props('open')).toBe(true)
+    vi.restoreAllMocks()
+  })
+
+  it('keeps edit modal closed and surfaces error when detail load fails', async () => {
+    const row = { id: 'type-qa', code: 'QA_BROWSER_FINAL', name: 'QA Browser Final', description: null, status: 'ACTIVE', documentCount: 0, fields: null }
+    vi.spyOn(http, 'get').mockImplementation(((url: string) => {
+      if (url.includes('/filter')) {
+        return Promise.resolve({ data: { content: [row], totalElements: 1, totalPages: 1, number: 0, size: 20 } })
+      }
+      return Promise.reject(new Error('detail-load-failed'))
+    }) as never)
+
+    const wrapper = mountList()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    await wrapper.vm.$nextTick()
+    const editButton = wrapper.findAll('button').find((button) => button.attributes('aria-label')?.startsWith('Editar'))
+    await editButton!.trigger('click')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    await wrapper.vm.$nextTick()
+
+    const modal = wrapper.findComponent({ name: 'TypeFormModal' })
+    expect(modal.props('open')).toBe(false)
+    expect(modal.props('editing')).toBeNull()
+    expect(wrapper.text()).toContain('Não foi possível carregar os tipos.')
     vi.restoreAllMocks()
   })
 })
