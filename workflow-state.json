@@ -6559,5 +6559,96 @@
     "higiene": "backend/.flattened-pom.xml e backend/bootstrap/.flattened-pom.xml restaurados ao conteudo exato de HEAD (git diff --quiet => 0 em ambos); git diff --check limpo; python3 -m json.tool workflow-state.json OK; nenhum commit.",
     "arquivamento": ".spec/archive/20261125-c-07-onpremise-package/ com PROPOSAL.md, SPEC.md, PLAN.md, TASKS.md e VERIFY.md; ponteiros c07_* atualizados.",
     "proxima_tarefa": "C-08 — Plataforma assíncrona confiável (outbox + relay) (03/12→15/12), com HITL de C-07 ainda pendente."
+  },
+  "saneamento_first_access_superadmin_2026_12_04": {
+    "status": "parcial",
+    "objetivo": "Provar e sanear registros do bug first-access-superadmin sem alterar produto",
+    "correcao_de_codigo": "nenhuma — as tres provas exigidas passaram; nenhum arquivo de produto editado",
+    "checkboxes_fechados": [
+      "BE-01",
+      "BE-02",
+      "BE-03",
+      "BE-04",
+      "BE-05",
+      "FE-01",
+      "FE-02",
+      "FE-03",
+      "FE-04",
+      "FE-05",
+      "BE unit",
+      "FE unit"
+    ],
+    "checkboxes_abertos": [
+      {
+        "id": "BE IT",
+        "motivo": "Nao existe IT nomeado para first-access e nenhum IT foi executado neste saneamento. Prova fresca e unitaria/estrutural; nao reivindica GET /filter real com JWT de login global, POST /companies 201 nem isolamento tenant A/B em banco real."
+      },
+      {
+        "id": "Harness H3",
+        "motivo": "Nao re-executado: sem wipe/migrate e sem browser nesta sessao; porta 8080 sem backend e 5173 ocupado por outro projeto. Evidencia historica de 2026-09-06 (4 screenshots em .spec/bugs/first-access-superadmin/harness/ + campo harness_first_access), insuficiente para declarar H3 fresco."
+      }
+    ],
+    "comandos": [
+      {
+        "cmd": "npm run test:run -- --run src/router/guards.spec.ts src/modules/auth/store/useAuthStore.spec.ts src/modules/auth/pages/LoginView.spec.ts",
+        "cwd": "frontend/",
+        "exit_code": 1,
+        "resultado": "Error: Expected a single value for option \"--run\", received [true, true] — script test:run ja contem --run; flag duplicada. Nao e falha de teste."
+      },
+      {
+        "cmd": "npm run test:run -- src/router/guards.spec.ts src/modules/auth/store/useAuthStore.spec.ts src/modules/auth/pages/LoginView.spec.ts",
+        "cwd": "frontend/",
+        "exit_code": 0,
+        "resultado": "Test Files 3 passed (3); Tests 40 passed (40): guards.spec.ts 22, useAuthStore.spec.ts 12, LoginView.spec.ts 6 (inclui 'global admin authenticated lands directly on companies')."
+      },
+      {
+        "cmd": "npm run test:run -- src/modules/company/pages/CompanyListView.spec.ts src/modules/auth/pages/SelectCompanyView.spec.ts",
+        "cwd": "frontend/",
+        "exit_code": 0,
+        "resultado": "Test Files 2 passed (2); Tests 17 passed (17): CompanyListView 10 (fresh empty state + CTA), SelectCompanyView 7 (global admin direct entry)."
+      },
+      {
+        "cmd": "env JAVA_HOME=/home/joao/.sdkman/candidates/java/21.0.8-zulu ./mvnw -pl identity/impl -am test",
+        "cwd": "backend/",
+        "exit_code": 0,
+        "resultado": "BUILD SUCCESS; identity/impl Tests run 207/0/0/0, commons/impl 38/0/0/0, commons/api 4/0/0/0; AuthServiceImplTest 17/17 com os tres casos de login sem companyId para PLATFORM_ADMIN."
+      },
+      {
+        "cmd": "env JAVA_HOME=/home/joao/.sdkman/candidates/java/21.0.8-zulu ./mvnw -pl security/impl -am test",
+        "cwd": "backend/",
+        "exit_code": 0,
+        "resultado": "BUILD SUCCESS; Tests run 127/0/0/0."
+      },
+      {
+        "cmd": "env JAVA_HOME=/home/joao/.sdkman/candidates/java/21.0.8-zulu ./mvnw -pl company/impl -am test",
+        "cwd": "backend/",
+        "exit_code": 0,
+        "resultado": "BUILD SUCCESS; Tests run 87/0/0/0; CompanyServiceImplTest 41/41."
+      },
+      {
+        "cmd": "grep -n dos ramos globais em AuthServiceImpl.java, useAuthStore.ts, guards.ts",
+        "cwd": "raiz",
+        "exit_code": 0,
+        "resultado": "AuthServiceImpl.java:128,283,292-295 (PLATFORM_ADMIN -> GlobalLoginResolution(null, platformRoles)), :133-137 (LoginToken companyId=null); useAuthStore.ts:40-46,58-62,152; guards.ts:31-33,44,54-58."
+      },
+      {
+        "cmd": "grep -n de filtros/DTO/controller + find/stat do diretorio harness do bug",
+        "cwd": "raiz",
+        "exit_code": 0,
+        "resultado": "CompanyContextFilter.java:41; JwtAuthenticationFilter.java:44-56; PermissionInterceptor.java:70-85; CompanyServiceImpl.java:106-108; CompanyFilterDTO.java:35,106-113; CompanyController.java:140-145; LoginResponseDTO.java:18-21; 4 screenshots historicos de 2026-09-06."
+      }
+    ],
+    "lacuna_access_control": "Os 17 checks de gate final em .spec/backend/access-control/TASKS.md permanecem abertos — sem H1/H3 fresco. Fora do escopo desta delegacao.",
+    "fora_do_commit": [
+      ".codex/bypass.log, .codex/.state-key, .codex/harness-state.json, .codex/harness-telemetry.jsonl, .harness-manifest.json, scripts/start-dev.sh (untracked)",
+      "backend/bootstrap/src/main/resources/application.properties (porta 5433 e dev local)",
+      "harness.config.json e scripts/harness-decide.mjs (alterados, nao incluidos)",
+      ".agents/agents/orchestrator/AGENT.md, .claude/agents/orchestrator.md, .claude/skills/ui-ux-pro-max/data/*.csv, .codex/agents/orchestrator.toml (alterados, nao incluidos)"
+    ],
+    "artefatos_alterados": [
+      ".spec/bugs/first-access-superadmin/TASKS.md",
+      "workflow-state.json",
+      "opencode.json (commit de config; sem segredos — apenas placeholder {env:GITHUB_PERSONAL_ACCESS_TOKEN})"
+    ]
   }
 }
