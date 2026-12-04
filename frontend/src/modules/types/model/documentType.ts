@@ -88,10 +88,49 @@ function asRecord(value: unknown): Record<string, unknown> {
   return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {}
 }
 
+export function normalizeDocumentType(raw: unknown): DocumentType {
+  const value = asRecord(raw)
+  const schema = asRecord(value.schema)
+  const rawFields = Array.isArray(schema.fields)
+    ? schema.fields
+    : Array.isArray(value.fields)
+      ? value.fields
+      : []
+  const fields: TypeField[] = rawFields.map((item) => {
+    const field = asRecord(item)
+    const rawType = field.fieldType ?? field.type
+    const rawOptions = field.options
+    const options = Array.isArray(rawOptions)
+      ? rawOptions.map(String)
+      : typeof rawOptions === 'string' && rawOptions.trim() !== ''
+        ? rawOptions.split(',').map((option) => option.trim()).filter((option) => option !== '')
+        : undefined
+    return {
+      key: String(field.key ?? ''),
+      label: String(field.label ?? ''),
+      type: typeof rawType === 'string' ? (rawType as TypeFieldKind) : 'TEXT',
+      required: Boolean(field.required),
+      options,
+    }
+  })
+  return {
+    id: String(value.id ?? ''),
+    code: String(value.code ?? ''),
+    name: String(value.name ?? ''),
+    description: value.description === null || value.description === undefined ? null : String(value.description),
+    status: value.status === 'BLOCKED' ? 'BLOCKED' : 'ACTIVE',
+    schema: { fields },
+    documentCount: toFinite(value.documentCount) ?? 0,
+    createdBy: value.createdBy === null || value.createdBy === undefined ? null : String(value.createdBy),
+    createdAt: value.createdAt === null || value.createdAt === undefined ? null : String(value.createdAt),
+    updatedAt: value.updatedAt === null || value.updatedAt === undefined ? null : String(value.updatedAt),
+  }
+}
+
 export function normalizeTypePage(raw: unknown): TypePage {
   if (raw === null || raw === undefined || typeof raw !== 'object') return emptyTypePage()
   const payload = raw as Record<string, unknown>
-  const content = Array.isArray(payload.content) ? (payload.content as DocumentType[]) : []
+  const content = Array.isArray(payload.content) ? payload.content.map(normalizeDocumentType) : []
   const nested = asRecord(payload.page)
   const size = toFinite(payload.size) ?? toFinite(nested.size) ?? 20
   const safeSize = size > 0 ? Math.floor(size) : 20

@@ -5,6 +5,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import ptBR from '@/i18n/messages/pt-BR'
 import enUS from '@/i18n/messages/en-US'
 import DocumentFormModal from '@/modules/documents/components/DocumentFormModal.vue'
+import type { DocumentType } from '@/modules/types/model/documentType'
 import { http } from '@/lib/axios'
 
 function mountForm(props: Record<string, unknown> = {}) {
@@ -62,6 +63,20 @@ describe('DocumentFormModal', () => {
     await setInputValue('select[name="documentTypeId"]', 't1')
     await wrapper.vm.$nextTick()
     expect(bodyText()).toContain('Prioridade')
+    wrapper.unmount()
+  })
+
+  it('renders selected type without schema safely', async () => {
+    const wrapper = mountForm({
+      presetTypes: [
+        { id: 't2', code: 'C', name: 'C', description: null, status: 'ACTIVE', documentCount: 0 } as unknown as DocumentType,
+      ],
+    })
+    await wrapper.vm.$nextTick()
+    await setInputValue('select[name="documentTypeId"]', 't2')
+    await wrapper.vm.$nextTick()
+    expect(document.body.querySelector('form')).not.toBeNull()
+    expect(bodyText()).not.toContain('Prioridade')
     wrapper.unmount()
   })
 

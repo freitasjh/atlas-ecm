@@ -47,7 +47,10 @@ const selectedType = computed<DocumentType | null>(() => {
   return availableTypes.value.find((type) => type.id === form.documentTypeId) ?? null
 })
 
-const schemaFields = computed(() => selectedType.value?.schema.fields ?? [])
+const schemaFields = computed(() => {
+  const fields = selectedType.value?.schema?.fields
+  return Array.isArray(fields) ? fields : []
+})
 
 const titleSchema = z.object({
   title: z.string().min(2, 'validation.min').max(200, 'validation.max'),

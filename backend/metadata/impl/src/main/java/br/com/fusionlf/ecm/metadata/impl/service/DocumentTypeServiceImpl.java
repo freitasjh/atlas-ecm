@@ -49,10 +49,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -110,19 +113,21 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
             entity.setSchemaVersion(1);
             entity.setCreatedBy(CompanyContext.getCurrentUserId());
 
+            DocumentTypeEntity saved;
             try {
-                DocumentTypeEntity saved = repository.save(entity);
-                log.info("type_action=create type_id={} company_id={} by={}",
-                        saved.getId(), companyId, CompanyContext.getCurrentUserId());
-                publisher.publish(new TypeCreated(companyId, saved.getId(), saved.getCode(),
-                        CompanyContext.getCurrentUserId()));
-                DocumentType result = mapper.toDomain(saved);
-                result.setFields(List.of());
-                result.setFieldCount(0L);
-                return result;
+                saved = repository.save(entity);
             } catch (DataIntegrityViolationException race) {
                 throw new TypeCodeExistsException("Type code already exists: " + code);
             }
+            log.info("type_action=create type_id={} company_id={} by={}",
+                    saved.getId(), companyId, CompanyContext.getCurrentUserId());
+            List<MetadataDefinition> fields = persistInitialFields(saved.getId(), type.getFields());
+            publisher.publish(new TypeCreated(companyId, saved.getId(), saved.getCode(),
+                    CompanyContext.getCurrentUserId()));
+            DocumentType result = mapper.toDomain(saved);
+            result.setFields(fields);
+            result.setFieldCount(fields.size());
+            return result;
         } catch (BaseException e) {
             throw e;
         } catch (Exception e) {
@@ -413,6 +418,30 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
         }
         return repository.findByIdAndCompany(id, companyId)
                 .orElseThrow(() -> new ObjectNotFoundException("Document type not found: " + id));
+    }
+
+    private List<MetadataDefinition> persistInitialFields(UUID typeId, List<MetadataDefinition> fields) {
+        if (fields == null || fields.isEmpty()) {
+            return List.of();
+        }
+        Set<String> keys = new HashSet<>();
+        List<MetadataDefinition> savedFields = new ArrayList<>();
+        for (MetadataDefinition field : fields) {
+            if (field == null) {
+                throw new DomainException("Field definition is required");
+            }
+            String key = MetadataSchemaValidator.validateFieldKey(field.getKey());
+            if (!keys.add(key)) {
+                throw new FieldKeyExistsException("Field key already exists: " + key);
+            }
+            field.setKey(key);
+            applyCreationDefaults(field);
+            MetadataSchemaValidator.validateField(field);
+            MetadataDefinitionEntity entity = mapper.toEntity(field);
+            entity.setDocumentTypeId(typeId);
+            savedFields.add(mapper.toDomain(definitionRepository.savedAndFlush(entity)));
+        }
+        return savedFields;
     }
 
     /**

@@ -1,5 +1,5 @@
 import { http } from '@/lib/axios'
-import { normalizeTypePage, type DocumentType, type TypeFilter, type TypePage, type TypeSaveInput, type TypeUpdateInput } from '@/modules/types/model/documentType'
+import { normalizeDocumentType, normalizeTypePage, type DocumentType, type TypeFilter, type TypePage, type TypeSaveInput, type TypeUpdateInput } from '@/modules/types/model/documentType'
 
 export class TypeApiError extends Error {
   readonly status: number
@@ -45,8 +45,8 @@ export class TypeService {
 
   async findById(id: string): Promise<DocumentType> {
     try {
-      const { data } = await http.get<DocumentType>(`${this.endpoint}/${id}`)
-      return data
+      const { data } = await http.get<unknown>(`${this.endpoint}/${id}`)
+      return normalizeDocumentType(data)
     } catch (error: unknown) {
       throw toError(error)
     }
@@ -54,8 +54,8 @@ export class TypeService {
 
   async create(input: TypeSaveInput): Promise<DocumentType> {
     try {
-      const { data } = await http.post<DocumentType>(this.endpoint, input)
-      return data
+      const { data } = await http.post<unknown>(this.endpoint, input)
+      return normalizeDocumentType(data)
     } catch (error: unknown) {
       throw toError(error)
     }
@@ -63,8 +63,8 @@ export class TypeService {
 
   async update(id: string, input: TypeUpdateInput): Promise<DocumentType> {
     try {
-      const { data } = await http.put<DocumentType>(`${this.endpoint}/${id}`, input)
-      return data
+      const { data } = await http.put<unknown>(`${this.endpoint}/${id}`, input)
+      return normalizeDocumentType(data)
     } catch (error: unknown) {
       throw toError(error)
     }

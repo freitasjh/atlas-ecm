@@ -1,5 +1,6 @@
 package br.com.fusionlf.ecm.metadata.web.internal.dto;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -21,6 +22,9 @@ public class DocumentTypeSaveDTO implements Serializable {
 
     @Size(max = 500, message = "description max 500")
     private String description;
+
+    @Valid
+    private SchemaSaveDTO schema;
 
     public DocumentTypeSaveDTO() {
     }
@@ -47,5 +51,13 @@ public class DocumentTypeSaveDTO implements Serializable {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public SchemaSaveDTO getSchema() {
+        return schema;
+    }
+
+    public void setSchema(SchemaSaveDTO schema) {
+        this.schema = schema;
     }
 }

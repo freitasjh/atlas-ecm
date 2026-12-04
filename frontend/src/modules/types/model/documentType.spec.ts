@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   emptyTypePage,
+  normalizeDocumentType,
   normalizeTypePage,
   normalizeUpperSnake,
   type DocumentType,
@@ -23,6 +24,30 @@ describe('documentType model', () => {
     const page = normalizeTypePage({ content: [], totalElements: 0, number: -5, size: 0 })
     expect(page.number).toBe(0)
     expect(page.size).toBe(20)
+  })
+
+  it('converts backend fields wire into schema fields', () => {
+    const page = normalizeTypePage({
+      content: [{
+        id: 't1', code: 'QA', name: 'QA', status: 'ACTIVE', fieldCount: 1,
+        fields: [{ key: 'departamento', label: 'Departamento', fieldType: 'TEXT', required: false }],
+      }],
+    })
+    expect(page.content[0].schema.fields).toEqual([
+      { key: 'departamento', label: 'Departamento', type: 'TEXT', required: false, options: undefined },
+    ])
+  })
+
+  it('returns empty schema when type has neither schema nor fields', () => {
+    expect(normalizeDocumentType({ id: 't1', code: 'QA', name: 'QA', status: 'ACTIVE' }).schema.fields).toEqual([])
+    expect(normalizeDocumentType(null).schema.fields).toEqual([])
+  })
+
+  it('converts enum options from backend string into array', () => {
+    const type = normalizeDocumentType({
+      fields: [{ key: 'prioridade', label: 'Prioridade', fieldType: 'ENUM', required: true, options: 'ALTA,BAIXA' }],
+    })
+    expect(type.schema.fields[0].options).toEqual(['ALTA', 'BAIXA'])
   })
 
   it('keeps DocumentType shape with schema fields', () => {

@@ -13,7 +13,10 @@ import br.com.fusionlf.ecm.metadata.web.internal.dto.DocumentTypeSaveDTO;
 import br.com.fusionlf.ecm.metadata.web.internal.dto.DocumentTypeUpdateDTO;
 import br.com.fusionlf.ecm.metadata.web.internal.dto.FieldResponseDTO;
 import br.com.fusionlf.ecm.metadata.web.internal.dto.FieldSaveDTO;
+import br.com.fusionlf.ecm.metadata.web.internal.dto.SchemaFieldSaveDTO;
+import br.com.fusionlf.ecm.metadata.web.internal.dto.SchemaSaveDTO;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -38,7 +41,30 @@ public final class DocumentTypeWebMapper {
         type.setCode(dto.getCode());
         type.setName(dto.getName());
         type.setDescription(dto.getDescription());
+        type.setFields(toSchemaFields(dto.getSchema()));
         return type;
+    }
+
+    private List<MetadataDefinition> toSchemaFields(SchemaSaveDTO schema) {
+        if (schema == null || schema.getFields() == null || schema.getFields().isEmpty()) {
+            return List.of();
+        }
+        List<MetadataDefinition> fields = new ArrayList<>();
+        for (SchemaFieldSaveDTO item : schema.getFields()) {
+            if (item == null) {
+                continue;
+            }
+            MetadataDefinition field = new MetadataDefinition();
+            field.setKey(item.getKey());
+            field.setLabel(item.getLabel());
+            field.setFieldType(item.getType());
+            field.setRequired(item.isRequired());
+            if (item.getOptions() != null && !item.getOptions().isEmpty()) {
+                field.setOptions(String.join(",", item.getOptions()));
+            }
+            fields.add(field);
+        }
+        return fields;
     }
 
     public DocumentType toDomain(DocumentTypeUpdateDTO dto) {

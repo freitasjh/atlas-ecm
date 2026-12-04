@@ -50,6 +50,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
@@ -97,6 +98,38 @@ class DocumentTypeServiceImplTest {
 
         assertThat(result.getCode()).isEqualTo("CONTRATO_X");
         assertThat(result.getStatus()).isEqualTo(DocumentTypeStatus.ACTIVE);
+        verify(publisher).publish(any());
+    }
+
+    @Test
+    @DisplayName("whenCreateWithSchemaFields_thenPersistDefinitions")
+    void whenCreateWithSchemaFields_thenPersistDefinitions() {
+        DocumentType input = DocumentTypeFake.fake();
+        MetadataDefinition field = DocumentTypeFake.fakeField(input.getId());
+        field.setKey("departamento");
+        field.setLabel("Departamento");
+        field.setFieldType(MetadataFieldType.TEXT);
+        field.setRequired(false);
+        input.setFields(List.of(field));
+        DocumentTypeEntity saved = DocumentTypeFake.fakeEntity();
+        saved.setCode("CONTRATO");
+        doReturn(false).when(repository).existsByCompanyAndCode(any(), any());
+        doReturn(saved).when(repository).save(any(DocumentTypeEntity.class));
+        doAnswer(invocation -> {
+            MetadataDefinitionEntity entity = invocation.getArgument(0);
+            entity.setId(UUID.randomUUID());
+            return entity;
+        }).when(definitionRepository).savedAndFlush(any(MetadataDefinitionEntity.class));
+
+        DocumentType result = service.create(input);
+
+        ArgumentCaptor<MetadataDefinitionEntity> captor = ArgumentCaptor.forClass(MetadataDefinitionEntity.class);
+        verify(definitionRepository).savedAndFlush(captor.capture());
+        assertThat(captor.getValue().getDocumentTypeId()).isEqualTo(saved.getId());
+        assertThat(captor.getValue().getKey()).isEqualTo("DEPARTAMENTO");
+        assertThat(captor.getValue().getFieldType()).isEqualTo(MetadataFieldType.TEXT);
+        assertThat(result.getFields()).hasSize(1);
+        assertThat(result.getFieldCount()).isEqualTo(1L);
         verify(publisher).publish(any());
     }
 
