@@ -20,6 +20,7 @@ import br.com.fusionlf.ecm.metadata.api.exception.TypeImmutableFieldException;
 import br.com.fusionlf.ecm.metadata.api.exception.TypeInUseException;
 import br.com.fusionlf.ecm.metadata.api.service.DocumentTypeUsageProvider;
 import br.com.fusionlf.ecm.metadata.impl.entity.DocumentTypeEntity;
+import br.com.fusionlf.ecm.metadata.impl.entity.DocumentTypeSchemaHistoryEntity;
 import br.com.fusionlf.ecm.metadata.impl.entity.MetadataDefinitionEntity;
 import br.com.fusionlf.ecm.metadata.impl.fake.DocumentTypeFake;
 import br.com.fusionlf.ecm.metadata.impl.repository.DocumentTypeRepository;
@@ -131,6 +132,37 @@ class DocumentTypeServiceImplTest {
         assertThat(result.getFields()).hasSize(1);
         assertThat(result.getFieldCount()).isEqualTo(1L);
         verify(publisher).publish(any());
+    }
+
+    @Test
+    @DisplayName("whenCreateWithSchemaFields_thenRecordV1BeforePersistingFields")
+    void whenCreateWithSchemaFields_thenRecordV1BeforePersistingFields() {
+        DocumentType input = DocumentTypeFake.fake();
+        MetadataDefinition field = DocumentTypeFake.fakeField(input.getId());
+        field.setKey("departamento");
+        field.setFieldType(MetadataFieldType.TEXT);
+        field.setRequired(false);
+        input.setFields(List.of(field));
+        DocumentTypeEntity saved = DocumentTypeFake.fakeEntity();
+        doReturn(false).when(repository).existsByCompanyAndCode(any(), any());
+        doReturn(saved).when(repository).save(any(DocumentTypeEntity.class));
+        doReturn(List.of()).when(definitionRepository).findEffectiveByType(any(), any());
+        doAnswer(invocation -> {
+            MetadataDefinitionEntity entity = invocation.getArgument(0);
+            entity.setId(UUID.randomUUID());
+            return entity;
+        }).when(definitionRepository).savedAndFlush(any(MetadataDefinitionEntity.class));
+
+        service.create(input);
+
+        ArgumentCaptor<DocumentTypeSchemaHistoryEntity> captor =
+                ArgumentCaptor.forClass(DocumentTypeSchemaHistoryEntity.class);
+        InOrder order = inOrder(historyRepository, definitionRepository);
+        order.verify(historyRepository).save(captor.capture());
+        order.verify(definitionRepository).savedAndFlush(any(MetadataDefinitionEntity.class));
+        assertThat(captor.getValue().getSchemaVersion()).isEqualTo(1);
+        assertThat(captor.getValue().getCompanyId()).isEqualTo(DocumentTypeFake.companyId());
+        assertThat(captor.getValue().getSnapshot().get("fields")).isEqualTo(List.of());
     }
 
     @Test

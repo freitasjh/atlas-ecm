@@ -121,6 +121,7 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
             }
             log.info("type_action=create type_id={} company_id={} by={}",
                     saved.getId(), companyId, CompanyContext.getCurrentUserId());
+            recordHistory(saved.getId(), companyId, 1);
             List<MetadataDefinition> fields = persistInitialFields(saved.getId(), type.getFields());
             publisher.publish(new TypeCreated(companyId, saved.getId(), saved.getCode(),
                     CompanyContext.getCurrentUserId()));
