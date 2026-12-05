@@ -12,6 +12,7 @@ import br.com.fusionlf.ecm.metadata.api.domain.MetadataDefinition;
 import br.com.fusionlf.ecm.metadata.api.domain.MetadataFieldType;
 import br.com.fusionlf.ecm.metadata.api.exception.FieldImmutableException;
 import br.com.fusionlf.ecm.metadata.api.exception.FieldKeyExistsException;
+import br.com.fusionlf.ecm.metadata.api.exception.FieldNotFoundException;
 import br.com.fusionlf.ecm.metadata.api.exception.FieldKeyImmutableException;
 import br.com.fusionlf.ecm.metadata.api.exception.LookupTargetInUseException;
 import br.com.fusionlf.ecm.metadata.api.exception.MetadataSchemaException;
@@ -344,7 +345,26 @@ class DocumentTypeServiceImplTest {
         doReturn(Optional.empty()).when(definitionRepository).findByTypeAndKey(any(), any());
 
         assertThatThrownBy(() -> service.removeField(existing.getId(), "AUSENTE"))
-                .isInstanceOf(ObjectNotFoundException.class);
+                .isInstanceOf(FieldNotFoundException.class)
+                .hasMessageContaining("AUSENTE");
+    }
+
+    @Test
+    @DisplayName("whenFindByIdWithInheritedField_thenDeriveInheritedAndOrigin")
+    void whenFindByIdWithInheritedField_thenDeriveInheritedAndOrigin() {
+        DocumentTypeEntity child = DocumentTypeFake.fakeEntity();
+        UUID parentId = UUID.randomUUID();
+        MetadataDefinitionEntity own = DocumentTypeFake.fakeFieldEntity(child.getId());
+        MetadataDefinitionEntity inherited = DocumentTypeFake.fakeFieldEntity(parentId);
+        inherited.setKey("HERDADO");
+        doReturn(Optional.of(child)).when(repository).findByIdAndCompany(any(), any());
+        doReturn(List.of(own, inherited)).when(definitionRepository).findEffectiveByType(any(), any());
+
+        DocumentType result = service.findById(child.getId());
+
+        assertThat(result.getFields()).extracting(MetadataDefinition::isInherited).containsExactly(false, true);
+        assertThat(result.getFields().get(0).getOriginTypeId()).isNull();
+        assertThat(result.getFields().get(1).getOriginTypeId()).isEqualTo(parentId);
     }
 
     @Test

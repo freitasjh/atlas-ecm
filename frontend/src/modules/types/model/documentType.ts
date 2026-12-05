@@ -9,6 +9,7 @@ export interface TypeField {
   required: boolean
   options?: string[]
   inherited?: boolean
+  originTypeId?: string | null
 }
 
 export interface TypeSchema {
@@ -112,6 +113,7 @@ export function normalizeDocumentType(raw: unknown): DocumentType {
       required: Boolean(field.required),
       options,
       inherited: Boolean(field.inherited),
+      originTypeId: field.originTypeId === null || field.originTypeId === undefined ? null : String(field.originTypeId),
     }
   })
   return {

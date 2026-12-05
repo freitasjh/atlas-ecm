@@ -34,7 +34,7 @@ describe('documentType model', () => {
       }],
     })
     expect(page.content[0].schema.fields).toEqual([
-      { key: 'departamento', label: 'Departamento', type: 'TEXT', required: false, options: undefined, inherited: false },
+      { key: 'departamento', label: 'Departamento', type: 'TEXT', required: false, options: undefined, inherited: false, originTypeId: null },
     ])
   })
 
@@ -46,6 +46,7 @@ describe('documentType model', () => {
       ],
     })
     expect(type.schema.fields.map((field) => field.inherited)).toEqual([false, true])
+    expect(type.schema.fields.map((field) => field.originTypeId)).toEqual([null, 'origin'])
   })
 
   it('returns empty schema when type has neither schema nor fields', () => {

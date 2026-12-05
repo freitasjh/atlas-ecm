@@ -54,11 +54,20 @@ describe('TypeService', () => {
     expect(del).toHaveBeenCalledWith('/internal/types/t1/fields/CAMPO_UM')
   })
 
-  it('treats field removal 404 as idempotent success', async () => {
+  it('treats FIELD_NOT_FOUND 404 as idempotent success', async () => {
     vi.spyOn(http, 'delete').mockRejectedValue({
-      response: { status: 404, data: { message: 'not found' } },
+      response: { status: 404, data: { message: 'not found', code: 'FIELD_NOT_FOUND' } },
     })
     await expect(service.removeField('t1', 'CAMPO_UM')).resolves.toBeUndefined()
+  })
+
+  it('does not swallow a 404 without FIELD_NOT_FOUND', async () => {
+    vi.spyOn(http, 'delete').mockRejectedValue({
+      response: { status: 404, data: { message: 'route missing' } },
+    })
+    const error = await service.removeField('t1', 'CAMPO_UM').catch((err: unknown) => err)
+    expect(error).toBeInstanceOf(TypeApiError)
+    expect((error as TypeApiError).status).toBe(404)
   })
 
   it('maps field removal 409 to its error code', async () => {

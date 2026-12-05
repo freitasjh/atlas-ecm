@@ -46,7 +46,7 @@ describe('useTypeStore', () => {
   })
 
   it('treats an already removed field as a successful removal', async () => {
-    vi.spyOn(http, 'delete').mockRejectedValue({ response: { status: 404, data: { message: 'missing' } } })
+    vi.spyOn(http, 'delete').mockRejectedValue({ response: { status: 404, data: { message: 'missing', code: 'FIELD_NOT_FOUND' } } })
     vi.spyOn(http, 'get').mockResolvedValue({ data: { content: [], totalElements: 0 } } as never)
     const store = useTypeStore()
     const ok = await store.removeFieldFromType('t1', 'CAMPO_UM')

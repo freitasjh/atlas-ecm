@@ -19,6 +19,7 @@ import br.com.fusionlf.ecm.metadata.api.exception.SchemaDepthExceededException;
 import br.com.fusionlf.ecm.metadata.api.exception.SchemaParentBlockedException;
 import br.com.fusionlf.ecm.metadata.api.exception.SchemaParentCycleException;
 import br.com.fusionlf.ecm.metadata.api.exception.FieldKeyRetiredException;
+import br.com.fusionlf.ecm.metadata.api.exception.FieldNotFoundException;
 import br.com.fusionlf.ecm.metadata.api.exception.FieldKeyImmutableException;
 import br.com.fusionlf.ecm.metadata.api.exception.LookupTargetInUseException;
 import br.com.fusionlf.ecm.metadata.api.exception.TypeCodeExistsException;
@@ -411,9 +412,9 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
             String normalized = MetadataSchemaValidator.validateFieldKey(key);
             MetadataDefinitionEntity entity = definitionRepository
                     .findByTypeAndKey(existing.getId(), normalized)
-                    .orElseThrow(() -> new ObjectNotFoundException("Field not found: " + key));
+                    .orElseThrow(() -> new FieldNotFoundException("Field not found: " + key));
             if (entity.getDeprecatedAt() != null) {
-                throw new ObjectNotFoundException("Field not found: " + key);
+                throw new FieldNotFoundException("Field not found: " + key);
             }
             entity.setDeprecatedAt(java.time.OffsetDateTime.now());
             entity.setSearchable(false);
@@ -530,7 +531,13 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
         }
         UUID companyId = CompanyContext.getCurrentCompanyId();
         List<MetadataDefinition> fields = definitionRepository.findEffectiveByType(type.getId(), companyId).stream()
-                .map(mapper::toDomain)
+                .map(entity -> {
+                    MetadataDefinition field = mapper.toDomain(entity);
+                    boolean inherited = !type.getId().equals(entity.getDocumentTypeId());
+                    field.setInherited(inherited);
+                    field.setOriginTypeId(inherited ? entity.getDocumentTypeId() : null);
+                    return field;
+                })
                 .toList();
         type.setFields(fields);
         type.setFieldCount(fields.size());

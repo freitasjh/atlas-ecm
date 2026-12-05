@@ -83,7 +83,8 @@ export class TypeService {
       await http.delete(`${this.endpoint}/${id}/fields/${encodeURIComponent(key)}`)
     } catch (error: unknown) {
       const mapped = toError(error)
-      if (mapped.status === 404) {
+      // Reuso da chave i18n FIELD_NOT_FOUND como codigo do 404 restrito; 404 de rota/tipo e erro real.
+      if (mapped.status === 404 && mapped.code === 'FIELD_NOT_FOUND') {
         return
       }
       throw mapped
