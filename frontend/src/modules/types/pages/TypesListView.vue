@@ -119,6 +119,7 @@ function onFiltersKeydown(event: KeyboardEvent): void {
 }
 
 function openCreate(): void {
+  detailErrorRow.value = null
   editing.value = null
   modalOpen.value = true
 }
@@ -163,7 +164,7 @@ async function confirmDelete(): Promise<void> {
     actionError.value = store.error ? `types.errors.${store.error}` : 'types.list.actionError'
     return
   }
-  listError.value = null
+  listError.value = store.error
   deleteTarget.value = null
 }
 

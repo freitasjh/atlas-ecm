@@ -248,4 +248,47 @@ describe('TypesListView', () => {
     expect(wrapper.findComponent({ name: 'TypeFormModal' }).props('open')).toBe(true)
     vi.restoreAllMocks()
   })
+
+  it('surfaces a failed refetch after a successful delete as listError', async () => {
+    const row = { id: 'type-qa', code: 'QA_BROWSER_FINAL', name: 'QA Browser Final', description: null, status: 'ACTIVE', documentCount: 0, fields: null }
+    let filterCalls = 0
+    vi.spyOn(http, 'get').mockImplementation(((url: string) => {
+      if (url.includes('/filter')) {
+        filterCalls += 1
+        if (filterCalls === 1) return Promise.resolve({ data: { content: [row], totalElements: 1, totalPages: 1, number: 0, size: 20 } })
+        return Promise.reject({ response: { status: 500, data: { message: 'refetch failed', code: 'RELOAD_FAILED' } } })
+      }
+      return Promise.resolve({ data: {} })
+    }) as never)
+    vi.spyOn(http, 'delete').mockResolvedValue({} as never)
+
+    const wrapper = mountList()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    await wrapper.vm.$nextTick()
+    const vm = wrapper.vm as unknown as { deleteTarget: Record<string, unknown> | null; confirmDelete: () => Promise<void>; listError: string | null; actionError: string | null }
+    vm.deleteTarget = row
+    await vm.confirmDelete()
+    await wrapper.vm.$nextTick()
+
+    expect(vm.listError).toBe('RELOAD_FAILED')
+    expect(vm.actionError).toBeNull()
+    expect(wrapper.text()).toContain('Não foi possível carregar os tipos.')
+    vi.restoreAllMocks()
+  })
+
+  it('clears the detail error when opening the create modal', async () => {
+    vi.spyOn(http, 'get').mockResolvedValue({ data: { content: [], totalElements: 0 } } as never)
+    const wrapper = mountList()
+    const vm = wrapper.vm as unknown as { detailErrorRow: Record<string, unknown> | null; openCreate: () => void }
+    vm.detailErrorRow = { id: 'type-qa' }
+    await wrapper.vm.$nextTick()
+    expect(wrapper.text()).toContain('Não foi possível carregar os detalhes do tipo.')
+
+    vm.openCreate()
+    await wrapper.vm.$nextTick()
+    expect(vm.detailErrorRow).toBeNull()
+    expect(wrapper.text()).not.toContain('Não foi possível carregar os detalhes do tipo.')
+    expect(wrapper.findComponent({ name: 'TypeFormModal' }).props('open')).toBe(true)
+    vi.restoreAllMocks()
+  })
 })
