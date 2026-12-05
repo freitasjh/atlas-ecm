@@ -54,6 +54,13 @@ describe('TypeService', () => {
     expect(del).toHaveBeenCalledWith('/internal/types/t1/fields/CAMPO_UM')
   })
 
+  it('treats field removal 404 as idempotent success', async () => {
+    vi.spyOn(http, 'delete').mockRejectedValue({
+      response: { status: 404, data: { message: 'not found' } },
+    })
+    await expect(service.removeField('t1', 'CAMPO_UM')).resolves.toBeUndefined()
+  })
+
   it('maps field removal 409 to its error code', async () => {
     vi.spyOn(http, 'delete').mockRejectedValue({
       response: { status: 409, data: { message: 'in use', code: 'FIELD_KEY_RETIRED' } },

@@ -8,6 +8,7 @@ export interface TypeField {
   type: TypeFieldKind
   required: boolean
   options?: string[]
+  inherited?: boolean
 }
 
 export interface TypeSchema {
@@ -110,6 +111,7 @@ export function normalizeDocumentType(raw: unknown): DocumentType {
       type: typeof rawType === 'string' ? (rawType as TypeFieldKind) : 'TEXT',
       required: Boolean(field.required),
       options,
+      inherited: Boolean(field.inherited),
     }
   })
   return {

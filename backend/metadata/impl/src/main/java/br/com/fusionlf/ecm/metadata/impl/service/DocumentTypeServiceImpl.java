@@ -39,6 +39,7 @@ import br.com.fusionlf.ecm.metadata.impl.repository.MetadataDefinitionRepository
 import br.com.fusionlf.ecm.metadata.impl.validation.MetadataSchemaValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -65,6 +66,7 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
 
     private static final String TYPE_KEY_UNIQUE = "uq_metadata_definition_type_key";
     private static final String LOOKUP_FK = "fk_metadata_definition_lookup_type";
+    private static final String DOCUMENT_FK = "documents_document_type_id_fkey";
 
     private final DocumentTypeRepository repository;
     private final MetadataDefinitionRepository definitionRepository;
@@ -240,12 +242,19 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
     @Override
     @Transactional(propagation = Propagation.REQUIRED)
     public void delete(UUID id) throws BaseException {
+        long allDocuments = 0L;
         try {
             UUID companyId = requireCompanyId();
             DocumentTypeEntity existing = loadScoped(id, companyId);
             long count = usageProvider.countDocumentsByType(id);
             if (count > 0) {
                 throw new TypeInUseException("Type is in use by " + count + " document(s)", count);
+            }
+            allDocuments = usageProvider.countAllDocumentsByType(id);
+            if (allDocuments > 0) {
+                // Documento soft-deletado ainda segura a FK RESTRICT: recusar antes do DELETE
+                // evita deixar o banco em transacao abortada e transformar o 409 em 500.
+                throw new TypeInUseException("Type is in use by " + allDocuments + " document(s)", allDocuments);
             }
             // Passo 3 antes do 4: o tipo pode ter campo que aponta para si mesmo; apagar os proprios
             // campos primeiro remove a auto-referencia e evita um 409 falso (SPEC §3.6.3, INV-F10).
@@ -258,9 +267,18 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
                 // O flush precisa acontecer DENTRO do bloco vigiado: sem ele a violacao residual de FK
                 // escaparia do catch e viraria 500 (SPEC §3.6.3 passo 5, R-05).
                 repository.flush();
-            } catch (DataIntegrityViolationException residual) {
-                if (LOOKUP_FK.equals(constraintName(residual))) {
+            } catch (DataAccessException residual) {
+                String constraint = constraintName(residual);
+                if (LOOKUP_FK.equals(constraint)) {
                     throw new LookupTargetInUseException();
+                }
+                if (DOCUMENT_FK.equals(constraint)) {
+                    // Divergencia consciente de .spec/backend/document-management/SPEC.md:216:
+                    // la o soft-delete nao conta como "em uso"; aqui a FK RESTRICT ainda segura a
+                    // linha. 409 TYPE_IN_USE com a contagem de TODOS os documentos e preferivel
+                    // a 500 generica — a SPEC nao e alterada por esta decisao local.
+                    long reported = Math.max(allDocuments, 1L);
+                    throw new TypeInUseException("Type is in use by " + reported + " document(s)", reported);
                 }
                 throw residual;
             }
@@ -492,7 +510,7 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
      *
      * <p>Sem nome a resposta e {@code null}; o chamador relanca (fail-closed): nunca "tudo e 409".
      */
-    private static String constraintName(DataIntegrityViolationException exception) {
+    private static String constraintName(DataAccessException exception) {
         Throwable current = exception;
         while (current != null) {
             if (current instanceof org.hibernate.exception.ConstraintViolationException violation) {

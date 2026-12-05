@@ -195,6 +195,52 @@ describe('TypeFormModal', () => {
     wrapper.unmount()
   })
 
+  it('hides the remove button for inherited fields in edit mode', () => {
+    const wrapper = mountModal({ editing: {
+      id: 't1', code: 'FILHO', name: 'Filho', description: null, status: 'ACTIVE' as const,
+      schema: { fields: [
+        { key: 'PROPRIO', label: 'Próprio', type: 'TEXT' as const, required: false, inherited: false },
+        { key: 'HERDADO', label: 'Herdado', type: 'DATE' as const, required: false, inherited: true },
+      ] },
+      documentCount: 0,
+    } })
+    expect(document.body.querySelector('button[aria-label="Remover campo: PROPRIO"]')).not.toBeNull()
+    expect(document.body.querySelector('button[aria-label="Remover campo: HERDADO"]')).toBeNull()
+    wrapper.unmount()
+  })
+
+  it('restores fields and mapped error code when field DELETE fails mid-save', async () => {
+    const editing = {
+      id: 't1', code: 'QA_BROWSER_FINAL', name: 'QA Browser Final', description: null, status: 'ACTIVE' as const,
+      schema: { fields: [
+        { key: 'campo_1', label: 'Campo 1', type: 'TEXT' as const, required: false },
+        { key: 'campo_2', label: 'Campo 2', type: 'NUMBER' as const, required: false },
+      ] },
+      documentCount: 0,
+    }
+    const wrapper = mountModal({ editing })
+    const store = useTypeStore()
+    vi.spyOn(store, 'updateType').mockResolvedValue(editing as never)
+    const loadSpy = vi.spyOn(store, 'loadById').mockResolvedValue(editing as never)
+    vi.spyOn(store, 'removeFieldFromType').mockImplementation(async () => {
+      store.error = 'FIELD_KEY_RETIRED'
+      return false
+    })
+    await new DOMWrapper(document.body.querySelector('button[aria-label="Remover campo: campo_1"]') as Element).trigger('click')
+    await new DOMWrapper(document.body.querySelector('form') as Element).trigger('submit')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    await wrapper.vm.$nextTick()
+
+    const vm = wrapper.vm as unknown as { removedKeys: string[] }
+    expect(loadSpy).toHaveBeenCalledWith('t1')
+    expect(vm.removedKeys).toEqual([])
+    expect(document.body.querySelector('[data-testid="type-field-0"]')).not.toBeNull()
+    expect(document.body.querySelector('[data-testid="type-field-1"]')).not.toBeNull()
+    expect(bodyText()).toContain('Esta chave de campo foi retirada e não pode ser reutilizada.')
+    expect(wrapper.emitted('saved')).toBeFalsy()
+    wrapper.unmount()
+  })
+
   it('keeps field removal local in create mode', async () => {
     const wrapper = mountModal()
     const store = useTypeStore()

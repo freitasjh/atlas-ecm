@@ -18,6 +18,8 @@ public class DocumentTypeUsageCountRepository {
 
     private static final String COUNT_ACTIVE = "SELECT COUNT(*) FROM documents "
             + "WHERE document_type_id = :typeId AND company_id = :companyId AND deleted_at IS NULL";
+    private static final String COUNT_ALL = "SELECT COUNT(*) FROM documents "
+            + "WHERE document_type_id = :typeId AND company_id = :companyId";
 
     private final EntityManager entityManager;
 
@@ -27,7 +29,16 @@ public class DocumentTypeUsageCountRepository {
 
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     public long countActiveDocuments(UUID typeId, UUID companyId) {
-        Object count = entityManager.createNativeQuery(COUNT_ACTIVE)
+        return count(COUNT_ACTIVE, typeId, companyId);
+    }
+
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public long countAllDocuments(UUID typeId, UUID companyId) {
+        return count(COUNT_ALL, typeId, companyId);
+    }
+
+    private long count(String sql, UUID typeId, UUID companyId) {
+        Object count = entityManager.createNativeQuery(sql)
                 .setParameter("typeId", typeId)
                 .setParameter("companyId", companyId)
                 .getSingleResult();

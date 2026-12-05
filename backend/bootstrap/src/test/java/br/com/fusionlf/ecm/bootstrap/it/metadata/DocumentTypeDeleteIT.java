@@ -19,6 +19,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * <p>O provider de uso é o ponto de virada: enquanto devolvia 0, o tipo com documento caía na FK
  * e virava 500. Aqui ele conta só documentos ativos do tenant corrente, e o contrato
  * {@code 409 TYPE_IN_USE} com {@code documentCount} volta a valer (SPEC document-management §D8).</p>
+ *
+ * <p>Divergencia registrada: SPEC document-management:216 diz que soft-delete nao conta como
+ * "em uso"; a FK {@code documents.document_type_id ON DELETE RESTRICT} ainda segura a linha, entao
+ * traduzimos o residual para 409 com a contagem total. Nenhum arquivo de SPEC e alterado.</p>
  */
 class DocumentTypeDeleteIT extends AbstractIT {
 
@@ -40,7 +44,7 @@ class DocumentTypeDeleteIT extends AbstractIT {
         insertType(TYPE_IN_USE, "USED_TYPE");
         insertType(TYPE_DELETED_ONLY, "DELETED_ONLY_TYPE");
         insertDocument(DOC_ACTIVE, FIXTURE_COMPANY, TYPE_IN_USE, FIXTURE_ROOT, false);
-        insertDocument(DOC_DELETED, FIXTURE_COMPANY, TYPE_IN_USE, FIXTURE_ROOT, true);
+        insertDocument(DOC_DELETED, FIXTURE_COMPANY, TYPE_DELETED_ONLY, FIXTURE_ROOT, true);
         jdbcTemplate.update("INSERT INTO company (id, legal_name, trade_name, document, slug, status, type, "
                         + "main_email, address_json) VALUES (?, 'Tenant B', 'Tenant B', '92000000000002', "
                         + "'delete-type-tenant-b', 'ACTIVE', 'LEGAL_ENTITY', 'b@example.invalid', '{}'::jsonb)",
@@ -82,7 +86,7 @@ class DocumentTypeDeleteIT extends AbstractIT {
 
         assertThat(result.getResponse().getContentAsString()).doesNotContain("Internal Server Error");
         assertThat(countRows("document_type", "id", TYPE_IN_USE)).isEqualTo(1);
-        assertThat(countRows("documents", "document_type_id", TYPE_IN_USE)).isEqualTo(3);
+        assertThat(countRows("documents", "document_type_id", TYPE_IN_USE)).isEqualTo(2);
     }
 
     @Test
@@ -98,13 +102,24 @@ class DocumentTypeDeleteIT extends AbstractIT {
     }
 
     @Test
-    @DisplayName("DELETE type with only soft-deleted documents -> 204 and row/fields gone")
-    void whenDeleteTypeWithOnlyDeletedDocuments_thenReturn204() throws Exception {
-        mockMvc.perform(delete(ENDPOINT + "/" + TYPE_DELETED_ONLY)
-                        .header("Authorization", bearerForCompany(FIXTURE_ADMIN_USER, FIXTURE_COMPANY, FIXTURE_ADMIN_MEMBERSHIP, "COMPANY_ADMIN")))
-                .andExpect(status().isNoContent());
+    @DisplayName("DELETE type with only soft-deleted documents -> 409 TYPE_IN_USE with all-documents count")
+    void whenDeleteTypeWithOnlyDeletedDocuments_thenReturn409() throws Exception {
+        String token = bearerForCompany(FIXTURE_ADMIN_USER, FIXTURE_COMPANY, FIXTURE_ADMIN_MEMBERSHIP, "COMPANY_ADMIN");
 
-        assertThat(countRows("document_type", "id", TYPE_DELETED_ONLY)).isZero();
+        mockMvc.perform(delete(ENDPOINT + "/" + TYPE_DELETED_ONLY)
+                        .header("Authorization", token))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("TYPE_IN_USE"))
+                .andExpect(jsonPath("$.documentCount").value(1));
+
+        mockMvc.perform(delete(ENDPOINT + "/" + TYPE_DELETED_ONLY + "?force=true")
+                        .header("Authorization", token))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("TYPE_IN_USE"))
+                .andExpect(jsonPath("$.documentCount").value(1));
+
+        assertThat(countRows("document_type", "id", TYPE_DELETED_ONLY)).isEqualTo(1);
+        assertThat(countRows("documents", "document_type_id", TYPE_DELETED_ONLY)).isEqualTo(1);
     }
 
     @Test

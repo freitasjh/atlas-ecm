@@ -82,7 +82,11 @@ export class TypeService {
     try {
       await http.delete(`${this.endpoint}/${id}/fields/${encodeURIComponent(key)}`)
     } catch (error: unknown) {
-      throw toError(error)
+      const mapped = toError(error)
+      if (mapped.status === 404) {
+        return
+      }
+      throw mapped
     }
   }
 }

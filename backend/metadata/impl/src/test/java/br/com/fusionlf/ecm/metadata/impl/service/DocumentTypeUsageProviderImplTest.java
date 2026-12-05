@@ -46,11 +46,22 @@ class DocumentTypeUsageProviderImplTest {
     }
 
     @Test
+    @DisplayName("whenCountAllDocumentsByType_thenIncludesSoftDeletedInCurrentTenant")
+    void whenCountAllDocumentsByType_thenIncludesSoftDeletedInCurrentTenant() {
+        CompanyContext.set(COMPANY, UUID.randomUUID(), List.of("COMPANY_ADMIN"));
+        when(countRepository.countAllDocuments(TYPE, COMPANY)).thenReturn(2L);
+
+        assertThat(provider.countAllDocumentsByType(TYPE)).isEqualTo(2L);
+        verify(countRepository).countAllDocuments(TYPE, COMPANY);
+    }
+
+    @Test
     @DisplayName("whenTenantMissing_thenReturnsZeroWithoutQuery")
     void whenTenantMissing_thenReturnsZeroWithoutQuery() {
         CompanyContext.clear();
 
         assertThat(provider.countDocumentsByType(TYPE)).isZero();
+        assertThat(provider.countAllDocumentsByType(TYPE)).isZero();
         verifyNoInteractions(countRepository);
     }
 }

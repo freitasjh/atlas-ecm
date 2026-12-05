@@ -34,8 +34,18 @@ describe('documentType model', () => {
       }],
     })
     expect(page.content[0].schema.fields).toEqual([
-      { key: 'departamento', label: 'Departamento', type: 'TEXT', required: false, options: undefined },
+      { key: 'departamento', label: 'Departamento', type: 'TEXT', required: false, options: undefined, inherited: false },
     ])
+  })
+
+  it('propagates inherited from the backend field wire', () => {
+    const type = normalizeDocumentType({
+      fields: [
+        { key: 'proprio', label: 'Próprio', fieldType: 'TEXT', required: false },
+        { key: 'herdado', label: 'Herdado', fieldType: 'DATE', required: true, inherited: true, originTypeId: 'origin' },
+      ],
+    })
+    expect(type.schema.fields.map((field) => field.inherited)).toEqual([false, true])
   })
 
   it('returns empty schema when type has neither schema nor fields', () => {

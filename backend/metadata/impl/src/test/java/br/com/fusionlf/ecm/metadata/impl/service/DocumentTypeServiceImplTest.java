@@ -890,19 +890,19 @@ class DocumentTypeServiceImplTest {
     }
 
     @Test
-    @DisplayName("whenOtherFkViolation_thenRethrows")
-    void whenOtherFkViolation_thenRethrows() {
+    @DisplayName("whenSoftDeletedDocumentExists_thenTypeInUseWithAllDocumentsCount")
+    void whenSoftDeletedDocumentExists_thenTypeInUseWithAllDocumentsCount() {
         DocumentTypeEntity existing = DocumentTypeFake.fakeEntity();
         doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(any(), any());
         doReturn(0L).when(usageProvider).countDocumentsByType(any());
-        doReturn(false).when(definitionRepository).existsByLookupTypeId(any());
-        DataIntegrityViolationException documentsFk = integrityFailure("documents_document_type_id_fkey");
-        doThrow(documentsFk).when(repository).flush();
+        doReturn(1L).when(usageProvider).countAllDocumentsByType(any());
 
         assertThatThrownBy(() -> service.delete(existing.getId()))
-                .isInstanceOf(BaseException.class)
-                .isNotInstanceOf(LookupTargetInUseException.class)
-                .hasCause(documentsFk);
+                .as("documento soft-deletado: recusa antes do DELETE, 409 TYPE_IN_USE com contagem total, nunca 500")
+                .isInstanceOf(TypeInUseException.class)
+                .hasMessageContaining("1");
+        verify(usageProvider).countAllDocumentsByType(existing.getId());
+        verify(repository, never()).delete(any());
     }
 
     @Test

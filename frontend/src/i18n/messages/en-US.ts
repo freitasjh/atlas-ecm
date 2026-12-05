@@ -489,12 +489,12 @@ export default {
     delete: {
       title: 'Delete type',
       confirm: 'Delete type {name}? This action is irreversible.',
-      inUse: 'Type {name} is used by {count} document(s). Check the acknowledgment to delete.',
-      forceAcknowledge: 'I understand, this action is irreversible',
     },
     errors: {
       TYPE_CODE_EXISTS: 'This code is already in use.',
       TYPE_IN_USE: 'The type is used by documents.',
+      FIELD_KEY_RETIRED: 'This field key was retired and cannot be reused.',
+      FIELD_NOT_FOUND: 'Field not found.',
       SCHEMA_INVALID: 'Invalid schema. Check keys, types and options.',
       IMMUTABLE_FIELD: 'The code cannot be changed.',
     },

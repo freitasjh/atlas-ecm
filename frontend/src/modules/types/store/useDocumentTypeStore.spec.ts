@@ -45,12 +45,21 @@ describe('useTypeStore', () => {
     expect(del).toHaveBeenCalledWith('/internal/types/t1/fields/CAMPO_UM')
   })
 
+  it('treats an already removed field as a successful removal', async () => {
+    vi.spyOn(http, 'delete').mockRejectedValue({ response: { status: 404, data: { message: 'missing' } } })
+    vi.spyOn(http, 'get').mockResolvedValue({ data: { content: [], totalElements: 0 } } as never)
+    const store = useTypeStore()
+    const ok = await store.removeFieldFromType('t1', 'CAMPO_UM')
+    expect(ok).toBe(true)
+    expect(store.error).toBeNull()
+  })
+
   it('captures error code on failed field removal', async () => {
-    vi.spyOn(http, 'delete').mockRejectedValue({ response: { status: 404, data: { message: 'missing', code: 'FIELD_NOT_FOUND' } } })
+    vi.spyOn(http, 'delete').mockRejectedValue({ response: { status: 409, data: { message: 'retired', code: 'FIELD_KEY_RETIRED' } } })
     const store = useTypeStore()
     const ok = await store.removeFieldFromType('t1', 'CAMPO_UM')
     expect(ok).toBe(false)
-    expect(store.error).toBe('FIELD_NOT_FOUND')
+    expect(store.error).toBe('FIELD_KEY_RETIRED')
   })
 
   it('loadById returns the normalized detail without touching isLoading', async () => {

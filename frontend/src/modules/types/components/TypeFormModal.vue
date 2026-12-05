@@ -33,15 +33,18 @@ const schema = z.object({
   code: z.string().min(2, 'validation.min').max(60, 'validation.max'),
 })
 
+function copyFields(source: TypeField[] | undefined): TypeField[] {
+  return Array.isArray(source)
+    ? source.map((field) => ({ ...field, options: field.options ? [...field.options] : undefined }))
+    : []
+}
+
 function resetForm(): void {
   form.code = ''
   form.name = props.editing?.name ?? ''
   form.description = props.editing?.description ?? ''
   form.status = props.editing?.status ?? 'ACTIVE'
-  const editingFields = props.editing?.schema?.fields
-  fields.value = Array.isArray(editingFields)
-    ? editingFields.map((field) => ({ ...field, options: field.options ? [...field.options] : undefined }))
-    : []
+  fields.value = copyFields(props.editing?.schema?.fields)
   removedKeys.value = []
   fieldErrors.code = ''
   fieldErrors.name = ''
@@ -146,7 +149,13 @@ async function onSubmit(): Promise<void> {
       for (const key of removedKeys.value) {
         const removed = await store.removeFieldFromType(saved.id, key)
         if (!removed) {
-          submitError.value = 'types.form.saveError'
+          const failedCode = store.error
+          const detail = await store.loadById(saved.id)
+          if (detail) {
+            fields.value = copyFields(detail.schema.fields)
+            removedKeys.value = []
+          }
+          submitError.value = failedCode ? `types.errors.${failedCode}` : 'types.form.saveError'
           return
         }
       }
@@ -267,7 +276,7 @@ function close(): void {
                 <Button type="button" variant="ghost" class="min-h-[44px]" @click="addOption(index)">{{ t('types.form.addOption') }}</Button>
               </div>
             </div>
-            <Button type="button" variant="ghost" class="min-h-[44px] self-start" :data-testid="`type-remove-field-${index}`" :aria-label="`${t('types.form.removeField')}: ${field.key}`" @click="removeField(index)">
+            <Button v-if="!isEdit || !field.inherited" type="button" variant="ghost" class="min-h-[44px] self-start" :data-testid="`type-remove-field-${index}`" :aria-label="`${t('types.form.removeField')}: ${field.key}`" @click="removeField(index)">
               {{ t('types.form.removeField') }}
             </Button>
           </div>

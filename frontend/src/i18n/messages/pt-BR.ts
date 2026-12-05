@@ -488,12 +488,12 @@ export default {
     delete: {
       title: 'Excluir tipo',
       confirm: 'Deseja excluir o tipo {name}? Esta ação é irreversível.',
-      inUse: 'O tipo {name} está em uso por {count} documento(s). Marque a confirmação para excluir.',
-      forceAcknowledge: 'Entendo, esta ação é irreversível',
     },
     errors: {
       TYPE_CODE_EXISTS: 'Este código já está em uso.',
       TYPE_IN_USE: 'O tipo está em uso por documentos.',
+      FIELD_KEY_RETIRED: 'Esta chave de campo foi retirada e não pode ser reutilizada.',
+      FIELD_NOT_FOUND: 'Campo não encontrado.',
       SCHEMA_INVALID: 'Esquema inválido. Verifique chaves, tipos e opções.',
       IMMUTABLE_FIELD: 'O código não pode ser alterado.',
     },

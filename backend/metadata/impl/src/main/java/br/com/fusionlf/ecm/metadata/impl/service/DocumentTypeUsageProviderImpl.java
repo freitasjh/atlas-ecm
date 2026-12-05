@@ -19,10 +19,20 @@ public class DocumentTypeUsageProviderImpl implements DocumentTypeUsageProvider 
 
     @Override
     public long countDocumentsByType(UUID typeId) {
-        UUID companyId = CompanyContext.getCurrentCompanyId();
-        if (typeId == null || companyId == null) {
-            return 0L;
+        UUID companyId = requireTenant(typeId);
+        return companyId == null ? 0L : countRepository.countActiveDocuments(typeId, companyId);
+    }
+
+    @Override
+    public long countAllDocumentsByType(UUID typeId) {
+        UUID companyId = requireTenant(typeId);
+        return companyId == null ? 0L : countRepository.countAllDocuments(typeId, companyId);
+    }
+
+    private UUID requireTenant(UUID typeId) {
+        if (typeId == null) {
+            return null;
         }
-        return countRepository.countActiveDocuments(typeId, companyId);
+        return CompanyContext.getCurrentCompanyId();
     }
 }
