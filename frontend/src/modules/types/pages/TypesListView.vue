@@ -158,7 +158,7 @@ async function confirmDelete(): Promise<void> {
   isDeleting.value = true
   actionError.value = null
   const target = deleteTarget.value
-  const ok = await store.removeType(target.id, target.documentCount > 0)
+  const ok = await store.removeType(target.id)
   isDeleting.value = false
   if (!ok) {
     actionError.value = store.error ? `types.errors.${store.error}` : 'types.list.actionError'
@@ -350,9 +350,8 @@ onMounted(() => {
     <ConfirmDialog
       :open="deleteTarget !== null"
       :title="t('types.delete.title')"
-      :message="(deleteTarget?.documentCount ?? 0) > 0 ? t('types.delete.inUse', { count: deleteTarget?.documentCount ?? 0, name: deleteTarget?.name ?? '' }) : t('types.delete.confirm', { name: deleteTarget?.name ?? '' })"
+      :message="t('types.delete.confirm', { name: deleteTarget?.name ?? '' })"
       :confirm-label="t('types.list.delete')"
-      :checkbox-label="(deleteTarget?.documentCount ?? 0) > 0 ? t('types.delete.forceAcknowledge') : ''"
       :danger="true"
       :loading="isDeleting"
       @close="deleteTarget = null"

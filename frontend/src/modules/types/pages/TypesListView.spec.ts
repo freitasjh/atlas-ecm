@@ -196,7 +196,7 @@ describe('TypesListView', () => {
   it('shows only actionError when deleting fails', async () => {
     const row = { id: 'type-qa', code: 'QA_BROWSER_FINAL', name: 'QA Browser Final', description: null, status: 'ACTIVE', documentCount: 0, fields: null }
     vi.spyOn(http, 'get').mockResolvedValue({ data: { content: [row], totalElements: 1, totalPages: 1, number: 0, size: 20 } } as never)
-    vi.spyOn(http, 'delete').mockRejectedValue({ response: { status: 409, data: { message: 'in use', code: 'TYPE_IN_USE' } } })
+    const del = vi.spyOn(http, 'delete').mockRejectedValue({ response: { status: 409, data: { message: 'in use', code: 'TYPE_IN_USE' } } })
 
     const wrapper = mountList()
     await new Promise((resolve) => setTimeout(resolve, 0))
@@ -208,6 +208,7 @@ describe('TypesListView', () => {
 
     expect(vm.listError).toBeNull()
     expect(vm.actionError).toBe('types.errors.TYPE_IN_USE')
+    expect(del).toHaveBeenCalledWith('/internal/types/type-qa')
     expect(wrapper.text()).not.toContain('Não foi possível carregar os tipos.')
     expect(wrapper.text()).toContain('O tipo está em uso por documentos.')
     vi.restoreAllMocks()

@@ -78,11 +78,11 @@ export const useTypeStore = defineStore('documentTypes', () => {
     }
   }
 
-  async function removeType(id: string, force = false): Promise<boolean> {
+  async function removeType(id: string): Promise<boolean> {
     isLoading.value = true
     error.value = null
     try {
-      await service.remove(id, force)
+      await service.remove(id)
       await fetchPage(lastFilter.value)
       return true
     } catch (err: unknown) {
@@ -93,5 +93,20 @@ export const useTypeStore = defineStore('documentTypes', () => {
     }
   }
 
-  return { page, current, isLoading, error, lastFilter, fetchPage, loadById, createType, updateType, removeType }
+  async function removeFieldFromType(id: string, key: string): Promise<boolean> {
+    isLoading.value = true
+    error.value = null
+    try {
+      await service.removeField(id, key)
+      await fetchPage(lastFilter.value)
+      return true
+    } catch (err: unknown) {
+      error.value = err instanceof TypeApiError && err.code ? err.code : err instanceof Error ? err.message : 'request-failed'
+      return false
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  return { page, current, isLoading, error, lastFilter, fetchPage, loadById, createType, updateType, removeType, removeFieldFromType }
 })

@@ -42,10 +42,25 @@ describe('TypeService', () => {
     expect((error as TypeApiError).code).toBe('TYPE_CODE_EXISTS')
   })
 
-  it('removes a type with force flag', async () => {
+  it('removes a type without an unsupported force flag', async () => {
     const del = vi.spyOn(http, 'delete').mockResolvedValue({} as never)
-    await service.remove('t1', true)
-    expect(del).toHaveBeenCalledWith('/internal/types/t1', expect.objectContaining({ params: { force: true } }))
+    await service.remove('t1')
+    expect(del).toHaveBeenCalledWith('/internal/types/t1')
+  })
+
+  it('removes a metadata field by key', async () => {
+    const del = vi.spyOn(http, 'delete').mockResolvedValue({} as never)
+    await service.removeField('t1', 'CAMPO_UM')
+    expect(del).toHaveBeenCalledWith('/internal/types/t1/fields/CAMPO_UM')
+  })
+
+  it('maps field removal 409 to its error code', async () => {
+    vi.spyOn(http, 'delete').mockRejectedValue({
+      response: { status: 409, data: { message: 'in use', code: 'FIELD_KEY_RETIRED' } },
+    })
+    const error = await service.removeField('t1', 'CAMPO_UM').catch((err: unknown) => err)
+    expect(error).toBeInstanceOf(TypeApiError)
+    expect((error as TypeApiError).code).toBe('FIELD_KEY_RETIRED')
   })
 
   it('updates a type without sending schema', async () => {

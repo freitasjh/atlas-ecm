@@ -70,9 +70,17 @@ export class TypeService {
     }
   }
 
-  async remove(id: string, force = false): Promise<void> {
+  async remove(id: string): Promise<void> {
     try {
-      await http.delete(`${this.endpoint}/${id}`, { params: { force } })
+      await http.delete(`${this.endpoint}/${id}`)
+    } catch (error: unknown) {
+      throw toError(error)
+    }
+  }
+
+  async removeField(id: string, key: string): Promise<void> {
+    try {
+      await http.delete(`${this.endpoint}/${id}/fields/${encodeURIComponent(key)}`)
     } catch (error: unknown) {
       throw toError(error)
     }

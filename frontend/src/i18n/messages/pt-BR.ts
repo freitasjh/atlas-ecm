@@ -470,7 +470,7 @@ export default {
       codeHint: 'Somente create. Normalizado em UPPER_SNAKE automaticamente.',
       codeImmutable: 'código imutável',
       schemaTitle: 'Esquema de metadados',
-      fieldsReadOnlyHint: 'Campos somente-leitura. Edição via API.',
+      fieldsReadOnlyHint: 'Campos existentes não podem ser alterados. A remoção é aplicada ao salvar.',
       fieldKey: 'Chave',
       fieldLabel: 'Rótulo',
       fieldType: 'Tipo',

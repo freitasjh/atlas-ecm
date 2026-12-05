@@ -126,7 +126,7 @@ describe('TypeFormModal', () => {
     } })
     expect(document.body.querySelectorAll('[data-testid^="type-field-"]').length).toBe(2)
     expect(document.body.querySelector('[data-testid="type-field-add"]')).toBeNull()
-    expect(document.body.querySelector('button[aria-label^="Remover campo"]')).toBeNull()
+    expect(document.body.querySelector('button[aria-label="Remover campo: campo_1"]')).not.toBeNull()
     const controls = document.body.querySelectorAll('[data-testid^="type-field-"] input, [data-testid^="type-field-"] select')
     expect(controls.length).toBeGreaterThan(0)
     controls.forEach((control) => expect((control as HTMLInputElement).disabled).toBe(true))
@@ -142,12 +142,67 @@ describe('TypeFormModal', () => {
       ] },
       documentCount: 0,
     } })
-    expect(bodyText()).toContain('Campos somente-leitura. Edição via API.')
+    expect(bodyText()).toContain('Campos existentes não podem ser alterados. A remoção é aplicada ao salvar.')
     expect(document.body.querySelectorAll('[data-testid^="type-field-"]').length).toBe(2)
     wrapper.unmount()
 
     const create = mountModal()
-    expect(bodyText()).not.toContain('Campos somente-leitura. Edição via API.')
+    expect(bodyText()).not.toContain('Campos existentes não podem ser alterados. A remoção é aplicada ao salvar.')
     create.unmount()
+  })
+
+  it('stages a field removal in edit mode without calling the API before save', async () => {
+    const editing = {
+      id: 't1', code: 'QA_BROWSER_FINAL', name: 'QA Browser Final', description: null, status: 'ACTIVE' as const,
+      schema: { fields: [
+        { key: 'campo_1', label: 'Campo 1', type: 'TEXT' as const, required: false },
+        { key: 'campo_2', label: 'Campo 2', type: 'NUMBER' as const, required: false },
+      ] },
+      documentCount: 0,
+    }
+    const wrapper = mountModal({ editing })
+    const store = useTypeStore()
+    const removeSpy = vi.spyOn(store, 'removeFieldFromType').mockResolvedValue(true)
+    const removeButton = document.body.querySelector('button[aria-label="Remover campo: campo_1"]')!
+    await new DOMWrapper(removeButton).trigger('click')
+
+    expect(document.body.querySelectorAll('[data-testid^="type-field-"]')).toHaveLength(1)
+    expect(document.body.querySelector('input[name="field-key-0"]')?.getAttribute('value')).toBeNull()
+    expect(removeSpy).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })
+
+  it('persists staged field removals when saving an edited type', async () => {
+    const editing = {
+      id: 't1', code: 'QA_BROWSER_FINAL', name: 'QA Browser Final', description: null, status: 'ACTIVE' as const,
+      schema: { fields: [
+        { key: 'campo_1', label: 'Campo 1', type: 'TEXT' as const, required: false },
+        { key: 'campo_2', label: 'Campo 2', type: 'NUMBER' as const, required: false },
+      ] },
+      documentCount: 0,
+    }
+    const wrapper = mountModal({ editing })
+    const store = useTypeStore()
+    vi.spyOn(store, 'updateType').mockResolvedValue(editing as never)
+    const removeSpy = vi.spyOn(store, 'removeFieldFromType').mockResolvedValue(true)
+    await new DOMWrapper(document.body.querySelector('button[aria-label="Remover campo: campo_1"]') as Element).trigger('click')
+    await new DOMWrapper(document.body.querySelector('form') as Element).trigger('submit')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(removeSpy).toHaveBeenCalledTimes(1)
+    expect(removeSpy).toHaveBeenCalledWith('t1', 'campo_1')
+    expect(wrapper.emitted('saved')).toBeTruthy()
+    wrapper.unmount()
+  })
+
+  it('keeps field removal local in create mode', async () => {
+    const wrapper = mountModal()
+    const store = useTypeStore()
+    const removeSpy = vi.spyOn(store, 'removeFieldFromType').mockResolvedValue(true)
+    await new DOMWrapper(document.body.querySelector('[data-testid="type-field-add"]') as Element).trigger('click')
+    await new DOMWrapper(document.body.querySelector('button[aria-label^="Remover campo"]') as Element).trigger('click')
+    expect(document.body.querySelector('[data-testid="type-field-0"]')).toBeNull()
+    expect(removeSpy).not.toHaveBeenCalled()
+    wrapper.unmount()
   })
 })

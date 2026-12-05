@@ -28,11 +28,29 @@ describe('useTypeStore', () => {
   })
 
   it('removes type and refetches', async () => {
-    vi.spyOn(http, 'delete').mockResolvedValue({} as never)
+    const del = vi.spyOn(http, 'delete').mockResolvedValue({} as never)
     vi.spyOn(http, 'get').mockResolvedValue({ data: { content: [], totalElements: 0 } } as never)
     const store = useTypeStore()
     const ok = await store.removeType('t1')
     expect(ok).toBe(true)
+    expect(del).toHaveBeenCalledWith('/internal/types/t1')
+  })
+
+  it('removes a metadata field and refetches', async () => {
+    const del = vi.spyOn(http, 'delete').mockResolvedValue({} as never)
+    vi.spyOn(http, 'get').mockResolvedValue({ data: { content: [], totalElements: 0 } } as never)
+    const store = useTypeStore()
+    const ok = await store.removeFieldFromType('t1', 'CAMPO_UM')
+    expect(ok).toBe(true)
+    expect(del).toHaveBeenCalledWith('/internal/types/t1/fields/CAMPO_UM')
+  })
+
+  it('captures error code on failed field removal', async () => {
+    vi.spyOn(http, 'delete').mockRejectedValue({ response: { status: 404, data: { message: 'missing', code: 'FIELD_NOT_FOUND' } } })
+    const store = useTypeStore()
+    const ok = await store.removeFieldFromType('t1', 'CAMPO_UM')
+    expect(ok).toBe(false)
+    expect(store.error).toBe('FIELD_NOT_FOUND')
   })
 
   it('loadById returns the normalized detail without touching isLoading', async () => {

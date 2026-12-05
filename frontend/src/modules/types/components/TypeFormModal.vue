@@ -16,6 +16,7 @@ const store = useTypeStore()
 
 const form = reactive({ code: '', name: '', description: '', status: 'ACTIVE' as 'ACTIVE' | 'BLOCKED' })
 const fields = ref<TypeField[]>([])
+const removedKeys = ref<string[]>([])
 const fieldErrors = reactive({ code: '', name: '', description: '', schema: '' })
 const submitError = ref('')
 const isSubmitting = ref(false)
@@ -41,6 +42,7 @@ function resetForm(): void {
   fields.value = Array.isArray(editingFields)
     ? editingFields.map((field) => ({ ...field, options: field.options ? [...field.options] : undefined }))
     : []
+  removedKeys.value = []
   fieldErrors.code = ''
   fieldErrors.name = ''
   fieldErrors.description = ''
@@ -64,6 +66,10 @@ function addField(): void {
 }
 
 function removeField(index: number): void {
+  const field = fields.value[index]
+  if (isEdit.value && field && !removedKeys.value.includes(field.key)) {
+    removedKeys.value.push(field.key)
+  }
   fields.value.splice(index, 1)
 }
 
@@ -132,8 +138,20 @@ async function onSubmit(): Promise<void> {
           code: form.code.trim(),
           schema: { fields: fields.value.map((field) => ({ ...field, key: field.key.trim(), label: field.label.trim() })) },
         })
-    if (saved) emit('saved', saved)
-    else submitError.value = store.error ? `types.errors.${store.error}` : 'types.form.saveError'
+    if (!saved) {
+      submitError.value = store.error ? `types.errors.${store.error}` : 'types.form.saveError'
+      return
+    }
+    if (isEdit.value) {
+      for (const key of removedKeys.value) {
+        const removed = await store.removeFieldFromType(saved.id, key)
+        if (!removed) {
+          submitError.value = 'types.form.saveError'
+          return
+        }
+      }
+    }
+    emit('saved', saved)
   } catch {
     submitError.value = 'types.form.saveError'
   } finally {
@@ -249,7 +267,7 @@ function close(): void {
                 <Button type="button" variant="ghost" class="min-h-[44px]" @click="addOption(index)">{{ t('types.form.addOption') }}</Button>
               </div>
             </div>
-            <Button v-if="!isEdit" type="button" variant="ghost" class="min-h-[44px] self-start" :aria-label="`${t('types.form.removeField')}: ${field.key}`" @click="removeField(index)">
+            <Button type="button" variant="ghost" class="min-h-[44px] self-start" :data-testid="`type-remove-field-${index}`" :aria-label="`${t('types.form.removeField')}: ${field.key}`" @click="removeField(index)">
               {{ t('types.form.removeField') }}
             </Button>
           </div>
