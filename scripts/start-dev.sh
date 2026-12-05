@@ -8,6 +8,7 @@ DB_PORT=55432
 PG_CONTAINER="shared-postgres-dev"
 PG_ISREADY=(docker exec "$PG_CONTAINER" pg_isready -U atlas_ecm -d atlas_ecm)
 LOG_DIR=""
+PID_FILE="${TMPDIR:-/tmp}/opencode/atlas-ecm-start-dev.pids"
 BACKEND_PID=""
 FRONTEND_PID=""
 
@@ -126,6 +127,15 @@ iniciar_frontend() {
   FRONTEND_PID=$!
 }
 
+gravar_pids() {
+  local tmp
+  mkdir -p "$(dirname "$PID_FILE")"
+  tmp="$(mktemp "${PID_FILE}.XXXXXX")"
+  printf 'backend %s %s\nfrontend %s %s\n' \
+    "$BACKEND_PID" "$BACKEND_PID" "$FRONTEND_PID" "$FRONTEND_PID" > "$tmp"
+  mv -f "$tmp" "$PID_FILE"
+}
+
 parar_grupo() {
   local pid="$1" tentativa=0
   [[ -n "$pid" ]] || return 0
@@ -146,9 +156,78 @@ limpeza() {
   fi
   parar_grupo "$FRONTEND_PID"
   parar_grupo "$BACKEND_PID"
+  rm -f "$PID_FILE"
   exit "$status"
 }
 trap limpeza EXIT INT TERM
+
+parar() {
+  if [[ ! -f "$PID_FILE" ]]; then
+    informar "nenhum processo registrado ($PID_FILE não existe)."
+    return 0
+  fi
+
+  local papel pid pgid cmdline pgid_atual porta ocupadas=""
+  local -a pids=() grupos=()
+  while read -r papel pid pgid _; do
+    [[ "$papel" == "backend" || "$papel" == "frontend" ]] || continue
+    [[ "$pid" =~ ^[0-9]+$ && "$pgid" =~ ^[0-9]+$ ]] || continue
+    [[ -r "/proc/$pid/cmdline" ]] || continue
+    cmdline="$(tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null || true)"
+    if [[ "$papel" == "backend" ]]; then
+      [[ "$cmdline" == *"spring-boot:run"* || "$cmdline" == *"AtlasEcmApplication"* ]] || continue
+    else
+      [[ "$cmdline" == *"vite"* ]] || continue
+    fi
+    # setsid garante PID == PGID; grupo alheio nunca é alvo.
+    [[ "$pid" == "$pgid" ]] || continue
+    pgid_atual="$(sed 's/^.*) //' "/proc/$pid/stat" 2>/dev/null | awk '{print $3}' || true)"
+    [[ "$pgid_atual" == "$pid" ]] || continue
+    pids+=("$pid")
+    grupos+=("$pgid")
+  done < "$PID_FILE"
+
+  if (( ${#pids[@]} == 0 )); then
+    informar "nenhum processo registrado ($PID_FILE vazio ou PIDs inválidos)."
+    rm -f "$PID_FILE"
+    return 0
+  fi
+
+  informar "Encerrando processos registrados: ${pids[*]} (grupos ${grupos[*]})."
+  for pgid in "${grupos[@]}"; do
+    kill -TERM -- "-$pgid" 2>/dev/null || true
+  done
+
+  local tentativa=0 vivo
+  while (( tentativa < 25 )); do
+    vivo=0
+    for pid in "${pids[@]}"; do
+      if kill -0 "$pid" 2>/dev/null; then vivo=1; fi
+    done
+    (( vivo == 0 )) && break
+    sleep 0.2
+    tentativa=$((tentativa + 1))
+  done
+
+  local i
+  for i in "${!grupos[@]}"; do
+    pid="${pids[$i]}"
+    if kill -0 "$pid" 2>/dev/null; then
+      informar "PID $pid não respondeu ao TERM; escalando KILL no grupo ${grupos[$i]}."
+      kill -KILL -- "-${grupos[$i]}" 2>/dev/null || true
+    fi
+  done
+  rm -f "$PID_FILE"
+
+  for porta in 8080 5173; do
+    if porta_aberta "$porta"; then ocupadas+=" $porta"; fi
+  done
+  if [[ -n "$ocupadas" ]]; then
+    informar "Portas ainda em uso:$ocupadas (processos alheios não foram tocados)."
+  else
+    informar "Portas 8080 e 5173 livres."
+  fi
+}
 
 principal() {
   cd "$ROOT_DIR"
@@ -163,6 +242,7 @@ principal() {
   preparar_frontend
   iniciar_backend
   iniciar_frontend
+  gravar_pids
   esperar "Backend (/actuator/health)" 300 backend_pronto
   esperar "Frontend (http://localhost:5173)" 120 frontend_pronto
   informar "Atlas ECM pronto: frontend em http://localhost:5173, backend em http://localhost:8080."
@@ -170,5 +250,11 @@ principal() {
   wait -n "$BACKEND_PID" "$FRONTEND_PID" || true
   falhar "Um dos processos encerrou; consulte os logs em $LOG_DIR."
 }
+
+case "${1:-}" in
+  stop) parar; exit 0 ;;
+  "") ;;
+  *) falhar "Uso: $0 [stop]" ;;
+esac
 
 principal "$@"
