@@ -131,8 +131,9 @@ gravar_pids() {
   local tmp
   mkdir -p "$(dirname "$PID_FILE")"
   tmp="$(mktemp "${PID_FILE}.XXXXXX")"
-  printf 'backend %s %s\nfrontend %s %s\n' \
-    "$BACKEND_PID" "$BACKEND_PID" "$FRONTEND_PID" "$FRONTEND_PID" > "$tmp"
+  printf 'backend %s %s %s/backend\nfrontend %s %s %s/frontend\n' \
+    "$BACKEND_PID" "$BACKEND_PID" "$ROOT_DIR" \
+    "$FRONTEND_PID" "$FRONTEND_PID" "$ROOT_DIR" > "$tmp"
   mv -f "$tmp" "$PID_FILE"
 }
 
@@ -161,40 +162,58 @@ limpeza() {
 }
 trap limpeza EXIT INT TERM
 
+pgid_de() {
+  sed 's/^.*) //' "/proc/$1/stat" 2>/dev/null | awk '{print $3}' || true
+}
+
 parar() {
   if [[ ! -f "$PID_FILE" ]]; then
     informar "nenhum processo registrado ($PID_FILE não existe)."
     return 0
   fi
 
-  local papel pid pgid cmdline pgid_atual porta ocupadas=""
+  local papel pid pgid cwd cmdline cwd_real porta ocupadas=""
   local -a pids=() grupos=()
-  while read -r papel pid pgid _; do
+  local registros=0
+  while read -r papel pid pgid cwd _ || [[ -n "$papel" ]]; do
     [[ "$papel" == "backend" || "$papel" == "frontend" ]] || continue
-    [[ "$pid" =~ ^[0-9]+$ && "$pgid" =~ ^[0-9]+$ ]] || continue
+    [[ "$pid" =~ ^[0-9]+$ && "$pgid" =~ ^[0-9]+$ && -n "$cwd" ]] || continue
+    registros=$((registros + 1))
     [[ -r "/proc/$pid/cmdline" ]] || continue
     cmdline="$(tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null || true)"
     if [[ "$papel" == "backend" ]]; then
       [[ "$cmdline" == *"spring-boot:run"* || "$cmdline" == *"AtlasEcmApplication"* ]] || continue
     else
-      [[ "$cmdline" == *"vite"* ]] || continue
+      [[ "$cmdline" == *"npm run dev"* || "$cmdline" == *"vite"* ]] || continue
     fi
+    cwd_real="$(readlink -f "/proc/$pid/cwd" 2>/dev/null || true)"
+    [[ "$cwd_real" == "$cwd" ]] || continue
     # setsid garante PID == PGID; grupo alheio nunca é alvo.
     [[ "$pid" == "$pgid" ]] || continue
-    pgid_atual="$(sed 's/^.*) //' "/proc/$pid/stat" 2>/dev/null | awk '{print $3}' || true)"
-    [[ "$pgid_atual" == "$pid" ]] || continue
+    [[ "$(pgid_de "$pid")" == "$pid" ]] || continue
     pids+=("$pid")
     grupos+=("$pgid")
   done < "$PID_FILE"
 
   if (( ${#pids[@]} == 0 )); then
-    informar "nenhum processo registrado ($PID_FILE vazio ou PIDs inválidos)."
-    rm -f "$PID_FILE"
+    if (( registros > 0 )); then
+      informar "nenhum processo registrado: registros não confiáveis; $PID_FILE preservado."
+    else
+      informar "nenhum processo registrado ($PID_FILE vazio ou inválido)."
+      rm -f "$PID_FILE"
+    fi
     return 0
   fi
 
   informar "Encerrando processos registrados: ${pids[*]} (grupos ${grupos[*]})."
-  for pgid in "${grupos[@]}"; do
+  local i
+  for i in "${!pids[@]}"; do
+    pid="${pids[$i]}"
+    pgid="${grupos[$i]}"
+    if [[ "$(pgid_de "$pid")" != "$pgid" ]]; then
+      informar "Grupo de $pid mudou; TERM não enviado."
+      continue
+    fi
     kill -TERM -- "-$pgid" 2>/dev/null || true
   done
 
@@ -209,15 +228,27 @@ parar() {
     tentativa=$((tentativa + 1))
   done
 
-  local i
-  for i in "${!grupos[@]}"; do
+  for i in "${!pids[@]}"; do
     pid="${pids[$i]}"
-    if kill -0 "$pid" 2>/dev/null; then
-      informar "PID $pid não respondeu ao TERM; escalando KILL no grupo ${grupos[$i]}."
-      kill -KILL -- "-${grupos[$i]}" 2>/dev/null || true
+    pgid="${grupos[$i]}"
+    kill -0 "$pid" 2>/dev/null || continue
+    if [[ "$(pgid_de "$pid")" != "$pgid" ]]; then
+      informar "Grupo de $pid mudou; KILL não enviado."
+      continue
     fi
+    informar "PID $pid não respondeu ao TERM; escalando KILL no grupo $pgid."
+    kill -KILL -- "-$pgid" 2>/dev/null || true
   done
-  rm -f "$PID_FILE"
+
+  local sobreviventes=0
+  for pid in "${pids[@]}"; do
+    if kill -0 "$pid" 2>/dev/null; then sobreviventes=$((sobreviventes + 1)); fi
+  done
+  if (( sobreviventes > 0 )); then
+    informar "Falha ao encerrar $sobreviventes processo(s); $PID_FILE preservado."
+  else
+    rm -f "$PID_FILE"
+  fi
 
   for porta in 8080 5173; do
     if porta_aberta "$porta"; then ocupadas+=" $porta"; fi
@@ -227,6 +258,7 @@ parar() {
   else
     informar "Portas 8080 e 5173 livres."
   fi
+  (( sobreviventes == 0 ))
 }
 
 principal() {
@@ -252,7 +284,11 @@ principal() {
 }
 
 case "${1:-}" in
-  stop) parar; exit 0 ;;
+  stop)
+    trap - EXIT INT TERM
+    parar
+    exit 0
+    ;;
   "") ;;
   *) falhar "Uso: $0 [stop]" ;;
 esac
