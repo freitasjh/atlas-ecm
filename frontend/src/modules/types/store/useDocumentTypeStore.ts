@@ -35,6 +35,10 @@ export const useTypeStore = defineStore('documentTypes', () => {
     error.value = null
     try {
       const found = await service.findById(id)
+      if (!found || found.id !== id) {
+        current.value = null
+        return null
+      }
       current.value = found
       return found
     } catch (err: unknown) {

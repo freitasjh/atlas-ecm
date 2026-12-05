@@ -55,4 +55,14 @@ describe('useTypeStore', () => {
     expect(detail).toBeNull()
     expect(store.error).toBe('DETAIL_LOAD_FAILED')
   })
+
+  it('loadById rejects a detail whose id differs from the requested one', async () => {
+    vi.spyOn(http, 'get').mockResolvedValue({
+      data: { id: 'other-id', code: 'A', name: 'A', status: 'ACTIVE', fields: [] },
+    } as never)
+    const store = useTypeStore()
+    const detail = await store.loadById('t1')
+    expect(detail).toBeNull()
+    expect(store.current).toBeNull()
+  })
 })

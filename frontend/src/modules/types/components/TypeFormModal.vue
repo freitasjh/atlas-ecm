@@ -220,6 +220,7 @@ function close(): void {
 
         <fieldset class="flex flex-col gap-2 rounded-xl border border-zinc-200 p-3 dark:border-zinc-800">
           <legend class="px-1 text-sm font-semibold">{{ t('types.form.schemaTitle') }}</legend>
+          <p v-if="isEdit" class="text-xs text-zinc-500">{{ t('types.form.fieldsReadOnlyHint') }}</p>
           <div v-for="(field, index) in fields" :key="`field-${index}`" :data-testid="`type-field-${index}`" class="flex flex-col gap-2 rounded-xl bg-zinc-50 p-3 dark:bg-zinc-800/50">
             <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <label class="flex flex-col gap-1 text-xs">

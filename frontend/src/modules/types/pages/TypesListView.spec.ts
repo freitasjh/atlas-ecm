@@ -192,4 +192,60 @@ describe('TypesListView', () => {
     expect(countCalls('/filter')).toBe(filterBefore)
     vi.restoreAllMocks()
   })
+
+  it('shows only actionError when deleting fails', async () => {
+    const row = { id: 'type-qa', code: 'QA_BROWSER_FINAL', name: 'QA Browser Final', description: null, status: 'ACTIVE', documentCount: 0, fields: null }
+    vi.spyOn(http, 'get').mockResolvedValue({ data: { content: [row], totalElements: 1, totalPages: 1, number: 0, size: 20 } } as never)
+    vi.spyOn(http, 'delete').mockRejectedValue({ response: { status: 409, data: { message: 'in use', code: 'TYPE_IN_USE' } } })
+
+    const wrapper = mountList()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    await wrapper.vm.$nextTick()
+    const vm = wrapper.vm as unknown as { deleteTarget: Record<string, unknown> | null; confirmDelete: () => Promise<void>; listError: string | null; actionError: string | null }
+    vm.deleteTarget = row
+    await vm.confirmDelete()
+    await wrapper.vm.$nextTick()
+
+    expect(vm.listError).toBeNull()
+    expect(vm.actionError).toBe('types.errors.TYPE_IN_USE')
+    expect(wrapper.text()).not.toContain('Não foi possível carregar os tipos.')
+    expect(wrapper.text()).toContain('O tipo está em uso por documentos.')
+    vi.restoreAllMocks()
+  })
+
+  it('ignores concurrent retries and disables retry while detail is loading', async () => {
+    const row = { id: 'type-qa', code: 'QA_BROWSER_FINAL', name: 'QA Browser Final', description: null, status: 'ACTIVE', documentCount: 0, fields: null }
+    let failDetail = true
+    let resolveDetail: (value: unknown) => void = () => {}
+    const get = vi.spyOn(http, 'get').mockImplementation(((url: string) => {
+      if (url.includes('/filter')) return Promise.resolve({ data: { content: [row], totalElements: 1, totalPages: 1, number: 0, size: 20 } })
+      if (failDetail) return Promise.reject({ response: { status: 500, data: { message: 'detail failed', code: 'DETAIL_LOAD_FAILED' } } })
+      return new Promise((resolve) => { resolveDetail = resolve })
+    }) as never)
+
+    const wrapper = mountList()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    await wrapper.vm.$nextTick()
+    const editButton = wrapper.findAll('button').find((button) => button.attributes('aria-label')?.startsWith('Editar'))!
+    await editButton.trigger('click')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    await wrapper.vm.$nextTick()
+
+    failDetail = false
+    const detailCalls = () => get.mock.calls.filter((call) => String(call[0]).includes('/internal/types/type-qa')).length
+    const before = detailCalls()
+    const retry = () => wrapper.findAll('button').find((button) => button.text() === 'Tentar novamente')!
+    await retry().trigger('click')
+    await wrapper.vm.$nextTick()
+    expect(retry().attributes('disabled')).toBeDefined()
+    await retry().trigger('click')
+    await wrapper.vm.$nextTick()
+    expect(detailCalls()).toBe(before + 1)
+
+    resolveDetail({ data: { ...row, fields: [{ key: 'departamento', label: 'Departamento', fieldType: 'TEXT', required: true }] } })
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    await wrapper.vm.$nextTick()
+    expect(wrapper.findComponent({ name: 'TypeFormModal' }).props('open')).toBe(true)
+    vi.restoreAllMocks()
+  })
 })

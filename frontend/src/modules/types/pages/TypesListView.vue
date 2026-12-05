@@ -125,8 +125,8 @@ function openCreate(): void {
 
 async function openEdit(row: Record<string, unknown>): Promise<void> {
   // listagem '/filter' devolve fields:null — detalhe por id é a fonte do schema.
+  if (loadingEditId.value !== null) return
   const id = asType(row).id
-  detailErrorRow.value = null
   loadingEditId.value = id
   try {
     const detail = await store.loadById(id)
@@ -134,6 +134,7 @@ async function openEdit(row: Record<string, unknown>): Promise<void> {
       detailErrorRow.value = row
       return
     }
+    detailErrorRow.value = null
     editing.value = detail
     modalOpen.value = true
   } finally {
@@ -157,12 +158,12 @@ async function confirmDelete(): Promise<void> {
   actionError.value = null
   const target = deleteTarget.value
   const ok = await store.removeType(target.id, target.documentCount > 0)
-  listError.value = store.error
   isDeleting.value = false
   if (!ok) {
     actionError.value = store.error ? `types.errors.${store.error}` : 'types.list.actionError'
     return
   }
+  listError.value = null
   deleteTarget.value = null
 }
 
@@ -283,7 +284,7 @@ onMounted(() => {
 
     <p v-if="detailErrorRow" role="alert" class="rounded-xl border border-red-300 bg-red-50 p-2.5 text-[13px] text-red-700 dark:border-red-800 dark:bg-red-950">
       {{ t('types.list.detailLoadError') }}
-      <button type="button" class="underline focus-visible:outline-pulse" @click="openEdit(detailErrorRow)">{{ t('common.actions.retry') }}</button>
+      <button type="button" class="underline focus-visible:outline-pulse disabled:opacity-50" :disabled="loadingEditId !== null" @click="openEdit(detailErrorRow)">{{ t('common.actions.retry') }}</button>
     </p>
 
     <p v-if="actionError" role="alert" class="rounded-xl border border-red-300 bg-red-50 p-2.5 text-[13px] text-red-700 dark:border-red-800 dark:bg-red-950">

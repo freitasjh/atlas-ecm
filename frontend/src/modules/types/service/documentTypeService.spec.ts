@@ -47,4 +47,13 @@ describe('TypeService', () => {
     await service.remove('t1', true)
     expect(del).toHaveBeenCalledWith('/internal/types/t1', expect.objectContaining({ params: { force: true } }))
   })
+
+  it('updates a type without sending schema', async () => {
+    const put = vi.spyOn(http, 'put').mockResolvedValue({ data: { id: 't1' } } as never)
+    await service.update('t1', { name: 'Contrato', status: 'ACTIVE' })
+    expect(put).toHaveBeenCalledWith(
+      '/internal/types/t1',
+      expect.not.objectContaining({ schema: expect.anything() }),
+    )
+  })
 })

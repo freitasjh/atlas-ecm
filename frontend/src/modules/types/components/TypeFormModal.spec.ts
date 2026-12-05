@@ -132,4 +132,22 @@ describe('TypeFormModal', () => {
     controls.forEach((control) => expect((control as HTMLInputElement).disabled).toBe(true))
     wrapper.unmount()
   })
+
+  it('shows the read-only hint in edit mode and keeps fields visible', () => {
+    const wrapper = mountModal({ editing: {
+      id: 't1', code: 'QA_BROWSER_FINAL', name: 'QA Browser Final', description: null, status: 'ACTIVE' as const,
+      schema: { fields: [
+        { key: 'campo_1', label: 'Campo 1', type: 'TEXT' as const, required: false },
+        { key: 'campo_2', label: 'Campo 2', type: 'NUMBER' as const, required: false },
+      ] },
+      documentCount: 0,
+    } })
+    expect(bodyText()).toContain('Campos somente-leitura. Edição via API.')
+    expect(document.body.querySelectorAll('[data-testid^="type-field-"]').length).toBe(2)
+    wrapper.unmount()
+
+    const create = mountModal()
+    expect(bodyText()).not.toContain('Campos somente-leitura. Edição via API.')
+    create.unmount()
+  })
 })

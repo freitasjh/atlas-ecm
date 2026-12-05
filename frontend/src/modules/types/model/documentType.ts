@@ -54,7 +54,6 @@ export interface TypeUpdateInput {
   name?: string
   description?: string
   status?: TypeStatus
-  schema?: TypeSchema
 }
 
 export function emptyTypePage(): TypePage {

@@ -471,6 +471,7 @@ export default {
       codeHint: 'Create only. Normalized to UPPER_SNAKE automatically.',
       codeImmutable: 'immutable code',
       schemaTitle: 'Metadata schema',
+      fieldsReadOnlyHint: 'Read-only fields. Edit via API.',
       fieldKey: 'Key',
       fieldLabel: 'Label',
       fieldType: 'Type',
