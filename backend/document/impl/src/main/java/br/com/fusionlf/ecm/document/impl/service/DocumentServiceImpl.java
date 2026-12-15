@@ -1,6 +1,8 @@
 package br.com.fusionlf.ecm.document.impl.service;
 
 import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
+import br.com.fusionlf.ecm.audit.api.domain.AuditAction;
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.EffectivePermission;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.NodeRef;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.NodeSubject;
@@ -111,6 +113,7 @@ public class DocumentServiceImpl implements DocumentService {
     private final NodeGrantService grantService;
     private final AclContextAssembler acl;
     private final MetadataPredicateResolver metadataPredicateResolver;
+    private final DocumentAuditRecorder audit;
     private final boolean enforcementEnabled;
     private final long projectionDeadlineMs;
 
@@ -128,6 +131,7 @@ public class DocumentServiceImpl implements DocumentService {
                                NodeGrantService grantService,
                                AclContextAssembler acl,
                                MetadataPredicateResolver metadataPredicateResolver,
+                               AuditRecorder auditRecorder,
                                @Value("${atlas.acl.enforcement.enabled:true}") boolean enforcementEnabled,
                                @Value("${atlas.acl.projection.deadline-ms:2000}") long projectionDeadlineMs) {
         this.repository = Objects.requireNonNull(repository, "repository must not be null");
@@ -150,6 +154,7 @@ public class DocumentServiceImpl implements DocumentService {
         this.acl = acl;
         this.metadataPredicateResolver = Objects.requireNonNull(metadataPredicateResolver,
                 "metadataPredicateResolver must not be null");
+        this.audit = new DocumentAuditRecorder(auditRecorder);
         this.enforcementEnabled = enforcementEnabled;
         this.projectionDeadlineMs = projectionDeadlineMs;
         this.mapper = DocumentDomainMapper.of();
@@ -206,6 +211,8 @@ public class DocumentServiceImpl implements DocumentService {
             publisher.publish(new VersionCreated(saved.getId(), 1, ref.hash, ref.mime, ref.size,
                     CompanyContext.getCurrentUserId(), Instant.now()));
 
+            audit.record(AuditAction.DOCUMENT_CREATED, "DOCUMENT", saved.getId(),
+                    "document:" + saved.getId() + ":create", null, "{\"versionNumber\":1}");
             return result;
         } catch (BaseException e) {
             throw e;
@@ -315,6 +322,8 @@ public class DocumentServiceImpl implements DocumentService {
 
             log.info("doc_action=UPDATE doc={} company={} by={}", id, companyId, CompanyContext.getCurrentUserId());
 
+            audit.record(AuditAction.DOCUMENT_UPDATED, "DOCUMENT", id,
+                    "document:" + id + ":update", null, null);
             return result;
         } catch (BaseException e) {
             throw e;
@@ -344,6 +353,8 @@ public class DocumentServiceImpl implements DocumentService {
 
             log.warn("doc_action=DELETE doc={} company={} force={} by={}", id, companyId, force,
                     CompanyContext.getCurrentUserId());
+            audit.record(AuditAction.DOCUMENT_DELETED, "DOCUMENT", id,
+                    "document:" + id + ":delete:" + force, null, "{\"force\":" + force + "}");
         } catch (BaseException e) {
             throw e;
         } catch (Exception e) {
@@ -382,6 +393,9 @@ public class DocumentServiceImpl implements DocumentService {
             publisher.publish(new StatusChanged(id, from, to, result.getCurrentVersionNumber() == null ? 0
                     : result.getCurrentVersionNumber(), CompanyContext.getCurrentUserId(), Instant.now()));
 
+            audit.record(AuditAction.DOCUMENT_STATUS_CHANGED, "DOCUMENT", id,
+                    "document:" + id + ":status:" + from + "->" + to, null,
+                    "{\"fromStatus\":\"" + from + "\",\"toStatus\":\"" + to + "\"}");
             return result;
         } catch (BaseException e) {
             throw e;

@@ -1,6 +1,7 @@
 package br.com.fusionlf.ecm.identity.impl.service;
 
 import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.ecm.identity.api.domain.User;
 import br.com.fusionlf.ecm.identity.api.domain.UserStatus;
 import br.com.fusionlf.ecm.identity.api.exception.UserNotFoundException;
@@ -62,6 +63,12 @@ class UserUpdateTenantBoundaryTest {
 
     @Mock
     private RateLimiter rateLimiter;
+
+    @Mock
+    private AuditRecorder auditRecorder;
+
+    @Mock
+    private br.com.fusionlf.ecm.identity.impl.service.GlobalBlockCascader cascader;
 
     @InjectMocks
     private UserServiceImpl service;

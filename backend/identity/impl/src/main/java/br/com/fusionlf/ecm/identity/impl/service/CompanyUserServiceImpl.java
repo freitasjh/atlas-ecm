@@ -1,5 +1,9 @@
 package br.com.fusionlf.ecm.identity.impl.service;
 
+import br.com.fusionlf.ecm.audit.api.domain.AuditAction;
+import br.com.fusionlf.ecm.audit.api.domain.AuditOutcome;
+import br.com.fusionlf.ecm.audit.api.service.AuditEventDraft;
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.ecm.commons.api.exceptions.BaseException;
 import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
 import br.com.fusionlf.ecm.commons.api.vo.Email;
@@ -53,6 +57,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Pattern;
@@ -75,6 +80,7 @@ public class CompanyUserServiceImpl implements CompanyUserService {
     private final RateLimiter rateLimiter;
     private final CompanyUserDomainMapper mapper;
     private final ApplicationEventPublisher publisher;
+    private final AuditRecorder auditRecorder;
 
     public CompanyUserServiceImpl(CompanyUserRepository companyUserRepository,
                                   UserRepository userRepository,
@@ -83,16 +89,51 @@ public class CompanyUserServiceImpl implements CompanyUserService {
                                   AuthenticationProvider authenticationProvider,
                                   CompanyUserInviteService inviteService,
                                   RateLimiter rateLimiter,
-                                  ApplicationEventPublisher publisher) {
-        this.companyUserRepository = companyUserRepository;
-        this.userRepository = userRepository;
-        this.roleRepository = roleRepository;
-        this.companyUserRoleRepository = companyUserRoleRepository;
-        this.authenticationProvider = authenticationProvider;
-        this.inviteService = inviteService;
-        this.rateLimiter = rateLimiter;
+                                  ApplicationEventPublisher publisher,
+                                 AuditRecorder auditRecorder) {
+        this.companyUserRepository = Objects.requireNonNull(companyUserRepository, "companyUserRepository must not be null");
+        this.userRepository = Objects.requireNonNull(userRepository, "userRepository must not be null");
+        this.roleRepository = Objects.requireNonNull(roleRepository, "roleRepository must not be null");
+        this.companyUserRoleRepository = Objects.requireNonNull(companyUserRoleRepository, "companyUserRoleRepository must not be null");
+        this.authenticationProvider = Objects.requireNonNull(authenticationProvider, "authenticationProvider must not be null");
+        this.inviteService = Objects.requireNonNull(inviteService, "inviteService must not be null");
+        this.rateLimiter = Objects.requireNonNull(rateLimiter, "rateLimiter must not be null");
         this.mapper = CompanyUserDomainMapper.of();
-        this.publisher = publisher;
+        this.publisher = Objects.requireNonNull(publisher, "publisher must not be null");
+        this.auditRecorder = Objects.requireNonNull(auditRecorder, "auditRecorder must not be null");
+    }
+
+    /**
+     * COV-004: 1 audit event per persisted membership write. Details never carry PII/secrets.
+     * Batch 5.1: per-operation idempotency key (nonce) -- the natural action+resource key
+     * collided on the second legitimate write to the same membership; suppression flag keeps
+     * public registration to its single COMPANY_REGISTERED row (actors stay NULL there).
+     * Batch 7.1: the draft carries the persisted membership company as override
+     * (looked up from the saved row / method parameter, never from client input):
+     * the accept-by-token path runs without a valid CompanyContext, and the
+     * platform-admin invite runs under the platform tenant -- both violated
+     * fk_audit_event_company (503) when the recorder fell back to the ambient
+     * context. Actor enrichment stays ambient (NULL honestly on token paths).
+     */
+    private void recordAudit(AuditAction action, UUID companyUserId, String details) {
+        if (CompanyContext.isAuditSuppressed()) {
+            return;
+        }
+        UUID companyId = resolveAuditCompanyId(companyUserId);
+        auditRecorder.record(new AuditEventDraft(
+                action, "COMPANY_USER", companyUserId, AuditOutcome.SUCCESS,
+                UUID.randomUUID(), action.name().toLowerCase() + ":" + companyUserId + ":" + UUID.randomUUID(),
+                action.name() + ":" + companyUserId, details, companyId));
+    }
+
+    private UUID resolveAuditCompanyId(UUID companyUserId) {
+        if (companyUserId != null) {
+            Optional<CompanyUserEntity> row = companyUserRepository.findById(companyUserId);
+            if (row.isPresent()) {
+                return row.get().getCompanyId();
+            }
+        }
+        return null; // recorder falls back to the ambient context (or fails closed)
     }
 
     @Override
@@ -154,6 +195,7 @@ public class CompanyUserServiceImpl implements CompanyUserService {
                 }
             }
             log.info("CompanyUser invited companyId={} userId={}", companyId, userEntity.getId());
+            recordAudit(AuditAction.COMPANY_USER_CREATED, saved.getId(), "{}");
             return new InviteResult(mapper.toDomain(saved), token.getRawToken());
         } catch (BaseException e) {
             throw e;
@@ -208,6 +250,7 @@ public class CompanyUserServiceImpl implements CompanyUserService {
                     resolveRoleCodes(saved.getId()), saved.getInvitedBy());
             publishTenantMembershipActivatedIfNeeded(saved.getCompanyId(), saved.getId(), saved.getStatus(),
                     saved.getInvitedBy());
+            recordAudit(AuditAction.COMPANY_USER_UPDATED, saved.getId(), "{}");
             return mapper.toDomain(saved);
         } catch (BaseException e) {
             throw e;
@@ -274,6 +317,7 @@ public class CompanyUserServiceImpl implements CompanyUserService {
             log.info("CompanyUser created directly companyId={} userId={}", companyId, userId);
             publishTenantAdminAssignedIfNeeded(companyId, saved.getId(), saved.getStatus(), codes, invitedBy);
             publishTenantMembershipActivatedIfNeeded(companyId, saved.getId(), saved.getStatus(), invitedBy);
+            recordAudit(AuditAction.COMPANY_USER_CREATED, saved.getId(), "{}");
             return mapper.toDomain(saved);
         } catch (BaseException e) {
             throw e;
@@ -349,6 +393,7 @@ public class CompanyUserServiceImpl implements CompanyUserService {
             publishTenantAdminAssignedIfNeeded(companyId, saved.getId(), saved.getStatus(),
                     roles.stream().map(RoleEntity::getCode).toList(), invitedBy);
             publishTenantMembershipActivatedIfNeeded(companyId, saved.getId(), saved.getStatus(), invitedBy);
+            recordAudit(AuditAction.COMPANY_USER_CREATED, saved.getId(), "{}");
             return mapper.toDomain(saved);
         } catch (BaseException e) {
             throw e;
@@ -382,6 +427,10 @@ public class CompanyUserServiceImpl implements CompanyUserService {
                     throw new DomainException("roleIds must not be empty");
                 }
                 List<RoleEntity> roles = resolveCompanyRoles(roleCodes);
+                // Batch 5.1 (orange-4): snapshot the pre-rewrite role codes; after the link
+                // rewrite the diff emits GRANTED/REVOKED rows, so COMPANY_USER_ROLE_REVOKED
+                // has a real recording path alongside the UPDATED row below.
+                List<String> previousRoleCodes = resolveRoleCodes(entity.getId());
                 // union of old and new roles: the membership counts as an administrator when it
                 // holds COMPANY_ADMIN before or after the rewrite. The announcement is idempotent
                 // per membership, so "already administrator" and "demotion" are no-ops, and a
@@ -410,8 +459,21 @@ public class CompanyUserServiceImpl implements CompanyUserService {
                 // demotion or an already-provisioned member is a no-op downstream.
                 publishTenantMembershipActivatedIfNeeded(entity.getCompanyId(), entity.getId(),
                         entity.getStatus(), CompanyContext.getCurrentUserId());
+                List<String> grantedCodes = roles.stream().map(RoleEntity::getCode)
+                        .filter(code -> !previousRoleCodes.contains(code)).toList();
+                List<String> revokedCodes = previousRoleCodes.stream()
+                        .filter(code -> roles.stream().noneMatch(role -> code.equals(role.getCode()))).toList();
+                for (String grantedCode : grantedCodes) {
+                    recordAudit(AuditAction.COMPANY_USER_ROLE_GRANTED, entity.getId(),
+                            "{\"roleCode\":\"" + grantedCode + "\"}");
+                }
+                for (String revokedCode : revokedCodes) {
+                    recordAudit(AuditAction.COMPANY_USER_ROLE_REVOKED, entity.getId(),
+                            "{\"roleCode\":\"" + revokedCode + "\"}");
+                }
             }
             CompanyUserEntity saved = companyUserRepository.update(entity);
+            recordAudit(AuditAction.COMPANY_USER_UPDATED, saved.getId(), "{}");
             return mapper.toDomain(saved);
         } catch (BaseException e) {
             throw e;
@@ -534,6 +596,8 @@ public class CompanyUserServiceImpl implements CompanyUserService {
             link.setGrantedBy(grantedBy);
             companyUserRoleRepository.save(link);
             log.warn("PLATFORM role granted code={} companyUserId={} grantedBy={}", code, companyUserId, grantedBy);
+            recordAudit(AuditAction.COMPANY_USER_ROLE_GRANTED, companyUserId,
+                    "{\"roleCode\":\"" + code + "\"}");
         } catch (BaseException e) {
             throw e;
         } catch (Exception e) {
@@ -629,6 +693,7 @@ public class CompanyUserServiceImpl implements CompanyUserService {
             // ACTIVE check denies the next request and the grant rows stay dormant (SPEC 5.1)
             publisher.publishEvent(new CompanyMembershipBlocked(entity.getCompanyId(), companyUserId,
                     requester));
+            recordAudit(AuditAction.COMPANY_USER_BLOCKED, saved.getId(), "{}");
             return mapper.toDomain(saved);
         } catch (BaseException e) {
             throw e;
@@ -651,6 +716,7 @@ public class CompanyUserServiceImpl implements CompanyUserService {
             log.info("CompanyUser unblocked id={}", companyUserId);
             publishTenantMembershipActivatedIfNeeded(saved.getCompanyId(), saved.getId(), saved.getStatus(),
                     CompanyContext.getCurrentUserId());
+            recordAudit(AuditAction.COMPANY_USER_UNBLOCKED, saved.getId(), "{}");
             return mapper.toDomain(saved);
         } catch (BaseException e) {
             throw e;
@@ -685,6 +751,7 @@ public class CompanyUserServiceImpl implements CompanyUserService {
             // membership signal only: dormant grants, no purge, no authority (SPEC 5.1)
             publisher.publishEvent(new CompanyMembershipRemoved(entity.getCompanyId(), companyUserId,
                     CompanyContext.getCurrentUserId()));
+            recordAudit(AuditAction.COMPANY_USER_DELETED, entity.getId(), "{}");
         } catch (BaseException e) {
             throw e;
         } catch (Exception e) {

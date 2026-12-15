@@ -27,6 +27,25 @@ public class DocumentRepository extends AbstractRepository<DocumentEntity, UUID>
     }
 
     /**
+     * Persisted company of one document (C-10 batch 7.1): the download
+     * audit resolves its company here -- from the persisted result, never
+     * from client input and never from a possibly absent/foreign ambient
+     * context -- so the audit row satisfies fk_audit_event_company.
+     */
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public Optional<UUID> findCompanyIdById(UUID id) {
+        if (id == null) {
+            return Optional.empty();
+        }
+        TypedQuery<UUID> query = entityManager.createQuery(
+                "SELECT d.companyId FROM DocumentEntity d WHERE d.id = :id",
+                UUID.class);
+        query.setParameter("id", id);
+        query.setMaxResults(1);
+        return query.getResultList().stream().findFirst();
+    }
+
+    /**
      * Single read point of a metadata lookup target (ADENDO-03 §3.1(5)): tenant-scoped and
      * deliberately <b>without</b> the {@code deleted_at IS NULL} predicate, so a soft-deleted target
      * stays resolvable for the historical reference.

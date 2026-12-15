@@ -131,6 +131,10 @@ public class PermissionCatalog {
         catalog.put("TYPE_WRITE", all);
         catalog.put("TYPE_BLOCK", all);
         catalog.put("TYPE_DELETE", all);
+        // C-10 COV-010 (ADR-002 section 3.6): 28th code. Tenant-admin grants AUDIT_READ
+        // (PLATFORM_ADMIN too, via `all`); COMPANY_MEMBER and PLATFORM_SUPPORT never hold
+        // it, so the trail is read with least privilege and without a platform back door.
+        catalog.put("AUDIT_READ", all);
         return catalog;
     }
 

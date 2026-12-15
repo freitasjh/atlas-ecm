@@ -256,6 +256,30 @@
       <scope>compile</scope>
     </dependency>
     <dependency>
+      <groupId>br.com.fusionlf.atlas.ecm</groupId>
+      <artifactId>atlas-ecm-audit-api</artifactId>
+      <version>${project.version}</version>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
+      <groupId>br.com.fusionlf.atlas.ecm</groupId>
+      <artifactId>atlas-ecm-audit-impl</artifactId>
+      <version>${project.version}</version>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
+      <groupId>br.com.fusionlf.atlas.ecm</groupId>
+      <artifactId>atlas-ecm-audit-dbupdate</artifactId>
+      <version>${project.version}</version>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
+      <groupId>br.com.fusionlf.atlas.ecm</groupId>
+      <artifactId>atlas-ecm-audit-web-internal</artifactId>
+      <version>${project.version}</version>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-test</artifactId>
       <scope>test</scope>

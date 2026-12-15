@@ -1,6 +1,9 @@
 package br.com.fusionlf.ecm.identity.impl.service;
 
 import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
+import br.com.fusionlf.ecm.audit.api.domain.AuditAction;
+import br.com.fusionlf.ecm.audit.api.service.AuditEventDraft;
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
 import br.com.fusionlf.ecm.commons.api.vo.Email;
 import br.com.fusionlf.ecm.identity.api.domain.User;
@@ -54,6 +57,9 @@ class UserServiceImplTest {
      */
     @Mock
     private GlobalBlockCascader cascader;
+
+    @Mock
+    private AuditRecorder auditRecorder;
 
     @InjectMocks
     private UserServiceImpl service;
@@ -183,4 +189,94 @@ class UserServiceImplTest {
 
         assertThat(entity.getGlobalStatus()).isEqualTo(UserStatus.ACTIVE);
     }
+
+    // COV-004 audit coverage for global user writes.
+
+    private AuditEventDraft capturedUserDraft() {
+        org.mockito.ArgumentCaptor<AuditEventDraft> captor =
+                org.mockito.ArgumentCaptor.forClass(AuditEventDraft.class);
+        verify(auditRecorder).record(captor.capture());
+        return captor.getValue();
+    }
+
+    @Test
+    void whenCreateAudit_thenRecordsUserCreated() {
+        UUID savedId = UUID.randomUUID();
+        doReturn(false).when(repository).existsByEmailLower("new@example.com");
+        doReturn("$2a$10$hash").when(authenticationProvider).hash("Secret123");
+        doReturn(fakeEntity(savedId)).when(repository).save(any(UserEntity.class));
+
+        service.create(fakeUser(), "Secret123");
+
+        AuditEventDraft draft = capturedUserDraft();
+        assertThat(draft.action()).isEqualTo(AuditAction.USER_CREATED);
+        assertThat(draft.resourceType()).isEqualTo("USER");
+        assertThat(draft.resourceId()).isEqualTo(savedId);
+        assertThat(draft.details()).doesNotContain("password").doesNotContain("@");
+    }
+
+    @Test
+    void whenUpdateAudit_thenRecordsUserUpdated() {
+        UUID id = UUID.randomUUID(); UUID tenant = UUID.randomUUID();
+        CompanyContext.set(tenant, UUID.randomUUID(), List.of("COMPANY_ADMIN"));
+        doReturn(Optional.of(fakeEntity(id))).when(repository).findById(id);
+        doReturn(true).when(companyUserRepository).existsByCompanyIdAndUserId(tenant, id);
+        doReturn(fakeEntity(id)).when(repository).update(any(UserEntity.class));
+
+        service.update(id, "New Name", "newuser");
+
+        AuditEventDraft draft = capturedUserDraft();
+        assertThat(draft.action()).isEqualTo(AuditAction.USER_UPDATED);
+        assertThat(draft.resourceId()).isEqualTo(id);
+        // valid tenant context present: override stays null, recorder resolves from context
+        assertThat(draft.companyId()).isNull();
+    }
+
+    @Test
+    void whenBlockGlobalAudit_thenRecordsUserBlocked() {
+        UUID id = UUID.randomUUID();
+        doReturn(true).when(rateLimiter).tryAcquireByIp(any());
+        doReturn(Optional.of(fakeEntity(id))).when(repository).findById(id);
+
+        service.blockGlobal(id, "spam");
+
+        AuditEventDraft draft = capturedUserDraft();
+        assertThat(draft.action()).isEqualTo(AuditAction.USER_UPDATED);
+        assertThat(draft.details()).contains("BLOCKED_GLOBAL");
+        assertThat(draft.details()).doesNotContain("spam");
+    }
+
+    @Test
+    void whenUnblockGlobalAudit_thenRecordsUserUpdated() {
+        UUID id = UUID.randomUUID();
+        UserEntity entity = fakeEntity(id); entity.setGlobalStatus(UserStatus.BLOCKED_GLOBAL);
+        doReturn(Optional.of(entity)).when(repository).findById(id);
+
+        service.unblockGlobal(id);
+
+        AuditEventDraft draft = capturedUserDraft();
+        assertThat(draft.action()).isEqualTo(AuditAction.USER_UPDATED);
+        assertThat(draft.details()).contains("ACTIVE");
+    }
+
+    // Batch 5.1 (red-2): 2nd password-style write on the same user keys distinctly.
+
+    @Test
+    void whenBlockUnblockGlobalAudit_thenTwoRowsWithDistinctKeys() {
+        UUID id = UUID.randomUUID();
+        doReturn(true).when(rateLimiter).tryAcquireByIp(any());
+        UserEntity entity = fakeEntity(id); entity.setGlobalStatus(UserStatus.BLOCKED_GLOBAL);
+        doReturn(Optional.of(entity)).when(repository).findById(id);
+
+        service.blockGlobal(id, "spam");
+        service.unblockGlobal(id);
+
+        org.mockito.ArgumentCaptor<AuditEventDraft> captor =
+                org.mockito.ArgumentCaptor.forClass(AuditEventDraft.class);
+        org.mockito.Mockito.verify(auditRecorder, org.mockito.Mockito.times(2)).record(captor.capture());
+        assertThat(captor.getAllValues()).hasSize(2);
+        assertThat(captor.getAllValues().get(0).idempotencyKey())
+                .isNotEqualTo(captor.getAllValues().get(1).idempotencyKey());
+    }
+
 }

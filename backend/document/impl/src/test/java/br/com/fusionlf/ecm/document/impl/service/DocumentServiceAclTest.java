@@ -1,5 +1,6 @@
 package br.com.fusionlf.ecm.document.impl.service;
 
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
 import br.com.fusionlf.atlas.ecm.impl.exception.TenantResourceNotFoundException;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.EffectivePermission;
@@ -85,6 +86,8 @@ class DocumentServiceAclTest {
     private AclContextAssembler acl;
     @Mock
     private MetadataPredicateResolver metadataPredicateResolver;
+    @Mock
+    private AuditRecorder auditRecorder;
 
     private DocumentServiceImpl service;
 
@@ -98,7 +101,7 @@ class DocumentServiceAclTest {
         service = new DocumentServiceImpl(repository, versionRepository, contentRepository, storage,
                 typeValidator, malwareScanner, publisher, rateLimiter, folderRepository,
                 rootAccessStateReader, permissionService, grantService, acl, metadataPredicateResolver,
-                true, 2000);
+                auditRecorder, true, 2000);
         FolderEntity readableRoot = FolderFake.fakeRootEntity();
         readableRoot.setInheritPermissions(false);
         org.mockito.Mockito.lenient().doReturn(Optional.of(readableRoot))

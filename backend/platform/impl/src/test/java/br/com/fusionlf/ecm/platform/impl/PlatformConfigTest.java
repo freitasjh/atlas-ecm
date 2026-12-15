@@ -45,9 +45,10 @@ class PlatformConfigTest {
     }
 
     @Test
-    void whenFlywayLocationsRead_thenPlatformLocationIsLast() throws IOException {
+    void whenFlywayLocationsRead_thenAuditLocationIsLast() throws IOException {
         String locations = loadProperties().get("spring.flyway.locations");
-        assertThat(locations).isNotNull().endsWith("classpath:db/migration/platform");
+        assertThat(locations).isNotNull()
+                .endsWith("classpath:db/migration/platform,classpath:db/migration/audit");
     }
 
     @Test

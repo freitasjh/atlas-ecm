@@ -63,6 +63,9 @@ class CompanyGlobalRowScopeTest {
     @Mock
     private TenantRootProvisioner rootProvisioner;
 
+    @Mock
+    private br.com.fusionlf.ecm.audit.api.service.AuditRecorder auditRecorder;
+
     @InjectMocks
     private CompanyServiceImpl service;
 

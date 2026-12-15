@@ -1,5 +1,6 @@
 package br.com.fusionlf.ecm.document.impl.service;
 
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
 import br.com.fusionlf.atlas.ecm.impl.exception.TenantResourceNotFoundException;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.EffectivePermission;
@@ -65,6 +66,8 @@ class FolderServiceAclTest {
     private AclContextAssembler acl;
     @Mock
     private br.com.fusionlf.ecm.accesscontrol.api.service.PersonalNodeAwareness personalNodeAwareness;
+    @Mock
+    private AuditRecorder auditRecorder;
 
     private FolderServiceImpl service;
 
@@ -76,7 +79,7 @@ class FolderServiceAclTest {
     void setUp() {
         CompanyContext.set(companyId, userId, companyUserId, List.of("COMPANY_MEMBER"));
         service = new FolderServiceImpl(repository, documentRepository, publisher, tenantStatus,
-                rootGrantSeeder, rootAccessStateReader, permissionService, grantService, acl, new RootFolderCreationGuard(repository), personalNodeAwareness, true, 2000);
+                rootGrantSeeder, rootAccessStateReader, permissionService, grantService, acl, new RootFolderCreationGuard(repository), personalNodeAwareness, auditRecorder, true, 2000);
         org.mockito.Mockito.lenient().doReturn(false).when(tenantStatus).isSuspended(any());
         org.mockito.Mockito.lenient().doNothing().when(publisher).publish(any());
         NodeSubject subject = new NodeSubject(companyId, companyUserId, List.of());

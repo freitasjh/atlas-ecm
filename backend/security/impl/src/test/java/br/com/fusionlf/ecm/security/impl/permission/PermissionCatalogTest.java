@@ -17,7 +17,9 @@ class PermissionCatalogTest {
             "FOLDER_READ", "FOLDER_WRITE", "FOLDER_MOVE", "FOLDER_DELETE",
             "DOCUMENT_READ", "DOCUMENT_WRITE", "DOCUMENT_DELETE", "DOCUMENT_PUBLISH",
             "DOCUMENT_VERSION_RESTORE",
-            "TYPE_READ", "TYPE_WRITE", "TYPE_BLOCK", "TYPE_DELETE");
+            "TYPE_READ", "TYPE_WRITE", "TYPE_BLOCK", "TYPE_DELETE",
+            // C-10 COV-010 (ADR-002 section 3.6): the 28th code, tenant-admin granted.
+            "AUDIT_READ");
 
     /**
      * Codes reserved to the platform. {@code app_user} and {@code company} are global rows, so
@@ -25,6 +27,16 @@ class PermissionCatalogTest {
      */
     private static final Set<String> PLATFORM_ONLY =
             Set.of("COMPANY_SUSPEND", "USER_BLOCK_GLOBAL", "USER_CREATE_GLOBAL");
+
+    @Test
+    void whenCatalog_thenAuditReadIsThe28thCodeGrantedToTenantAdminOnly() {
+        PermissionCatalog catalog = new PermissionCatalog("A");
+        assertThat(catalog.allCodes()).hasSize(28);
+        assertThat(catalog.grantsRole("AUDIT_READ", "COMPANY_ADMIN")).isTrue();
+        assertThat(catalog.grantsRole("AUDIT_READ", "PLATFORM_ADMIN")).isTrue();
+        assertThat(catalog.grantsRole("AUDIT_READ", "COMPANY_MEMBER")).isFalse();
+        assertThat(catalog.grantsRole("AUDIT_READ", "PLATFORM_SUPPORT")).isFalse();
+    }
 
     @Test
     void whenCatalog_thenEveryCodePresent() {
@@ -103,7 +115,7 @@ class PermissionCatalogTest {
         PermissionCatalog stageB = new PermissionCatalog("B");
         Set<String> sensitive = Set.of("FOLDER_WRITE", "FOLDER_MOVE", "DOCUMENT_WRITE");
         String[] roles = {"PLATFORM_ADMIN", "PLATFORM_SUPPORT", "COMPANY_ADMIN", "COMPANY_MEMBER"};
-        assertThat(stageA.allCodes()).hasSize(27);
+        assertThat(stageA.allCodes()).hasSize(28);
         assertThat(stageB.allCodes()).containsExactlyInAnyOrderElementsOf(stageA.allCodes());
         for (String code : stageA.allCodes()) {
             if (sensitive.contains(code)) {

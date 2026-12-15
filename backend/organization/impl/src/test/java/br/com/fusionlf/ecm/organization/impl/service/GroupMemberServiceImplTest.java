@@ -1,6 +1,10 @@
 package br.com.fusionlf.ecm.organization.impl.service;
 
 import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
+import br.com.fusionlf.ecm.audit.api.domain.AuditAction;
+import br.com.fusionlf.ecm.audit.api.exception.AuditUnavailableException;
+import br.com.fusionlf.ecm.audit.api.service.AuditEventDraft;
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.ecm.commons.api.events.DomainEventPublisher;
 import br.com.fusionlf.ecm.commons.api.exceptions.ObjectNotFoundException;
 import br.com.fusionlf.ecm.identity.api.domain.CompanyUser;
@@ -52,6 +56,8 @@ class GroupMemberServiceImplTest {
     private CompanyUserService companyUserService;
     @Mock
     private DomainEventPublisher publisher;
+    @Mock
+    private AuditRecorder auditRecorder;
 
     @InjectMocks
     private GroupMemberServiceImpl service;
@@ -234,4 +240,86 @@ class GroupMemberServiceImplTest {
         assertThat(GroupMemberServiceImpl.maskEmail(null)).isNull();
         assertThat(GroupMemberServiceImpl.maskEmail("no-at-sign")).isEqualTo("no-at-sign");
     }
+
+    // COV-005 audit coverage: recorder only, never safePublish.
+
+    private AuditEventDraft capturedMemberDraft() {
+        org.mockito.ArgumentCaptor<AuditEventDraft> captor =
+                org.mockito.ArgumentCaptor.forClass(AuditEventDraft.class);
+        verify(auditRecorder).record(captor.capture());
+        return captor.getValue();
+    }
+
+    @Test
+    @DisplayName("audit: addMember records GROUP_MEMBER_ADDED once")
+    void whenAddMemberAudit_thenRecordsAddedOnce() {
+        GroupEntity group = GroupFake.fakeEntity();
+        UUID membershipId = UUID.randomUUID();
+        CompanyUser membership = GroupFake.fakeMembership(membershipId);
+        doReturn(Optional.of(group)).when(groupRepository).findByIdAndCompany(group.getId(), GroupFake.companyId());
+        doReturn(membership).when(companyUserService).findById(membershipId);
+        doReturn(false).when(memberRepository).existsByGroupAndUser(group.getId(), membershipId);
+        doReturn(GroupFake.fakeMemberEntity(group.getId(), membershipId)).when(memberRepository).save(any(GroupMemberEntity.class));
+        doReturn(GroupFake.fakeUser(membership.getUserId())).when(companyUserService).resolveUser(any());
+
+        service.addMember(group.getId(), membershipId);
+
+        AuditEventDraft draft = capturedMemberDraft();
+        assertThat(draft.action()).isEqualTo(AuditAction.GROUP_MEMBER_ADDED);
+        assertThat(draft.resourceType()).isEqualTo("GROUP");
+        assertThat(draft.resourceId()).isEqualTo(group.getId());
+        assertThat(draft.details()).contains(membershipId.toString());
+    }
+
+    @Test
+    @DisplayName("audit: recorder failure on addMember propagates")
+    void whenAddMemberRecorderFails_thenPropagates() {
+        GroupEntity group = GroupFake.fakeEntity();
+        UUID membershipId = UUID.randomUUID();
+        doReturn(Optional.of(group)).when(groupRepository).findByIdAndCompany(group.getId(), GroupFake.companyId());
+        doReturn(GroupFake.fakeMembership(membershipId)).when(companyUserService).findById(membershipId);
+        doReturn(false).when(memberRepository).existsByGroupAndUser(group.getId(), membershipId);
+        doReturn(GroupFake.fakeMemberEntity(group.getId(), membershipId)).when(memberRepository).save(any(GroupMemberEntity.class));
+        doThrow(new AuditUnavailableException("audit unavailable")).when(auditRecorder).record(any(AuditEventDraft.class));
+
+        assertThatThrownBy(() -> service.addMember(group.getId(), membershipId))
+                .isInstanceOf(AuditUnavailableException.class);
+    }
+
+    @Test
+    @DisplayName("audit: removeMember records GROUP_MEMBER_REMOVED once")
+    void whenRemoveMemberAudit_thenRecordsRemovedOnce() {
+        GroupEntity group = GroupFake.fakeEntity();
+        UUID membershipId = UUID.randomUUID();
+        doReturn(Optional.of(group)).when(groupRepository).findByIdAndCompany(any(), any());
+        doReturn(true).when(memberRepository).existsByGroupAndUser(group.getId(), membershipId);
+
+        service.removeMember(group.getId(), membershipId);
+
+        AuditEventDraft draft = capturedMemberDraft();
+        assertThat(draft.action()).isEqualTo(AuditAction.GROUP_MEMBER_REMOVED);
+        assertThat(draft.resourceId()).isEqualTo(group.getId());
+        assertThat(draft.details()).contains(membershipId.toString());
+    }
+
+    @Test
+    @DisplayName("audit: reads record nothing")
+    void whenReadsAudit_thenRecordsNothing() throws Exception {
+        GroupEntity group = GroupFake.fakeEntity();
+        UUID membershipId = UUID.randomUUID();
+        CompanyUser membership = GroupFake.fakeMembership(membershipId);
+        GroupMemberEntity entity = GroupFake.fakeMemberEntity(group.getId(), membershipId);
+        PageRequest pageable = PageRequest.of(0, 20);
+        doReturn(Optional.of(group)).when(groupRepository).findByIdAndCompany(any(), any());
+        doReturn(new PageImpl<>(List.of(entity), pageable, 1)).when(memberRepository).findPageByGroup(any(), any());
+        doReturn(membership).when(companyUserService).findById(membershipId);
+        doReturn(Map.of(membership.getUserId(), GroupFake.fakeUser(membership.getUserId()))).when(companyUserService).resolveUsersByIds(any());
+        doReturn(1L).when(memberRepository).countByGroup(group.getId());
+
+        service.listMembers(group.getId(), pageable);
+        service.countByGroup(group.getId());
+
+        verify(auditRecorder, never()).record(any(AuditEventDraft.class));
+    }
+
 }

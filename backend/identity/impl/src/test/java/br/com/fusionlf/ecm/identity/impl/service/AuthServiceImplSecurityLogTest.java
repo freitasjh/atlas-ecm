@@ -3,6 +3,7 @@ package br.com.fusionlf.ecm.identity.impl.service;
 import br.com.fusionlf.ecm.identity.api.domain.CompanyUserStatus;
 import br.com.fusionlf.ecm.identity.api.domain.LoginToken;
 import br.com.fusionlf.ecm.identity.api.domain.UserStatus;
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.ecm.identity.api.exception.AccountLockedException;
 import br.com.fusionlf.ecm.identity.api.exception.GloballyBlockedException;
 import br.com.fusionlf.ecm.identity.api.exception.InvalidCredentialsException;
@@ -78,6 +79,9 @@ class AuthServiceImplSecurityLogTest {
 
     @Mock
     private RateLimiter rateLimiter;
+
+    @Mock
+    private AuditRecorder auditRecorder;
 
     @InjectMocks
     private AuthServiceImpl service;

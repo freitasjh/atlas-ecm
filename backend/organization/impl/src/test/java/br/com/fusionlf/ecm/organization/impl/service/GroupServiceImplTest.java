@@ -1,6 +1,10 @@
 package br.com.fusionlf.ecm.organization.impl.service;
 
 import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
+import br.com.fusionlf.ecm.audit.api.domain.AuditAction;
+import br.com.fusionlf.ecm.audit.api.exception.AuditUnavailableException;
+import br.com.fusionlf.ecm.audit.api.service.AuditEventDraft;
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.ecm.commons.api.events.DomainEventPublisher;
 import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
 import br.com.fusionlf.ecm.commons.api.exceptions.ObjectNotFoundException;
@@ -60,6 +64,8 @@ class GroupServiceImplTest {
     private GroupSeedService seedService;
     @Mock
     private DomainEventPublisher publisher;
+    @Mock
+    private AuditRecorder auditRecorder;
 
     @InjectMocks
     private GroupServiceImpl service;
@@ -233,4 +239,92 @@ class GroupServiceImplTest {
         assertThatThrownBy(() -> service.patchStatus(system.getId(), GroupStatus.BLOCKED))
                 .isInstanceOf(SystemGroupImmutableException.class);
     }
+
+    // COV-005 audit coverage: recorder only, never safePublish.
+
+    private AuditEventDraft capturedGroupDraft() {
+        org.mockito.ArgumentCaptor<AuditEventDraft> captor =
+                org.mockito.ArgumentCaptor.forClass(AuditEventDraft.class);
+        verify(auditRecorder).record(captor.capture());
+        return captor.getValue();
+    }
+
+    @Test
+    @DisplayName("audit: create records GROUP_CREATED once")
+    void whenCreateAudit_thenRecordsCreatedOnce() {
+        Group input = GroupFake.fake(); input.setId(null); input.setCode("financeiro q1");
+        GroupEntity saved = GroupFake.fakeEntity(); saved.setCode("FINANCEIRO_Q1");
+        doReturn(false).when(repository).existsByCompanyAndCode(any(), any());
+        doReturn(saved).when(repository).save(any(GroupEntity.class));
+        doReturn(0L).when(memberRepository).countByGroup(any());
+
+        service.create(input);
+
+        AuditEventDraft draft = capturedGroupDraft();
+        assertThat(draft.action()).isEqualTo(AuditAction.GROUP_CREATED);
+        assertThat(draft.resourceType()).isEqualTo("GROUP");
+        assertThat(draft.resourceId()).isEqualTo(saved.getId());
+    }
+
+    @Test
+    @DisplayName("audit: update records GROUP_UPDATED once")
+    void whenUpdateAudit_thenRecordsUpdatedOnce() {
+        GroupEntity existing = GroupFake.fakeEntity();
+        doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(any(), any());
+        doReturn(existing).when(repository).update(any(GroupEntity.class));
+        doReturn(0L).when(memberRepository).countByGroup(any());
+        Group input = GroupFake.fake(); input.setCode(existing.getCode());
+
+        service.update(existing.getId(), input);
+
+        AuditEventDraft draft = capturedGroupDraft();
+        assertThat(draft.action()).isEqualTo(AuditAction.GROUP_UPDATED);
+        assertThat(draft.resourceId()).isEqualTo(existing.getId());
+    }
+
+    @Test
+    @DisplayName("audit: patchStatus records GROUP_UPDATED once")
+    void whenPatchStatusAudit_thenRecordsUpdatedOnce() {
+        GroupEntity existing = GroupFake.fakeEntity();
+        doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(any(), any());
+        doReturn(existing).when(repository).update(any(GroupEntity.class));
+        doReturn(0L).when(memberRepository).countByGroup(any());
+
+        service.patchStatus(existing.getId(), GroupStatus.BLOCKED);
+
+        AuditEventDraft draft = capturedGroupDraft();
+        assertThat(draft.action()).isEqualTo(AuditAction.GROUP_UPDATED);
+        assertThat(draft.details()).contains("BLOCKED");
+    }
+
+    @Test
+    @DisplayName("audit: delete records GROUP_DELETED once")
+    void whenDeleteAudit_thenRecordsDeletedOnce() {
+        GroupEntity existing = GroupFake.fakeEntity();
+        doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(any(), any());
+        doReturn(0L).when(memberRepository).countByGroup(any());
+
+        service.delete(existing.getId(), false);
+
+        AuditEventDraft draft = capturedGroupDraft();
+        assertThat(draft.action()).isEqualTo(AuditAction.GROUP_DELETED);
+        assertThat(draft.resourceId()).isEqualTo(existing.getId());
+    }
+
+    @Test
+    @DisplayName("audit: reads record nothing")
+    void whenReadsAudit_thenRecordsNothing() throws Exception {
+        GroupEntity entity = GroupFake.fakeEntity();
+        doReturn(Optional.of(entity)).when(repository).findByIdAndCompany(any(), any());
+        doReturn(0L).when(memberRepository).countByGroup(any());
+        Page<GroupEntity> page = new PageImpl<>(List.of(entity));
+        doReturn(page).when(repository).findByCompany(any(), any(), any(), any(), any());
+        doReturn(Map.of(entity.getId(), 0L)).when(memberRepository).countByGroupIds(anyList());
+
+        service.findById(entity.getId());
+        service.filter(new GroupFilter(), PageRequest.of(0, 20));
+
+        verify(auditRecorder, never()).record(any(AuditEventDraft.class));
+    }
+
 }

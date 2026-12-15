@@ -1,5 +1,8 @@
 package br.com.fusionlf.ecm.registration.impl;
 
+import br.com.fusionlf.ecm.audit.api.domain.AuditAction;
+import br.com.fusionlf.ecm.audit.api.service.AuditEventDraft;
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
 import br.com.fusionlf.ecm.commons.api.vo.Document;
 import br.com.fusionlf.ecm.commons.api.vo.Email;
@@ -60,6 +63,9 @@ class RegistrationServiceImplTest {
 
     @Mock
     private RootGrantSeeder rootGrantSeeder;
+
+    @Mock
+    private AuditRecorder auditRecorder;
 
     @InjectMocks
     private RegistrationServiceImpl service;
@@ -316,7 +322,7 @@ class RegistrationServiceImplTest {
         RegistrationServiceImpl realService = new RegistrationServiceImpl(
                 companyService, userService, companyUserService, rootGrantSeeder,
                 new br.com.fusionlf.ecm.identity.impl.infra.jwt.JwtProvider(null, null),
-                new RegistrationRateLimiter());
+                new RegistrationRateLimiter(), auditRecorder);
         UUID companyId = UUID.randomUUID();
         UUID userId = UUID.randomUUID();
         UUID membershipId = UUID.randomUUID();
@@ -344,4 +350,54 @@ class RegistrationServiceImplTest {
         assertThat(decoded.getClaim("roles").asList(String.class)).containsExactly("COMPANY_ADMIN");
         assertThat(result.token().companyId()).isEqualTo(companyId);
     }
+
+    // COV-007 registration: COMPANY_REGISTERED with the RESULT companyId, never the
+    // ThreadLocal manipulated for createDirect; actors stay NULL in the recorder impl.
+
+    @Test
+    void whenRegisterAudit_thenRecordsRegisteredWithResultCompany() {
+        UUID companyId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        UUID membershipId = UUID.randomUUID();
+        stubHappy(companyId, userId, membershipId);
+        doReturn("signed-jwt").when(tokenIssuer).generateToken(any(User.class), any(CompanyUser.class), anyList());
+
+        service.register(fakeCompany(), fakeAdmin(), "Secret123", "10.0.0.1");
+
+        ArgumentCaptor<AuditEventDraft> captor = ArgumentCaptor.forClass(AuditEventDraft.class);
+        verify(auditRecorder).record(captor.capture());
+        AuditEventDraft draft = captor.getValue();
+        assertThat(draft.action()).isEqualTo(AuditAction.COMPANY_REGISTERED);
+        assertThat(draft.resourceType()).isEqualTo("COMPANY");
+        assertThat(draft.resourceId()).isEqualTo(companyId);
+        assertThat(draft.companyId()).isEqualTo(companyId);
+        assertThat(draft.details()).contains(userId.toString(), membershipId.toString());
+        assertThat(draft.details()).doesNotContain("password", "Secret123", "root@acme");
+        // the ThreadLocal used for createDirect was cleared before the audit write
+        assertThat(br.com.fusionlf.atlas.ecm.impl.context.CompanyContext.getCurrentCompanyId()).isNull();
+        // Batch 5.1 (red-1): exactly one record call and suppression cleared afterwards.
+        verify(auditRecorder, org.mockito.Mockito.times(1)).record(any());
+        assertThat(br.com.fusionlf.atlas.ecm.impl.context.CompanyContext.isAuditSuppressed()).isFalse();
+    }
+
+    // Batch 5.1 (red-1): nested services observe suppression during the composite flow;
+    // a failing user write records 0 rows (the IT proves the rollback erases the rest).
+
+    @Test
+    void whenRegister_thenNestedWritesSuppressedAndFailureRecordsNothing() {
+        UUID companyId = UUID.randomUUID(); UUID userId = UUID.randomUUID();
+        Company savedCompany = fakeCompany(); savedCompany.setId(companyId);
+        doReturn(savedCompany).when(companyService).create(any(Company.class));
+        org.mockito.Mockito.doAnswer(invocation -> {
+            assertThat(br.com.fusionlf.atlas.ecm.impl.context.CompanyContext.isAuditSuppressed())
+                    .as("nested write runs suppressed").isTrue();
+            throw new br.com.fusionlf.ecm.commons.api.exceptions.DomainException("user write failed");
+        }).when(userService).create(any(User.class), anyString());
+
+        assertThatThrownBy(() -> service.register(fakeCompany(), fakeAdmin(), "Secret123", "10.0.0.1"))
+                .isInstanceOf(br.com.fusionlf.ecm.commons.api.exceptions.DomainException.class);
+        verify(auditRecorder, org.mockito.Mockito.never()).record(any());
+        assertThat(br.com.fusionlf.atlas.ecm.impl.context.CompanyContext.isAuditSuppressed()).isFalse();
+    }
+
 }

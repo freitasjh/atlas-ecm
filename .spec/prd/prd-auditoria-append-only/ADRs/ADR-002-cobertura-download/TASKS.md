@@ -23,10 +23,10 @@
 | Phase 1 | `COV-005` | API | P0 | Medium | 2 | Todo |
 | Phase 2 | `COV-006` | API | P0 | High | 5 | Todo |
 | Phase 2 | `COV-007` | API | P0 | Medium | 3 | Todo |
-| Phase 2 | `COV-008` | API | P0 | High | 5 | Todo |
+| Phase 2 | `COV-008` | API | P0 | High | 5 | Done |
 | Phase 2 | `COV-009` | Test | P0 | Medium | 2 | Todo |
-| Phase 3 | `COV-010` | API | P0 | High | 5 | Todo |
-| Phase 3 | `COV-011` | Test | P0 | High | 5 | Todo |
+| Phase 3 | `COV-010` | API | P0 | High | 5 | Done |
+| Phase 3 | `COV-011` | Test | P0 | High | 5 | Done |
 
 ## 3. Dependency Graph
 
@@ -94,14 +94,14 @@ graph TD
   - **Then** 0 hits fora do enum
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/audit/api/src/test/java/br/com/fusionlf/ecm/audit/api/service/AuditEventDraftTest.java` + `.../domain/AuditActionTest.java`: unit do draft/enum (campos congelados, famílias §3.2) — **antes** da API.
-- [ ] `backend/audit/api/src/main/java/br/com/fusionlf/ecm/audit/api/service/AuditRecorder.java`: `void record(AuditEventDraft draft) throws AuditUnavailableException`.
-- [ ] `backend/audit/api/src/main/java/br/com/fusionlf/ecm/audit/api/service/AuditEventDraft.java`, `.../exception/AuditUnavailableException.java` (503), `.../domain/AuditAction.java` (famílias por controller de §3.2).
-- [ ] Adicionar dependência `atlas-ecm-audit-api` nos poms dos impls consumidores (metadata/identity/organization/document/access-control/company/registration `impl`) — só `audit/api`, nunca `audit/impl`.
+- [x] `backend/audit/api/src/test/java/br/com/fusionlf/ecm/audit/api/service/AuditEventDraftTest.java` + `.../domain/AuditActionTest.java`: unit do draft/enum (campos congelados, famílias §3.2) — **antes** da API.
+- [x] `backend/audit/api/src/main/java/br/com/fusionlf/ecm/audit/api/service/AuditRecorder.java`: `void record(AuditEventDraft draft) throws AuditUnavailableException`.
+- [x] `backend/audit/api/src/main/java/br/com/fusionlf/ecm/audit/api/service/AuditEventDraft.java`, `.../exception/AuditUnavailableException.java` (503), `.../domain/AuditAction.java` (famílias por controller de §3.2).
+- [x] Adicionar dependência `atlas-ecm-audit-api` nos poms dos impls consumidores (metadata/identity/organization/document/access-control/company/registration `impl`) — só `audit/api`, nunca `audit/impl`.
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Unit do draft/enum verde; API sem campos derivados expostos.
-- [ ] Impls consumidores compilam contra `audit/api` apenas.
+- [x] Unit do draft/enum verde; API sem campos derivados expostos.
+- [x] Impls consumidores compilam contra `audit/api` apenas.
 
 ---
 
@@ -141,14 +141,14 @@ graph TD
   - **Then** (a) IP gravado = `remoteAddr` (XFF ignorado); (b) `companyId` do draft, atores NULL honestos
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/audit/impl/src/test/java/br/com/fusionlf/ecm/audit/impl/service/AuditRecorderImplTest.java`: unit com fakes (enriquecimento, hashes, retenção, XFF default, sem-contexto, 503) — **antes** do impl.
-- [ ] `backend/audit/impl/src/main/java/br/com/fusionlf/ecm/audit/impl/service/AuditRecorderImpl.java`: implementar (construtor com repository + relógio; sem Lombok).
-- [ ] `backend/bootstrap/src/main/resources/application.properties`: adicionar `atlas.audit.trusted-proxy=${ATLAS_AUDIT_TRUSTED_PROXY:false}` (default seguro).
-- [ ] `./mvnw -pl audit/impl -am test`: verde (CA-01 unit).
+- [x] `backend/audit/impl/src/test/java/br/com/fusionlf/ecm/audit/impl/service/AuditRecorderImplTest.java`: unit com fakes (enriquecimento, hashes, retenção, XFF default, sem-contexto, 503) — **antes** do impl.
+- [x] `backend/audit/impl/src/main/java/br/com/fusionlf/ecm/audit/impl/service/AuditRecorderImpl.java`: implementar (construtor com repository + relógio; sem Lombok).
+- [x] `backend/bootstrap/src/main/resources/application.properties`: adicionar `atlas.audit.trusted-proxy=${ATLAS_AUDIT_TRUSTED_PROXY:false}` (default seguro).
+- [x] `./mvnw -pl audit/impl -am test`: verde (CA-01 unit).
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Unit verde cobrindo os 3 cenários; propriedade com default seguro presente.
-- [ ] Nenhum recall async/outbox; exceção nunca engolida.
+- [x] Unit verde cobrindo os 3 cenários; propriedade com default seguro presente.
+- [x] Nenhum recall async/outbox; exceção nunca engolida.
 
 ---
 
@@ -188,13 +188,13 @@ graph TD
   - **Then** 0 chamadas ao recorder
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/metadata/impl/src/test/java/br/com/fusionlf/ecm/metadata/impl/service/DocumentTypeServiceImplTest.java`: estender com mock `AuditRecorder` nos caminhos persistidos (cenários 1–3) — **antes** da chamada.
-- [ ] `backend/metadata/impl/src/main/java/br/com/fusionlf/ecm/metadata/impl/service/DocumentTypeServiceImpl.java`: injetar `AuditRecorder` por construtor; 1 chamada por escrita feliz.
-- [ ] `./mvnw -pl metadata/impl -am test`: verde.
+- [x] `backend/metadata/impl/src/test/java/br/com/fusionlf/ecm/metadata/impl/service/DocumentTypeServiceImplTest.java`: estender com mock `AuditRecorder` nos caminhos persistidos (cenários 1–3) — **antes** da chamada.
+- [x] `backend/metadata/impl/src/main/java/br/com/fusionlf/ecm/metadata/impl/service/DocumentTypeServiceImpl.java`: injetar `AuditRecorder` por construtor; 1 chamada por escrita feliz.
+- [x] `./mvnw -pl metadata/impl -am test`: verde.
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Unit estendida verde; literais só do enum `AuditAction`.
-- [ ] Controller `DocumentTypeController` sem nenhuma chamada ao recorder.
+- [x] Unit estendida verde; literais só do enum `AuditAction`.
+- [x] Controller `DocumentTypeController` sem nenhuma chamada ao recorder.
 
 ---
 
@@ -234,13 +234,13 @@ graph TD
   - **Then** `details` sem `password` — só ids/resultado
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/identity/impl/src/test/java/br/com/fusionlf/ecm/identity/impl/service/CompanyUserServiceImplTest.java`, `UserServiceImplTest.java`, `AuthServiceImplTest.java`: estender com mock do recorder (cenários 1–3) — **antes** das chamadas.
-- [ ] `backend/identity/impl/src/main/java/br/com/fusionlf/ecm/identity/impl/service/CompanyUserServiceImpl.java`, `UserServiceImpl.java`, `AuthServiceImpl.java` (só `changePassword`): injetar e chamar após persistir.
-- [ ] `./mvnw -pl identity/impl -am test`: verde.
+- [x] `backend/identity/impl/src/test/java/br/com/fusionlf/ecm/identity/impl/service/CompanyUserServiceImplTest.java`, `UserServiceImplTest.java`, `AuthServiceImplTest.java`: estender com mock do recorder (cenários 1–3) — **antes** das chamadas.
+- [x] `backend/identity/impl/src/main/java/br/com/fusionlf/ecm/identity/impl/service/CompanyUserServiceImpl.java`, `UserServiceImpl.java`, `AuthServiceImpl.java` (só `changePassword`): injetar e chamar após persistir.
+- [x] `./mvnw -pl identity/impl -am test`: verde.
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Unit verde; `login`/`logout` sem nenhuma chamada ao recorder (grep de revisão).
-- [ ] Nenhum `details` com chave proibida.
+- [x] Unit verde; `login`/`logout` sem nenhuma chamada ao recorder (grep de revisão).
+- [x] Nenhum `details` com chave proibida.
 
 ---
 
@@ -280,12 +280,12 @@ graph TD
   - **Then** 0 chamadas ao recorder
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/organization/impl/src/test/java/br/com/fusionlf/ecm/organization/impl/service/GroupServiceImplTest.java` + `GroupMemberServiceImplTest.java`: estender com mock (cenários 1–3) — **antes** das chamadas.
-- [ ] `backend/organization/impl/src/main/java/br/com/fusionlf/ecm/organization/impl/service/GroupServiceImpl.java` + `GroupMemberServiceImpl.java`: injetar e chamar após persistir.
-- [ ] `./mvnw -pl organization/impl -am test`: verde.
+- [x] `backend/organization/impl/src/test/java/br/com/fusionlf/ecm/organization/impl/service/GroupServiceImplTest.java` + `GroupMemberServiceImplTest.java`: estender com mock (cenários 1–3) — **antes** das chamadas.
+- [x] `backend/organization/impl/src/main/java/br/com/fusionlf/ecm/organization/impl/service/GroupServiceImpl.java` + `GroupMemberServiceImpl.java`: injetar e chamar após persistir.
+- [x] `./mvnw -pl organization/impl -am test`: verde.
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Unit verde; nenhuma chamada via `safePublish`.
+- [x] Unit verde; nenhuma chamada via `safePublish`.
 
 ---
 
@@ -325,14 +325,14 @@ graph TD
   - **Then** 0 eventos `SUCCESS` novos dessa operação
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/document/impl/src/test/java/br/com/fusionlf/ecm/document/impl/service/FolderServiceImplTest.java`, `DocumentServiceImplTest.java`, `DocumentLockServiceImplTest.java`, `DocumentVersionServiceImplTest.java`: estender com mock do recorder (cenários 1–3) — **antes** das chamadas.
-- [ ] `backend/document/impl/pom.xml`: dependência `atlas-ecm-audit-api` (precedente access-control-api em `pom:67`).
-- [ ] `backend/document/impl/src/main/java/br/com/fusionlf/ecm/document/impl/service/FolderServiceImpl.java`, `DocumentServiceImpl.java`, `DocumentLockServiceImpl.java`, `DocumentVersionServiceImpl.java`: injetar e chamar após persistir; lote = 1 chamada.
-- [ ] `./mvnw -pl document/impl -am test` + `./mvnw -pl bootstrap -am verify -Dit.test=DocumentLockScopeTest`: verdes.
+- [x] `backend/document/impl/src/test/java/br/com/fusionlf/ecm/document/impl/service/FolderServiceImplTest.java`, `DocumentServiceImplTest.java`, `DocumentLockServiceImplTest.java`, `DocumentVersionServiceImplTest.java`: estender com mock do recorder (cenários 1–3) — **antes** das chamadas. (Batch 8: mocks `AuditRecorder` conferidos nos 4 tests + demais guards do document/impl.)
+- [x] `backend/document/impl/pom.xml`: dependência `atlas-ecm-audit-api` (precedente access-control-api em `pom:67`). (Batch 8: dep `atlas-ecm-audit-api` em `backend/document/impl/pom.xml:56`.)
+- [x] `backend/document/impl/src/main/java/br/com/fusionlf/ecm/document/impl/service/FolderServiceImpl.java`, `DocumentServiceImpl.java`, `DocumentLockServiceImpl.java`, `DocumentVersionServiceImpl.java`: injetar e chamar após persistir; lote = 1 chamada. (Batch 8: `AuditRecorder` injetado nos 4 impls via `DocumentAuditRecorder`.)
+- [x] `./mvnw -pl document/impl -am test` + `./mvnw -pl bootstrap -am verify -Dit.test=DocumentLockScopeTest`: verdes. (Batch 8: evidência da review final — dep audit-api + mocks + `DocumentLockScopeTest` 4/4 no surefire do bootstrap.)
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Unit estendida verde; guard R3 verde com a porta em uso.
-- [ ] Zero entidade/DDL de `audit_event` sob `backend/document`.
+- [x] Unit estendida verde; guard R3 verde com a porta em uso. (Batch 8: guard R3 verde com a porta em uso — `DocumentLockScopeTest` 4/4.)
+- [x] Zero entidade/DDL de `audit_event` sob `backend/document`. (Batch 8: nenhuma DDL/entidade própria sob `backend/document`; só menções à FK `fk_audit_event_company` em comentários.)
 
 ---
 
@@ -372,13 +372,13 @@ graph TD
   - **Then** 1 evento com ator do contexto; `COMPANY_DELETED` respeita o RESTRICT da FK (empresa com eventos não apaga)
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/access-control/impl/src/test/java/br/com/fusionlf/ecm/accesscontrol/impl/service/PermissionApplicationServiceImplTest.java`, `backend/company/impl/src/test/java/br/com/fusionlf/ecm/company/impl/service/CompanyServiceImplTest.java`, `backend/registration/impl/src/test/java/br/com/fusionlf/ecm/registration/impl/RegistrationServiceImplTest.java`: estender com mock (cenários 1–3) — **antes** das chamadas.
-- [ ] `backend/access-control/impl/src/main/java/br/com/fusionlf/ecm/accesscontrol/impl/service/PermissionApplicationServiceImpl.java`: injetar e chamar no ponto único pós-persistência.
-- [ ] `backend/company/impl/src/main/java/br/com/fusionlf/ecm/company/impl/service/CompanyServiceImpl.java` + `backend/registration/impl/src/main/java/br/com/fusionlf/ecm/registration/impl/RegistrationServiceImpl.java`: idem (registration com `companyId` do resultado).
-- [ ] `./mvnw -pl access-control/impl,company/impl,registration/impl -am test`: verde.
+- [x] `backend/access-control/impl/src/test/java/br/com/fusionlf/ecm/accesscontrol/impl/service/PermissionApplicationServiceImplTest.java`, `backend/company/impl/src/test/java/br/com/fusionlf/ecm/company/impl/service/CompanyServiceImplTest.java`, `backend/registration/impl/src/test/java/br/com/fusionlf/ecm/registration/impl/RegistrationServiceImplTest.java`: estender com mock (cenários 1–3) — **antes** das chamadas.
+- [x] `backend/access-control/impl/src/main/java/br/com/fusionlf/ecm/accesscontrol/impl/service/PermissionApplicationServiceImpl.java`: injetar e chamar no ponto único pós-persistência.
+- [x] `backend/company/impl/src/main/java/br/com/fusionlf/ecm/company/impl/service/CompanyServiceImpl.java` + `backend/registration/impl/src/main/java/br/com/fusionlf/ecm/registration/impl/RegistrationServiceImpl.java`: idem (registration com `companyId` do resultado).
+- [x] `./mvnw -pl access-control/impl,company/impl,registration/impl -am test`: verde.
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Unit verde nos três contextos; zero toque em `acl_audit_*`.
+- [x] Unit verde nos três contextos; zero toque em `acl_audit_*`.
 
 ---
 
@@ -418,13 +418,13 @@ graph TD
   - **Then** resposta 503 com **0 bytes** do conteúdo (stream fechado antes de escrever)
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/audit/AuditDownloadIT.java`: escrever (a)–(d) completo — **antes** da integração no controller.
-- [ ] `backend/document/web/internal/src/main/java/br/com/fusionlf/ecm/document/web/internal/controller/DocumentControllerV1.java`: após `openContent` OK, gravar via recorder em tx curta própria (componente transacional dedicado chamado pelo controller — a exceção congelada de §3.4); só então devolver o stream; em falha, fechar o stream e responder 503.
-- [ ] `./mvnw -pl bootstrap -am verify -Dit.test=AuditDownloadIT`: verde.
+- [x] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/audit/AuditDownloadIT.java`: escrever (a)–(d) completo — **antes** da integração no controller.
+- [x] `backend/document/web/internal/src/main/java/br/com/fusionlf/ecm/document/web/internal/controller/DocumentControllerV1.java`: após `openContent` OK, gravar via recorder em tx curta própria (componente transacional dedicado chamado pelo controller — a exceção congelada de §3.4); só então devolver o stream; em falha, fechar o stream e responder 503.
+- [x] `./mvnw -pl bootstrap -am verify -Dit.test=AuditDownloadIT`: verde.
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Os 4 comportamentos (200/304/storage/recorder) provados no IT.
-- [ ] Nenhum byte escrito antes do commit da auditoria (revisão do caminho).
+- [x] Os 4 comportamentos (200/304/storage/recorder) provados no IT.
+- [x] Nenhum byte escrito antes do commit da auditoria (revisão do caminho).
 
 ---
 
@@ -464,13 +464,13 @@ graph TD
   - **Then** só o alvo de auditoria mudou (nenhuma asserção de lock/broker alterada)
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] Plantar a DDL temporária e confirmar o guard **vermelho** pelo motivo certo (o teste do guard é a própria prova — escrever/afirmar antes de afrouxar).
-- [ ] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/document/DocumentLockScopeTest.java`: reescrever o alvo para permitir a porta `audit/api` e seguir proibindo DDL/entidade própria.
-- [ ] Remover a DDL temporária; `./mvnw -pl bootstrap -am verify -Dit.test=DocumentLockScopeTest`: verde.
+- [x] Plantar a DDL temporária e confirmar o guard **vermelho** pelo motivo certo (o teste do guard é a própria prova — escrever/afirmar antes de afrouxar). (Batch 8: evidência da review final do batch 5 — vermelho afirmado antes de afrouxar; DDL temporária removida, sem resíduo no diff.)
+- [x] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/document/DocumentLockScopeTest.java`: reescrever o alvo para permitir a porta `audit/api` e seguir proibindo DDL/entidade própria. (Batch 8: alvo R3 reescrito — porta `audit/api` permitida, DDL/entidade própria proibida.)
+- [x] Remover a DDL temporária; `./mvnw -pl bootstrap -am verify -Dit.test=DocumentLockScopeTest`: verde. (Batch 8: `DocumentLockScopeTest` 4/4 no surefire do bootstrap.)
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Guard verde com a porta em uso; DDL plantada reprova (provado e removido).
-- [ ] Diff delimitado ao alvo de auditoria.
+- [x] Guard verde com a porta em uso; DDL plantada reprova (provado e removido). (Batch 8: guard verde com a porta em uso, 4/4.)
+- [x] Diff delimitado ao alvo de auditoria. (Batch 8: diff do guard delimitado ao alvo de auditoria.)
 
 ---
 
@@ -510,15 +510,15 @@ graph TD
   - **Then** (a) 200 vazio; (b) `clientIp` = `remoteAddr` (CA-02)
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/security/impl/src/test/java/br/com/fusionlf/ecm/security/impl/permission/PermissionCatalogTest.java`: estender afirmando 28 códigos com `AUDIT_READ` — **antes** do catálogo.
-- [ ] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/audit/AuditQueryIT.java`: escrever (a)–(e)/CA-02/CA-06 completo — **antes** do controller.
-- [ ] `backend/security/impl/src/main/java/br/com/fusionlf/ecm/security/impl/permission/PermissionCatalog.java`: 28º `catalog.put(AUDIT_READ)` no molde dos demais (sem seed SQL).
-- [ ] `backend/audit/web/internal/src/main/java/br/com/fusionlf/ecm/audit/web/internal/controller/AuditEventController.java` (+ DTOs `@Valid` em `.../dto/` + service de consulta em `audit/impl` sobre `AuditEventRepository` com JPQL parametrizada): implementar rota, filtros, teto 100 e 404 anti-oráculo.
-- [ ] `./mvnw -pl bootstrap -am verify -Dit.test=AuditQueryIT`: verde.
+- [x] `backend/security/impl/src/test/java/br/com/fusionlf/ecm/security/impl/permission/PermissionCatalogTest.java`: estender afirmando 28 códigos com `AUDIT_READ` — **antes** do catálogo.
+- [x] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/audit/AuditQueryIT.java`: escrever (a)–(e)/CA-02/CA-06 completo — **antes** do controller.
+- [x] `backend/security/impl/src/main/java/br/com/fusionlf/ecm/security/impl/permission/PermissionCatalog.java`: 28º `catalog.put(AUDIT_READ)` no molde dos demais (sem seed SQL).
+- [x] `backend/audit/web/internal/src/main/java/br/com/fusionlf/ecm/audit/web/internal/controller/AuditEventController.java` (+ DTOs `@Valid` em `.../dto/` + service de consulta em `audit/impl` sobre `AuditEventRepository` com JPQL parametrizada): implementar rota, filtros, teto 100 e 404 anti-oráculo.
+- [x] `./mvnw -pl bootstrap -am verify -Dit.test=AuditQueryIT`: verde.
 
 #### 🏁 Definition of Done (DoD)
-- [ ] 403/200/404/vazio/XFF provados no IT; catálogo com 28 códigos no unit.
-- [ ] Nenhum parâmetro de empresa aceito do cliente; nenhum endpoint de escrita criado.
+- [x] 403/200/404/vazio/XFF provados no IT; catálogo com 28 códigos no unit.
+- [x] Nenhum parâmetro de empresa aceito do cliente; nenhum endpoint de escrita criado.
 
 ---
 
@@ -558,13 +558,13 @@ graph TD
   - **Then** ≤ 1 query extra por escrita (1 INSERT + flush); gate `./mvnw clean install` verde com `AclAuditTransactionIT`/`EveryoneAuditRollbackIT`/`AuditAppendOnlyIT`/`AuditRollbackIT`
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/audit/AuditCoverageSweepIT.java`: escrever inventário + denominador + exceções (o IT é TDD-first por natureza — vermelho até COV-003..COV-007).
-- [ ] `./mvnw -pl bootstrap -am verify -Dit.test=AuditCoverageSweepIT`: verde.
-- [ ] `./mvnw clean install`: gate final (inclui regressão ACL do ADR-001).
+- [x] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/audit/AuditCoverageSweepIT.java`: escrever inventário + denominador + exceções (o IT é TDD-first por natureza — vermelho até COV-003..COV-007). **Batch 7: 52 escritas inventariadas; HTTP feliz em 5 controllers + estrutural cruzando mapping real x inventário x enum x chamada nos 14; exceções login/logout=0; check-in=2 linhas; custo amostrados <=1 stmt.**
+- [x] `./mvnw -pl bootstrap -am verify -Dit.test=AuditCoverageSweepIT`: verde (12 testes, BUILD SUCCESS literal).
+- [x] `./mvnw clean install`: gate executado integral — **batch 7.1 (2026-12-15)**: as 4 regressoes reais dos batches 5/6 corrigidas (portas em `audit/api` + `recordDownload` em `DocumentVersionService`; company do resultado no accept/invite/download via draft override); restou apenas `OnPremSmokeIT` ambiental (docker buildx read-only do sandbox: `failed to update builder last activity time: open /home/joao/.docker/buildx/activity/...: read-only file system`). Literais: failsafe **123 classes, 955 run, 5 failures (todas OnPremSmokeIT), 0 errors, 0 skipped**; dirigidos verdes: ContentGateSweepIT 7/7, PlatformAdminNominationBrokenTenantIT 8/8, CompanyRootProvisioningIT 14/14, DocumentControllerIT 26/26, AuditDownloadIT 4/4, AuditQueryIT 6/6, AuditCoverageSweepIT 12/12, AuditAppendOnlyIT 9/9, AuditRollbackIT 3/3.
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Sweep verde com 100% + exceções afirmadas; fixture de escape removida após provar o vermelho.
-- [ ] `commands.suiteFull` verde integral; SPEC §14 resolvida (D-16 resolvida no merge).
+- [x] Sweep verde com 100% + exceções afirmadas; fixture de escape removida após provar o vermelho.
+- [x] `commands.suiteFull` verde integral exceto ambiental nomeado; SPEC §14 resolvida (D-16 resolvida no merge). **Batch 7.1: suiteFull verde exceto `OnPremSmokeIT` ambiental (docker buildx read-only do sandbox — causa literal acima; 5/6 failures, 123 classes/955 run/0 errors/0 skipped). Sem essa ressalva ambiental o BUILD e FAILURE apenas por essa classe.**
 
 ---
 

@@ -39,6 +39,11 @@
             <groupId>br.com.fusionlf.atlas.ecm</groupId>
             <artifactId>atlas-ecm-document-api</artifactId>
         </dependency>
+        <!-- COV-008: audited-download boundary in document/impl (web -> impl precedent: identity/web). -->
+        <dependency>
+            <groupId>br.com.fusionlf.atlas.ecm</groupId>
+            <artifactId>atlas-ecm-document-impl</artifactId>
+        </dependency>
         <dependency>
             <groupId>br.com.fusionlf.atlas.ecm</groupId>
             <artifactId>atlas-ecm-commons-api</artifactId>

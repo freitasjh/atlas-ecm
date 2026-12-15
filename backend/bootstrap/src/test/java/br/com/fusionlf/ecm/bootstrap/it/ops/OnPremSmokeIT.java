@@ -66,8 +66,8 @@ class OnPremSmokeIT {
     }
 
     @Test
-    @DisplayName("BE-03 (c): banco vazio sobe, health fica UP e Flyway aplica 41 migrations ate v20261216001")
-    void stackStartsHealthyAndAppliesFortyOneMigrations() {
+    @DisplayName("BE-03 (c): banco vazio sobe, health fica UP e Flyway aplica 42 migrations ate v20261217001")
+    void stackStartsHealthyAndAppliesFortyTwoMigrations() {
         CommandResult up = composeUp();
         assertThat(up.exitCode())
                 .as("docker compose up -d --build --wait falhou (exit=%d): %s", up.exitCode(), up.redacted(secrets))
@@ -84,9 +84,9 @@ class OnPremSmokeIT {
         assertThat(columns)
                 .as("a consulta de flyway_schema_history deve devolver total, sucessos e versao terminal")
                 .hasSize(3);
-        assertThat(columns[0].trim()).as("total de migrations aplicadas").isEqualTo("41");
-        assertThat(columns[1].trim()).as("migrations bem-sucedidas").isEqualTo("41");
-        assertThat(columns[2].trim()).as("migration terminal deve ser v20261216001").isEqualTo("20261216001");
+        assertThat(columns[0].trim()).as("total de migrations aplicadas").isEqualTo("42");
+        assertThat(columns[1].trim()).as("migrations bem-sucedidas").isEqualTo("42");
+        assertThat(columns[2].trim()).as("migration terminal deve ser v20261217001").isEqualTo("20261217001");
     }
 
     @Test
@@ -137,8 +137,8 @@ class OnPremSmokeIT {
 
         String[] columns = migrationRow().split("\\|", -1);
         assertThat(columns).hasSize(3);
-        assertThat(columns[0].trim()).as("o volume recriado comeca vazio e recebe 41 migrations").isEqualTo("41");
-        assertThat(columns[2].trim()).as("a segunda subida termina na mesma migration").isEqualTo("20261216001");
+        assertThat(columns[0].trim()).as("o volume recriado comeca vazio e recebe 42 migrations").isEqualTo("42");
+        assertThat(columns[2].trim()).as("a segunda subida termina na mesma migration").isEqualTo("20261217001");
     }
 
     @Test

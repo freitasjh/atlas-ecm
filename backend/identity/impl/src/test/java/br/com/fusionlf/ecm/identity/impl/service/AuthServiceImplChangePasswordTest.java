@@ -1,5 +1,8 @@
 package br.com.fusionlf.ecm.identity.impl.service;
 
+import br.com.fusionlf.ecm.audit.api.domain.AuditAction;
+import br.com.fusionlf.ecm.audit.api.service.AuditEventDraft;
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
 import br.com.fusionlf.ecm.identity.api.domain.CompanyUserStatus;
 import br.com.fusionlf.ecm.identity.api.domain.CurrentUser;
@@ -65,6 +68,9 @@ class AuthServiceImplChangePasswordTest {
 
     @Mock
     private RateLimiter rateLimiter;
+
+    @Mock
+    private AuditRecorder auditRecorder;
 
     @InjectMocks
     private AuthServiceImpl service;
@@ -258,4 +264,37 @@ class AuthServiceImplChangePasswordTest {
         assertThat(result.mustChangePassword()).isFalse();
         assertThat(result.roles()).isEmpty();
     }
+
+    // COV-004: change-password records PASSWORD_CHANGED without any secret in details.
+
+    @Test
+    void whenChangePasswordAudit_thenRecordsPasswordChangedWithoutSecrets() {
+        UUID userId = UUID.randomUUID(); UUID companyId = UUID.randomUUID();
+        UserEntity userEntity = user(userId);
+        CompanyUserEntity membership = membership(companyId, userId, CompanyUserStatus.ACTIVE, true);
+        doReturn(true).when(rateLimiter).tryAcquireByToken(any());
+        doReturn(Optional.of(userEntity)).when(userRepository).findById(userId);
+        doReturn(Optional.of(membership)).when(companyUserRepository).findByCompanyIdAndUserId(companyId, userId);
+        doReturn(true).when(authenticationProvider).matches("Atlas@123", "$2a$10$oldhash");
+        doReturn(false).when(authenticationProvider).matches("N3w@Pass9", "$2a$10$oldhash");
+        doReturn("newhash").when(authenticationProvider).hash("N3w@Pass9");
+        doReturn(membership).when(companyUserRepository).update(any(CompanyUserEntity.class));
+        doReturn(userEntity).when(userRepository).update(any(UserEntity.class));
+        doReturn(List.of()).when(companyUserRoleRepository).findByCompanyUserId(any());
+        doReturn("new-jwt").when(jwtProvider).generateToken(any(), any(), any());
+
+        service.changePassword(userId, companyId, "Atlas@123", "N3w@Pass9", "N3w@Pass9", "old-raw", "1.2.3.4");
+
+        ArgumentCaptor<AuditEventDraft> captor = ArgumentCaptor.forClass(AuditEventDraft.class);
+        verify(auditRecorder).record(captor.capture());
+        AuditEventDraft draft = captor.getValue();
+        assertThat(draft.action()).isEqualTo(AuditAction.PASSWORD_CHANGED);
+        assertThat(draft.resourceType()).isEqualTo("USER");
+        assertThat(draft.resourceId()).isEqualTo(userId);
+        // Batch 5.1 (yellow-5): no companyId override outside registration/onboarding.
+        assertThat(draft.companyId()).isNull();
+        assertThat(draft.details()).doesNotContain("password", "Atlas@123", "N3w@Pass9", "old-raw");
+        assertThat(draft.requestPayload()).doesNotContain("Atlas@123", "N3w@Pass9");
+    }
+
 }

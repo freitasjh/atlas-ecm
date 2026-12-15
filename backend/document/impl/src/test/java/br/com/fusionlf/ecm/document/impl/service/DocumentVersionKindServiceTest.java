@@ -1,5 +1,7 @@
 package br.com.fusionlf.ecm.document.impl.service;
 
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
+import br.com.fusionlf.ecm.audit.api.service.DocumentDownloadAuditService;
 import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
 import br.com.fusionlf.atlas.ecm.impl.exception.TenantResourceNotFoundException;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.NodeSubject;
@@ -88,6 +90,10 @@ class DocumentVersionKindServiceTest {
     private AclContextAssembler acl;
     @Mock
     private DocumentLockGuard lockGuard;
+    @Mock
+    private AuditRecorder auditRecorder;
+    @Mock
+    private DocumentDownloadAuditService downloadAudit;
 
     private DocumentVersionServiceImpl service;
 
@@ -102,7 +108,7 @@ class DocumentVersionKindServiceTest {
         CompanyContext.set(companyId, userId, companyUserId, List.of("TENANT_ADMIN"));
         service = new DocumentVersionServiceImpl(documentRepository, versionRepository, contentRepository,
                 storage, typeValidator, malwareScanner, publisher, rateLimiter, permissionService, acl,
-                lockGuard, true);
+lockGuard, auditRecorder, downloadAudit, true);
         lenient().doReturn(new NodeSubject(companyId, companyUserId, List.of()))
                 .when(acl).currentSubject();
         lenient().doReturn(List.of()).when(acl).documentChain(any(UUID.class), eq(companyId));

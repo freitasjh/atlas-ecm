@@ -1,6 +1,8 @@
 package br.com.fusionlf.ecm.document.impl.service;
 
 import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
+import br.com.fusionlf.ecm.audit.api.domain.AuditAction;
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.atlas.ecm.impl.exception.TenantResourceNotFoundException;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.EffectivePermission;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.NodeRef;
@@ -110,6 +112,7 @@ public class FolderServiceImpl implements FolderService {
     private final AclContextAssembler acl;
     private final RootFolderCreationGuard rootFolderCreationGuard;
     private final PersonalNodeAwareness personalNodeAwareness;
+    private final DocumentAuditRecorder audit;
     private final boolean enforcementEnabled;
     private final long projectionDeadlineMs;
     private final FolderDomainMapper mapper;
@@ -125,6 +128,7 @@ public class FolderServiceImpl implements FolderService {
                              AclContextAssembler acl,
                              RootFolderCreationGuard rootFolderCreationGuard,
                              PersonalNodeAwareness personalNodeAwareness,
+                             AuditRecorder auditRecorder,
                              @Value("${atlas.acl.enforcement.enabled:true}") boolean enforcementEnabled,
                              @Value("${atlas.acl.projection.deadline-ms:2000}") long projectionDeadlineMs) {
         this.repository = Objects.requireNonNull(repository, "repository must not be null");
@@ -145,6 +149,7 @@ public class FolderServiceImpl implements FolderService {
                 "rootFolderCreationGuard must not be null");
         this.personalNodeAwareness = Objects.requireNonNull(personalNodeAwareness,
                 "personalNodeAwareness must not be null");
+        this.audit = new DocumentAuditRecorder(auditRecorder);
         this.enforcementEnabled = enforcementEnabled;
         this.projectionDeadlineMs = projectionDeadlineMs;
         this.mapper = FolderDomainMapper.of();
@@ -216,6 +221,8 @@ public class FolderServiceImpl implements FolderService {
                     saved.getId(), parent.getId(), companyId, CompanyContext.getCurrentUserId());
             safePublish(new FolderCreated(saved.getId(), companyId, parent.getId(), clean,
                     updated.getPath(), depth, CompanyContext.getCurrentUserId(), Instant.now()));
+            audit.record(AuditAction.FOLDER_CREATED, "FOLDER", saved.getId(),
+                    "folder:" + saved.getId() + ":create", null, "{\"parentId\":\"" + parent.getId() + "\"}");
             return result;
         } catch (BaseException e) {
             throw e;
@@ -253,6 +260,8 @@ public class FolderServiceImpl implements FolderService {
             log.info("folder_action=RENAME folder={} company={} by={}", id, companyId, CompanyContext.getCurrentUserId());
             safePublish(new FolderRenamed(id, companyId, oldName, clean,
                     CompanyContext.getCurrentUserId(), Instant.now()));
+            audit.record(AuditAction.FOLDER_UPDATED, "FOLDER", id,
+                    "folder:" + id + ":rename", null, null);
             return result;
         } catch (BaseException e) {
             throw e;
@@ -500,6 +509,8 @@ public class FolderServiceImpl implements FolderService {
             throw new RootImmutableException("ROOT_IMMUTABLE: root cannot be moved");
         }
         if (locked.getParentId() != null && locked.getParentId().equals(destinationParentId)) {
+            // Named exception (COV-006, batch 5.1): move to the CURRENT parent persists
+            // nothing and records 0 audit rows -- denominator is persisted operations.
             return mapper.toDomain(locked);
         }
         FolderEntity dest = loadFolder(destinationParentId, companyId);
@@ -537,6 +548,9 @@ public class FolderServiceImpl implements FolderService {
                 id, oldParent, dest.getId(), companyId, CompanyContext.getCurrentUserId());
         safePublish(new FolderMoved(id, companyId, oldParent, dest.getId(), oldPath, newPrefix,
                 CompanyContext.getCurrentUserId(), Instant.now()));
+        audit.recordBatch(AuditAction.FOLDER_MOVED, "FOLDER", id,
+                "folder:" + id + ":move:" + dest.getId(),
+                subtree.stream().map(FolderEntity::getId).toList());
         return result;
     }
 
@@ -596,6 +610,8 @@ public class FolderServiceImpl implements FolderService {
                         id, companyId, CompanyContext.getCurrentUserId());
                 safePublish(new FolderDeleted(id, companyId, existing.getPath(), false,
                         CompanyContext.getCurrentUserId(), Instant.now()));
+                audit.record(AuditAction.FOLDER_DELETED, "FOLDER", id,
+                        "folder:" + id + ":delete:false", null, "{\"force\":false}");
                 return;
             }
             if (docCount > 0) {
@@ -616,6 +632,8 @@ public class FolderServiceImpl implements FolderService {
                     id, companyId, ordered.size(), CompanyContext.getCurrentUserId());
             safePublish(new FolderDeleted(id, companyId, existing.getPath(), true,
                     CompanyContext.getCurrentUserId(), Instant.now()));
+            audit.recordBatch(AuditAction.FOLDER_DELETED, "FOLDER", id,
+                    "folder:" + id + ":delete:true", subtreeIds);
         } catch (BaseException e) {
             throw e;
         } catch (Exception e) {

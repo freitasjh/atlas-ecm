@@ -1,5 +1,9 @@
 package br.com.fusionlf.ecm.identity.impl.service;
 
+import br.com.fusionlf.ecm.audit.api.domain.AuditAction;
+import br.com.fusionlf.ecm.audit.api.domain.AuditOutcome;
+import br.com.fusionlf.ecm.audit.api.service.AuditEventDraft;
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.ecm.commons.api.exceptions.BaseException;
 import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
 import br.com.fusionlf.ecm.commons.api.exceptions.ObjectNotFoundException;
@@ -33,6 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -59,18 +64,38 @@ public class UserServiceImpl implements UserService {
     private final RateLimiter rateLimiter;
     private final GlobalBlockCascader cascader;
     private final UserDomainMapper mapper;
+    private final AuditRecorder auditRecorder;
 
     public UserServiceImpl(UserRepository repository,
                            CompanyUserRepository companyUserRepository,
                            AuthenticationProvider authenticationProvider,
                            RateLimiter rateLimiter,
-                           GlobalBlockCascader cascader) {
-        this.repository = repository;
-        this.companyUserRepository = companyUserRepository;
-        this.authenticationProvider = authenticationProvider;
-        this.rateLimiter = rateLimiter;
-        this.cascader = cascader;
+                           GlobalBlockCascader cascader,
+                           AuditRecorder auditRecorder) {
+        this.repository = Objects.requireNonNull(repository, "repository must not be null");
+        this.companyUserRepository = Objects.requireNonNull(companyUserRepository, "companyUserRepository must not be null");
+        this.authenticationProvider = Objects.requireNonNull(authenticationProvider, "authenticationProvider must not be null");
+        this.rateLimiter = Objects.requireNonNull(rateLimiter, "rateLimiter must not be null");
+        this.cascader = Objects.requireNonNull(cascader, "cascader must not be null");
         this.mapper = UserDomainMapper.of();
+        this.auditRecorder = Objects.requireNonNull(auditRecorder, "auditRecorder must not be null");
+    }
+
+    /**
+     * COV-004: 1 audit event per persisted global-user write. No PII/secrets in details.
+     * Batch 5.1: per-operation idempotency key (nonce) -- the natural action+resource key
+     * collided on the second legitimate write to the same user; suppression flag keeps
+     * public registration to its single COMPANY_REGISTERED row (resultCompanyId is never
+     * read from CompanyContext, which is null on the registration path).
+     */
+    private void recordAudit(AuditAction action, UUID userId, String details) {
+        if (CompanyContext.isAuditSuppressed()) {
+            return;
+        }
+        auditRecorder.record(new AuditEventDraft(
+                action, "USER", userId, AuditOutcome.SUCCESS,
+                UUID.randomUUID(), action.name().toLowerCase() + ":" + userId + ":" + UUID.randomUUID(),
+                action.name() + ":" + userId, details, null));
     }
 
     @Override
@@ -114,6 +139,7 @@ public class UserServiceImpl implements UserService {
             }
 
             log.info("User created id={}", saved.getId());
+            recordAudit(AuditAction.USER_CREATED, saved.getId(), "{}");
             return mapper.toDomain(saved);
         } catch (BaseException e) {
             throw e;
@@ -225,6 +251,7 @@ public class UserServiceImpl implements UserService {
             }
 
             UserEntity userAfterSaved = repository.update(userBeforeUpdate);
+            recordAudit(AuditAction.USER_UPDATED, userAfterSaved.getId(), "{}");
             return mapper.toDomain(userAfterSaved);
         } catch (BaseException e) {
             throw e;
@@ -303,6 +330,8 @@ public class UserServiceImpl implements UserService {
                 }
             }
             log.warn("User blocked globally id={} reason={} cascadedMemberships={}", id, reason, suspended);
+            recordAudit(AuditAction.USER_UPDATED, id,
+                    "{\"globalStatus\":\"BLOCKED_GLOBAL\",\"cascadedMemberships\":" + suspended + "}");
         } catch (BaseException e) {
             throw e;
         } catch (Exception e) {
@@ -329,6 +358,8 @@ public class UserServiceImpl implements UserService {
             userBeforeUpdate.setGlobalStatus(UserStatus.ACTIVE);
             repository.update(userBeforeUpdate);
             log.info("User unblocked globally id={}", id);
+            recordAudit(AuditAction.USER_UPDATED, id,
+                    "{\"globalStatus\":\"ACTIVE\"}");
         } catch (BaseException e) {
             throw e;
         } catch (Exception e) {

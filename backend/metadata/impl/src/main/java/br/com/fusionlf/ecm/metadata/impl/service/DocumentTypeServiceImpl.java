@@ -1,6 +1,10 @@
 package br.com.fusionlf.ecm.metadata.impl.service;
 
 import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
+import br.com.fusionlf.ecm.audit.api.domain.AuditAction;
+import br.com.fusionlf.ecm.audit.api.domain.AuditOutcome;
+import br.com.fusionlf.ecm.audit.api.service.AuditEventDraft;
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.ecm.commons.api.events.DomainEventPublisher;
 import br.com.fusionlf.ecm.commons.api.exceptions.BaseException;
 import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
@@ -75,13 +79,15 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
     private final DomainEventPublisher publisher;
     private final DocumentTypeDomainMapper mapper;
     private final DocumentTypeSchemaHistoryRepository historyRepository;
+    private final AuditRecorder auditRecorder;
 
     @Autowired
     public DocumentTypeServiceImpl(DocumentTypeRepository repository,
                                    MetadataDefinitionRepository definitionRepository,
                                    DocumentTypeUsageProvider usageProvider,
                                    DomainEventPublisher publisher,
-                                   DocumentTypeSchemaHistoryRepository historyRepository) {
+                                   DocumentTypeSchemaHistoryRepository historyRepository,
+                                   AuditRecorder auditRecorder) {
         this.repository = Objects.requireNonNull(repository, "repository must not be null");
         this.definitionRepository = Objects.requireNonNull(definitionRepository,
                 "definitionRepository must not be null");
@@ -89,6 +95,19 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
         this.publisher = Objects.requireNonNull(publisher, "publisher must not be null");
         this.mapper = DocumentTypeDomainMapper.of();
         this.historyRepository = Objects.requireNonNull(historyRepository, "historyRepository must not be null");
+        this.auditRecorder = Objects.requireNonNull(auditRecorder, "auditRecorder must not be null");
+    }
+
+    /**
+     * COV-003: 1 audit event per persisted write, after the mutation, inside the caller tx.
+     * Batch 5.1: per-operation nonce -- the natural action+type key collided on the second
+     * legitimate write to the same type (update, field add/update/remove, status patch).
+     */
+    private void recordAudit(AuditAction action, UUID typeId, String details) {
+        auditRecorder.record(new AuditEventDraft(
+                action, "DOCUMENT_TYPE", typeId, AuditOutcome.SUCCESS,
+                UUID.randomUUID(), action.name().toLowerCase() + ":" + typeId + ":" + UUID.randomUUID(),
+                action.name() + ":" + typeId, details, null));
     }
 
     @Override
@@ -131,6 +150,8 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
             DocumentType result = mapper.toDomain(saved);
             result.setFields(fields);
             result.setFieldCount(fields.size());
+            recordAudit(AuditAction.DOCUMENT_TYPE_CREATED, saved.getId(),
+                    "{\"schemaVersion\":" + saved.getSchemaVersion() + "}");
             return result;
         } catch (BaseException e) {
             throw e;
@@ -167,6 +188,7 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
             publisher.publish(new TypeChanged(companyId, updated.getId(), updated.getCode(),
                     updated.getSchemaVersion() == null ? 1 : updated.getSchemaVersion(),
                     schemaHash(updated.getId()), CompanyContext.getCurrentUserId()));
+            recordAudit(AuditAction.DOCUMENT_TYPE_UPDATED, updated.getId(), "{}");
             return attachFields(mapper.toDomain(updated));
         } catch (BaseException e) {
             throw e;
@@ -231,6 +253,8 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
             DocumentTypeEntity updated = repository.update(existing);
             log.info("type_action=status type_id={} company_id={} status={} by={}",
                     id, companyId, status, CompanyContext.getCurrentUserId());
+            recordAudit(AuditAction.DOCUMENT_TYPE_UPDATED, updated.getId(),
+                    "{\"status\":\"" + status.name() + "\"}");
             return attachFields(mapper.toDomain(updated));
         } catch (BaseException e) {
             throw e;
@@ -285,6 +309,7 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
             }
             log.info("type_action=delete type_id={} company_id={} by={}",
                     id, companyId, CompanyContext.getCurrentUserId());
+            recordAudit(AuditAction.DOCUMENT_TYPE_DELETED, id, "{}");
         } catch (BaseException e) {
             throw e;
         } catch (Exception e) {
@@ -331,6 +356,8 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
             MetadataDefinitionEntity saved = definitionRepository.savedAndFlush(entity);
                 log.info("type_action=add_field type_id={} key={} company_id={} by={}",
                         existing.getId(), key, companyId, CompanyContext.getCurrentUserId());
+                recordAudit(AuditAction.FIELD_ADDED, existing.getId(),
+                        "{\"fieldKey\":\"" + key + "\"}");
                 return mapper.toDomain(saved);
             } catch (DataIntegrityViolationException race) {
                 if (TYPE_KEY_UNIQUE.equals(constraintName(race))) {
@@ -394,6 +421,8 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
             MetadataDefinitionEntity updated = definitionRepository.update(current);
             log.info("type_action=update_field type_id={} key={} company_id={} by={}",
                     existing.getId(), pathKey, companyId, CompanyContext.getCurrentUserId());
+            recordAudit(AuditAction.FIELD_UPDATED, existing.getId(),
+                    "{\"fieldKey\":\"" + pathKey + "\"}");
             return mapper.toDomain(updated);
         } catch (BaseException e) {
             throw e;
@@ -424,6 +453,8 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
             recordHistory(existing.getId(), companyId, existing.getSchemaVersion());
             log.info("type_action=remove_field type_id={} key={} company_id={} by={}",
                     existing.getId(), normalized, companyId, CompanyContext.getCurrentUserId());
+            recordAudit(AuditAction.FIELD_REMOVED, existing.getId(),
+                    "{\"fieldKey\":\"" + normalized + "\"}");
         } catch (BaseException e) {
             throw e;
         } catch (Exception e) {
@@ -604,6 +635,8 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
                 repository.update(desc);
                 recordHistory(desc.getId(), companyId, desc.getSchemaVersion());
             }
+            recordAudit(AuditAction.DOCUMENT_TYPE_UPDATED, updated.getId(),
+                    "{\"parentTypeId\":" + (parentTypeId == null ? "null" : "\"" + parentTypeId + "\"") + "}");
             return attachFields(mapper.toDomain(updated));
         } catch (BaseException e) {
             throw e;

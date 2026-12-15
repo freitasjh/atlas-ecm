@@ -1,5 +1,9 @@
 package br.com.fusionlf.ecm.registration.impl;
 
+import br.com.fusionlf.ecm.audit.api.domain.AuditAction;
+import br.com.fusionlf.ecm.audit.api.domain.AuditOutcome;
+import br.com.fusionlf.ecm.audit.api.service.AuditEventDraft;
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.ecm.commons.api.exceptions.BaseException;
 import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
 import br.com.fusionlf.ecm.accesscontrol.api.service.RootGrantSeeder;
@@ -46,25 +50,33 @@ public class RegistrationServiceImpl implements RegistrationService {
     private final RootGrantSeeder rootGrantSeeder;
     private final TokenIssuer tokenIssuer;
     private final RegistrationRateLimiter rateLimiter;
+    private final AuditRecorder auditRecorder;
 
     public RegistrationServiceImpl(CompanyService companyService,
                                    UserService userService,
                                    CompanyUserService companyUserService,
                                    RootGrantSeeder rootGrantSeeder,
                                    TokenIssuer tokenIssuer,
-                                   RegistrationRateLimiter rateLimiter) {
+                                   RegistrationRateLimiter rateLimiter,
+                                   AuditRecorder auditRecorder) {
         this.companyService = Objects.requireNonNull(companyService, "companyService must not be null");
         this.userService = Objects.requireNonNull(userService, "userService must not be null");
         this.companyUserService = Objects.requireNonNull(companyUserService, "companyUserService must not be null");
         this.rootGrantSeeder = Objects.requireNonNull(rootGrantSeeder, "rootGrantSeeder must not be null");
         this.tokenIssuer = Objects.requireNonNull(tokenIssuer, "tokenIssuer must not be null");
         this.rateLimiter = Objects.requireNonNull(rateLimiter, "rateLimiter must not be null");
+        this.auditRecorder = Objects.requireNonNull(auditRecorder, "auditRecorder must not be null");
     }
 
     @Override
     @Transactional(propagation = Propagation.REQUIRED)
     public RegistrationResult register(Company company, User admin, String rawPassword, String clientIp) throws BaseException {
         try {
+            // Batch 5.1 (red-1): nested writes (COMPANY_CREATED / USER_CREATED /
+            // COMPANY_USER_CREATED) are suppressed for the whole composite flow; the
+            // single COMPANY_REGISTERED row below is the only audit line of a successful
+            // registration. Cleared in finally so a failed registration never leaks it.
+            CompanyContext.suppressAudit();
             rateLimiter.checkAllowed(clientIp);
             if (company == null) {
                 throw new DomainException("company is required");
@@ -112,6 +124,15 @@ public class RegistrationServiceImpl implements RegistrationService {
             LoginToken token = new LoginToken(jwt, "Bearer", TOKEN_EXPIRES_IN,
                     savedUser.getId(), savedCompany.getId(), List.of(ADMIN_ROLE));
 
+            // COV-007: companyId comes from the RESULT, never from the ThreadLocal handled
+            // above for createDirect (already cleared); actors stay NULL in the recorder.
+            // Runs after rootGrantSeeder.seedRoot, so a seeding failure records nothing.
+            auditRecorder.record(new AuditEventDraft(
+                    AuditAction.COMPANY_REGISTERED, "COMPANY", savedCompany.getId(), AuditOutcome.SUCCESS,
+                    UUID.randomUUID(), "company-registered:" + savedCompany.getId() + ":" + UUID.randomUUID(),
+                    "company-registered",
+                    "{\"userId\":\"" + savedUser.getId() + "\",\"companyUserId\":\"" + membership.getId() + "\"}",
+                    savedCompany.getId()));
             log.info("Registration success companyId={} userId={}", savedCompany.getId(), savedUser.getId());
             return new RegistrationResult(savedCompany, savedUser.getId(), membership.getId(), token);
         } catch (BaseException e) {
@@ -120,6 +141,8 @@ public class RegistrationServiceImpl implements RegistrationService {
         } catch (Exception e) {
             log.warn("Registration failed type={}", e.getClass().getSimpleName());
             throw new DomainException("Registration failed", e);
+        } finally {
+            CompanyContext.clearAuditSuppression();
         }
     }
 

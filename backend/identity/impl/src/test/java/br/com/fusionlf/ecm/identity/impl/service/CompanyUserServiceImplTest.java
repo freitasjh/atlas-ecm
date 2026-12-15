@@ -1,5 +1,9 @@
 package br.com.fusionlf.ecm.identity.impl.service;
 
+import br.com.fusionlf.ecm.audit.api.domain.AuditAction;
+import br.com.fusionlf.ecm.audit.api.exception.AuditUnavailableException;
+import br.com.fusionlf.ecm.audit.api.service.AuditEventDraft;
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
 import br.com.fusionlf.ecm.identity.api.domain.CompanyUserStatus;
 import br.com.fusionlf.ecm.identity.api.domain.UserStatus;
@@ -68,6 +72,9 @@ class CompanyUserServiceImplTest {
 
     @Mock
     private ApplicationEventPublisher publisher;
+
+    @Mock
+    private AuditRecorder auditRecorder;
 
     @InjectMocks
     private CompanyUserServiceImpl service;
@@ -1392,5 +1399,262 @@ class CompanyUserServiceImplTest {
         role.setCode("COMPANY_MEMBER");
         role.setType(br.com.fusionlf.ecm.identity.api.domain.RoleType.COMPANY);
         return role;
+    }
+
+    // COV-004: 1 audit record per persisted membership write; details carry no PII.
+
+    private AuditEventDraft capturedAuditDraft() {
+        org.mockito.ArgumentCaptor<AuditEventDraft> captor =
+                org.mockito.ArgumentCaptor.forClass(AuditEventDraft.class);
+        org.mockito.Mockito.verify(auditRecorder).record(captor.capture());
+        return captor.getValue();
+    }
+
+    @Test
+    void whenCreateDirectAudit_thenRecordsCreatedOnce() {
+        UUID companyId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        UUID membershipId = UUID.randomUUID();
+        CompanyContext.set(companyId, UUID.randomUUID(), List.of("COMPANY_ADMIN"));
+        doReturn(Optional.of(adminRole())).when(roleRepository).findByCode("COMPANY_ADMIN");
+        doReturn(false).when(companyUserRepository).existsByCompanyIdAndUserId(companyId, userId);
+        UserEntity ue = new UserEntity(); ue.setId(userId);
+        doReturn(Optional.of(ue)).when(userRepository).findById(userId);
+        CompanyUserEntity saved = new CompanyUserEntity();
+        saved.setId(membershipId); saved.setCompanyId(companyId); saved.setUserId(userId);
+        saved.setStatus(CompanyUserStatus.ACTIVE);
+        doReturn(saved).when(companyUserRepository).save(any(CompanyUserEntity.class));
+
+        service.createDirect(companyId, userId, List.of("COMPANY_ADMIN"), null);
+
+        AuditEventDraft draft = capturedAuditDraft();
+        assertThat(draft.action()).isEqualTo(AuditAction.COMPANY_USER_CREATED);
+        assertThat(draft.resourceType()).isEqualTo("COMPANY_USER");
+        assertThat(draft.resourceId()).isEqualTo(membershipId);
+        // valid tenant context present: the recorder resolves companyId from it, no override
+        assertThat(draft.companyId()).isNull();
+        assertThat(draft.details()).doesNotContain("password").doesNotContain("@");
+    }
+
+    @Test
+    void whenBlockAudit_thenRecordsBlockedOnce() {
+        UUID id = UUID.randomUUID(); UUID companyId = UUID.randomUUID();
+        CompanyUserEntity entity = new CompanyUserEntity();
+        entity.setId(id); entity.setCompanyId(companyId); entity.setUserId(UUID.randomUUID());
+        entity.setStatus(CompanyUserStatus.ACTIVE);
+        CompanyContext.set(companyId, UUID.randomUUID(), List.of("COMPANY_ADMIN"));
+        doReturn(true).when(rateLimiter).tryAcquireByIp(any());
+        doReturn(Optional.of(entity)).when(companyUserRepository).findById(id);
+        doReturn(entity).when(companyUserRepository).update(any());
+
+        service.block(id, null);
+
+        AuditEventDraft draft = capturedAuditDraft();
+        assertThat(draft.action()).isEqualTo(AuditAction.COMPANY_USER_BLOCKED);
+        assertThat(draft.resourceId()).isEqualTo(id);
+        assertThat(draft.details()).doesNotContain("violation");
+    }
+
+    @Test
+    void whenUnblockAudit_thenRecordsUnblockedOnce() {
+        UUID id = UUID.randomUUID(); UUID companyId = UUID.randomUUID();
+        CompanyUserEntity entity = new CompanyUserEntity();
+        entity.setId(id); entity.setCompanyId(companyId); entity.setStatus(CompanyUserStatus.BLOCKED);
+        CompanyContext.set(companyId, UUID.randomUUID(), List.of("COMPANY_ADMIN"));
+        doReturn(Optional.of(entity)).when(companyUserRepository).findById(id);
+        doReturn(entity).when(companyUserRepository).update(any());
+
+        service.unblock(id);
+
+        assertThat(capturedAuditDraft().action()).isEqualTo(AuditAction.COMPANY_USER_UNBLOCKED);
+    }
+
+    @Test
+    void whenRemoveAudit_thenRecordsDeletedOnce() {
+        UUID id = UUID.randomUUID(); UUID companyId = UUID.randomUUID();
+        CompanyUserEntity entity = new CompanyUserEntity();
+        entity.setId(id); entity.setCompanyId(companyId); entity.setUserId(UUID.randomUUID());
+        entity.setStatus(CompanyUserStatus.ACTIVE);
+        CompanyContext.set(companyId, UUID.randomUUID(), List.of("COMPANY_ADMIN"));
+        doReturn(Optional.of(entity)).when(companyUserRepository).findById(id);
+        doReturn(entity).when(companyUserRepository).update(any());
+
+        service.remove(id);
+
+        assertThat(capturedAuditDraft().action()).isEqualTo(AuditAction.COMPANY_USER_DELETED);
+    }
+
+    @Test
+    void whenGrantPlatformRoleAudit_thenRecordsGrantedWithResultCompany() {
+        UUID membershipId = UUID.randomUUID(); UUID companyId = UUID.randomUUID(); UUID roleId = UUID.randomUUID();
+        CompanyUserEntity membership = new CompanyUserEntity();
+        membership.setId(membershipId); membership.setCompanyId(companyId);
+        doReturn(Optional.of(membership)).when(companyUserRepository).findById(membershipId);
+        br.com.fusionlf.ecm.identity.impl.entity.RoleEntity platform =
+                new br.com.fusionlf.ecm.identity.impl.entity.RoleEntity();
+        platform.setId(roleId); platform.setCode("PLATFORM_ADMIN");
+        platform.setType(br.com.fusionlf.ecm.identity.api.domain.RoleType.PLATFORM);
+        doReturn(Optional.of(platform)).when(roleRepository).findByCode("PLATFORM_ADMIN");
+        doReturn(false).when(companyUserRoleRepository).existsById(any());
+
+        service.grantPlatformRole(membershipId, "PLATFORM_ADMIN", null);
+
+        AuditEventDraft draft = capturedAuditDraft();
+        assertThat(draft.action()).isEqualTo(AuditAction.COMPANY_USER_ROLE_GRANTED);
+        assertThat(draft.resourceId()).isEqualTo(membershipId);
+        // Batch 7.1: the draft carries the persisted membership company (result
+        // row), so the FK holds under any ambient scope; see recordAudit.
+        assertThat(draft.companyId()).isEqualTo(companyId);
+        assertThat(draft.details()).contains("PLATFORM_ADMIN");
+    }
+
+    @Test
+    void whenGrantPlatformRoleAlreadyGrantedAudit_thenRecordsNothing() {
+        UUID membershipId = UUID.randomUUID(); UUID roleId = UUID.randomUUID();
+        CompanyUserEntity membership = new CompanyUserEntity();
+        membership.setId(membershipId);
+        doReturn(Optional.of(membership)).when(companyUserRepository).findById(membershipId);
+        br.com.fusionlf.ecm.identity.impl.entity.RoleEntity platform =
+                new br.com.fusionlf.ecm.identity.impl.entity.RoleEntity();
+        platform.setId(roleId); platform.setCode("PLATFORM_ADMIN");
+        platform.setType(br.com.fusionlf.ecm.identity.api.domain.RoleType.PLATFORM);
+        doReturn(Optional.of(platform)).when(roleRepository).findByCode("PLATFORM_ADMIN");
+        doReturn(true).when(companyUserRoleRepository).existsById(any());
+
+        service.grantPlatformRole(membershipId, "PLATFORM_ADMIN", null);
+
+        org.mockito.Mockito.verify(auditRecorder, org.mockito.Mockito.never())
+                .record(any(AuditEventDraft.class));
+    }
+
+    @Test
+    void whenCreateDirectRecorderFails_thenPropagates() {
+        UUID companyId = UUID.randomUUID(); UUID userId = UUID.randomUUID();
+        CompanyContext.set(companyId, UUID.randomUUID(), List.of("COMPANY_ADMIN"));
+        doReturn(Optional.of(adminRole())).when(roleRepository).findByCode("COMPANY_ADMIN");
+        doReturn(false).when(companyUserRepository).existsByCompanyIdAndUserId(companyId, userId);
+        UserEntity ue = new UserEntity(); ue.setId(userId);
+        doReturn(Optional.of(ue)).when(userRepository).findById(userId);
+        CompanyUserEntity saved = new CompanyUserEntity();
+        saved.setId(UUID.randomUUID()); saved.setCompanyId(companyId); saved.setUserId(userId);
+        saved.setStatus(CompanyUserStatus.ACTIVE);
+        doReturn(saved).when(companyUserRepository).save(any(CompanyUserEntity.class));
+        org.mockito.Mockito.doThrow(new AuditUnavailableException("audit unavailable"))
+                .when(auditRecorder).record(any(AuditEventDraft.class));
+
+        assertThatThrownBy(() -> service.createDirect(companyId, userId, List.of("COMPANY_ADMIN"), null))
+                .isInstanceOf(AuditUnavailableException.class);
+    }
+
+    @Test
+    void whenInviteAudit_thenRecordsCreatedWithResultCompany() {
+        UUID companyId = UUID.randomUUID();
+        CompanyContext.set(companyId, UUID.randomUUID(), List.of("COMPANY_ADMIN"));
+        doReturn(false).when(companyUserRepository).existsByCompanyIdAndEmail(any(), any());
+        doReturn(Optional.empty()).when(userRepository).findByEmailLower("g@e.com");
+        doReturn(new CompanyUserInviteService.InviteToken("a".repeat(64), "b".repeat(64), LocalDateTime.now().plusHours(72)))
+                .when(inviteService).generate();
+        UserEntity savedUser = new UserEntity(); savedUser.setId(UUID.randomUUID());
+        doReturn(savedUser).when(userRepository).save(any(UserEntity.class));
+        CompanyUserEntity savedCu = pendingEntity(UUID.randomUUID(), "b".repeat(64));
+        savedCu.setCompanyId(companyId);
+        doReturn(savedCu).when(companyUserRepository).save(any(CompanyUserEntity.class));
+        doReturn(Optional.empty()).when(roleRepository).findByCode("COMPANY_MEMBER");
+
+        service.invite(companyId, "G@E.com", "Guest", List.of("COMPANY_MEMBER"), UUID.randomUUID());
+
+        AuditEventDraft draft = capturedAuditDraft();
+        assertThat(draft.action()).isEqualTo(AuditAction.COMPANY_USER_CREATED);
+        assertThat(draft.companyId()).isNull();
+        assertThat(draft.details()).doesNotContain("@").doesNotContain("password");
+    }
+
+    @Test
+    void whenAcceptAudit_thenRecordsUpdatedWithResultCompany() {
+        String raw = "a".repeat(64); String hash = "b".repeat(64);
+        CompanyUserEntity entity = pendingEntity(UUID.randomUUID(), hash);
+        UUID companyId = entity.getCompanyId();
+        doReturn(hash).when(inviteService).hash(raw);
+        doReturn(true).when(rateLimiter).tryAcquireByToken(hash);
+        doReturn(Optional.of(entity)).when(companyUserRepository).findByInviteTokenHash(hash);
+        doReturn(false).when(inviteService).isExpired(any());
+        doReturn(entity).when(companyUserRepository).update(any());
+        UserEntity userEntity = new UserEntity();
+        userEntity.setId(entity.getUserId()); userEntity.setGlobalStatus(UserStatus.INVITED);
+        doReturn(Optional.of(userEntity)).when(userRepository).findById(entity.getUserId());
+        doReturn("$2a$10$hash").when(authenticationProvider).hash("Secret123");
+        doReturn(userEntity).when(userRepository).update(any());
+
+        service.accept(raw, "Secret123");
+
+        AuditEventDraft draft = capturedAuditDraft();
+        assertThat(draft.action()).isEqualTo(AuditAction.COMPANY_USER_UPDATED);
+        // Batch 5.1 (yellow-5): accept is not registration -- recorder resolves the tenant.
+        assertThat(draft.companyId()).isNull();
+        assertThat(draft.details()).doesNotContain("password").doesNotContain("Secret123");
+    }
+
+    // Batch 5.1 (red-2): two sequential writes to the same membership produce 2 rows with
+    // distinct per-operation keys -- the natural key collided on the 2nd write.
+
+    @Test
+    void whenBlockTwiceAudit_thenTwoRowsWithDistinctKeys() {
+        UUID id = UUID.randomUUID(); UUID companyId = UUID.randomUUID();
+        CompanyUserEntity entity = new CompanyUserEntity();
+        entity.setId(id); entity.setCompanyId(companyId); entity.setUserId(UUID.randomUUID());
+        entity.setStatus(CompanyUserStatus.ACTIVE);
+        CompanyContext.set(companyId, UUID.randomUUID(), List.of("COMPANY_ADMIN"));
+        doReturn(true).when(rateLimiter).tryAcquireByIp(any());
+        doReturn(Optional.of(entity)).when(companyUserRepository).findById(id);
+        doReturn(entity).when(companyUserRepository).update(any());
+
+        service.block(id, null);
+        entity.setStatus(CompanyUserStatus.ACTIVE);
+        service.block(id, null);
+
+        org.mockito.ArgumentCaptor<AuditEventDraft> captor =
+                org.mockito.ArgumentCaptor.forClass(AuditEventDraft.class);
+        org.mockito.Mockito.verify(auditRecorder, org.mockito.Mockito.times(2)).record(captor.capture());
+        assertThat(captor.getAllValues()).hasSize(2)
+                .allSatisfy(draft -> assertThat(draft.action())
+                        .isEqualTo(AuditAction.COMPANY_USER_BLOCKED));
+        assertThat(captor.getAllValues().get(0).idempotencyKey())
+                .isNotEqualTo(captor.getAllValues().get(1).idempotencyKey());
+    }
+
+    // Batch 5.1 (orange-4): role rewrite emits GRANTED/REVOKED for the link diff.
+
+    @Test
+    void whenUpdateRewritesRolesAudit_thenGrantsAndRevokesDiff() {
+        UUID id = UUID.randomUUID(); UUID companyId = UUID.randomUUID();
+        CompanyUserEntity entity = new CompanyUserEntity();
+        entity.setId(id); entity.setCompanyId(companyId); entity.setUserId(UUID.randomUUID());
+        entity.setStatus(CompanyUserStatus.ACTIVE);
+        CompanyContext.set(companyId, UUID.randomUUID(), List.of("COMPANY_ADMIN"));
+        doReturn(Optional.of(entity)).when(companyUserRepository).findById(id);
+        br.com.fusionlf.ecm.identity.impl.entity.CompanyUserRoleEntity oldLink =
+                new br.com.fusionlf.ecm.identity.impl.entity.CompanyUserRoleEntity();
+        br.com.fusionlf.ecm.identity.impl.entity.RoleEntity member = memberRole();
+        oldLink.setCompanyUserId(id); oldLink.setRoleId(member.getId());
+        doReturn(List.of(oldLink)).when(companyUserRoleRepository).findByCompanyUserId(id);
+        doReturn(List.of(member)).when(roleRepository).findByIds(List.of(member.getId()));
+        doReturn(Optional.of(adminRole())).when(roleRepository).findByCode("COMPANY_ADMIN");
+        doReturn(entity).when(companyUserRepository).update(any());
+
+        service.update(id, null, List.of("COMPANY_ADMIN"));
+
+        org.mockito.ArgumentCaptor<AuditEventDraft> captor =
+                org.mockito.ArgumentCaptor.forClass(AuditEventDraft.class);
+        org.mockito.Mockito.verify(auditRecorder, org.mockito.Mockito.times(3)).record(captor.capture());
+        java.util.List<AuditAction> actions = captor.getAllValues().stream()
+                .map(AuditEventDraft::action).toList();
+        assertThat(actions).contains(AuditAction.COMPANY_USER_ROLE_GRANTED,
+                AuditAction.COMPANY_USER_ROLE_REVOKED, AuditAction.COMPANY_USER_UPDATED);
+        assertThat(captor.getAllValues()).filteredOn(d -> d.action()
+                        == AuditAction.COMPANY_USER_ROLE_GRANTED)
+                .singleElement().satisfies(d -> assertThat(d.details()).contains("COMPANY_ADMIN"));
+        assertThat(captor.getAllValues()).filteredOn(d -> d.action()
+                        == AuditAction.COMPANY_USER_ROLE_REVOKED)
+                .singleElement().satisfies(d -> assertThat(d.details()).contains("COMPANY_MEMBER"));
     }
 }

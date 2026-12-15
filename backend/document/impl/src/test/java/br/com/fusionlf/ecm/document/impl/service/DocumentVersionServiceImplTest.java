@@ -1,6 +1,11 @@
 package br.com.fusionlf.ecm.document.impl.service;
 
 import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
+import br.com.fusionlf.ecm.audit.api.domain.AuditAction;
+import br.com.fusionlf.ecm.audit.api.domain.AuditOutcome;
+import br.com.fusionlf.ecm.audit.api.service.AuditEventDraft;
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
+import br.com.fusionlf.ecm.audit.api.service.DocumentDownloadAuditService;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.EffectivePermission;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.PermissionLevel;
 import br.com.fusionlf.ecm.commons.api.exceptions.BaseException;
@@ -30,6 +35,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.ArgumentCaptor;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageImpl;
@@ -76,6 +82,10 @@ class DocumentVersionServiceImplTest {
     private AclContextAssembler acl;
     @Mock
     private DocumentLockGuard lockGuard;
+    @Mock
+    private AuditRecorder auditRecorder;
+    @Mock
+    private DocumentDownloadAuditService downloadAudit;
 
     private DocumentVersionServiceImpl service;
 
@@ -87,7 +97,7 @@ class DocumentVersionServiceImplTest {
         CompanyContext.set(companyId, userId, List.of("TENANT_ADMIN"));
         service = new DocumentVersionServiceImpl(documentRepository, versionRepository, contentRepository,
                 storage, typeValidator, malwareScanner, publisher, rateLimiter, permissionService, acl,
-                lockGuard, true);
+lockGuard, auditRecorder, downloadAudit, true);
         org.mockito.Mockito.lenient().doReturn(new EffectivePermission(PermissionLevel.MANAGE, false, null))
                 .when(permissionService).load(any(), any(), any(), any());
     }
@@ -119,6 +129,11 @@ class DocumentVersionServiceImplTest {
         assertThat(result.isDeduped()).isFalse();
         verify(permissionService).require(any(), any(), any(), any(), any());
         verify(contentRepository).storeReference(any(), anyString(), anyLong(), anyString(), anyString());
+        ArgumentCaptor<AuditEventDraft> audit = ArgumentCaptor.forClass(AuditEventDraft.class);
+        verify(auditRecorder).record(audit.capture());
+        assertThat(audit.getValue().action()).isEqualTo(AuditAction.VERSION_CREATED);
+        assertThat(audit.getValue().outcome()).isEqualTo(AuditOutcome.SUCCESS);
+        assertThat(audit.getValue().resourceId()).isEqualTo(doc.getId());
     }
 
     @Test
@@ -208,6 +223,10 @@ class DocumentVersionServiceImplTest {
 
         assertThat(result.getVersionNumber()).isEqualTo(3);
         assertThat(result.getContentHash()).isEqualTo(hash);
+        ArgumentCaptor<AuditEventDraft> audit = ArgumentCaptor.forClass(AuditEventDraft.class);
+        verify(auditRecorder).record(audit.capture());
+        assertThat(audit.getValue().action()).isEqualTo(AuditAction.VERSION_RESTORED);
+        assertThat(audit.getValue().details()).contains("3");
     }
 
     @Test
@@ -301,6 +320,9 @@ class DocumentVersionServiceImplTest {
         assertThat(result.getVersionNumber()).isEqualTo(2);
         assertThat(result.getContentHash()).isEqualTo(source.getContentHash());
         assertThat(result.getMetadataJson()).isEqualTo("{\"k\":\"v2\"}");
+        ArgumentCaptor<AuditEventDraft> audit = ArgumentCaptor.forClass(AuditEventDraft.class);
+        verify(auditRecorder).record(audit.capture());
+        assertThat(audit.getValue().action()).isEqualTo(AuditAction.VERSION_CREATED);
     }
 
     @Test
@@ -325,7 +347,7 @@ class DocumentVersionServiceImplTest {
         doReturn(Optional.of(doc)).when(documentRepository).findActiveByIdAndCompany(doc.getId(), companyId);
         DocumentVersionServiceImpl disabled = new DocumentVersionServiceImpl(documentRepository,
                 versionRepository, contentRepository, storage, typeValidator, malwareScanner, publisher,
-                rateLimiter, permissionService, acl, lockGuard, false);
+rateLimiter, permissionService, acl, lockGuard, auditRecorder, downloadAudit, false);
 
         assertThatThrownBy(() -> disabled.listVersions(doc.getId(),
                 org.springframework.data.domain.PageRequest.of(0, 20)))

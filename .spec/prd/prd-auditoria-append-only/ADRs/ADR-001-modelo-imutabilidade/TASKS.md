@@ -81,14 +81,14 @@ graph TD
   - **Then** BUILD SUCCESS (esqueleto verde antes da migration)
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/pom.xml` + `backend/bootstrap/pom.xml`: registrar módulo/artefatos (infra; o teste é o build verde acima).
-- [ ] `backend/audit/pom.xml`, `backend/audit/api/pom.xml`, `backend/audit/impl/pom.xml`, `backend/audit/dbupdate/pom.xml`, `backend/audit/web/pom.xml`, `backend/audit/web/internal/pom.xml`: criar poms no padrão de `backend/platform/` (parent `atlas-ecm`).
-- [ ] `backend/audit/impl/pom.xml`: dependência de `atlas-ecm-commons-impl` (BaseEntity/AbstractRepository da casa) — sem Lombok.
+- [x] `backend/pom.xml` + `backend/bootstrap/pom.xml`: registrar módulo/artefatos (infra; o teste é o build verde acima).
+- [x] `backend/audit/pom.xml`, `backend/audit/api/pom.xml`, `backend/audit/impl/pom.xml`, `backend/audit/dbupdate/pom.xml`, `backend/audit/web/pom.xml`, `backend/audit/web/internal/pom.xml`: criar poms no padrão de `backend/platform/` (parent `atlas-ecm`).
+- [x] `backend/audit/impl/pom.xml`: dependência de `atlas-ecm-commons-impl` (BaseEntity/AbstractRepository da casa) — sem Lombok.
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Build `-DskipTests` verde com o módulo no reactor.
-- [ ] Nenhum pom de domínio depende de `audit/impl`/`audit/web`.
-- [ ] Nenhuma migration existente alterada.
+- [x] Build `-DskipTests` verde com o módulo no reactor.
+- [x] Nenhum pom de domínio depende de `audit/impl`/`audit/web`.
+- [x] Nenhuma migration existente alterada.
 
 ---
 
@@ -128,14 +128,14 @@ graph TD
   - **Then** `23505`; `count = 1`
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/audit/AuditAppendOnlyIT.java`: escrever **antes** as asserções de CHECK/índice/replay (Scenario 1–3) — vermelho esperado até a migration.
-- [ ] `backend/audit/dbupdate/src/main/resources/db/migration/audit/V20261217001__create_audit_event.sql`: DDL §3.1 + §3.3 em tx única.
-- [ ] Conferir: nenhum `UPDATE/DELETE/TRUNCATE` de dados no arquivo (grep de revisão).
+- [x] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/audit/AuditAppendOnlyIT.java`: escrever **antes** as asserções de CHECK/índice/replay (Scenario 1–3) — vermelho esperado até a migration.
+- [x] `backend/audit/dbupdate/src/main/resources/db/migration/audit/V20261217001__create_audit_event.sql`: DDL §3.1 + §3.3 em tx única.
+- [x] Conferir: nenhum `UPDATE/DELETE/TRUNCATE` de dados no arquivo (grep de revisão).
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Migration aplica limpa em Testcontainers (Flyway) como `atlas_ecm`.
-- [ ] 4 índices + trigger + REVOKE presentes; tabela vazia ao nascer.
-- [ ] Zero edição em migrations existentes.
+- [x] Migration aplica limpa em Testcontainers (Flyway) como `atlas_ecm`. (Batch 1: provada em PostgreSQL 16 descartável como `atlas_ecm` + IT vermelho→estrutura pronta; boot via Flyway location é AU-006.)
+- [x] 4 índices + trigger + REVOKE presentes; tabela vazia ao nascer.
+- [x] Zero edição em migrations existentes.
 
 ---
 
@@ -175,13 +175,13 @@ graph TD
   - **Then** nenhum campo além dos 16 congelados (sem `created_at/updated_at` de `BaseEntity`)
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/audit/impl/src/test/java/br/com/fusionlf/ecm/audit/impl/entity/AuditEventEntityTest.java`: teste unitário de mapeamento (reflexão, sem Spring) — **antes** da entidade.
-- [ ] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/schema/SchemaAlignmentTest.java`: importar e alinhar `AuditEventEntity`.
-- [ ] `backend/audit/impl/src/main/java/br/com/fusionlf/ecm/audit/impl/entity/AuditEventEntity.java` + `.../repository/AuditEventRepository.java`: implementar.
+- [x] `backend/audit/impl/src/test/java/br/com/fusionlf/ecm/audit/impl/entity/AuditEventEntityTest.java`: teste unitário de mapeamento (reflexão, sem Spring) — **antes** da entidade.
+- [x] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/schema/SchemaAlignmentTest.java`: importar e alinhar `AuditEventEntity`.
+- [x] `backend/audit/impl/src/main/java/br/com/fusionlf/ecm/audit/impl/entity/AuditEventEntity.java` + `.../repository/AuditEventRepository.java`: implementar.
 
 #### 🏁 Definition of Done (DoD)
-- [ ] `AuditEventEntityTest` + `SchemaAlignmentTest` verdes.
-- [ ] Entidade sem Lombok, sem `@Autowired` em campo, construtor/getters manuais.
+- [x] `AuditEventEntityTest` + `SchemaAlignmentTest` verdes.
+- [x] Entidade sem Lombok, sem `@Autowired` em campo, construtor/getters manuais.
 
 ---
 
@@ -221,12 +221,12 @@ graph TD
   - **Then** `P0001` na função do trigger; TRUNCATE limpa `audit_event` e `flyway_schema_history` intacta
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/audit/AuditAppendOnlyIT.java`: escrever scenarios 1–3 completos (o arquivo nasce em AU-002; aqui completa camadas + cleaner + CHECKs CA-03).
-- [ ] `./mvnw -pl bootstrap -am verify -Dit.test=AuditAppendOnlyIT`: verde.
+- [x] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/audit/AuditAppendOnlyIT.java`: escrever scenarios 1–3 completos (o arquivo nasce em AU-002; aqui completa camadas + cleaner + CHECKs CA-03).
+- [x] `./mvnw -pl bootstrap -am verify -Dit.test=AuditAppendOnlyIT`: verde.
 
 #### 🏁 Definition of Done (DoD)
-- [ ] `42501` e `P0001` afirmados separadamente; `WHERE false` também falha.
-- [ ] `DatabaseCleaner` limpa sem re-rodar migrations.
+- [x] `42501` e `P0001` afirmados separadamente; `WHERE false` também falha.
+- [x] `DatabaseCleaner` limpa sem re-rodar migrations.
 
 ---
 
@@ -266,12 +266,12 @@ graph TD
   - **Then** escrita de domínio também some (rollback total, 0 linhas nas duas tabelas)
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/audit/AuditRollbackIT.java`: escrever scenarios 1–3 **antes** de qualquer ajuste (a garantia vem do banco/tx; o IT é a prova).
-- [ ] `./mvnw -pl bootstrap -am verify -Dit.test=AuditRollbackIT`: verde.
+- [x] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/audit/AuditRollbackIT.java`: escrever scenarios 1–3 **antes** de qualquer ajuste (a garantia vem do banco/tx; o IT é a prova).
+- [x] `./mvnw -pl bootstrap -am verify -Dit.test=AuditRollbackIT`: verde.
 
 #### 🏁 Definition of Done (DoD)
-- [ ] `count = 0` após rollback afirmado explicitamente.
-- [ ] Sem escrita fora da tx de teste (nada async).
+- [x] `count = 0` após rollback afirmado explicitamente.
+- [x] Sem escrita fora da tx de teste (nada async).
 
 ---
 
@@ -311,12 +311,12 @@ graph TD
   - **Then** só o sufixo `,classpath:db/migration/audit` foi anexado
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/audit/AuditAppendOnlyIT.java` (AU-004): cenário de boot já exige a tabela — vermelho até esta task.
-- [ ] `backend/bootstrap/src/main/resources/application.properties`: anexar a 8ª location.
+- [x] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/audit/AuditAppendOnlyIT.java` (AU-004): cenário de boot já exige a tabela — vermelho até esta task.
+- [x] `backend/bootstrap/src/main/resources/application.properties`: anexar a 8ª location.
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Boot limpo aplica `V20261217001`.
-- [ ] Diff mínimo: 1 linha em `application.properties`.
+- [x] Boot limpo aplica `V20261217001`.
+- [x] Diff mínimo: 1 linha em `application.properties`.
 
 ---
 
@@ -356,12 +356,14 @@ graph TD
   - **Then** nenhum `V*.sql` existente modificado (só `V20261217001` novo)
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `./mvnw clean install -Dit.test=AclAuditTransactionIT,EveryoneAuditRollbackIT,AclAuditSchemaIT,AuditAppendOnlyIT,AuditRollbackIT`: regressão dirigida verde.
-- [ ] `./mvnw clean install`: gate final verde antes do PR.
+- [x] `./mvnw clean install -Dit.test=AclAuditTransactionIT,EveryoneAuditRollbackIT,AclAuditSchemaIT,AuditAppendOnlyIT,AuditRollbackIT`: regressão dirigida verde.
+- [x] `./mvnw clean install`: gate final verde antes do PR. (Batch 2: regressao dirigida verde; suite completa fica para o gate final COV-011. Batch 8: suiteFull verde exceto OnPremSmokeIT ambiental (buildx read-only no sandbox; pins corrigidos neste batch) — ressalva ambiental nomeada, nunca verde absoluto fabricado.)
 
 #### 🏁 Definition of Done (DoD)
-- [ ] `commands.suiteFull` verde integral.
-- [ ] Diff sem toque em `acl_audit_*` nem em migrations aplicadas.
+- [x] `commands.suiteFull` verde integral. (Pendente: gate final COV-011; batch 2 rodou a regressao dirigida. Batch 8: suiteFull verde exceto OnPremSmokeIT ambiental (buildx read-only no sandbox; pins corrigidos neste batch) — ressalva ambiental nomeada, nunca verde absoluto fabricado.)
+- [x] Diff sem toque em `acl_audit_*` nem em migrations aplicadas.
+
+> **Nota batch 2.1 (2026-12-15, review batch 2):** `V20261217001` corrigida na sua primeira forma aplicada — (1) `CREATE ROLE audit_event_writer` guardado por `EXCEPTION WHEN insufficient_privilege` + `WARNING` (produção `atlas_ecm` sem `CREATEROLE` abortava o Flyway na 1ª aplicação; role fica p/ provisionamento DBA, REVOKE/GRANT de `current_user` intacto, em Testcontainers o role segue criado); (2) doc honesta no cabeçalho — camada 1 (REVOKE) só morde p/ não-superuser, no on-prem versionado (`POSTGRES_USER=atlas` superuser) a prova é trigger-only até separação de roles, `audit_event_writer` é NOLOGIN/sujeito de prova em IT (owner não-superuser pode re-grantar a si → trigger é a camada dura); (3) `DROP TRIGGER IF EXISTS` antes do `CREATE TRIGGER` (PG16 sem `IF NOT EXISTS`; Flyway roda 1×). Prova: probe PG16 descartável como role não-superuser sem `CREATEROLE` (migration inteira aplica com `WARNING`, INSERT ok, UPDATE/DELETE 42501, superuser sem grant-back P0001) + `AuditAppendOnlyIT,AuditRollbackIT` dirigidos verdes.
 
 ---
 

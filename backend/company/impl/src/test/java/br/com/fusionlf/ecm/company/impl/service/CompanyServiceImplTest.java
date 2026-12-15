@@ -1,6 +1,10 @@
 package br.com.fusionlf.ecm.company.impl.service;
 
 import br.com.fusionlf.ecm.commons.api.exceptions.BaseException;
+import br.com.fusionlf.ecm.audit.api.domain.AuditAction;
+import br.com.fusionlf.ecm.audit.api.exception.AuditUnavailableException;
+import br.com.fusionlf.ecm.audit.api.service.AuditEventDraft;
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
 import br.com.fusionlf.ecm.commons.api.exceptions.ObjectNotFoundException;
 import br.com.fusionlf.ecm.company.api.domain.Company;
@@ -63,6 +67,9 @@ class CompanyServiceImplTest {
 
     @Mock
     private TenantRootProvisioner rootProvisioner;
+
+    @Mock
+    private AuditRecorder auditRecorder;
 
     @InjectMocks
     private CompanyServiceImpl service;
@@ -756,4 +763,78 @@ class CompanyServiceImplTest {
 
         verify(rootProvisioner, never()).provisionRoot(any());
     }
+
+    // COV-007 company audit: override only when creating without a valid context.
+
+    private AuditEventDraft capturedCompanyDraft() {
+        ArgumentCaptor<AuditEventDraft> captor = ArgumentCaptor.forClass(AuditEventDraft.class);
+        verify(auditRecorder).record(captor.capture());
+        return captor.getValue();
+    }
+
+    @Test
+    void whenCreatePlatformAudit_thenRecordsCreatedWithResultCompany() {
+        // platform scope (null company in context): the override is the persisted result id
+        Company input = CompanyFake.fake(); input.setSlug("my-company"); input.setWebsite("https://example.com");
+        CompanyEntity savedEntity = CompanyFake.fakeEntity(); savedEntity.setSlug("my-company");
+        UUID savedId = savedEntity.getId();
+        doNothing().when(rateLimiter).checkAllowed(any(), any());
+        doReturn(false).when(repository).existsByDocument(any());
+        doReturn(false).when(repository).existsBySlug(any());
+        doReturn(savedEntity).when(repository).save(any(CompanyEntity.class));
+
+        service.create(input);
+
+        AuditEventDraft draft = capturedCompanyDraft();
+        assertThat(draft.action()).isEqualTo(AuditAction.COMPANY_CREATED);
+        assertThat(draft.resourceType()).isEqualTo("COMPANY");
+        assertThat(draft.resourceId()).isEqualTo(savedId);
+        assertThat(draft.companyId()).isEqualTo(savedId);
+    }
+
+    @Test
+    void whenUpdateAudit_thenRecordsUpdatedOnce() {
+        UUID id = UUID.randomUUID();
+        Company input = CompanyFake.fake(); input.setId(id); input.setSlug("acme-corp");
+        CompanyEntity existing = CompanyFake.fakeEntity(); existing.setId(id); existing.setSlug("acme-corp"); existing.setDocument("52998224725");
+        CompanyEntity updated = CompanyFake.fakeEntity(); updated.setId(id); updated.setSlug("acme-corp");
+        doReturn(Optional.of(existing)).when(repository).findById(eq(id));
+        doReturn(updated).when(repository).update(any(CompanyEntity.class));
+
+        service.update(input);
+
+        AuditEventDraft draft = capturedCompanyDraft();
+        assertThat(draft.action()).isEqualTo(AuditAction.COMPANY_UPDATED);
+        assertThat(draft.resourceId()).isEqualTo(id);
+        // platform scope (null company in context): override carries the result id
+        assertThat(draft.companyId()).isEqualTo(id);
+    }
+
+    @Test
+    void whenPatchStatusAudit_thenRecordsUpdatedWithStatus() {
+        UUID id = UUID.randomUUID();
+        CompanyEntity entity = CompanyFake.fakeEntity(); entity.setId(id); entity.setStatus(CompanyStatus.ACTIVE);
+        CompanyEntity updated = CompanyFake.fakeEntity(); updated.setId(id); updated.setStatus(CompanyStatus.SUSPENDED);
+        doReturn(Optional.of(entity)).when(repository).findById(eq(id));
+        doReturn(updated).when(repository).update(any(CompanyEntity.class));
+
+        service.patchStatus(id, CompanyStatus.SUSPENDED, "policy violation");
+
+        AuditEventDraft draft = capturedCompanyDraft();
+        assertThat(draft.action()).isEqualTo(AuditAction.COMPANY_UPDATED);
+        assertThat(draft.details()).contains("SUSPENDED").doesNotContain("policy violation");
+    }
+
+    @Test
+    void whenCreateRecorderFails_thenPropagates() {
+        Company input = CompanyFake.fake(); input.setSlug("my-company"); input.setWebsite("https://example.com");
+        doNothing().when(rateLimiter).checkAllowed(any(), any());
+        doReturn(false).when(repository).existsByDocument(any());
+        doReturn(false).when(repository).existsBySlug(any());
+        doReturn(CompanyFake.fakeEntity()).when(repository).save(any(CompanyEntity.class));
+        doThrow(new AuditUnavailableException("audit unavailable")).when(auditRecorder).record(any(AuditEventDraft.class));
+
+        assertThatThrownBy(() -> service.create(input)).isInstanceOf(AuditUnavailableException.class);
+    }
+
 }

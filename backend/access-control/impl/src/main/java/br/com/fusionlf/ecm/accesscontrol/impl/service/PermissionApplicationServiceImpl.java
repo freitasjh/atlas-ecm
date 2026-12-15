@@ -1,6 +1,10 @@
 package br.com.fusionlf.ecm.accesscontrol.impl.service;
 
 import br.com.fusionlf.atlas.ecm.impl.exception.TenantResourceNotFoundException;
+import br.com.fusionlf.ecm.audit.api.domain.AuditAction;
+import br.com.fusionlf.ecm.audit.api.domain.AuditOutcome;
+import br.com.fusionlf.ecm.audit.api.service.AuditEventDraft;
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.AclCapabilities;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.AclPayloadContract;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.GrantOrigin;
@@ -108,6 +112,7 @@ public class PermissionApplicationServiceImpl implements PermissionApplicationSe
     private final GrantRevisionAdvancer revisionAdvancer;
     private final RootWriteGuard rootWriteGuard;
     private final PersonalNodeAwareness personalNodeAwareness;
+    private final AuditRecorder auditRecorder;
 
     public PermissionApplicationServiceImpl(NodeGrantRepository grantRepository,
                                             AclAuditOperationRepository auditOperationRepository,
@@ -120,7 +125,8 @@ public class PermissionApplicationServiceImpl implements PermissionApplicationSe
                                             GroupService groupService,
                                             GrantRevisionAdvancer revisionAdvancer,
                                             RootWriteGuard rootWriteGuard,
-                                            PersonalNodeAwareness personalNodeAwareness) {
+                                            PersonalNodeAwareness personalNodeAwareness,
+                                            AuditRecorder auditRecorder) {
         this.grantRepository = Objects.requireNonNull(grantRepository, "grantRepository must not be null");
         this.auditOperationRepository = Objects.requireNonNull(auditOperationRepository,
                 "auditOperationRepository must not be null");
@@ -135,6 +141,24 @@ public class PermissionApplicationServiceImpl implements PermissionApplicationSe
         this.rootWriteGuard = Objects.requireNonNull(rootWriteGuard, "rootWriteGuard must not be null");
         this.personalNodeAwareness = Objects.requireNonNull(personalNodeAwareness,
                 "personalNodeAwareness must not be null");
+        this.auditRecorder = Objects.requireNonNull(auditRecorder, "auditRecorder must not be null");
+    }
+
+    /**
+     * COV-007: one generic global audit line per persisted permission write, at the single
+     * post-mutation choke-point. Runs inside the same transaction as the grants and the
+     * {@code acl_audit_*} trail (which stays untouched and remains the ACL proof).
+     */
+    private void recordGlobalAudit(AuditAction action, UUID companyId, ResourceType resourceType,
+                                   UUID resourceId, String idempotencyKey, String details) {
+        // Batch 5.1 (yellow-5): no companyId override outside registration/onboarding --
+        // the recorder resolves companyId from CompanyContext and fails closed (503) when
+        // the actor context does not match; {@code companyId} stays the ACL-protocol key
+        // source only. The ACL idempotency key is KEPT (replay is protocol-guaranteed).
+        auditRecorder.record(new AuditEventDraft(
+                action, resourceType.name(), resourceId, AuditOutcome.SUCCESS,
+                UUID.randomUUID(), idempotencyKey,
+                action.name() + ":" + resourceId, details, null));
     }
 
     @Override
@@ -200,6 +224,11 @@ public class PermissionApplicationServiceImpl implements PermissionApplicationSe
                     views.addAll(viewFactory.toViews(systemGrants));
                 }
             });
+            recordGlobalAudit(managedCurrent.isEmpty() ? AuditAction.PERMISSION_GRANTED
+                            : AuditAction.PERMISSION_REPLACED,
+                    command.companyId(), command.resourceType(), command.resourceId(), idempotencyKey,
+                    "{\"grants\":" + requested.size()
+                            + ",\"everyone\":" + command.everyoneRequested() + "}");
             log.info("acl_action=GRANT_REPLACE outcome=SUCCESS companyId={} actorCompanyUserId={} resourceType={} "
                             + "resourceId={} grants={} everyone={}", command.companyId(), command.actorCompanyUserId(),
                     command.resourceType(), command.resourceId(), views.size(), command.everyoneRequested());
@@ -257,6 +286,9 @@ public class PermissionApplicationServiceImpl implements PermissionApplicationSe
                 // revision share one transaction, or none of them happens.
                 revisionAdvancer.advance(command.companyId());
             });
+            recordGlobalAudit(AuditAction.PERMISSION_REVOKED,
+                    command.companyId(), command.resourceType(), command.resourceId(), idempotencyKey,
+                    "{\"grantId\":\"" + removedGrantId + "\"}");
             log.info("acl_action=GRANT_DELETE outcome=SUCCESS companyId={} actorCompanyUserId={} resourceType={} "
                             + "resourceId={} grantId={}", command.companyId(), command.actorCompanyUserId(),
                     command.resourceType(), command.resourceId(), removedGrantId);

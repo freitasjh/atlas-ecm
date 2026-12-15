@@ -9,6 +9,7 @@ public final class CompanyContext {
     private static final ThreadLocal<UUID> CURRENT_USER_ID = new ThreadLocal<>();
     private static final ThreadLocal<UUID> CURRENT_COMPANY_USER_ID = new ThreadLocal<>();
     private static final ThreadLocal<List<String>> CURRENT_ROLES = new ThreadLocal<>();
+    private static final ThreadLocal<Boolean> AUDIT_SUPPRESSED = new ThreadLocal<>();
 
     private CompanyContext() {
     }
@@ -55,6 +56,26 @@ public final class CompanyContext {
     public static List<String> getCurrentRoles() {
         List<String> roles = CURRENT_ROLES.get();
         return roles == null ? List.of() : roles;
+    }
+
+    /**
+     * C-10 batch 5.1: marks this call context as an internal composite flow whose nested
+     * writes must NOT emit their own audit rows (public registration emits exactly one
+     * COMPANY_REGISTERED row owned by RegistrationServiceImpl). The suppressing scope owns
+     * clearing this flag in a finally block; {@link #clear()} deliberately does not touch
+     * it -- registration clears the tenant context manually around createDirect and that
+     * must not drop suppression mid-operation.
+     */
+    public static void suppressAudit() {
+        AUDIT_SUPPRESSED.set(Boolean.TRUE);
+    }
+
+    public static void clearAuditSuppression() {
+        AUDIT_SUPPRESSED.remove();
+    }
+
+    public static boolean isAuditSuppressed() {
+        return Boolean.TRUE.equals(AUDIT_SUPPRESSED.get());
     }
 
     public static boolean isPlatformAdmin() {
