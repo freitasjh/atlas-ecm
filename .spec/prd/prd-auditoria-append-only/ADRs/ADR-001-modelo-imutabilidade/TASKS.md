@@ -221,12 +221,12 @@ graph TD
   - **Then** `P0001` na função do trigger; TRUNCATE limpa `audit_event` e `flyway_schema_history` intacta
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/audit/AuditAppendOnlyIT.java`: escrever scenarios 1–3 completos (o arquivo nasce em AU-002; aqui completa camadas + cleaner + CHECKs CA-03).
-- [ ] `./mvnw -pl bootstrap -am verify -Dit.test=AuditAppendOnlyIT`: verde.
+- [x] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/audit/AuditAppendOnlyIT.java`: escrever scenarios 1–3 completos (o arquivo nasce em AU-002; aqui completa camadas + cleaner + CHECKs CA-03).
+- [x] `./mvnw -pl bootstrap -am verify -Dit.test=AuditAppendOnlyIT`: verde.
 
 #### 🏁 Definition of Done (DoD)
-- [ ] `42501` e `P0001` afirmados separadamente; `WHERE false` também falha.
-- [ ] `DatabaseCleaner` limpa sem re-rodar migrations.
+- [x] `42501` e `P0001` afirmados separadamente; `WHERE false` também falha.
+- [x] `DatabaseCleaner` limpa sem re-rodar migrations.
 
 ---
 
@@ -266,12 +266,12 @@ graph TD
   - **Then** escrita de domínio também some (rollback total, 0 linhas nas duas tabelas)
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/audit/AuditRollbackIT.java`: escrever scenarios 1–3 **antes** de qualquer ajuste (a garantia vem do banco/tx; o IT é a prova).
-- [ ] `./mvnw -pl bootstrap -am verify -Dit.test=AuditRollbackIT`: verde.
+- [x] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/audit/AuditRollbackIT.java`: escrever scenarios 1–3 **antes** de qualquer ajuste (a garantia vem do banco/tx; o IT é a prova).
+- [x] `./mvnw -pl bootstrap -am verify -Dit.test=AuditRollbackIT`: verde.
 
 #### 🏁 Definition of Done (DoD)
-- [ ] `count = 0` após rollback afirmado explicitamente.
-- [ ] Sem escrita fora da tx de teste (nada async).
+- [x] `count = 0` após rollback afirmado explicitamente.
+- [x] Sem escrita fora da tx de teste (nada async).
 
 ---
 
@@ -311,12 +311,12 @@ graph TD
   - **Then** só o sufixo `,classpath:db/migration/audit` foi anexado
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/audit/AuditAppendOnlyIT.java` (AU-004): cenário de boot já exige a tabela — vermelho até esta task.
-- [ ] `backend/bootstrap/src/main/resources/application.properties`: anexar a 8ª location.
+- [x] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/audit/AuditAppendOnlyIT.java` (AU-004): cenário de boot já exige a tabela — vermelho até esta task.
+- [x] `backend/bootstrap/src/main/resources/application.properties`: anexar a 8ª location.
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Boot limpo aplica `V20261217001`.
-- [ ] Diff mínimo: 1 linha em `application.properties`.
+- [x] Boot limpo aplica `V20261217001`.
+- [x] Diff mínimo: 1 linha em `application.properties`.
 
 ---
 
@@ -356,12 +356,12 @@ graph TD
   - **Then** nenhum `V*.sql` existente modificado (só `V20261217001` novo)
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `./mvnw clean install -Dit.test=AclAuditTransactionIT,EveryoneAuditRollbackIT,AclAuditSchemaIT,AuditAppendOnlyIT,AuditRollbackIT`: regressão dirigida verde.
-- [ ] `./mvnw clean install`: gate final verde antes do PR.
+- [x] `./mvnw clean install -Dit.test=AclAuditTransactionIT,EveryoneAuditRollbackIT,AclAuditSchemaIT,AuditAppendOnlyIT,AuditRollbackIT`: regressão dirigida verde.
+- [ ] `./mvnw clean install`: gate final verde antes do PR. (Batch 2: regressao dirigida verde; suite completa fica para o gate final COV-011.)
 
 #### 🏁 Definition of Done (DoD)
-- [ ] `commands.suiteFull` verde integral.
-- [ ] Diff sem toque em `acl_audit_*` nem em migrations aplicadas.
+- [ ] `commands.suiteFull` verde integral. (Pendente: gate final COV-011; batch 2 rodou a regressao dirigida.)
+- [x] Diff sem toque em `acl_audit_*` nem em migrations aplicadas.
 
 ---
 

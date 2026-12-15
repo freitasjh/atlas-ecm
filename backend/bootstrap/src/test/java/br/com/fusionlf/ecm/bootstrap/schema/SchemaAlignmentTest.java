@@ -465,6 +465,9 @@ class SchemaAlignmentTest {
         assertThat(properties)
                 .as("C-08: flyway locations must include the platform outbox migration")
                 .contains("db/migration/platform");
+        assertThat(properties)
+                .as("C-10: flyway locations must include the audit migration (8th location, AU-006)")
+                .contains("db/migration/audit");
     }
 
     private static String tableNameOf(Class<?> entityClass) {

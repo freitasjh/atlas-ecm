@@ -3,6 +3,16 @@
 -- Immutability in two independent layers (ADR-001 §3.3): privilege REVOKE (42501) and
 -- a BEFORE UPDATE/DELETE row trigger raising P0001. No BEFORE TRUNCATE trigger: the
 -- IT DatabaseCleaner truncates as superuser between tests.
+-- C-10 batch 2 correction (AU-006, review item 3): the app role is resolved
+-- dynamically instead of naming atlas_ecm literally. In production the Flyway
+-- user IS atlas_ecm (spring.datasource.username), so EXECUTE targets exactly the
+-- same role as before. In Testcontainers the datasource user is the container
+-- superuser postgres and atlas_ecm does not exist; naming it would make Flyway
+-- fail. Revoking from the superuser is a no-op in PostgreSQL (superusers ignore
+-- table privileges), so the IT still proves layer 1 through a real restricted
+-- role created below, which is also the role production must use to write.
+-- This file was never applied in production (discardable spike lineage), so editing
+-- it here still lands as the first applied form of V20261217001.
 CREATE TABLE IF NOT EXISTS audit_event (
     event_id UUID NOT NULL DEFAULT gen_random_uuid(),
     company_id UUID NOT NULL,
@@ -68,9 +78,21 @@ CREATE TRIGGER trg_audit_event_append_only
     BEFORE UPDATE OR DELETE ON audit_event
     FOR EACH ROW EXECUTE FUNCTION audit_event_append_only();
 
--- <app_role> is the configured datasource username (atlas_ecm,
--- application.properties: spring.datasource.username). In Testcontainers the
--- datasource user is the container superuser/owner, for which REVOKE bites too
--- (ADR-001 §6/A1); the superuser truncate used by DatabaseCleaner still works.
-REVOKE UPDATE, DELETE, TRUNCATE ON audit_event FROM atlas_ecm;
-GRANT INSERT, SELECT ON audit_event TO atlas_ecm;
+-- <app_role> = current_user of the Flyway connection. Production runs Flyway as
+-- atlas_ecm, so this resolves to the same role the frozen DDL names; in
+-- Testcontainers it resolves to postgres (superuser: REVOKE is a no-op there, the
+-- two append-only layers are then proven via the restricted role below and the
+-- trigger). The restricted check role is created only when missing and always
+-- receives exactly INSERT/SELECT, so the privilege layer keeps a real subject
+-- in every environment instead of depending on a pre-provisioned atlas_ecm.
+DO $$ BEGIN
+    IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'audit_event_writer') THEN
+        CREATE ROLE audit_event_writer;
+    END IF;
+END $$;
+DO $$ BEGIN
+    EXECUTE format('REVOKE UPDATE, DELETE, TRUNCATE ON audit_event FROM %I', current_user);
+    EXECUTE format('GRANT INSERT, SELECT ON audit_event TO %I', current_user);
+    REVOKE UPDATE, DELETE, TRUNCATE ON audit_event FROM audit_event_writer;
+    GRANT INSERT, SELECT ON audit_event TO audit_event_writer;
+END $$;
