@@ -1,7 +1,10 @@
 package br.com.fusionlf.ecm.audit.impl.entity;
 
+import br.com.fusionlf.ecm.audit.api.domain.AuditOutcome;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -44,8 +47,9 @@ public class AuditEventEntity {
     @Column(name = "resource_id")
     private UUID resourceId;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "outcome", nullable = false, length = 16)
-    private String outcome;
+    private AuditOutcome outcome;
 
     @Column(name = "occurred_at", nullable = false, columnDefinition = "TIMESTAMPTZ")
     private OffsetDateTime occurredAt;
@@ -129,11 +133,11 @@ public class AuditEventEntity {
         this.resourceId = resourceId;
     }
 
-    public String getOutcome() {
+    public AuditOutcome getOutcome() {
         return outcome;
     }
 
-    public void setOutcome(String outcome) {
+    public void setOutcome(AuditOutcome outcome) {
         this.outcome = outcome;
     }
 

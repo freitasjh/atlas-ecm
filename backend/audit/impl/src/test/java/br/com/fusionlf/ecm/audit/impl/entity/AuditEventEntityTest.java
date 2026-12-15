@@ -1,5 +1,6 @@
 package br.com.fusionlf.ecm.audit.impl.entity;
 
+import br.com.fusionlf.ecm.audit.api.domain.AuditOutcome;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -128,7 +129,7 @@ class AuditEventEntityTest {
         entity.setAction("DOCUMENT_UPLOADED");
         entity.setResourceType("DOCUMENT");
         entity.setResourceId(resourceId);
-        entity.setOutcome("SUCCESS");
+        entity.setOutcome(AuditOutcome.SUCCESS);
         entity.setOccurredAt(occurredAt);
         entity.setCorrelationId(correlationId);
         entity.setIdempotencyKey("key-1");
@@ -145,7 +146,7 @@ class AuditEventEntityTest {
         assertThat(entity.getAction()).isEqualTo("DOCUMENT_UPLOADED");
         assertThat(entity.getResourceType()).isEqualTo("DOCUMENT");
         assertThat(entity.getResourceId()).isEqualTo(resourceId);
-        assertThat(entity.getOutcome()).isEqualTo("SUCCESS");
+        assertThat(entity.getOutcome()).isEqualTo(AuditOutcome.SUCCESS);
         assertThat(entity.getOccurredAt()).isEqualTo(occurredAt);
         assertThat(entity.getCorrelationId()).isEqualTo(correlationId);
         assertThat(entity.getIdempotencyKey()).isEqualTo("key-1");

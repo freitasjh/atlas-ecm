@@ -1,5 +1,6 @@
 package br.com.fusionlf.ecm.bootstrap.it.audit;
 
+import br.com.fusionlf.ecm.audit.api.domain.AuditOutcome;
 import br.com.fusionlf.ecm.audit.impl.entity.AuditEventEntity;
 import br.com.fusionlf.ecm.audit.impl.repository.AuditEventRepository;
 import br.com.fusionlf.ecm.bootstrap.it.AbstractIT;
@@ -252,7 +253,7 @@ class AuditAppendOnlyIT extends AbstractIT {
         entity.setAction("DOCUMENT_UPLOADED");
         entity.setResourceType("DOCUMENT");
         entity.setResourceId(RESOURCE_A);
-        entity.setOutcome("SUCCESS");
+        entity.setOutcome(AuditOutcome.SUCCESS);
         entity.setOccurredAt(FIXED_OCCURRED_AT);
         entity.setCorrelationId(UUID.randomUUID());
         entity.setIdempotencyKey(idempotencyKey);

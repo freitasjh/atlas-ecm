@@ -21,6 +21,11 @@
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+            <!-- RequestContextHolder/remoteAddr/XFF enrichment + HttpStatus (503 contract) -->
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
@@ -34,6 +39,11 @@
         <dependency>
             <groupId>br.com.fusionlf.atlas.ecm</groupId>
             <artifactId>atlas-ecm-commons-impl</artifactId>
+        </dependency>
+        <!-- BaseException (superclass of AuditUnavailableException) must be on the compile classpath, as in every other *-impl. -->
+        <dependency>
+            <groupId>br.com.fusionlf.atlas.ecm</groupId>
+            <artifactId>atlas-ecm-commons-api</artifactId>
         </dependency>
     </dependencies>
 

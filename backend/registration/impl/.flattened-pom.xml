@@ -48,6 +48,11 @@
     </dependency>
     <dependency>
       <groupId>br.com.fusionlf.atlas.ecm</groupId>
+      <artifactId>atlas-ecm-audit-api</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>br.com.fusionlf.atlas.ecm</groupId>
       <artifactId>atlas-ecm-registration-api</artifactId>
     </dependency>
     <dependency>

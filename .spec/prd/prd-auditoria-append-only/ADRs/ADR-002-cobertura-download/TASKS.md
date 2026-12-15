@@ -94,14 +94,14 @@ graph TD
   - **Then** 0 hits fora do enum
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/audit/api/src/test/java/br/com/fusionlf/ecm/audit/api/service/AuditEventDraftTest.java` + `.../domain/AuditActionTest.java`: unit do draft/enum (campos congelados, famílias §3.2) — **antes** da API.
-- [ ] `backend/audit/api/src/main/java/br/com/fusionlf/ecm/audit/api/service/AuditRecorder.java`: `void record(AuditEventDraft draft) throws AuditUnavailableException`.
-- [ ] `backend/audit/api/src/main/java/br/com/fusionlf/ecm/audit/api/service/AuditEventDraft.java`, `.../exception/AuditUnavailableException.java` (503), `.../domain/AuditAction.java` (famílias por controller de §3.2).
-- [ ] Adicionar dependência `atlas-ecm-audit-api` nos poms dos impls consumidores (metadata/identity/organization/document/access-control/company/registration `impl`) — só `audit/api`, nunca `audit/impl`.
+- [x] `backend/audit/api/src/test/java/br/com/fusionlf/ecm/audit/api/service/AuditEventDraftTest.java` + `.../domain/AuditActionTest.java`: unit do draft/enum (campos congelados, famílias §3.2) — **antes** da API.
+- [x] `backend/audit/api/src/main/java/br/com/fusionlf/ecm/audit/api/service/AuditRecorder.java`: `void record(AuditEventDraft draft) throws AuditUnavailableException`.
+- [x] `backend/audit/api/src/main/java/br/com/fusionlf/ecm/audit/api/service/AuditEventDraft.java`, `.../exception/AuditUnavailableException.java` (503), `.../domain/AuditAction.java` (famílias por controller de §3.2).
+- [x] Adicionar dependência `atlas-ecm-audit-api` nos poms dos impls consumidores (metadata/identity/organization/document/access-control/company/registration `impl`) — só `audit/api`, nunca `audit/impl`.
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Unit do draft/enum verde; API sem campos derivados expostos.
-- [ ] Impls consumidores compilam contra `audit/api` apenas.
+- [x] Unit do draft/enum verde; API sem campos derivados expostos.
+- [x] Impls consumidores compilam contra `audit/api` apenas.
 
 ---
 
@@ -141,14 +141,14 @@ graph TD
   - **Then** (a) IP gravado = `remoteAddr` (XFF ignorado); (b) `companyId` do draft, atores NULL honestos
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/audit/impl/src/test/java/br/com/fusionlf/ecm/audit/impl/service/AuditRecorderImplTest.java`: unit com fakes (enriquecimento, hashes, retenção, XFF default, sem-contexto, 503) — **antes** do impl.
-- [ ] `backend/audit/impl/src/main/java/br/com/fusionlf/ecm/audit/impl/service/AuditRecorderImpl.java`: implementar (construtor com repository + relógio; sem Lombok).
-- [ ] `backend/bootstrap/src/main/resources/application.properties`: adicionar `atlas.audit.trusted-proxy=${ATLAS_AUDIT_TRUSTED_PROXY:false}` (default seguro).
-- [ ] `./mvnw -pl audit/impl -am test`: verde (CA-01 unit).
+- [x] `backend/audit/impl/src/test/java/br/com/fusionlf/ecm/audit/impl/service/AuditRecorderImplTest.java`: unit com fakes (enriquecimento, hashes, retenção, XFF default, sem-contexto, 503) — **antes** do impl.
+- [x] `backend/audit/impl/src/main/java/br/com/fusionlf/ecm/audit/impl/service/AuditRecorderImpl.java`: implementar (construtor com repository + relógio; sem Lombok).
+- [x] `backend/bootstrap/src/main/resources/application.properties`: adicionar `atlas.audit.trusted-proxy=${ATLAS_AUDIT_TRUSTED_PROXY:false}` (default seguro).
+- [x] `./mvnw -pl audit/impl -am test`: verde (CA-01 unit).
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Unit verde cobrindo os 3 cenários; propriedade com default seguro presente.
-- [ ] Nenhum recall async/outbox; exceção nunca engolida.
+- [x] Unit verde cobrindo os 3 cenários; propriedade com default seguro presente.
+- [x] Nenhum recall async/outbox; exceção nunca engolida.
 
 ---
 
