@@ -1,7 +1,7 @@
 package br.com.fusionlf.ecm.audit.web.internal.dto;
 
 import br.com.fusionlf.ecm.audit.api.domain.AuditOutcome;
-import br.com.fusionlf.ecm.audit.impl.service.AuditEventView;
+import br.com.fusionlf.ecm.audit.api.service.AuditEventView;
 
 import java.time.OffsetDateTime;
 import java.util.UUID;

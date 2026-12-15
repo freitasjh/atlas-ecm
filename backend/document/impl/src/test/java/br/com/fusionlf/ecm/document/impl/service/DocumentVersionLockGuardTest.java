@@ -1,6 +1,7 @@
 package br.com.fusionlf.ecm.document.impl.service;
 
 import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
+import br.com.fusionlf.ecm.audit.api.service.DocumentDownloadAuditService;
 import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.EffectivePermission;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.NodeSubject;
@@ -83,6 +84,8 @@ class DocumentVersionLockGuardTest {
     private DocumentLockGuard lockGuard;
     @Mock
     private AuditRecorder auditRecorder;
+    @Mock
+    private DocumentDownloadAuditService downloadAudit;
 
     private DocumentVersionServiceImpl service;
 
@@ -96,7 +99,7 @@ class DocumentVersionLockGuardTest {
     void setUp() {
         CompanyContext.set(companyId, UUID.randomUUID(), companyUserId, List.of("COMPANY_MEMBER"));
         service = new DocumentVersionServiceImpl(documentRepository, versionRepository, contentRepository,
-                storage, typeValidator, malwareScanner, publisher, rateLimiter, aclGate, acl, lockGuard, auditRecorder, true);
+                storage, typeValidator, malwareScanner, publisher, rateLimiter, aclGate, acl, lockGuard, auditRecorder, downloadAudit, true);
         lenient().doReturn(subject).when(acl).currentSubject();
         lenient().doReturn(List.of()).when(acl).documentChain(any(UUID.class), eq(companyId));
     }
@@ -192,7 +195,9 @@ class DocumentVersionLockGuardTest {
                 signature(DocumentVersionService.class.getDeclaredMethod("restore", UUID.class, int.class)),
                 signature(DocumentVersionService.class.getDeclaredMethod("restore", UUID.class, int.class,
                         VersionKind.class)),
-                signature(DocumentVersionService.class.getDeclaredMethod("openContent", UUID.class, Integer.class)));
+                signature(DocumentVersionService.class.getDeclaredMethod("openContent", UUID.class, Integer.class)),
+                // Batch 7.1 (COV-008): audited-download proof on the port.
+                signature(DocumentVersionService.class.getDeclaredMethod("recordDownload", UUID.class, int.class)));
 
         assertThat(signatures).noneMatch(value -> value.startsWith("createVersionForCheckIn"));
         assertThat(DocumentVersionServiceImpl.class.getDeclaredMethod("createVersionForCheckIn", UUID.class,

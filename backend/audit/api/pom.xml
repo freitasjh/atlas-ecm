@@ -20,6 +20,12 @@
             <artifactId>spring-boot-starter-web</artifactId>
             <!-- HttpStatus only (BaseException contract, as in every *-api): provided by the BOM, never packaged. -->
         </dependency>
+        <!-- Page/Pageable of the audit query port (api contract, as in document/api):
+             web -> api only; spring-data types are the port signature. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
         <dependency>
             <groupId>br.com.fusionlf.atlas.ecm</groupId>
             <artifactId>atlas-ecm-commons-api</artifactId>

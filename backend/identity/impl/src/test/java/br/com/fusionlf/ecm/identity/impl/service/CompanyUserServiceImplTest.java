@@ -1502,8 +1502,9 @@ class CompanyUserServiceImplTest {
         AuditEventDraft draft = capturedAuditDraft();
         assertThat(draft.action()).isEqualTo(AuditAction.COMPANY_USER_ROLE_GRANTED);
         assertThat(draft.resourceId()).isEqualTo(membershipId);
-        // Batch 5.1 (yellow-5): no companyId override outside registration/onboarding.
-        assertThat(draft.companyId()).isNull();
+        // Batch 7.1: the draft carries the persisted membership company (result
+        // row), so the FK holds under any ambient scope; see recordAudit.
+        assertThat(draft.companyId()).isEqualTo(companyId);
         assertThat(draft.details()).contains("PLATFORM_ADMIN");
     }
 

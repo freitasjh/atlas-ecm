@@ -108,15 +108,32 @@ public class CompanyUserServiceImpl implements CompanyUserService {
      * Batch 5.1: per-operation idempotency key (nonce) -- the natural action+resource key
      * collided on the second legitimate write to the same membership; suppression flag keeps
      * public registration to its single COMPANY_REGISTERED row (actors stay NULL there).
+     * Batch 7.1: the draft carries the persisted membership company as override
+     * (looked up from the saved row / method parameter, never from client input):
+     * the accept-by-token path runs without a valid CompanyContext, and the
+     * platform-admin invite runs under the platform tenant -- both violated
+     * fk_audit_event_company (503) when the recorder fell back to the ambient
+     * context. Actor enrichment stays ambient (NULL honestly on token paths).
      */
     private void recordAudit(AuditAction action, UUID companyUserId, String details) {
         if (CompanyContext.isAuditSuppressed()) {
             return;
         }
+        UUID companyId = resolveAuditCompanyId(companyUserId);
         auditRecorder.record(new AuditEventDraft(
                 action, "COMPANY_USER", companyUserId, AuditOutcome.SUCCESS,
                 UUID.randomUUID(), action.name().toLowerCase() + ":" + companyUserId + ":" + UUID.randomUUID(),
-                action.name() + ":" + companyUserId, details, null));
+                action.name() + ":" + companyUserId, details, companyId));
+    }
+
+    private UUID resolveAuditCompanyId(UUID companyUserId) {
+        if (companyUserId != null) {
+            Optional<CompanyUserEntity> row = companyUserRepository.findById(companyUserId);
+            if (row.isPresent()) {
+                return row.get().getCompanyId();
+            }
+        }
+        return null; // recorder falls back to the ambient context (or fails closed)
     }
 
     @Override

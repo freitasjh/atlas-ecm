@@ -2,7 +2,7 @@ package br.com.fusionlf.ecm.audit.web.internal.controller;
 
 import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
 import br.com.fusionlf.atlas.ecm.security.api.permission.HasPermission;
-import br.com.fusionlf.ecm.audit.impl.service.AuditEventQueryService;
+import br.com.fusionlf.ecm.audit.api.service.AuditEventQueryService;
 import br.com.fusionlf.ecm.audit.web.internal.dto.AuditEventFilterDTO;
 import br.com.fusionlf.ecm.audit.web.internal.dto.AuditEventResponseDTO;
 import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;

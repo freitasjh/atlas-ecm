@@ -3,6 +3,7 @@ package br.com.fusionlf.ecm.document.impl.service;
 import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
 import br.com.fusionlf.ecm.audit.api.domain.AuditAction;
 import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
+import br.com.fusionlf.ecm.audit.api.service.DocumentDownloadAuditService;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.EffectivePermission;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.PathNode;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.PermissionLevel;
@@ -74,6 +75,7 @@ public class DocumentVersionServiceImpl implements DocumentVersionService, Docum
     private final AclContextAssembler acl;
     private final DocumentLockGuard lockGuard;
     private final DocumentAuditRecorder audit;
+    private final DocumentDownloadAuditService downloadAudit;
     private final boolean enforcementEnabled;
 
     public DocumentVersionServiceImpl(DocumentRepository documentRepository,
@@ -88,6 +90,7 @@ public class DocumentVersionServiceImpl implements DocumentVersionService, Docum
                                       AclContextAssembler acl,
                                      DocumentLockGuard lockGuard,
                                      AuditRecorder auditRecorder,
+                                     DocumentDownloadAuditService downloadAudit,
                                      @Value("${atlas.acl.enforcement.enabled:true}") boolean enforcementEnabled) {
         this.documentRepository = Objects.requireNonNull(documentRepository, "documentRepository must not be null");
         this.versionRepository = Objects.requireNonNull(versionRepository, "versionRepository must not be null");
@@ -102,6 +105,7 @@ public class DocumentVersionServiceImpl implements DocumentVersionService, Docum
         this.acl = acl;
         this.lockGuard = Objects.requireNonNull(lockGuard, "lockGuard");
         this.audit = new DocumentAuditRecorder(auditRecorder);
+        this.downloadAudit = Objects.requireNonNull(downloadAudit, "downloadAudit must not be null");
         this.enforcementEnabled = enforcementEnabled;
         this.mapper = DocumentDomainMapper.of();
     }
@@ -407,6 +411,30 @@ public class DocumentVersionServiceImpl implements DocumentVersionService, Docum
             log.error("Error opening content of document {}", documentId, e);
             throw new BaseException("Error opening content", e);
         }
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.REQUIRED)
+    public void recordDownload(UUID documentId, int versionNumber) throws BaseException {
+        // COV-008 (ADR-002 section 3.4) via the DocumentVersionService port
+        // (C-10 batch 7.1): the proof runs in its own short REQUIRED write tx
+        // AFTER openContent (SUPPORTS/readOnly) committed nothing and BEFORE
+        // the controller hands the stream to the response. The company is the
+        // persisted document company resolved here from the result (never
+        // client input) so the audit row satisfies fk_audit_event_company
+        // even when the ambient context is absent or belongs to another
+        // scope; actor/IP enrichment still comes from the ambient context.
+        // Recorder failure propagates as AuditUnavailableException (503) and
+        // the controller closes the stream with zero content bytes.
+        if (documentId == null) {
+            throw new DomainException("Document id is required");
+        }
+        UUID companyId = documentRepository.findCompanyIdById(documentId)
+                .orElseThrow(() -> new DocumentNotFoundException("Resource not found"));
+        // Delegates to the typed boundary (REQUIRED, own short tx) so the
+        // proof -- and any recorder failure -- goes through the single
+        // download port impl instead of an ad-hoc draft here.
+        downloadAudit.recordDownload(companyId, documentId, versionNumber);
     }
 
     private DocumentEntity loadActive(UUID id, UUID companyId) {

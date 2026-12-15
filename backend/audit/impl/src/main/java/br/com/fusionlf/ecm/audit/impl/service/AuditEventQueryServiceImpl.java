@@ -1,7 +1,9 @@
 package br.com.fusionlf.ecm.audit.impl.service;
 
-import br.com.fusionlf.ecm.audit.impl.repository.AuditEventRepository;
+import br.com.fusionlf.ecm.audit.api.service.AuditEventQueryService;
+import br.com.fusionlf.ecm.audit.api.service.AuditEventView;
 import br.com.fusionlf.ecm.audit.impl.entity.AuditEventEntity;
+import br.com.fusionlf.ecm.audit.impl.repository.AuditEventRepository;
 import br.com.fusionlf.ecm.commons.api.exceptions.ObjectNotFoundException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -19,26 +21,19 @@ import java.util.UUID;
  * The company ALWAYS comes from the caller-supplied {@code companyId} -- in
  * production the controller passes {@code CompanyContext}; a client-supplied
  * company parameter is never even read, let alone used as a filter. There is
- * no write method: the trail is immutable (ADR-001).
+ * no write method: the trail is immutable (ADR-001). Impl of the
+ * {@code audit/api} port (C-10 batch 7.1): controllers depend on the API.
  */
 @Service
-public class AuditEventQueryService {
-
-    /** Constant anti-oracle message: foreign and nonexistent resources answer identically. */
-    static final String NOT_FOUND_MESSAGE = "Resource not found";
+public class AuditEventQueryServiceImpl implements AuditEventQueryService {
 
     private final AuditEventRepository repository;
 
-    public AuditEventQueryService(AuditEventRepository repository) {
+    public AuditEventQueryServiceImpl(AuditEventRepository repository) {
         this.repository = Objects.requireNonNull(repository, "repository must not be null");
     }
 
-    /**
-     * One page of the actor's own tenant, {@code occurred_at DESC}.
-     *
-     * @param resourceId explicit resource: when present and not found in THIS tenant
-     *                   (foreign or nonexistent), throws the constant anti-oracle 404
-     */
+    @Override
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     public Page<AuditEventView> query(UUID companyId, String resourceType, UUID resourceId,
                                       UUID actorCompanyUserId, OffsetDateTime from, OffsetDateTime to,
@@ -51,7 +46,22 @@ public class AuditEventQueryService {
         Page<AuditEventEntity> page = repository.findInCompany(
                 companyId, resourceType, resourceId, actorCompanyUserId, from, to, pageable);
         return new PageImpl<>(
-                page.getContent().stream().map(AuditEventView::from).toList(),
+                page.getContent().stream().map(AuditEventQueryServiceImpl::toView).toList(),
                 page.getPageable(), page.getTotalElements());
+    }
+
+    static AuditEventView toView(AuditEventEntity entity) {
+        return new AuditEventView(
+                entity.getEventId(),
+                entity.getActorUserId(),
+                entity.getActorCompanyUserId(),
+                entity.getAction(),
+                entity.getResourceType(),
+                entity.getResourceId(),
+                entity.getOutcome(),
+                entity.getOccurredAt(),
+                entity.getCorrelationId(),
+                entity.getClientIp() == null ? null : entity.getClientIp().getHostAddress(),
+                entity.getDetails());
     }
 }

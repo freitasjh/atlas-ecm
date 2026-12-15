@@ -2,6 +2,7 @@ package br.com.fusionlf.ecm.bootstrap.it.audit;
 
 import br.com.fusionlf.ecm.audit.api.exception.AuditUnavailableException;
 import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
+import br.com.fusionlf.ecm.audit.api.service.DocumentDownloadAuditService;
 import br.com.fusionlf.ecm.bootstrap.it.AbstractIT;
 import br.com.fusionlf.ecm.document.api.domain.Document;
 import br.com.fusionlf.ecm.document.api.domain.DocumentStatus;
@@ -13,6 +14,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
@@ -30,7 +32,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -62,6 +67,23 @@ class AuditDownloadIT extends AbstractIT {
     @MockitoSpyBean
     @Qualifier("auditRecorderImpl")
     private AuditRecorder auditRecorder;
+
+    @Autowired
+    private DocumentDownloadAuditService downloadAuditService;
+
+    /**
+     * Batch 7.1: the download proof is invoked on the version-service port
+     * ({@code recordDownload}), which is mocked in this IT -- so the mock
+     * must delegate to the real typed boundary for the 200/503 COV-008
+     * assertions to observe the real recorder (healthy or forced to fail).
+     */
+    @BeforeEach
+    void wireRealDownloadBoundary() {
+        doAnswer(invocation -> {
+            downloadAuditService.recordDownload(null, invocation.getArgument(0), invocation.getArgument(1));
+            return null;
+        }).when(versionService).recordDownload(any(), anyInt());
+    }
 
     @BeforeEach
     void setUp() {

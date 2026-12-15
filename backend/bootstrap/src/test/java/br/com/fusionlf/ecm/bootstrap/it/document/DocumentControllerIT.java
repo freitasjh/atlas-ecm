@@ -59,6 +59,9 @@ class DocumentControllerIT extends AbstractIT {
     @MockitoBean
     private DocumentVersionService versionService;
 
+    @MockitoBean
+    private br.com.fusionlf.ecm.audit.api.service.AuditRecorder auditRecorder;
+
     private com.fasterxml.jackson.databind.ObjectMapper objectMapper;
 
     @BeforeEach

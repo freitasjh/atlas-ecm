@@ -5,6 +5,7 @@ import br.com.fusionlf.ecm.audit.api.domain.AuditAction;
 import br.com.fusionlf.ecm.audit.api.domain.AuditOutcome;
 import br.com.fusionlf.ecm.audit.api.service.AuditEventDraft;
 import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
+import br.com.fusionlf.ecm.audit.api.service.DocumentDownloadAuditService;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.EffectivePermission;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.PermissionLevel;
 import br.com.fusionlf.ecm.commons.api.exceptions.BaseException;
@@ -83,6 +84,8 @@ class DocumentVersionServiceImplTest {
     private DocumentLockGuard lockGuard;
     @Mock
     private AuditRecorder auditRecorder;
+    @Mock
+    private DocumentDownloadAuditService downloadAudit;
 
     private DocumentVersionServiceImpl service;
 
@@ -94,7 +97,7 @@ class DocumentVersionServiceImplTest {
         CompanyContext.set(companyId, userId, List.of("TENANT_ADMIN"));
         service = new DocumentVersionServiceImpl(documentRepository, versionRepository, contentRepository,
                 storage, typeValidator, malwareScanner, publisher, rateLimiter, permissionService, acl,
-                lockGuard, auditRecorder, true);
+lockGuard, auditRecorder, downloadAudit, true);
         org.mockito.Mockito.lenient().doReturn(new EffectivePermission(PermissionLevel.MANAGE, false, null))
                 .when(permissionService).load(any(), any(), any(), any());
     }
@@ -344,7 +347,7 @@ class DocumentVersionServiceImplTest {
         doReturn(Optional.of(doc)).when(documentRepository).findActiveByIdAndCompany(doc.getId(), companyId);
         DocumentVersionServiceImpl disabled = new DocumentVersionServiceImpl(documentRepository,
                 versionRepository, contentRepository, storage, typeValidator, malwareScanner, publisher,
-                rateLimiter, permissionService, acl, lockGuard, auditRecorder, false);
+rateLimiter, permissionService, acl, lockGuard, auditRecorder, downloadAudit, false);
 
         assertThatThrownBy(() -> disabled.listVersions(doc.getId(),
                 org.springframework.data.domain.PageRequest.of(0, 20)))

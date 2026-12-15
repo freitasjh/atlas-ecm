@@ -87,9 +87,16 @@ public class AuditRecorderImpl implements AuditRecorder {
     }
 
     private AuditEventEntity toEntity(AuditEventDraft draft) {
-        UUID companyId = CompanyContext.getCurrentCompanyId();
+        // Batch 7.1: the persisted resource company (draft override from the
+        // result -- invite/accept token result, invite companyId, downloaded
+        // document) WINS over the ambient context: the ambient value is null
+        // on token/public paths and may belong to another scope (platform
+        // tenant) on cross-tenant onboarding, which violated
+        // fk_audit_event_company and answered 503. Actor/IP enrichment below
+        // still comes from the ambient context (NULL honestly when absent).
+        UUID companyId = draft.companyId();
         if (companyId == null) {
-            companyId = draft.companyId();
+            companyId = CompanyContext.getCurrentCompanyId();
         }
         if (companyId == null) {
             throw new AuditUnavailableException(

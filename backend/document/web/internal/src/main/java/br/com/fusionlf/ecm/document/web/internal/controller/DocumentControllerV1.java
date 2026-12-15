@@ -10,7 +10,6 @@ import br.com.fusionlf.ecm.document.api.domain.DocumentVersion;
 import br.com.fusionlf.ecm.document.api.exception.RateLimitedException;
 import br.com.fusionlf.ecm.document.api.service.DocumentService;
 import br.com.fusionlf.ecm.document.api.service.DocumentVersionService;
-import br.com.fusionlf.ecm.document.impl.service.DocumentDownloadAuditService;
 import br.com.fusionlf.ecm.document.web.internal.dto.DocumentFilterDTO;
 import br.com.fusionlf.ecm.document.web.internal.dto.DocumentResponseDTO;
 import br.com.fusionlf.ecm.document.web.internal.dto.DocumentUpdateDTO;
@@ -63,15 +62,12 @@ public class DocumentControllerV1 extends AbstractController {
 
     private final DocumentService documentService;
     private final DocumentVersionService versionService;
-    private final DocumentDownloadAuditService downloadAuditService;
     private final DocumentWebMapper mapper;
 
     public DocumentControllerV1(DocumentService documentService,
-                                DocumentVersionService versionService,
-                                DocumentDownloadAuditService downloadAuditService) {
+                                DocumentVersionService versionService) {
         this.documentService = documentService;
         this.versionService = versionService;
-        this.downloadAuditService = downloadAuditService;
         this.mapper = DocumentWebMapper.of();
     }
 
@@ -226,7 +222,7 @@ public class DocumentControllerV1 extends AbstractController {
         // failure the opened stream is closed and the 503 propagates with zero bytes of
         // content; the narrative error body of the GlobalExceptionHandler is not content.
         try {
-            downloadAuditService.recordDownload(id, meta.getVersionNumber());
+            versionService.recordDownload(id, meta.getVersionNumber());
         } catch (RuntimeException auditFailure) {
             closeQuietly(stream);
             throw auditFailure;
