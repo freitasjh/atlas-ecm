@@ -1,6 +1,10 @@
 package br.com.fusionlf.ecm.accesscontrol.impl.service;
 
 import br.com.fusionlf.atlas.ecm.impl.exception.TenantResourceNotFoundException;
+import br.com.fusionlf.ecm.audit.api.domain.AuditAction;
+import br.com.fusionlf.ecm.audit.api.exception.AuditUnavailableException;
+import br.com.fusionlf.ecm.audit.api.service.AuditEventDraft;
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.AclCapabilities;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.AclPayloadContract;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.GrantOrigin;
@@ -103,6 +107,8 @@ class PermissionApplicationServiceImplTest {
     private RootWriteGuard rootWriteGuard;
     @Mock
     private br.com.fusionlf.ecm.accesscontrol.api.service.PersonalNodeAwareness personalNodeAwareness;
+    @Mock
+    private AuditRecorder auditRecorder;
 
     @InjectMocks
     private PermissionApplicationServiceImpl service;
@@ -1453,4 +1459,96 @@ class PermissionApplicationServiceImplTest {
                 AclPayloadContract.CANONICAL, Boolean.TRUE,
                 List.of(GrantCommand.of(SubjectRef.everyone(), AclCapabilities.none())), true);
     }
+
+    // COV-007: generic global audit at the single post-persistence choke-point;
+    // the acl_audit_* trail is untouched (recordWithMutation still owns it).
+
+    @Nested
+    @DisplayName("COV-007 generic global audit")
+    class GlobalAuditCoverage {
+
+        private AuditEventDraft capturedGlobalDraft() {
+            ArgumentCaptor<AuditEventDraft> captor = ArgumentCaptor.forClass(AuditEventDraft.class);
+            verify(auditRecorder).record(captor.capture());
+            return captor.getValue();
+        }
+
+        @Test
+        @DisplayName("replace (no prior) records PERMISSION_GRANTED once")
+        void whenReplaceNewGrant_thenGlobalGrantedOnce() {
+            stubSubject(); stubCurrentGrants(); stubInherits(); stubMembership(); stubActor(); stubFreeKey(); runMutation();
+
+            service.replaceAll(canonical(KEY,
+                    GrantCommand.of(SubjectRef.ofUser(SUBJECT_ID), AclCapabilities.upTo(PermissionLevel.WRITE))));
+
+            AuditEventDraft draft = capturedGlobalDraft();
+            assertThat(draft.action()).isEqualTo(AuditAction.PERMISSION_GRANTED);
+            assertThat(draft.resourceType()).isEqualTo("FOLDER");
+            assertThat(draft.resourceId()).isEqualTo(RESOURCE_ID);
+            assertThat(draft.details()).contains("\"grants\":1");
+            // ACL trail intact: the operation still went through recordWithMutation.
+            verify(auditService).recordWithMutation(any(), anyList(), any(Runnable.class));
+        }
+
+        @Test
+        @DisplayName("replace (prior managed) records PERMISSION_REPLACED once")
+        void whenReplacePriorGrant_thenGlobalReplacedOnce() {
+            stubSubject(); stubInherits(); stubMembership(); stubActor(); stubFreeKey(); runMutation();
+            doReturn(List.of(userGrant(SUBJECT_ID, PermissionLevel.READ))).when(grantRepository)
+                    .findByResource(COMPANY_ID, ResourceType.FOLDER, RESOURCE_ID);
+
+            service.replaceAll(legacy(GrantCommand.of(SubjectRef.ofUser(SUBJECT_ID),
+                    AclCapabilities.upTo(PermissionLevel.WRITE))));
+
+            assertThat(capturedGlobalDraft().action()).isEqualTo(AuditAction.PERMISSION_REPLACED);
+        }
+
+        @Test
+        @DisplayName("delete records PERMISSION_REVOKED once")
+        void whenDelete_thenGlobalRevokedOnce() {
+            stubSubject();
+            UUID grantId = UUID.randomUUID();
+            NodeGrantEntity target = userGrant(SUBJECT_ID, PermissionLevel.READ);
+            target.setId(grantId);
+            doReturn(Optional.of(target)).when(grantRepository).findByIdAndCompany(COMPANY_ID, grantId);
+            doReturn(Optional.empty()).when(auditOperationRepository)
+                    .findByCompanyIdAndIdempotencyKey(COMPANY_ID, deleteKeyOf(grantId));
+            runMutation();
+
+            service.deleteGrant(deleteCommand(grantId));
+
+            AuditEventDraft draft = capturedGlobalDraft();
+            assertThat(draft.action()).isEqualTo(AuditAction.PERMISSION_REVOKED);
+            assertThat(draft.details()).contains(grantId.toString());
+            verify(auditService).recordWithMutation(any(), anyList(), any(Runnable.class));
+        }
+
+        @Test
+        @DisplayName("global recorder failure on replace propagates 503")
+        void whenGlobalRecorderFails_thenReplacePropagates() {
+            stubSubject(); stubCurrentGrants(); stubInherits(); stubMembership(); stubActor(); stubFreeKey(); runMutation();
+            doThrow(new AuditUnavailableException("audit unavailable"))
+                    .when(auditRecorder).record(any(AuditEventDraft.class));
+
+            assertThatThrownBy(() -> service.replaceAll(canonical(KEY,
+                    GrantCommand.of(SubjectRef.ofUser(SUBJECT_ID), AclCapabilities.upTo(PermissionLevel.WRITE)))))
+                    .isInstanceOf(AuditUnavailableException.class);
+        }
+
+        @Test
+        @DisplayName("replayed replace records nothing")
+        void whenReplaceReplayed_thenGlobalRecordsNothing() {
+            stubSubject(); stubCurrentGrants(); stubMembership();
+            stubExistingOperation(canonicalFingerprintOf(
+                    GrantCommand.of(SubjectRef.ofUser(SUBJECT_ID), AclCapabilities.upTo(PermissionLevel.WRITE))),
+                    AclAuditOutcome.SUCCESS);
+
+            PermissionReplaceResult result = service.replaceAll(canonical(KEY,
+                    GrantCommand.of(SubjectRef.ofUser(SUBJECT_ID), AclCapabilities.upTo(PermissionLevel.WRITE))));
+
+            assertThat(result.replayed()).isTrue();
+            verify(auditRecorder, never()).record(any(AuditEventDraft.class));
+        }
+    }
+
 }

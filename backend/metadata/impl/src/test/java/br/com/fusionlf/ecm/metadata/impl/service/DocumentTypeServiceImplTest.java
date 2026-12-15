@@ -1,6 +1,11 @@
 package br.com.fusionlf.ecm.metadata.impl.service;
 
 import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
+import br.com.fusionlf.ecm.audit.api.domain.AuditAction;
+import br.com.fusionlf.ecm.audit.api.domain.AuditOutcome;
+import br.com.fusionlf.ecm.audit.api.exception.AuditUnavailableException;
+import br.com.fusionlf.ecm.audit.api.service.AuditEventDraft;
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.ecm.commons.api.events.DomainEventPublisher;
 import br.com.fusionlf.ecm.commons.api.exceptions.BaseException;
 import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
@@ -72,6 +77,8 @@ class DocumentTypeServiceImplTest {
     private DomainEventPublisher publisher;
     @Mock
     private DocumentTypeSchemaHistoryRepository historyRepository;
+    @Mock
+    private AuditRecorder auditRecorder;
 
     @InjectMocks
     private DocumentTypeServiceImpl service;
@@ -941,5 +948,174 @@ class DocumentTypeServiceImplTest {
                 .isInstanceOf(BaseException.class)
                 .isNotInstanceOf(LookupTargetInUseException.class)
                 .hasCause(misleading);
+    }
+
+    // ---------------------------------------------------------------------
+    // COV-003 — audit coverage: 1 record per persisted write,
+    // fail-closed on recorder failure, 0 on reads.
+    // ---------------------------------------------------------------------
+
+    private AuditEventDraft capturedDraft() {
+        ArgumentCaptor<AuditEventDraft> captor = ArgumentCaptor.forClass(AuditEventDraft.class);
+        verify(auditRecorder).record(captor.capture());
+        return captor.getValue();
+    }
+
+    @Test
+    @DisplayName("audit: create records DOCUMENT_TYPE_CREATED once")
+    void whenCreateAudit_thenRecordsCreatedOnce() {
+        DocumentType input = DocumentTypeFake.fake();
+        DocumentTypeEntity saved = DocumentTypeFake.fakeEntity();
+        saved.setCode("CONTRATO");
+        doReturn(false).when(repository).existsByCompanyAndCode(any(), any());
+        doReturn(saved).when(repository).save(any(DocumentTypeEntity.class));
+
+        service.create(input);
+
+        AuditEventDraft draft = capturedDraft();
+        assertThat(draft.action()).isEqualTo(AuditAction.DOCUMENT_TYPE_CREATED);
+        assertThat(draft.resourceType()).isEqualTo("DOCUMENT_TYPE");
+        assertThat(draft.resourceId()).isEqualTo(saved.getId());
+        assertThat(draft.outcome()).isEqualTo(AuditOutcome.SUCCESS);
+        assertThat(draft.companyId()).isNull();
+    }
+
+    @Test
+    @DisplayName("audit: recorder failure on create propagates 503")
+    void whenCreateRecorderFails_thenPropagates() {
+        DocumentType input = DocumentTypeFake.fake();
+        DocumentTypeEntity saved = DocumentTypeFake.fakeEntity();
+        saved.setCode("CONTRATO");
+        doReturn(false).when(repository).existsByCompanyAndCode(any(), any());
+        doReturn(saved).when(repository).save(any(DocumentTypeEntity.class));
+        doThrow(new AuditUnavailableException("audit unavailable"))
+                .when(auditRecorder).record(any(AuditEventDraft.class));
+
+        assertThatThrownBy(() -> service.create(input))
+                .isInstanceOf(AuditUnavailableException.class);
+    }
+
+    @Test
+    @DisplayName("audit: update records DOCUMENT_TYPE_UPDATED once")
+    void whenUpdateAudit_thenRecordsUpdatedOnce() {
+        DocumentTypeEntity existing = DocumentTypeFake.fakeEntity();
+        doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(any(), any());
+        doReturn(existing).when(repository).update(any(DocumentTypeEntity.class));
+        doReturn(List.of()).when(definitionRepository).findEffectiveByType(any(), any());
+        DocumentType patch = new DocumentType();
+        patch.setName("Contrato Novo");
+
+        service.update(existing.getId(), patch);
+
+        AuditEventDraft draft = capturedDraft();
+        assertThat(draft.action()).isEqualTo(AuditAction.DOCUMENT_TYPE_UPDATED);
+        assertThat(draft.resourceId()).isEqualTo(existing.getId());
+    }
+
+    @Test
+    @DisplayName("audit: patchStatus records DOCUMENT_TYPE_UPDATED once")
+    void whenPatchStatusAudit_thenRecordsUpdatedOnce() {
+        DocumentTypeEntity existing = DocumentTypeFake.fakeEntity();
+        doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(any(), any());
+        doReturn(existing).when(repository).update(any(DocumentTypeEntity.class));
+        doReturn(List.of()).when(definitionRepository).findEffectiveByType(any(), any());
+
+        service.patchStatus(existing.getId(), DocumentTypeStatus.BLOCKED);
+
+        AuditEventDraft draft = capturedDraft();
+        assertThat(draft.action()).isEqualTo(AuditAction.DOCUMENT_TYPE_UPDATED);
+        assertThat(draft.resourceId()).isEqualTo(existing.getId());
+        assertThat(draft.details()).contains("BLOCKED");
+    }
+
+    @Test
+    @DisplayName("audit: delete records DOCUMENT_TYPE_DELETED once")
+    void whenDeleteAudit_thenRecordsDeletedOnce() {
+        DocumentTypeEntity existing = DocumentTypeFake.fakeEntity();
+        doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(any(), any());
+        doReturn(0L).when(usageProvider).countDocumentsByType(any());
+        doReturn(false).when(definitionRepository).existsByLookupTypeId(any());
+
+        service.delete(existing.getId());
+
+        AuditEventDraft draft = capturedDraft();
+        assertThat(draft.action()).isEqualTo(AuditAction.DOCUMENT_TYPE_DELETED);
+        assertThat(draft.resourceId()).isEqualTo(existing.getId());
+    }
+
+    @Test
+    @DisplayName("audit: addField records FIELD_ADDED once")
+    void whenAddFieldAudit_thenRecordsAddedOnce() {
+        DocumentTypeEntity existing = DocumentTypeFake.fakeEntity();
+        doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(any(), any());
+        doReturn(false).when(definitionRepository).existsByTypeAndKey(any(), any());
+        MetadataDefinitionEntity saved = DocumentTypeFake.fakeFieldEntity(existing.getId());
+        doReturn(saved).when(definitionRepository).savedAndFlush(any(MetadataDefinitionEntity.class));
+        MetadataDefinition input = DocumentTypeFake.fakeField(existing.getId());
+        input.setKey("data-assinatura");
+
+        service.addField(existing.getId(), input);
+
+        AuditEventDraft draft = capturedDraft();
+        assertThat(draft.action()).isEqualTo(AuditAction.FIELD_ADDED);
+        assertThat(draft.resourceType()).isEqualTo("DOCUMENT_TYPE");
+        assertThat(draft.resourceId()).isEqualTo(existing.getId());
+    }
+
+    @Test
+    @DisplayName("audit: updateField records FIELD_UPDATED once")
+    void whenUpdateFieldAudit_thenRecordsUpdatedOnce() {
+        DocumentTypeEntity existing = DocumentTypeFake.fakeEntity();
+        MetadataDefinitionEntity current = definitionEntity(existing.getId());
+        doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(any(), any());
+        doReturn(Optional.of(current)).when(definitionRepository)
+                .findByTypeAndKey(eq(existing.getId()), eq("DATA_ASSINATURA"));
+        doReturn(current).when(definitionRepository).update(any(MetadataDefinitionEntity.class));
+        MetadataDefinition input = new MetadataDefinition();
+        input.setKey("data-assinatura");
+        input.setLabel("Data nova");
+        input.setFieldType(MetadataFieldType.DATE);
+        input.setRequired(false);
+        input.setOrdinal(5);
+        input.setSearchable(true);
+        input.setValueRules(Map.of());
+
+        service.updateField(existing.getId(), "DATA_ASSINATURA", input);
+
+        AuditEventDraft draft = capturedDraft();
+        assertThat(draft.action()).isEqualTo(AuditAction.FIELD_UPDATED);
+        assertThat(draft.resourceId()).isEqualTo(existing.getId());
+    }
+
+    @Test
+    @DisplayName("audit: removeField records FIELD_REMOVED once")
+    void whenRemoveFieldAudit_thenRecordsRemovedOnce() {
+        DocumentTypeEntity existing = DocumentTypeFake.fakeEntity();
+        MetadataDefinitionEntity current = definitionEntity(existing.getId());
+        doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(any(), any());
+        doReturn(Optional.of(current)).when(definitionRepository)
+                .findByTypeAndKey(eq(existing.getId()), eq("DATA_ASSINATURA"));
+        doReturn(current).when(definitionRepository).update(any(MetadataDefinitionEntity.class));
+
+        service.removeField(existing.getId(), "DATA_ASSINATURA");
+
+        AuditEventDraft draft = capturedDraft();
+        assertThat(draft.action()).isEqualTo(AuditAction.FIELD_REMOVED);
+        assertThat(draft.resourceId()).isEqualTo(existing.getId());
+    }
+
+    @Test
+    @DisplayName("audit: reads record nothing")
+    void whenReadsAudit_thenRecordsNothing() throws Exception {
+        DocumentTypeEntity existing = DocumentTypeFake.fakeEntity();
+        doReturn(Optional.of(existing)).when(repository).findByIdAndCompany(any(), any());
+        doReturn(List.of()).when(definitionRepository).findEffectiveByType(any(), any());
+        Page<DocumentTypeEntity> page = new PageImpl<>(List.of(existing));
+        doReturn(page).when(repository).findByCompany(any(), any(), any(), any());
+
+        service.findById(existing.getId());
+        service.filter(new DocumentTypeFilter(), PageRequest.of(0, 20));
+
+        verify(auditRecorder, never()).record(any(AuditEventDraft.class));
     }
 }

@@ -1,5 +1,9 @@
 package br.com.fusionlf.ecm.identity.impl.service;
 
+import br.com.fusionlf.ecm.audit.api.domain.AuditAction;
+import br.com.fusionlf.ecm.audit.api.domain.AuditOutcome;
+import br.com.fusionlf.ecm.audit.api.service.AuditEventDraft;
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.ecm.commons.api.exceptions.BaseException;
 import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
 import br.com.fusionlf.ecm.commons.api.vo.Email;
@@ -75,6 +79,7 @@ public class CompanyUserServiceImpl implements CompanyUserService {
     private final RateLimiter rateLimiter;
     private final CompanyUserDomainMapper mapper;
     private final ApplicationEventPublisher publisher;
+    private final AuditRecorder auditRecorder;
 
     public CompanyUserServiceImpl(CompanyUserRepository companyUserRepository,
                                   UserRepository userRepository,
@@ -83,7 +88,8 @@ public class CompanyUserServiceImpl implements CompanyUserService {
                                   AuthenticationProvider authenticationProvider,
                                   CompanyUserInviteService inviteService,
                                   RateLimiter rateLimiter,
-                                  ApplicationEventPublisher publisher) {
+                                  ApplicationEventPublisher publisher,
+                                  AuditRecorder auditRecorder) {
         this.companyUserRepository = companyUserRepository;
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
@@ -93,6 +99,16 @@ public class CompanyUserServiceImpl implements CompanyUserService {
         this.rateLimiter = rateLimiter;
         this.mapper = CompanyUserDomainMapper.of();
         this.publisher = publisher;
+        this.auditRecorder = auditRecorder;
+    }
+
+    /** COV-004: 1 audit event per persisted membership write. Details never carry PII/secrets. */
+    private void recordAudit(AuditAction action, UUID companyUserId, UUID resultCompanyId, String details) {
+        UUID override = CompanyContext.getCurrentCompanyId() == null ? resultCompanyId : null;
+        auditRecorder.record(new AuditEventDraft(
+                action, "COMPANY_USER", companyUserId, AuditOutcome.SUCCESS,
+                UUID.randomUUID(), action.name().toLowerCase() + ":" + companyUserId,
+                action.name() + ":" + companyUserId, details, override));
     }
 
     @Override
@@ -154,6 +170,7 @@ public class CompanyUserServiceImpl implements CompanyUserService {
                 }
             }
             log.info("CompanyUser invited companyId={} userId={}", companyId, userEntity.getId());
+            recordAudit(AuditAction.COMPANY_USER_CREATED, saved.getId(), saved.getCompanyId(), "{}");
             return new InviteResult(mapper.toDomain(saved), token.getRawToken());
         } catch (BaseException e) {
             throw e;
@@ -208,6 +225,7 @@ public class CompanyUserServiceImpl implements CompanyUserService {
                     resolveRoleCodes(saved.getId()), saved.getInvitedBy());
             publishTenantMembershipActivatedIfNeeded(saved.getCompanyId(), saved.getId(), saved.getStatus(),
                     saved.getInvitedBy());
+            recordAudit(AuditAction.COMPANY_USER_UPDATED, saved.getId(), saved.getCompanyId(), "{}");
             return mapper.toDomain(saved);
         } catch (BaseException e) {
             throw e;
@@ -274,6 +292,7 @@ public class CompanyUserServiceImpl implements CompanyUserService {
             log.info("CompanyUser created directly companyId={} userId={}", companyId, userId);
             publishTenantAdminAssignedIfNeeded(companyId, saved.getId(), saved.getStatus(), codes, invitedBy);
             publishTenantMembershipActivatedIfNeeded(companyId, saved.getId(), saved.getStatus(), invitedBy);
+            recordAudit(AuditAction.COMPANY_USER_CREATED, saved.getId(), saved.getCompanyId(), "{}");
             return mapper.toDomain(saved);
         } catch (BaseException e) {
             throw e;
@@ -349,6 +368,7 @@ public class CompanyUserServiceImpl implements CompanyUserService {
             publishTenantAdminAssignedIfNeeded(companyId, saved.getId(), saved.getStatus(),
                     roles.stream().map(RoleEntity::getCode).toList(), invitedBy);
             publishTenantMembershipActivatedIfNeeded(companyId, saved.getId(), saved.getStatus(), invitedBy);
+            recordAudit(AuditAction.COMPANY_USER_CREATED, saved.getId(), saved.getCompanyId(), "{}");
             return mapper.toDomain(saved);
         } catch (BaseException e) {
             throw e;
@@ -412,6 +432,7 @@ public class CompanyUserServiceImpl implements CompanyUserService {
                         entity.getStatus(), CompanyContext.getCurrentUserId());
             }
             CompanyUserEntity saved = companyUserRepository.update(entity);
+            recordAudit(AuditAction.COMPANY_USER_UPDATED, saved.getId(), saved.getCompanyId(), "{}");
             return mapper.toDomain(saved);
         } catch (BaseException e) {
             throw e;
@@ -534,6 +555,8 @@ public class CompanyUserServiceImpl implements CompanyUserService {
             link.setGrantedBy(grantedBy);
             companyUserRoleRepository.save(link);
             log.warn("PLATFORM role granted code={} companyUserId={} grantedBy={}", code, companyUserId, grantedBy);
+            recordAudit(AuditAction.COMPANY_USER_ROLE_GRANTED, companyUserId,
+                    membership.get().getCompanyId(), "{\"roleCode\":\"" + code + "\"}");
         } catch (BaseException e) {
             throw e;
         } catch (Exception e) {
@@ -629,6 +652,7 @@ public class CompanyUserServiceImpl implements CompanyUserService {
             // ACTIVE check denies the next request and the grant rows stay dormant (SPEC 5.1)
             publisher.publishEvent(new CompanyMembershipBlocked(entity.getCompanyId(), companyUserId,
                     requester));
+            recordAudit(AuditAction.COMPANY_USER_BLOCKED, saved.getId(), saved.getCompanyId(), "{}");
             return mapper.toDomain(saved);
         } catch (BaseException e) {
             throw e;
@@ -651,6 +675,7 @@ public class CompanyUserServiceImpl implements CompanyUserService {
             log.info("CompanyUser unblocked id={}", companyUserId);
             publishTenantMembershipActivatedIfNeeded(saved.getCompanyId(), saved.getId(), saved.getStatus(),
                     CompanyContext.getCurrentUserId());
+            recordAudit(AuditAction.COMPANY_USER_UNBLOCKED, saved.getId(), saved.getCompanyId(), "{}");
             return mapper.toDomain(saved);
         } catch (BaseException e) {
             throw e;
@@ -685,6 +710,7 @@ public class CompanyUserServiceImpl implements CompanyUserService {
             // membership signal only: dormant grants, no purge, no authority (SPEC 5.1)
             publisher.publishEvent(new CompanyMembershipRemoved(entity.getCompanyId(), companyUserId,
                     CompanyContext.getCurrentUserId()));
+            recordAudit(AuditAction.COMPANY_USER_DELETED, entity.getId(), entity.getCompanyId(), "{}");
         } catch (BaseException e) {
             throw e;
         } catch (Exception e) {

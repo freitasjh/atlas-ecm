@@ -1,5 +1,8 @@
 package br.com.fusionlf.ecm.registration.impl;
 
+import br.com.fusionlf.ecm.audit.api.domain.AuditAction;
+import br.com.fusionlf.ecm.audit.api.service.AuditEventDraft;
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
 import br.com.fusionlf.ecm.commons.api.vo.Document;
 import br.com.fusionlf.ecm.commons.api.vo.Email;
@@ -60,6 +63,9 @@ class RegistrationServiceImplTest {
 
     @Mock
     private RootGrantSeeder rootGrantSeeder;
+
+    @Mock
+    private AuditRecorder auditRecorder;
 
     @InjectMocks
     private RegistrationServiceImpl service;
@@ -316,7 +322,7 @@ class RegistrationServiceImplTest {
         RegistrationServiceImpl realService = new RegistrationServiceImpl(
                 companyService, userService, companyUserService, rootGrantSeeder,
                 new br.com.fusionlf.ecm.identity.impl.infra.jwt.JwtProvider(null, null),
-                new RegistrationRateLimiter());
+                new RegistrationRateLimiter(), auditRecorder);
         UUID companyId = UUID.randomUUID();
         UUID userId = UUID.randomUUID();
         UUID membershipId = UUID.randomUUID();
@@ -344,4 +350,31 @@ class RegistrationServiceImplTest {
         assertThat(decoded.getClaim("roles").asList(String.class)).containsExactly("COMPANY_ADMIN");
         assertThat(result.token().companyId()).isEqualTo(companyId);
     }
+
+    // COV-007 registration: COMPANY_REGISTERED with the RESULT companyId, never the
+    // ThreadLocal manipulated for createDirect; actors stay NULL in the recorder impl.
+
+    @Test
+    void whenRegisterAudit_thenRecordsRegisteredWithResultCompany() {
+        UUID companyId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        UUID membershipId = UUID.randomUUID();
+        stubHappy(companyId, userId, membershipId);
+        doReturn("signed-jwt").when(tokenIssuer).generateToken(any(User.class), any(CompanyUser.class), anyList());
+
+        service.register(fakeCompany(), fakeAdmin(), "Secret123", "10.0.0.1");
+
+        ArgumentCaptor<AuditEventDraft> captor = ArgumentCaptor.forClass(AuditEventDraft.class);
+        verify(auditRecorder).record(captor.capture());
+        AuditEventDraft draft = captor.getValue();
+        assertThat(draft.action()).isEqualTo(AuditAction.COMPANY_REGISTERED);
+        assertThat(draft.resourceType()).isEqualTo("COMPANY");
+        assertThat(draft.resourceId()).isEqualTo(companyId);
+        assertThat(draft.companyId()).isEqualTo(companyId);
+        assertThat(draft.details()).contains(userId.toString(), membershipId.toString());
+        assertThat(draft.details()).doesNotContain("password", "Secret123", "root@acme");
+        // the ThreadLocal used for createDirect was cleared before the audit write
+        assertThat(br.com.fusionlf.atlas.ecm.impl.context.CompanyContext.getCurrentCompanyId()).isNull();
+    }
+
 }

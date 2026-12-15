@@ -1,5 +1,9 @@
 package br.com.fusionlf.ecm.company.impl.service;
 
+import br.com.fusionlf.ecm.audit.api.domain.AuditAction;
+import br.com.fusionlf.ecm.audit.api.domain.AuditOutcome;
+import br.com.fusionlf.ecm.audit.api.service.AuditEventDraft;
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.ecm.commons.api.exceptions.BaseException;
 import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
 import br.com.fusionlf.ecm.commons.api.exceptions.ObjectNotFoundException;
@@ -55,13 +59,29 @@ public class CompanyServiceImpl implements CompanyService {
     private final CompanyRepository repository;
     private final CompanyCreateRateLimiter rateLimiter;
     private final TenantRootProvisioner rootProvisioner;
+    private final AuditRecorder auditRecorder;
 
     public CompanyServiceImpl(CompanyRepository repository,
                               CompanyCreateRateLimiter rateLimiter,
-                              TenantRootProvisioner rootProvisioner) {
+                              TenantRootProvisioner rootProvisioner,
+                              AuditRecorder auditRecorder) {
         this.repository = Objects.requireNonNull(repository, "repository must not be null");
         this.rateLimiter = Objects.requireNonNull(rateLimiter, "rateLimiter must not be null");
         this.rootProvisioner = Objects.requireNonNull(rootProvisioner, "rootProvisioner must not be null");
+        this.auditRecorder = Objects.requireNonNull(auditRecorder, "auditRecorder must not be null");
+    }
+
+    /**
+     * COV-007: 1 audit event per persisted company write. The draft override carries the
+     * RESULT companyId only when no valid company context exists (platform/onboarding);
+     * otherwise the recorder resolves the tenant from the context.
+     */
+    private void recordAudit(AuditAction action, UUID resourceId, UUID resultCompanyId, String details) {
+        UUID override = CompanyContext.getCurrentCompanyId() == null ? resultCompanyId : null;
+        auditRecorder.record(new AuditEventDraft(
+                action, "COMPANY", resourceId, AuditOutcome.SUCCESS,
+                UUID.randomUUID(), action.name().toLowerCase() + ":" + resourceId,
+                action.name() + ":" + resourceId, details, override));
     }
 
     @Override
@@ -121,6 +141,7 @@ public class CompanyServiceImpl implements CompanyService {
             rootProvisioner.provisionRoot(saved.getId());
 
             logger.info("Company created companyId={} rootProvisioned=true", saved.getId());
+            recordAudit(AuditAction.COMPANY_CREATED, saved.getId(), saved.getId(), "{}");
             return CompanyDomainMapper.getInstance().toDomain(saved);
         } catch (BaseException e) {
             throw e;
@@ -168,6 +189,7 @@ public class CompanyServiceImpl implements CompanyService {
             entity.setCreatedBy(existing.getCreatedBy());
 
             CompanyEntity updated = repository.update(entity);
+            recordAudit(AuditAction.COMPANY_UPDATED, updated.getId(), updated.getId(), "{}");
             return CompanyDomainMapper.getInstance().toDomain(updated);
         } catch (BaseException e) {
             throw e;
@@ -273,6 +295,8 @@ public class CompanyServiceImpl implements CompanyService {
             entity.setStatus(status);
             CompanyEntity updated = repository.update(entity);
             logger.info("Company {} status patched to {} reason={}", id, status, reason);
+            recordAudit(AuditAction.COMPANY_UPDATED, updated.getId(), updated.getId(),
+                    "{\"status\":\"" + status.name() + "\"}");
             return CompanyDomainMapper.getInstance().toDomain(updated);
         } catch (BaseException e) {
             throw e;

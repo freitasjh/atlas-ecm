@@ -1,5 +1,9 @@
 package br.com.fusionlf.ecm.identity.impl.service;
 
+import br.com.fusionlf.ecm.audit.api.domain.AuditAction;
+import br.com.fusionlf.ecm.audit.api.domain.AuditOutcome;
+import br.com.fusionlf.ecm.audit.api.service.AuditEventDraft;
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.ecm.commons.api.exceptions.BaseException;
 import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
 import br.com.fusionlf.ecm.commons.api.exceptions.ObjectNotFoundException;
@@ -59,18 +63,30 @@ public class UserServiceImpl implements UserService {
     private final RateLimiter rateLimiter;
     private final GlobalBlockCascader cascader;
     private final UserDomainMapper mapper;
+    private final AuditRecorder auditRecorder;
 
     public UserServiceImpl(UserRepository repository,
                            CompanyUserRepository companyUserRepository,
                            AuthenticationProvider authenticationProvider,
                            RateLimiter rateLimiter,
-                           GlobalBlockCascader cascader) {
+                           GlobalBlockCascader cascader,
+                           AuditRecorder auditRecorder) {
         this.repository = repository;
         this.companyUserRepository = companyUserRepository;
         this.authenticationProvider = authenticationProvider;
         this.rateLimiter = rateLimiter;
         this.cascader = cascader;
         this.mapper = UserDomainMapper.of();
+        this.auditRecorder = auditRecorder;
+    }
+
+    /** COV-004: 1 audit event per persisted global-user write. No PII/secrets in details. */
+    private void recordAudit(AuditAction action, UUID userId, UUID resultCompanyId, String details) {
+        UUID override = CompanyContext.getCurrentCompanyId() == null ? resultCompanyId : null;
+        auditRecorder.record(new AuditEventDraft(
+                action, "USER", userId, AuditOutcome.SUCCESS,
+                UUID.randomUUID(), action.name().toLowerCase() + ":" + userId,
+                action.name() + ":" + userId, details, override));
     }
 
     @Override
@@ -114,6 +130,8 @@ public class UserServiceImpl implements UserService {
             }
 
             log.info("User created id={}", saved.getId());
+            recordAudit(AuditAction.USER_CREATED, saved.getId(),
+                    CompanyContext.getCurrentCompanyId(), "{}");
             return mapper.toDomain(saved);
         } catch (BaseException e) {
             throw e;
@@ -225,6 +243,8 @@ public class UserServiceImpl implements UserService {
             }
 
             UserEntity userAfterSaved = repository.update(userBeforeUpdate);
+            recordAudit(AuditAction.USER_UPDATED, userAfterSaved.getId(),
+                    CompanyContext.getCurrentCompanyId(), "{}");
             return mapper.toDomain(userAfterSaved);
         } catch (BaseException e) {
             throw e;
@@ -303,6 +323,8 @@ public class UserServiceImpl implements UserService {
                 }
             }
             log.warn("User blocked globally id={} reason={} cascadedMemberships={}", id, reason, suspended);
+            recordAudit(AuditAction.USER_UPDATED, id, CompanyContext.getCurrentCompanyId(),
+                    "{\"globalStatus\":\"BLOCKED_GLOBAL\",\"cascadedMemberships\":" + suspended + "}");
         } catch (BaseException e) {
             throw e;
         } catch (Exception e) {
@@ -329,6 +351,8 @@ public class UserServiceImpl implements UserService {
             userBeforeUpdate.setGlobalStatus(UserStatus.ACTIVE);
             repository.update(userBeforeUpdate);
             log.info("User unblocked globally id={}", id);
+            recordAudit(AuditAction.USER_UPDATED, id, CompanyContext.getCurrentCompanyId(),
+                    "{\"globalStatus\":\"ACTIVE\"}");
         } catch (BaseException e) {
             throw e;
         } catch (Exception e) {

@@ -1,6 +1,10 @@
 package br.com.fusionlf.ecm.organization.impl.service;
 
 import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
+import br.com.fusionlf.ecm.audit.api.domain.AuditAction;
+import br.com.fusionlf.ecm.audit.api.domain.AuditOutcome;
+import br.com.fusionlf.ecm.audit.api.service.AuditEventDraft;
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.ecm.commons.api.events.DomainEventPublisher;
 import br.com.fusionlf.ecm.commons.api.exceptions.BaseException;
 import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
@@ -54,18 +58,29 @@ public class GroupServiceImpl implements GroupService {
     private final GroupSeedService seedService;
     private final DomainEventPublisher publisher;
     private final GroupDomainMapper mapper;
+    private final AuditRecorder auditRecorder;
 
     public GroupServiceImpl(GroupRepository repository,
                             GroupMemberRepository memberRepository,
                             CompanyUserService companyUserService,
                             GroupSeedService seedService,
-                            DomainEventPublisher publisher) {
+                            DomainEventPublisher publisher,
+                            AuditRecorder auditRecorder) {
         this.repository = Objects.requireNonNull(repository, "repository must not be null");
         this.memberRepository = Objects.requireNonNull(memberRepository, "memberRepository must not be null");
         this.companyUserService = Objects.requireNonNull(companyUserService, "companyUserService must not be null");
         this.seedService = Objects.requireNonNull(seedService, "seedService must not be null");
         this.publisher = Objects.requireNonNull(publisher, "publisher must not be null");
         this.mapper = GroupDomainMapper.of();
+        this.auditRecorder = Objects.requireNonNull(auditRecorder, "auditRecorder must not be null");
+    }
+
+    /** COV-005: 1 audit event per persisted group write via the recorder (never safePublish). */
+    private void recordAudit(AuditAction action, UUID groupId, String details) {
+        auditRecorder.record(new AuditEventDraft(
+                action, "GROUP", groupId, AuditOutcome.SUCCESS,
+                UUID.randomUUID(), action.name().toLowerCase() + ":" + groupId,
+                action.name() + ":" + groupId, details, null));
     }
 
     @Override
@@ -106,6 +121,7 @@ public class GroupServiceImpl implements GroupService {
                         saved.getId(), companyId, CompanyContext.getCurrentUserId());
                 publisher.publish(new GroupCreated(companyId, saved.getId(), saved.getCode(),
                         saved.getType().name(), CompanyContext.getCurrentUserId()));
+                recordAudit(AuditAction.GROUP_CREATED, saved.getId(), "{}");
                 return attachCount(mapper.toDomain(saved));
             } catch (DataIntegrityViolationException race) {
                 throw new GroupCodeExistsException("Group code already exists: " + code);
@@ -151,6 +167,7 @@ public class GroupServiceImpl implements GroupService {
 
             log.info("group_action=update group_id={} company_id={} by={}",
                     id, companyId, CompanyContext.getCurrentUserId());
+            recordAudit(AuditAction.GROUP_UPDATED, updated.getId(), "{}");
             return attachCount(mapper.toDomain(updated));
         } catch (BaseException e) {
             throw e;
@@ -230,6 +247,8 @@ public class GroupServiceImpl implements GroupService {
             GroupEntity updated = repository.update(existing);
             log.info("group_action=status group_id={} company_id={} status={} by={}",
                     id, companyId, status, CompanyContext.getCurrentUserId());
+            recordAudit(AuditAction.GROUP_UPDATED, updated.getId(),
+                    "{\"status\":\"" + status.name() + "\"}");
             return attachCount(mapper.toDomain(updated));
         } catch (BaseException e) {
             throw e;
@@ -264,6 +283,7 @@ public class GroupServiceImpl implements GroupService {
             log.info("group_action=delete group_id={} company_id={} force={} by={}",
                     id, companyId, force, CompanyContext.getCurrentUserId());
             publisher.publish(new GroupDeleted(companyId, id, CompanyContext.getCurrentUserId()));
+            recordAudit(AuditAction.GROUP_DELETED, id, "{\"force\":" + force + "}");
         } catch (BaseException e) {
             throw e;
         } catch (Exception e) {

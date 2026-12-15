@@ -1,5 +1,6 @@
 package br.com.fusionlf.ecm.identity.impl.service;
 
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.ecm.identity.api.domain.CompanyUserStatus;
 import br.com.fusionlf.ecm.identity.api.domain.GlobalBlockOrigin;
 import br.com.fusionlf.ecm.identity.api.domain.SuspensionSource;
@@ -53,6 +54,9 @@ class UserServiceImplCascadeTest {
     @Mock
     private ApplicationEventPublisher publisher;
 
+    @Mock
+    private AuditRecorder auditRecorder;
+
     private UserServiceImpl service;
 
     @BeforeEach
@@ -60,7 +64,7 @@ class UserServiceImplCascadeTest {
         GlobalBlockCascader cascader =
                 new GlobalBlockCascader(companyUserRepository, auditRepository, publisher);
         service = new UserServiceImpl(repository, companyUserRepository,
-                authenticationProvider, rateLimiter, cascader);
+                authenticationProvider, rateLimiter, cascader, auditRecorder);
     }
 
     private UserEntity activeUser(UUID id) {

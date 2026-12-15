@@ -1,6 +1,10 @@
 package br.com.fusionlf.ecm.organization.impl.service;
 
 import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
+import br.com.fusionlf.ecm.audit.api.domain.AuditAction;
+import br.com.fusionlf.ecm.audit.api.domain.AuditOutcome;
+import br.com.fusionlf.ecm.audit.api.service.AuditEventDraft;
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.ecm.commons.api.events.DomainEventPublisher;
 import br.com.fusionlf.ecm.commons.api.exceptions.BaseException;
 import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
@@ -49,15 +53,27 @@ public class GroupMemberServiceImpl implements GroupMemberService {
     private final GroupMemberRepository memberRepository;
     private final CompanyUserService companyUserService;
     private final DomainEventPublisher publisher;
+    private final AuditRecorder auditRecorder;
 
     public GroupMemberServiceImpl(GroupRepository groupRepository,
                                   GroupMemberRepository memberRepository,
                                   CompanyUserService companyUserService,
-                                  DomainEventPublisher publisher) {
+                                  DomainEventPublisher publisher,
+                                  AuditRecorder auditRecorder) {
         this.groupRepository = Objects.requireNonNull(groupRepository, "groupRepository must not be null");
         this.memberRepository = Objects.requireNonNull(memberRepository, "memberRepository must not be null");
         this.companyUserService = Objects.requireNonNull(companyUserService, "companyUserService must not be null");
         this.publisher = Objects.requireNonNull(publisher, "publisher must not be null");
+        this.auditRecorder = Objects.requireNonNull(auditRecorder, "auditRecorder must not be null");
+    }
+
+    /** COV-005: 1 audit event per persisted membership change via the recorder (never safePublish). */
+    private void recordAudit(AuditAction action, UUID groupId, UUID companyUserId) {
+        auditRecorder.record(new AuditEventDraft(
+                action, "GROUP", groupId, AuditOutcome.SUCCESS,
+                UUID.randomUUID(), action.name().toLowerCase() + ":" + groupId + ":" + companyUserId,
+                action.name() + ":" + groupId + ":" + companyUserId,
+                "{\"companyUserId\":\"" + companyUserId + "\"}", null));
     }
 
     @Override
@@ -90,6 +106,7 @@ public class GroupMemberServiceImpl implements GroupMemberService {
                         groupId, companyId, companyUserId, CompanyContext.getCurrentUserId());
                 publisher.publish(new MemberAdded(companyId, groupId, companyUserId,
                         CompanyContext.getCurrentUserId()));
+                recordAudit(AuditAction.GROUP_MEMBER_ADDED, groupId, companyUserId);
                 return toDomain(saved, membership, group);
             } catch (DataIntegrityViolationException race) {
                 throw new MemberAlreadyExistsException("Already a group member");
@@ -119,6 +136,7 @@ public class GroupMemberServiceImpl implements GroupMemberService {
                     groupId, companyId, companyUserId, CompanyContext.getCurrentUserId());
             publisher.publish(new GroupMemberRemoved(companyId, groupId, companyUserId,
                     CompanyContext.getCurrentUserId()));
+            recordAudit(AuditAction.GROUP_MEMBER_REMOVED, groupId, companyUserId);
         } catch (BaseException e) {
             throw e;
         } catch (Exception e) {

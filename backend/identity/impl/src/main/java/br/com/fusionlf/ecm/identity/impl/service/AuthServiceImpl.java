@@ -1,5 +1,9 @@
 package br.com.fusionlf.ecm.identity.impl.service;
 
+import br.com.fusionlf.ecm.audit.api.domain.AuditAction;
+import br.com.fusionlf.ecm.audit.api.domain.AuditOutcome;
+import br.com.fusionlf.ecm.audit.api.service.AuditEventDraft;
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.ecm.commons.api.exceptions.BaseException;
 import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
 import br.com.fusionlf.ecm.identity.api.domain.CompanyOption;
@@ -58,6 +62,7 @@ public class AuthServiceImpl implements AuthService {
     private final JwtProvider jwtProvider;
     private final LoginAttemptService loginAttemptService;
     private final RateLimiter rateLimiter;
+    private final AuditRecorder auditRecorder;
 
     public AuthServiceImpl(UserRepository userRepository,
                            CompanyUserRepository companyUserRepository,
@@ -66,7 +71,8 @@ public class AuthServiceImpl implements AuthService {
                            AuthenticationProvider authenticationProvider,
                            JwtProvider jwtProvider,
                            LoginAttemptService loginAttemptService,
-                           RateLimiter rateLimiter) {
+                           RateLimiter rateLimiter,
+                           AuditRecorder auditRecorder) {
         this.userRepository = userRepository;
         this.companyUserRepository = companyUserRepository;
         this.companyUserRoleRepository = companyUserRoleRepository;
@@ -75,6 +81,7 @@ public class AuthServiceImpl implements AuthService {
         this.jwtProvider = jwtProvider;
         this.loginAttemptService = loginAttemptService;
         this.rateLimiter = rateLimiter;
+        this.auditRecorder = auditRecorder;
     }
 
     @Override
@@ -203,6 +210,12 @@ public class AuthServiceImpl implements AuthService {
                     log.debug("Failed to revoke previous token: {}", e.getMessage());
                 }
             }
+            // COV-004: only change-password is audited; login/logout record nothing (named
+            // exceptions of ADR-002 section 3.2). No password/token ever enters the draft.
+            auditRecorder.record(new AuditEventDraft(
+                    AuditAction.PASSWORD_CHANGED, "USER", userId, AuditOutcome.SUCCESS,
+                    UUID.randomUUID(), "password-changed:" + userId,
+                    "password-changed", "{}", companyId));
             List<Role> roles = companyUser != null
                     ? loadRoles(companyUser.getId())
                     : loadAggregatedRoles(companyUserRepository.findByUserId(userId));

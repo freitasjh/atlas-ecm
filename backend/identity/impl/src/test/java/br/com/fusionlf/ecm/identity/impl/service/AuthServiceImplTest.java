@@ -1,5 +1,7 @@
 package br.com.fusionlf.ecm.identity.impl.service;
 
+import br.com.fusionlf.ecm.audit.api.service.AuditEventDraft;
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
 import br.com.fusionlf.ecm.identity.api.domain.CompanyUserStatus;
 import br.com.fusionlf.ecm.identity.api.domain.LoginToken;
@@ -71,6 +73,9 @@ class AuthServiceImplTest {
 
     @Mock
     private RateLimiter rateLimiter;
+
+    @Mock
+    private AuditRecorder auditRecorder;
 
     @InjectMocks
     private AuthServiceImpl service;
@@ -474,4 +479,35 @@ class AuthServiceImplTest {
 
         assertThat(result.roles()).containsExactly("COMPANY_ADMIN");
     }
+
+    // COV-004 named exception: login records 0 global audit events this wave.
+
+    @Test
+    void whenLoginAudit_thenRecordsNothing() {
+        UUID userId = UUID.randomUUID(); UUID companyId = UUID.randomUUID();
+        doReturn(true).when(rateLimiter).tryAcquireByIp(any());
+        doReturn(false).when(loginAttemptService).isLocked("u@example.com");
+        doReturn(Optional.of(activeUser(userId))).when(userRepository).findByEmailLower("u@example.com");
+        doReturn(true).when(authenticationProvider).matches("Secret123", "$2a$10$hash");
+        doReturn(Optional.of(activeMembership(companyId, userId))).when(companyUserRepository).findByCompanyIdAndUserId(companyId, userId);
+        doReturn(List.of()).when(companyUserRoleRepository).findByCompanyUserId(any());
+        doReturn("jwt-token").when(jwtProvider).generateToken(any(), any(), any());
+
+        service.login("u@example.com", "Secret123", companyId, "1.2.3.4");
+
+        verify(auditRecorder, org.mockito.Mockito.never()).record(any(AuditEventDraft.class));
+    }
+
+    @Test
+    void whenLoginFailsAudit_thenRecordsNothing() {
+        doReturn(true).when(rateLimiter).tryAcquireByIp(any());
+        doReturn(false).when(loginAttemptService).isLocked("u@example.com");
+        doReturn(Optional.of(activeUser(UUID.randomUUID()))).when(userRepository).findByEmailLower("u@example.com");
+        doReturn(false).when(authenticationProvider).matches(any(), any());
+
+        assertThatThrownBy(() -> service.login("u@example.com", "wrong", UUID.randomUUID(), "1.2.3.4"))
+                .isInstanceOf(InvalidCredentialsException.class);
+        verify(auditRecorder, org.mockito.Mockito.never()).record(any(AuditEventDraft.class));
+    }
+
 }
