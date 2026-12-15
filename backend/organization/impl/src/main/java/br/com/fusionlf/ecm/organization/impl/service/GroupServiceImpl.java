@@ -75,11 +75,15 @@ public class GroupServiceImpl implements GroupService {
         this.auditRecorder = Objects.requireNonNull(auditRecorder, "auditRecorder must not be null");
     }
 
-    /** COV-005: 1 audit event per persisted group write via the recorder (never safePublish). */
+    /**
+     * COV-005: 1 audit event per persisted group write via the recorder (never safePublish).
+     * Batch 5.1: per-operation nonce -- the natural action+group key collided on the second
+     * legitimate write to the same group.
+     */
     private void recordAudit(AuditAction action, UUID groupId, String details) {
         auditRecorder.record(new AuditEventDraft(
                 action, "GROUP", groupId, AuditOutcome.SUCCESS,
-                UUID.randomUUID(), action.name().toLowerCase() + ":" + groupId,
+                UUID.randomUUID(), action.name().toLowerCase() + ":" + groupId + ":" + UUID.randomUUID(),
                 action.name() + ":" + groupId, details, null));
     }
 

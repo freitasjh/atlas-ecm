@@ -72,6 +72,11 @@ public class RegistrationServiceImpl implements RegistrationService {
     @Transactional(propagation = Propagation.REQUIRED)
     public RegistrationResult register(Company company, User admin, String rawPassword, String clientIp) throws BaseException {
         try {
+            // Batch 5.1 (red-1): nested writes (COMPANY_CREATED / USER_CREATED /
+            // COMPANY_USER_CREATED) are suppressed for the whole composite flow; the
+            // single COMPANY_REGISTERED row below is the only audit line of a successful
+            // registration. Cleared in finally so a failed registration never leaks it.
+            CompanyContext.suppressAudit();
             rateLimiter.checkAllowed(clientIp);
             if (company == null) {
                 throw new DomainException("company is required");
@@ -124,7 +129,7 @@ public class RegistrationServiceImpl implements RegistrationService {
             // Runs after rootGrantSeeder.seedRoot, so a seeding failure records nothing.
             auditRecorder.record(new AuditEventDraft(
                     AuditAction.COMPANY_REGISTERED, "COMPANY", savedCompany.getId(), AuditOutcome.SUCCESS,
-                    UUID.randomUUID(), "company-registered:" + savedCompany.getId(),
+                    UUID.randomUUID(), "company-registered:" + savedCompany.getId() + ":" + UUID.randomUUID(),
                     "company-registered",
                     "{\"userId\":\"" + savedUser.getId() + "\",\"companyUserId\":\"" + membership.getId() + "\"}",
                     savedCompany.getId()));
@@ -136,6 +141,8 @@ public class RegistrationServiceImpl implements RegistrationService {
         } catch (Exception e) {
             log.warn("Registration failed type={}", e.getClass().getSimpleName());
             throw new DomainException("Registration failed", e);
+        } finally {
+            CompanyContext.clearAuditSuppression();
         }
     }
 

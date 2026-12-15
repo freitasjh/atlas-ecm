@@ -98,11 +98,15 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
         this.auditRecorder = Objects.requireNonNull(auditRecorder, "auditRecorder must not be null");
     }
 
-    /** COV-003: 1 audit event per persisted write, after the mutation, inside the caller tx. */
+    /**
+     * COV-003: 1 audit event per persisted write, after the mutation, inside the caller tx.
+     * Batch 5.1: per-operation nonce -- the natural action+type key collided on the second
+     * legitimate write to the same type (update, field add/update/remove, status patch).
+     */
     private void recordAudit(AuditAction action, UUID typeId, String details) {
         auditRecorder.record(new AuditEventDraft(
                 action, "DOCUMENT_TYPE", typeId, AuditOutcome.SUCCESS,
-                UUID.randomUUID(), action.name().toLowerCase() + ":" + typeId,
+                UUID.randomUUID(), action.name().toLowerCase() + ":" + typeId + ":" + UUID.randomUUID(),
                 action.name() + ":" + typeId, details, null));
     }
 

@@ -151,10 +151,14 @@ public class PermissionApplicationServiceImpl implements PermissionApplicationSe
      */
     private void recordGlobalAudit(AuditAction action, UUID companyId, ResourceType resourceType,
                                    UUID resourceId, String idempotencyKey, String details) {
+        // Batch 5.1 (yellow-5): no companyId override outside registration/onboarding --
+        // the recorder resolves companyId from CompanyContext and fails closed (503) when
+        // the actor context does not match; {@code companyId} stays the ACL-protocol key
+        // source only. The ACL idempotency key is KEPT (replay is protocol-guaranteed).
         auditRecorder.record(new AuditEventDraft(
                 action, resourceType.name(), resourceId, AuditOutcome.SUCCESS,
                 UUID.randomUUID(), idempotencyKey,
-                action.name() + ":" + resourceId, details, companyId));
+                action.name() + ":" + resourceId, details, null));
     }
 
     @Override

@@ -375,6 +375,29 @@ class RegistrationServiceImplTest {
         assertThat(draft.details()).doesNotContain("password", "Secret123", "root@acme");
         // the ThreadLocal used for createDirect was cleared before the audit write
         assertThat(br.com.fusionlf.atlas.ecm.impl.context.CompanyContext.getCurrentCompanyId()).isNull();
+        // Batch 5.1 (red-1): exactly one record call and suppression cleared afterwards.
+        verify(auditRecorder, org.mockito.Mockito.times(1)).record(any());
+        assertThat(br.com.fusionlf.atlas.ecm.impl.context.CompanyContext.isAuditSuppressed()).isFalse();
+    }
+
+    // Batch 5.1 (red-1): nested services observe suppression during the composite flow;
+    // a failing user write records 0 rows (the IT proves the rollback erases the rest).
+
+    @Test
+    void whenRegister_thenNestedWritesSuppressedAndFailureRecordsNothing() {
+        UUID companyId = UUID.randomUUID(); UUID userId = UUID.randomUUID();
+        Company savedCompany = fakeCompany(); savedCompany.setId(companyId);
+        doReturn(savedCompany).when(companyService).create(any(Company.class));
+        org.mockito.Mockito.doAnswer(invocation -> {
+            assertThat(br.com.fusionlf.atlas.ecm.impl.context.CompanyContext.isAuditSuppressed())
+                    .as("nested write runs suppressed").isTrue();
+            throw new br.com.fusionlf.ecm.commons.api.exceptions.DomainException("user write failed");
+        }).when(userService).create(any(User.class), anyString());
+
+        assertThatThrownBy(() -> service.register(fakeCompany(), fakeAdmin(), "Secret123", "10.0.0.1"))
+                .isInstanceOf(br.com.fusionlf.ecm.commons.api.exceptions.DomainException.class);
+        verify(auditRecorder, org.mockito.Mockito.never()).record(any());
+        assertThat(br.com.fusionlf.atlas.ecm.impl.context.CompanyContext.isAuditSuppressed()).isFalse();
     }
 
 }

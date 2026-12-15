@@ -67,11 +67,15 @@ public class GroupMemberServiceImpl implements GroupMemberService {
         this.auditRecorder = Objects.requireNonNull(auditRecorder, "auditRecorder must not be null");
     }
 
-    /** COV-005: 1 audit event per persisted membership change via the recorder (never safePublish). */
+    /**
+     * COV-005: 1 audit event per persisted membership change via the recorder (never safePublish).
+     * Batch 5.1: per-operation nonce -- the natural action+group+user key collided on
+     * add-after-remove of the same member.
+     */
     private void recordAudit(AuditAction action, UUID groupId, UUID companyUserId) {
         auditRecorder.record(new AuditEventDraft(
                 action, "GROUP", groupId, AuditOutcome.SUCCESS,
-                UUID.randomUUID(), action.name().toLowerCase() + ":" + groupId + ":" + companyUserId,
+                UUID.randomUUID(), action.name().toLowerCase() + ":" + groupId + ":" + companyUserId + ":" + UUID.randomUUID(),
                 action.name() + ":" + groupId + ":" + companyUserId,
                 "{\"companyUserId\":\"" + companyUserId + "\"}", null));
     }

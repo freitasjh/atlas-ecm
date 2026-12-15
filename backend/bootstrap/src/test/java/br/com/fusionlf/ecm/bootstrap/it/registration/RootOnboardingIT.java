@@ -181,4 +181,46 @@ class RootOnboardingIT extends AbstractIT {
         user.setEmail(Email.of(email));
         return user;
     }
+
+    // Batch 5.1 (red-1): public registration writes EXACTLY ONE audit row --
+    // COMPANY_REGISTERED with the result companyId and honest NULL actors.
+
+    @Test
+    void whenRegistrationSucceeds_thenExactlyOneCompanyRegisteredRowWithNullActors() {
+        RegistrationResult result = registrationService.register(
+                company("52998224725", "Audit One Row"),
+                admin("audit-one-row@example.invalid"),
+                "Secret123",
+                "10.20.9.1");
+        UUID companyId = result.company().getId();
+
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM audit_event WHERE company_id = ?", Integer.class, companyId))
+                .isOne();
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT action FROM audit_event WHERE company_id = ?", String.class, companyId))
+                .isEqualTo("COMPANY_REGISTERED");
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM audit_event WHERE company_id = ? AND actor_user_id IS NULL "
+                        + "AND actor_company_user_id IS NULL", Integer.class, companyId))
+                .isOne();
+    }
+
+    @Test
+    void whenRootSeedFails_thenZeroAuditRowsOrphan() {
+        doAnswer(invocation -> {
+            invocation.callRealMethod();
+            throw new DomainException("root seed failure");
+        }).when(rootGrantSeeder).seedRoot(any(UUID.class), any(UUID.class));
+
+        assertThatThrownBy(() -> registrationService.register(
+                company("52998224725", "Audit Rollback"),
+                admin("audit-rollback@example.invalid"),
+                "Secret123",
+                "10.20.9.2"))
+                .isInstanceOf(DomainException.class);
+
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM audit_event", Integer.class))
+                .isZero();
+    }
 }

@@ -119,6 +119,11 @@ public class DocumentLockServiceImpl implements DocumentLockService {
                 throw conflict();
             }
             meterRegistry.counter(CHECKOUT_SUCCESS_METRIC).increment();
+            // Batch 5.1: same-holder renewal PERSISTS (extends expiresAt) and records
+            // DOCUMENT_CHECKED_OUT -- the sweep denominator counts every persisted
+            // check-out, renewal included; no new literal is invented for renewals.
+            audit.record(AuditAction.DOCUMENT_CHECKED_OUT, "DOCUMENT", documentId,
+                    "document:" + documentId + ":check-out:" + existing.getLockToken(), null, null);
             return toDomain(newLock(documentId, companyId, holder, existing.getLockToken(),
                     existing.getBaseVersionId(), existing.getComment(), existing.getAcquiredAt(), expiresAt), now);
         }

@@ -30,7 +30,6 @@ public enum AuditAction {
     // identity -- UserController
     USER_CREATED,
     USER_UPDATED,
-    USER_DELETED,
     PASSWORD_CHANGED,
 
     // organization -- GroupController + GroupMemberController
@@ -71,7 +70,6 @@ public enum AuditAction {
     // company -- CompanyController
     COMPANY_CREATED,
     COMPANY_UPDATED,
-    COMPANY_DELETED,
 
     // registration -- RegistrationController
     COMPANY_REGISTERED

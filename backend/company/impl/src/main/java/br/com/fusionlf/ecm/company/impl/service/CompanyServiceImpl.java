@@ -75,12 +75,17 @@ public class CompanyServiceImpl implements CompanyService {
      * COV-007: 1 audit event per persisted company write. The draft override carries the
      * RESULT companyId only when no valid company context exists (platform/onboarding);
      * otherwise the recorder resolves the tenant from the context.
+     * Batch 5.1: an internal composite flow (public registration) suppresses this nested
+     * row via CompanyContext.suppressAudit() -- the outer flow owns the single honest row.
      */
     private void recordAudit(AuditAction action, UUID resourceId, UUID resultCompanyId, String details) {
+        if (CompanyContext.isAuditSuppressed()) {
+            return;
+        }
         UUID override = CompanyContext.getCurrentCompanyId() == null ? resultCompanyId : null;
         auditRecorder.record(new AuditEventDraft(
                 action, "COMPANY", resourceId, AuditOutcome.SUCCESS,
-                UUID.randomUUID(), action.name().toLowerCase() + ":" + resourceId,
+                UUID.randomUUID(), action.name().toLowerCase() + ":" + resourceId + ":" + UUID.randomUUID(),
                 action.name() + ":" + resourceId, details, override));
     }
 

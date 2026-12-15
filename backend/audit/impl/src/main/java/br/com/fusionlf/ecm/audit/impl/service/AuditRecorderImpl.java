@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
@@ -33,6 +34,10 @@ import java.util.UUID;
  * caller's transaction, actor/IP enrichment, SHA-256 derivation and 7-year
  * retention -- any failure becomes {@link AuditUnavailableException} (503)
  * and rejects the caller's operation. Never async, never swallowed.
+ * A direct call without an ambient transaction fails closed with 503 instead of
+ * silently opening a private tx (ADR-002 section 3.1, batch 5.1): write paths must
+ * already run inside the caller transaction; only the download path (section 3.4)
+ * opens its own short tx before calling.
  */
 @Service
 public class AuditRecorderImpl implements AuditRecorder {
@@ -61,6 +66,10 @@ public class AuditRecorderImpl implements AuditRecorder {
     public void record(AuditEventDraft draft) throws AuditUnavailableException {
         if (draft == null) {
             throw new AuditUnavailableException("Audit draft is required");
+        }
+        if (!TransactionSynchronizationManager.isActualTransactionActive()) {
+            throw new AuditUnavailableException(
+                    "Audit recording requires an active transaction (ADR-002 section 3.1)");
         }
         try {
             AuditEventEntity entity = toEntity(draft);

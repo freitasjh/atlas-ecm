@@ -509,6 +509,8 @@ public class FolderServiceImpl implements FolderService {
             throw new RootImmutableException("ROOT_IMMUTABLE: root cannot be moved");
         }
         if (locked.getParentId() != null && locked.getParentId().equals(destinationParentId)) {
+            // Named exception (COV-006, batch 5.1): move to the CURRENT parent persists
+            // nothing and records 0 audit rows -- denominator is persisted operations.
             return mapper.toDomain(locked);
         }
         FolderEntity dest = loadFolder(destinationParentId, companyId);

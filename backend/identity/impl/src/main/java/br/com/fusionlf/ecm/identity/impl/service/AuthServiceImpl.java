@@ -45,6 +45,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -73,15 +74,15 @@ public class AuthServiceImpl implements AuthService {
                            LoginAttemptService loginAttemptService,
                            RateLimiter rateLimiter,
                            AuditRecorder auditRecorder) {
-        this.userRepository = userRepository;
-        this.companyUserRepository = companyUserRepository;
-        this.companyUserRoleRepository = companyUserRoleRepository;
-        this.roleRepository = roleRepository;
-        this.authenticationProvider = authenticationProvider;
-        this.jwtProvider = jwtProvider;
-        this.loginAttemptService = loginAttemptService;
-        this.rateLimiter = rateLimiter;
-        this.auditRecorder = auditRecorder;
+        this.userRepository = Objects.requireNonNull(userRepository, "userRepository must not be null");
+        this.companyUserRepository = Objects.requireNonNull(companyUserRepository, "companyUserRepository must not be null");
+        this.companyUserRoleRepository = Objects.requireNonNull(companyUserRoleRepository, "companyUserRoleRepository must not be null");
+        this.roleRepository = Objects.requireNonNull(roleRepository, "roleRepository must not be null");
+        this.authenticationProvider = Objects.requireNonNull(authenticationProvider, "authenticationProvider must not be null");
+        this.jwtProvider = Objects.requireNonNull(jwtProvider, "jwtProvider must not be null");
+        this.loginAttemptService = Objects.requireNonNull(loginAttemptService, "loginAttemptService must not be null");
+        this.rateLimiter = Objects.requireNonNull(rateLimiter, "rateLimiter must not be null");
+        this.auditRecorder = Objects.requireNonNull(auditRecorder, "auditRecorder must not be null");
     }
 
     @Override
@@ -212,10 +213,13 @@ public class AuthServiceImpl implements AuthService {
             }
             // COV-004: only change-password is audited; login/logout record nothing (named
             // exceptions of ADR-002 section 3.2). No password/token ever enters the draft.
+            // Batch 5.1: per-operation nonce (2nd password change on the same user must not
+            // collide) and NO companyId override -- change-password is not registration/
+            // onboarding, so the recorder resolves companyId from CompanyContext.
             auditRecorder.record(new AuditEventDraft(
                     AuditAction.PASSWORD_CHANGED, "USER", userId, AuditOutcome.SUCCESS,
-                    UUID.randomUUID(), "password-changed:" + userId,
-                    "password-changed", "{}", companyId));
+                    UUID.randomUUID(), "password-changed:" + userId + ":" + UUID.randomUUID(),
+                    "password-changed", "{}", null));
             List<Role> roles = companyUser != null
                     ? loadRoles(companyUser.getId())
                     : loadAggregatedRoles(companyUserRepository.findByUserId(userId));

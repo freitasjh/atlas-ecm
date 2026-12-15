@@ -291,7 +291,8 @@ class AuthServiceImplChangePasswordTest {
         assertThat(draft.action()).isEqualTo(AuditAction.PASSWORD_CHANGED);
         assertThat(draft.resourceType()).isEqualTo("USER");
         assertThat(draft.resourceId()).isEqualTo(userId);
-        assertThat(draft.companyId()).isEqualTo(companyId);
+        // Batch 5.1 (yellow-5): no companyId override outside registration/onboarding.
+        assertThat(draft.companyId()).isNull();
         assertThat(draft.details()).doesNotContain("password", "Atlas@123", "N3w@Pass9", "old-raw");
         assertThat(draft.requestPayload()).doesNotContain("Atlas@123", "N3w@Pass9");
     }

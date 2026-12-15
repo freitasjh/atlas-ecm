@@ -8,12 +8,14 @@ import br.com.fusionlf.ecm.audit.api.service.AuditEventDraft;
 import br.com.fusionlf.ecm.audit.impl.entity.AuditEventEntity;
 import br.com.fusionlf.ecm.audit.impl.repository.AuditEventRepository;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -69,6 +71,13 @@ class AuditRecorderImplTest {
         return new AuditRecorderImpl(repository, clock, trustedProxy);
     }
 
+    @BeforeEach
+    void activateTransaction() {
+        // Batch 5.1 (orange-3): recorder fails closed without ambient tx, so happy-path
+        // units simulate the caller transaction the services always run in.
+        TransactionSynchronizationManager.setActualTransactionActive(true);
+    }
+
     private AuditEventEntity captureSaved() {
         ArgumentCaptor<AuditEventEntity> captor = ArgumentCaptor.forClass(AuditEventEntity.class);
         verify(repository).save(captor.capture());
@@ -86,6 +95,8 @@ class AuditRecorderImplTest {
 
     @AfterEach
     void tearDown() {
+        TransactionSynchronizationManager.setActualTransactionActive(false);
+        TransactionSynchronizationManager.clear();
         CompanyContext.clear();
         RequestContextHolder.resetRequestAttributes();
     }
@@ -177,6 +188,19 @@ class AuditRecorderImplTest {
     void whenDraftNull_thenUnavailable() {
         assertThatThrownBy(() -> recorder(false).record(null))
                 .isInstanceOf(AuditUnavailableException.class);
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("no ambient transaction: fail-closed 503, nothing saved (no private tx)")
+    void whenNoTransaction_thenUnavailable503() {
+        TransactionSynchronizationManager.setActualTransactionActive(false);
+        CompanyContext.set(COMPANY_ID, USER_ID, COMPANY_USER_ID, List.of());
+
+        assertThatThrownBy(() -> recorder(false).record(draft(null)))
+                .isInstanceOf(AuditUnavailableException.class)
+                .satisfies(error -> assertThat(((AuditUnavailableException) error).getHttpStatus())
+                        .isEqualTo(HttpStatus.SERVICE_UNAVAILABLE));
         verify(repository, never()).save(any());
     }
 

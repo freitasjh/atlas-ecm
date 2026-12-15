@@ -12,11 +12,17 @@ import java.util.stream.Collectors;
 
 /**
  * Shared draft assembly for the document write services (COV-006, ADR-002
- * section 3.1): one stable idempotency key per HTTP operation, SUCCESS outcome
- * on committed writes and caller ids only in {@code details}. Actor, IP,
+ * section 3.1): SUCCESS outcome on committed writes and caller ids only in
+ * {@code details}. Actor, IP,
  * hashes and retention are never supplied here -- the recorder impl derives
  * them. Batch operations pass every affected id in {@code details} so one
  * operation writes exactly one row.
+ *
+ * Batch 5.1: the idempotency key is PER OPERATION -- the {@code operationKey} prefix the
+ * caller passes (action + resource) plus a fresh nonce. The natural key alone collided on
+ * the second legitimate write to the same resource (2nd update, move A-&gt;B-&gt;A-&gt;B, lock
+ * retry). Lock-token-bearing keys (check-out/check-in/discard/force-unlock) were already
+ * per-operation and keep their token segment inside the prefix.
  */
 final class DocumentAuditRecorder {
 
@@ -29,7 +35,7 @@ final class DocumentAuditRecorder {
     void record(AuditAction action, String resourceType, UUID resourceId, String operationKey,
                 String requestPayload, String details) {
         recorder.record(new AuditEventDraft(action, resourceType, resourceId, AuditOutcome.SUCCESS,
-                UUID.randomUUID(), operationKey, requestPayload, details, null));
+                UUID.randomUUID(), operationKey + ":" + UUID.randomUUID(), requestPayload, details, null));
     }
 
     /** One row for a batch operation: affected ids travel as a JSON array in details. */

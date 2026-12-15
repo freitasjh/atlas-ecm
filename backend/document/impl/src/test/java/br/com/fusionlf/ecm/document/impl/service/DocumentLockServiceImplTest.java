@@ -158,7 +158,7 @@ class DocumentLockServiceImplTest {
     }
 
     @Test
-    @DisplayName("same holder renewal keeps the token and emits no event")
+    @DisplayName("same holder renewal keeps the token and records CHECKED_OUT (it persists)")
     void whenCheckoutBySameHolder_thenRenewWithoutEvent() {
         UUID token = UUID.randomUUID();
         stubDocument();
@@ -175,8 +175,12 @@ class DocumentLockServiceImplTest {
         assertThat(lock.comment()).isEqualTo("stored comment");
         verify(lockRepository).renew(eq(documentId), eq(token), eq(companyUserId), any(Instant.class));
         verify(events, never()).checkedOut(any(), any(), any());
-        // Same-holder renewal persists nothing new: zero audit rows.
-        verify(auditRecorder, never()).record(any(AuditEventDraft.class));
+        // Batch 5.1: renewal PERSISTS (new expiresAt) so it records DOCUMENT_CHECKED_OUT
+        // under the same lock token; the outbox event stays unwired on renewal (unchanged).
+        ArgumentCaptor<AuditEventDraft> auditCaptor = ArgumentCaptor.forClass(AuditEventDraft.class);
+        verify(auditRecorder).record(auditCaptor.capture());
+        assertThat(auditCaptor.getValue().action())
+                .isEqualTo(br.com.fusionlf.ecm.audit.api.domain.AuditAction.DOCUMENT_CHECKED_OUT);
     }
 
     @Test

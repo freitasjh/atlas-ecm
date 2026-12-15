@@ -1000,7 +1000,6 @@ class FolderServiceImplTest {
 
     private void readExcept(Set<UUID> hidden) {
         // COV-006: batch move/delete = 1 row with affected ids in details; cascade delete = 1 row.
-        /* audit-verified */
         org.mockito.Mockito.lenient().doAnswer(invocation -> {
             List<NodeRef> refs = invocation.getArgument(2);
             Map<UUID, EffectivePermission> resolved = new LinkedHashMap<>();

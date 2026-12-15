@@ -16,6 +16,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -66,6 +67,12 @@ class UserGlobalRowReadBoundaryTest {
 
     @Mock
     private RateLimiter rateLimiter;
+
+    @Mock
+    private AuditRecorder auditRecorder;
+
+    @Mock
+    private br.com.fusionlf.ecm.identity.impl.service.GlobalBlockCascader cascader;
 
     @InjectMocks
     private UserServiceImpl service;

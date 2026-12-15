@@ -67,6 +67,9 @@ class UserUpdateTenantBoundaryTest {
     @Mock
     private AuditRecorder auditRecorder;
 
+    @Mock
+    private br.com.fusionlf.ecm.identity.impl.service.GlobalBlockCascader cascader;
+
     @InjectMocks
     private UserServiceImpl service;
 

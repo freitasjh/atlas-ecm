@@ -26,8 +26,9 @@ class AuditActionTest {
             AuditAction.COMPANY_USER_DELETED, AuditAction.COMPANY_USER_BLOCKED,
             AuditAction.COMPANY_USER_UNBLOCKED, AuditAction.COMPANY_USER_ROLE_GRANTED,
             AuditAction.COMPANY_USER_ROLE_REVOKED,
-            // identity -- UserController (4)
-            AuditAction.USER_CREATED, AuditAction.USER_UPDATED, AuditAction.USER_DELETED,
+            // identity -- UserController (3 writes; no DELETE endpoint exists -- batch 5.1
+            // removed the dead USER_DELETED literal instead of inventing a path)
+            AuditAction.USER_CREATED, AuditAction.USER_UPDATED,
             AuditAction.PASSWORD_CHANGED,
             // organization -- GroupController + GroupMemberController (6)
             AuditAction.GROUP_CREATED, AuditAction.GROUP_UPDATED, AuditAction.GROUP_DELETED,
@@ -47,17 +48,17 @@ class AuditActionTest {
             // access-control -- NodePermissionController + DocumentPermissionController
             AuditAction.PERMISSION_GRANTED, AuditAction.PERMISSION_REVOKED,
             AuditAction.PERMISSION_REPLACED,
-            // company -- CompanyController (3)
+            // company -- CompanyController (2 persisted writes; delete() only deactivates
+            // via COMPANY_UPDATED -- batch 5.1 removed the dead COMPANY_DELETED literal)
             AuditAction.COMPANY_CREATED, AuditAction.COMPANY_UPDATED,
-            AuditAction.COMPANY_DELETED,
             // registration -- RegistrationController (1)
             AuditAction.COMPANY_REGISTERED);
 
     @Test
-    @DisplayName("enum freezes exactly the ADR-002 section 3.2 literals (44)")
+    @DisplayName("enum freezes exactly the ADR-002 section 3.2 literals minus dead ones (42)")
     void whenInspected_thenExactlyFrozenLiterals() {
         assertThat(EnumSet.allOf(AuditAction.class)).isEqualTo(EXPECTED);
-        assertThat(AuditAction.values()).hasSize(44);
+        assertThat(AuditAction.values()).hasSize(42);
     }
 
     @Test

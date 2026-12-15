@@ -259,4 +259,24 @@ class UserServiceImplTest {
         assertThat(draft.details()).contains("ACTIVE");
     }
 
+    // Batch 5.1 (red-2): 2nd password-style write on the same user keys distinctly.
+
+    @Test
+    void whenBlockUnblockGlobalAudit_thenTwoRowsWithDistinctKeys() {
+        UUID id = UUID.randomUUID();
+        doReturn(true).when(rateLimiter).tryAcquireByIp(any());
+        UserEntity entity = fakeEntity(id); entity.setGlobalStatus(UserStatus.BLOCKED_GLOBAL);
+        doReturn(Optional.of(entity)).when(repository).findById(id);
+
+        service.blockGlobal(id, "spam");
+        service.unblockGlobal(id);
+
+        org.mockito.ArgumentCaptor<AuditEventDraft> captor =
+                org.mockito.ArgumentCaptor.forClass(AuditEventDraft.class);
+        org.mockito.Mockito.verify(auditRecorder, org.mockito.Mockito.times(2)).record(captor.capture());
+        assertThat(captor.getAllValues()).hasSize(2);
+        assertThat(captor.getAllValues().get(0).idempotencyKey())
+                .isNotEqualTo(captor.getAllValues().get(1).idempotencyKey());
+    }
+
 }
