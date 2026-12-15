@@ -25,6 +25,7 @@
         <module>security</module>
         <module>registration</module>
         <module>platform</module>
+        <module>audit</module>
         <module>bootstrap</module>
     </modules>
 
