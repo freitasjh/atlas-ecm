@@ -1,0 +1,107 @@
+$ node .agents/skills/product-discovery-prd/scripts/check-prd.mjs .spec/prd/prd-auditoria-append-only/PRD.md
+PASS H1 — seção 1 presente
+PASS H2 — seção 2 presente
+PASS H3 — seção 3 presente
+PASS H4 — seção 4 presente
+PASS H5 — seção 5 presente
+PASS H6 — seção 6 presente
+PASS H7 — seção 7 presente
+PASS H8 — seção 8 presente
+PASS H9 — seção 9 presente
+PASS H10 — seção 10 presente
+PASS ordem — seções 1..10 em ordem
+PASS cabecalho.Status — Status preenchido
+PASS cabecalho.Decisor — Decisor preenchido
+PASS cabecalho.Aprovador — Aprovador preenchido
+PASS cabecalho.Data — Data preenchido
+PASS cabecalho.Release alvo — Release alvo preenchido
+PASS cabecalho.Fontes — Fontes preenchido
+PASS sucesso.Métrica de sucesso — Métrica de sucesso preenchido
+PASS sucesso.Sinal de rollback — Sinal de rollback preenchido
+PASS G5.fora-de-escopo — fora de escopo tem ao menos um item
+PASS G2.evidencia — oportunidade com fonte, data e sinal
+PASS G3.premissas — premissa com categoria, teste e parada
+PASS G1.requisitos — requisito RF-nn com critério observável
+PASS perguntas-abertas — pergunta aberta com dono
+PASS G6.desvios — nenhum desvio declarado
+PASS aprovacao — aprovação com nome e data
+PASS sem-placeholders — nenhum placeholder ou TBD pendente
+OK: 27 verificações de forma passaram.
+exit:0
+
+$ node --input-type=module -e "import {runPrdChecks} from ./.agents/skills/prd-adr-pipeline/checks.mjs; console.log(JSON.stringify(runPrdChecks(process.cwd()),null,2))"
+{
+  "ok": true,
+  "results": [
+    {
+      "id": "PRD-01",
+      "status": "PASS",
+      "detail": "PRD.md com as 7 seções obrigatórias conformes"
+    },
+    {
+      "id": "ADR-01",
+      "status": "PASS",
+      "detail": "ADR-INDEX.md 1:1 com ADRs/<dir>/ (sem órfãos)"
+    },
+    {
+      "id": "ADR-02",
+      "status": "PASS",
+      "detail": "ADR-INDEX.md: sequência e branch conformes"
+    }
+  ]
+}
+exit:0
+
+
+# --- Re-execução P1 (2026-12-15, após ADR-INDEX + 2 ADRs proposed/todo) ---
+PASS H1 — seção 1 presente
+PASS H2 — seção 2 presente
+PASS H3 — seção 3 presente
+PASS H4 — seção 4 presente
+PASS H5 — seção 5 presente
+PASS H6 — seção 6 presente
+PASS H7 — seção 7 presente
+PASS H8 — seção 8 presente
+PASS H9 — seção 9 presente
+PASS H10 — seção 10 presente
+PASS ordem — seções 1..10 em ordem
+PASS cabecalho.Status — Status preenchido
+PASS cabecalho.Decisor — Decisor preenchido
+PASS cabecalho.Aprovador — Aprovador preenchido
+PASS cabecalho.Data — Data preenchido
+PASS cabecalho.Release alvo — Release alvo preenchido
+PASS cabecalho.Fontes — Fontes preenchido
+PASS sucesso.Métrica de sucesso — Métrica de sucesso preenchido
+PASS sucesso.Sinal de rollback — Sinal de rollback preenchido
+PASS G5.fora-de-escopo — fora de escopo tem ao menos um item
+PASS G2.evidencia — oportunidade com fonte, data e sinal
+PASS G3.premissas — premissa com categoria, teste e parada
+PASS G1.requisitos — requisito RF-nn com critério observável
+PASS perguntas-abertas — pergunta aberta com dono
+PASS G6.desvios — nenhum desvio declarado
+PASS aprovacao — aprovação com nome e data
+PASS sem-placeholders — nenhum placeholder ou TBD pendente
+OK: 27 verificações de forma passaram.
+exit:0
+
+{
+  "ok": true,
+  "results": [
+    {
+      "id": "PRD-01",
+      "status": "PASS",
+      "detail": "PRD.md com as 7 seções obrigatórias conformes"
+    },
+    {
+      "id": "ADR-01",
+      "status": "PASS",
+      "detail": "ADR-INDEX.md 1:1 com ADRs/<dir>/ (sem órfãos)"
+    },
+    {
+      "id": "ADR-02",
+      "status": "PASS",
+      "detail": "ADR-INDEX.md: sequência e branch conformes"
+    }
+  ]
+}
+exit:0
