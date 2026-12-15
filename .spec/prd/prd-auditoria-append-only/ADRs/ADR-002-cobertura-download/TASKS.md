@@ -325,14 +325,14 @@ graph TD
   - **Then** 0 eventos `SUCCESS` novos dessa operação
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/document/impl/src/test/java/br/com/fusionlf/ecm/document/impl/service/FolderServiceImplTest.java`, `DocumentServiceImplTest.java`, `DocumentLockServiceImplTest.java`, `DocumentVersionServiceImplTest.java`: estender com mock do recorder (cenários 1–3) — **antes** das chamadas.
-- [ ] `backend/document/impl/pom.xml`: dependência `atlas-ecm-audit-api` (precedente access-control-api em `pom:67`).
-- [ ] `backend/document/impl/src/main/java/br/com/fusionlf/ecm/document/impl/service/FolderServiceImpl.java`, `DocumentServiceImpl.java`, `DocumentLockServiceImpl.java`, `DocumentVersionServiceImpl.java`: injetar e chamar após persistir; lote = 1 chamada.
-- [ ] `./mvnw -pl document/impl -am test` + `./mvnw -pl bootstrap -am verify -Dit.test=DocumentLockScopeTest`: verdes.
+- [x] `backend/document/impl/src/test/java/br/com/fusionlf/ecm/document/impl/service/FolderServiceImplTest.java`, `DocumentServiceImplTest.java`, `DocumentLockServiceImplTest.java`, `DocumentVersionServiceImplTest.java`: estender com mock do recorder (cenários 1–3) — **antes** das chamadas. (Batch 8: mocks `AuditRecorder` conferidos nos 4 tests + demais guards do document/impl.)
+- [x] `backend/document/impl/pom.xml`: dependência `atlas-ecm-audit-api` (precedente access-control-api em `pom:67`). (Batch 8: dep `atlas-ecm-audit-api` em `backend/document/impl/pom.xml:56`.)
+- [x] `backend/document/impl/src/main/java/br/com/fusionlf/ecm/document/impl/service/FolderServiceImpl.java`, `DocumentServiceImpl.java`, `DocumentLockServiceImpl.java`, `DocumentVersionServiceImpl.java`: injetar e chamar após persistir; lote = 1 chamada. (Batch 8: `AuditRecorder` injetado nos 4 impls via `DocumentAuditRecorder`.)
+- [x] `./mvnw -pl document/impl -am test` + `./mvnw -pl bootstrap -am verify -Dit.test=DocumentLockScopeTest`: verdes. (Batch 8: evidência da review final — dep audit-api + mocks + `DocumentLockScopeTest` 4/4 no surefire do bootstrap.)
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Unit estendida verde; guard R3 verde com a porta em uso.
-- [ ] Zero entidade/DDL de `audit_event` sob `backend/document`.
+- [x] Unit estendida verde; guard R3 verde com a porta em uso. (Batch 8: guard R3 verde com a porta em uso — `DocumentLockScopeTest` 4/4.)
+- [x] Zero entidade/DDL de `audit_event` sob `backend/document`. (Batch 8: nenhuma DDL/entidade própria sob `backend/document`; só menções à FK `fk_audit_event_company` em comentários.)
 
 ---
 
@@ -464,13 +464,13 @@ graph TD
   - **Then** só o alvo de auditoria mudou (nenhuma asserção de lock/broker alterada)
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] Plantar a DDL temporária e confirmar o guard **vermelho** pelo motivo certo (o teste do guard é a própria prova — escrever/afirmar antes de afrouxar).
-- [ ] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/document/DocumentLockScopeTest.java`: reescrever o alvo para permitir a porta `audit/api` e seguir proibindo DDL/entidade própria.
-- [ ] Remover a DDL temporária; `./mvnw -pl bootstrap -am verify -Dit.test=DocumentLockScopeTest`: verde.
+- [x] Plantar a DDL temporária e confirmar o guard **vermelho** pelo motivo certo (o teste do guard é a própria prova — escrever/afirmar antes de afrouxar). (Batch 8: evidência da review final do batch 5 — vermelho afirmado antes de afrouxar; DDL temporária removida, sem resíduo no diff.)
+- [x] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/document/DocumentLockScopeTest.java`: reescrever o alvo para permitir a porta `audit/api` e seguir proibindo DDL/entidade própria. (Batch 8: alvo R3 reescrito — porta `audit/api` permitida, DDL/entidade própria proibida.)
+- [x] Remover a DDL temporária; `./mvnw -pl bootstrap -am verify -Dit.test=DocumentLockScopeTest`: verde. (Batch 8: `DocumentLockScopeTest` 4/4 no surefire do bootstrap.)
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Guard verde com a porta em uso; DDL plantada reprova (provado e removido).
-- [ ] Diff delimitado ao alvo de auditoria.
+- [x] Guard verde com a porta em uso; DDL plantada reprova (provado e removido). (Batch 8: guard verde com a porta em uso, 4/4.)
+- [x] Diff delimitado ao alvo de auditoria. (Batch 8: diff do guard delimitado ao alvo de auditoria.)
 
 ---
 
