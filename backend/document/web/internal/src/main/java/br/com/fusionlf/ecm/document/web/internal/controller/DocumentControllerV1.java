@@ -10,6 +10,7 @@ import br.com.fusionlf.ecm.document.api.domain.DocumentVersion;
 import br.com.fusionlf.ecm.document.api.exception.RateLimitedException;
 import br.com.fusionlf.ecm.document.api.service.DocumentService;
 import br.com.fusionlf.ecm.document.api.service.DocumentVersionService;
+import br.com.fusionlf.ecm.document.impl.service.DocumentDownloadAuditService;
 import br.com.fusionlf.ecm.document.web.internal.dto.DocumentFilterDTO;
 import br.com.fusionlf.ecm.document.web.internal.dto.DocumentResponseDTO;
 import br.com.fusionlf.ecm.document.web.internal.dto.DocumentUpdateDTO;
@@ -43,6 +44,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
 import java.net.URLEncoder;
@@ -61,12 +63,15 @@ public class DocumentControllerV1 extends AbstractController {
 
     private final DocumentService documentService;
     private final DocumentVersionService versionService;
+    private final DocumentDownloadAuditService downloadAuditService;
     private final DocumentWebMapper mapper;
 
     public DocumentControllerV1(DocumentService documentService,
-                                DocumentVersionService versionService) {
+                                DocumentVersionService versionService,
+                                DocumentDownloadAuditService downloadAuditService) {
         this.documentService = documentService;
         this.versionService = versionService;
+        this.downloadAuditService = downloadAuditService;
         this.mapper = DocumentWebMapper.of();
     }
 
@@ -215,6 +220,17 @@ public class DocumentControllerV1 extends AbstractController {
                     .build();
         }
         InputStream stream = versionService.openContent(id, version);
+        // COV-008 (ADR-002 section 3.4): the proof of a 200 is written in its own short
+        // write transaction AFTER the content opened and BEFORE the stream is handed to
+        // the response -- no byte is delivered before the audit COMMIT. On recorder
+        // failure the opened stream is closed and the 503 propagates with zero bytes of
+        // content; the narrative error body of the GlobalExceptionHandler is not content.
+        try {
+            downloadAuditService.recordDownload(id, meta.getVersionNumber());
+        } catch (RuntimeException auditFailure) {
+            closeQuietly(stream);
+            throw auditFailure;
+        }
         String filename = "doc-v" + meta.getVersionNumber() + extensionFor(meta.getMimeType());
         String sanitized = sanitizeFilename(filename);
         String disposition = "attachment; filename=\"" + sanitized + "\"; filename*=UTF-8''"
@@ -290,5 +306,13 @@ public class DocumentControllerV1 extends AbstractController {
     private Pageable cap(Pageable pageable) {
         int size = Math.min(Math.max(pageable.getPageSize(), 1), 100);
         return PageRequest.of(Math.max(pageable.getPageNumber(), 0), size, pageable.getSort());
+    }
+
+    private static void closeQuietly(InputStream stream) {
+        try {
+            stream.close();
+        } catch (IOException ignored) {
+            // The 503 is already decided; a close failure must not mask it.
+        }
     }
 }

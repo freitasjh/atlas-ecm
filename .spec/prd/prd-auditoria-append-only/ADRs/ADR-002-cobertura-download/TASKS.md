@@ -23,9 +23,9 @@
 | Phase 1 | `COV-005` | API | P0 | Medium | 2 | Todo |
 | Phase 2 | `COV-006` | API | P0 | High | 5 | Todo |
 | Phase 2 | `COV-007` | API | P0 | Medium | 3 | Todo |
-| Phase 2 | `COV-008` | API | P0 | High | 5 | Todo |
+| Phase 2 | `COV-008` | API | P0 | High | 5 | Done |
 | Phase 2 | `COV-009` | Test | P0 | Medium | 2 | Todo |
-| Phase 3 | `COV-010` | API | P0 | High | 5 | Todo |
+| Phase 3 | `COV-010` | API | P0 | High | 5 | Done |
 | Phase 3 | `COV-011` | Test | P0 | High | 5 | Todo |
 
 ## 3. Dependency Graph
@@ -418,13 +418,13 @@ graph TD
   - **Then** resposta 503 com **0 bytes** do conteúdo (stream fechado antes de escrever)
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/audit/AuditDownloadIT.java`: escrever (a)–(d) completo — **antes** da integração no controller.
-- [ ] `backend/document/web/internal/src/main/java/br/com/fusionlf/ecm/document/web/internal/controller/DocumentControllerV1.java`: após `openContent` OK, gravar via recorder em tx curta própria (componente transacional dedicado chamado pelo controller — a exceção congelada de §3.4); só então devolver o stream; em falha, fechar o stream e responder 503.
-- [ ] `./mvnw -pl bootstrap -am verify -Dit.test=AuditDownloadIT`: verde.
+- [x] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/audit/AuditDownloadIT.java`: escrever (a)–(d) completo — **antes** da integração no controller.
+- [x] `backend/document/web/internal/src/main/java/br/com/fusionlf/ecm/document/web/internal/controller/DocumentControllerV1.java`: após `openContent` OK, gravar via recorder em tx curta própria (componente transacional dedicado chamado pelo controller — a exceção congelada de §3.4); só então devolver o stream; em falha, fechar o stream e responder 503.
+- [x] `./mvnw -pl bootstrap -am verify -Dit.test=AuditDownloadIT`: verde.
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Os 4 comportamentos (200/304/storage/recorder) provados no IT.
-- [ ] Nenhum byte escrito antes do commit da auditoria (revisão do caminho).
+- [x] Os 4 comportamentos (200/304/storage/recorder) provados no IT.
+- [x] Nenhum byte escrito antes do commit da auditoria (revisão do caminho).
 
 ---
 
@@ -510,15 +510,15 @@ graph TD
   - **Then** (a) 200 vazio; (b) `clientIp` = `remoteAddr` (CA-02)
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/security/impl/src/test/java/br/com/fusionlf/ecm/security/impl/permission/PermissionCatalogTest.java`: estender afirmando 28 códigos com `AUDIT_READ` — **antes** do catálogo.
-- [ ] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/audit/AuditQueryIT.java`: escrever (a)–(e)/CA-02/CA-06 completo — **antes** do controller.
-- [ ] `backend/security/impl/src/main/java/br/com/fusionlf/ecm/security/impl/permission/PermissionCatalog.java`: 28º `catalog.put(AUDIT_READ)` no molde dos demais (sem seed SQL).
-- [ ] `backend/audit/web/internal/src/main/java/br/com/fusionlf/ecm/audit/web/internal/controller/AuditEventController.java` (+ DTOs `@Valid` em `.../dto/` + service de consulta em `audit/impl` sobre `AuditEventRepository` com JPQL parametrizada): implementar rota, filtros, teto 100 e 404 anti-oráculo.
-- [ ] `./mvnw -pl bootstrap -am verify -Dit.test=AuditQueryIT`: verde.
+- [x] `backend/security/impl/src/test/java/br/com/fusionlf/ecm/security/impl/permission/PermissionCatalogTest.java`: estender afirmando 28 códigos com `AUDIT_READ` — **antes** do catálogo.
+- [x] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/audit/AuditQueryIT.java`: escrever (a)–(e)/CA-02/CA-06 completo — **antes** do controller.
+- [x] `backend/security/impl/src/main/java/br/com/fusionlf/ecm/security/impl/permission/PermissionCatalog.java`: 28º `catalog.put(AUDIT_READ)` no molde dos demais (sem seed SQL).
+- [x] `backend/audit/web/internal/src/main/java/br/com/fusionlf/ecm/audit/web/internal/controller/AuditEventController.java` (+ DTOs `@Valid` em `.../dto/` + service de consulta em `audit/impl` sobre `AuditEventRepository` com JPQL parametrizada): implementar rota, filtros, teto 100 e 404 anti-oráculo.
+- [x] `./mvnw -pl bootstrap -am verify -Dit.test=AuditQueryIT`: verde.
 
 #### 🏁 Definition of Done (DoD)
-- [ ] 403/200/404/vazio/XFF provados no IT; catálogo com 28 códigos no unit.
-- [ ] Nenhum parâmetro de empresa aceito do cliente; nenhum endpoint de escrita criado.
+- [x] 403/200/404/vazio/XFF provados no IT; catálogo com 28 códigos no unit.
+- [x] Nenhum parâmetro de empresa aceito do cliente; nenhum endpoint de escrita criado.
 
 ---
 
