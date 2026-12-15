@@ -108,6 +108,9 @@ class AuditAppendOnlyIT extends AbstractIT {
                     "{\"" + forbiddenKey + "\":\"x\"}", null, null),
                     "details carrying the forbidden " + forbiddenKey + " key must violate the anti-PII CHECK");
         }
+        assertSqlState("23514", () -> insertEvent(UUID.randomUUID(), "key-bad-details-array", "DOCUMENT_UPLOADED",
+                "DOCUMENT", RESOURCE_A, "SUCCESS", "[1,2]", null, null),
+                "details as a non-object jsonb array must violate the jsonb_typeof object CHECK");
         assertSqlState("23514", () -> insertEventWithDivergentRetention(
                 UUID.randomUUID(), "key-bad-retention", "{\"ok\":true}"),
                 "retention_until divergent by 1s must violate the retention CHECK");
