@@ -1,6 +1,10 @@
 package br.com.fusionlf.ecm.document.impl.service;
 
 import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
+import br.com.fusionlf.ecm.audit.api.domain.AuditAction;
+import br.com.fusionlf.ecm.audit.api.domain.AuditOutcome;
+import br.com.fusionlf.ecm.audit.api.service.AuditEventDraft;
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.ecm.accesscontrol.api.exception.NodeAccessDeniedException;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.NodeSubject;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.PermissionLevel;
@@ -71,6 +75,8 @@ class DocumentLockServiceImplTest {
     private DocumentVersionCheckInWriter versionService;
     @Mock
     private ObjectProvider<DocumentVersionCheckInWriter> versionWriterProvider;
+    @Mock
+    private AuditRecorder auditRecorder;
 
     private SimpleMeterRegistry meterRegistry;
     private DocumentLockServiceImpl service;
@@ -88,7 +94,7 @@ class DocumentLockServiceImplTest {
         CompanyContext.set(companyId, userId, companyUserId, List.of("COMPANY_MEMBER"));
         meterRegistry = new SimpleMeterRegistry();
         service = new DocumentLockServiceImpl(documentRepository, lockRepository, aclGate, acl, events,
-                versionWriterProvider, meterRegistry, 480L);
+                versionWriterProvider, meterRegistry, auditRecorder, 480L);
         org.mockito.Mockito.lenient().doReturn(subject).when(acl).currentSubject();
     }
 
@@ -117,6 +123,11 @@ class DocumentLockServiceImplTest {
         verify(aclGate).require(eq(subject), eq(ResourceType.DOCUMENT), eq(documentId), any(),
                 eq(PermissionLevel.WRITE));
         verify(events).checkedOut(eq(companyId), any(DocumentLock.class), any(Instant.class));
+        ArgumentCaptor<AuditEventDraft> audit = ArgumentCaptor.forClass(AuditEventDraft.class);
+        verify(auditRecorder).record(audit.capture());
+        assertThat(audit.getValue().action()).isEqualTo(AuditAction.DOCUMENT_CHECKED_OUT);
+        assertThat(audit.getValue().outcome()).isEqualTo(AuditOutcome.SUCCESS);
+        assertThat(audit.getValue().resourceId()).isEqualTo(documentId);
         assertThat(meterRegistry.get(DocumentLockServiceImpl.CHECKOUT_SUCCESS_METRIC).counter().count())
                 .isEqualTo(1);
     }
@@ -164,6 +175,8 @@ class DocumentLockServiceImplTest {
         assertThat(lock.comment()).isEqualTo("stored comment");
         verify(lockRepository).renew(eq(documentId), eq(token), eq(companyUserId), any(Instant.class));
         verify(events, never()).checkedOut(any(), any(), any());
+        // Same-holder renewal persists nothing new: zero audit rows.
+        verify(auditRecorder, never()).record(any(AuditEventDraft.class));
     }
 
     @Test
@@ -183,6 +196,7 @@ class DocumentLockServiceImplTest {
                             .containsExactly(Map.entry("holderCompanyUserId", otherHolderId));
                 });
         verify(events, never()).checkedOut(any(), any(), any());
+        verify(auditRecorder, never()).record(any(AuditEventDraft.class));
         assertThat(meterRegistry.get(DocumentLockServiceImpl.CHECKOUT_CONFLICT_METRIC).counter().count())
                 .isEqualTo(1);
     }
@@ -233,6 +247,11 @@ class DocumentLockServiceImplTest {
         verify(lockRepository).deleteByDocumentAndToken(documentId, token);
         verify(events).checkedIn(eq(companyId), eq(documentId), eq(companyUserId), eq(token),
                 eq(baseVersionId), eq(2), eq(VersionKind.MAJOR), eq(comment), any(Instant.class));
+        // COV-006 scenario 1: check-in records exactly one DOCUMENT_CHECKED_IN row.
+        ArgumentCaptor<AuditEventDraft> audit = ArgumentCaptor.forClass(AuditEventDraft.class);
+        verify(auditRecorder, org.mockito.Mockito.times(1)).record(audit.capture());
+        assertThat(audit.getValue().action()).isEqualTo(AuditAction.DOCUMENT_CHECKED_IN);
+        assertThat(audit.getValue().resourceId()).isEqualTo(documentId);
         assertThat(meterRegistry.get(DocumentLockServiceImpl.CHECKIN_SUCCESS_METRIC).counter().count())
                 .isEqualTo(1);
     }
@@ -363,6 +382,7 @@ class DocumentLockServiceImplTest {
         verify(events, never()).checkedOut(any(), any(), any());
         verify(events, never()).checkedIn(any(), any(), any(), any(), any(), org.mockito.ArgumentMatchers.anyInt(),
                 any(), any(), any());
+        verify(auditRecorder, never()).record(any(AuditEventDraft.class));
         assertThat(meterRegistry.get(DocumentLockServiceImpl.CHECKIN_SUCCESS_METRIC).counter().count())
                 .isZero();
     }
@@ -397,6 +417,9 @@ class DocumentLockServiceImplTest {
 
         verify(lockRepository).deleteByDocumentAndToken(documentId, token);
         verify(events).discarded(eq(companyId), eq(documentId), eq(companyUserId), eq(token), any(Instant.class));
+        ArgumentCaptor<AuditEventDraft> auditDiscard = ArgumentCaptor.forClass(AuditEventDraft.class);
+        verify(auditRecorder).record(auditDiscard.capture());
+        assertThat(auditDiscard.getValue().action()).isEqualTo(AuditAction.DOCUMENT_LOCK_RELEASED);
     }
 
     @Test
@@ -444,6 +467,9 @@ class DocumentLockServiceImplTest {
                 eq(PermissionLevel.MANAGE));
         verify(events).forceReleased(eq(companyId), eq(documentId), eq(companyUserId), eq(otherHolderId),
                 eq(token), eq("stale editor"), any(Instant.class));
+        ArgumentCaptor<AuditEventDraft> auditForce = ArgumentCaptor.forClass(AuditEventDraft.class);
+        verify(auditRecorder).record(auditForce.capture());
+        assertThat(auditForce.getValue().action()).isEqualTo(AuditAction.DOCUMENT_FORCE_UNLOCKED);
         assertThat(meterRegistry.get(DocumentLockServiceImpl.FORCE_UNLOCK_SUCCESS_METRIC).counter().count())
                 .isEqualTo(1);
     }

@@ -1,5 +1,6 @@
 package br.com.fusionlf.ecm.document.impl.service;
 
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
 import br.com.fusionlf.ecm.accesscontrol.api.service.AclGate;
 import br.com.fusionlf.ecm.accesscontrol.api.service.RootAccessStateReader;
@@ -69,6 +70,8 @@ class DocumentParentFolderGuardTest {
     private AclContextAssembler acl;
     @Mock
     private MetadataPredicateResolver metadataPredicateResolver;
+    @Mock
+    private AuditRecorder auditRecorder;
 
     private DocumentServiceImpl service;
     private final UUID companyId = DocumentFake.companyId();
@@ -78,7 +81,7 @@ class DocumentParentFolderGuardTest {
         CompanyContext.set(companyId, UUID.randomUUID(), List.of("TENANT_ADMIN"));
         service = new DocumentServiceImpl(repository, versionRepository, contentRepository, storage,
                 typeValidator, malwareScanner, publisher, rateLimiter, folderRepository,
-                rootAccessStateReader, permissionService, null, acl, metadataPredicateResolver, true, 2000);
+                rootAccessStateReader, permissionService, null, acl, metadataPredicateResolver, auditRecorder, true, 2000);
     }
 
     @AfterEach

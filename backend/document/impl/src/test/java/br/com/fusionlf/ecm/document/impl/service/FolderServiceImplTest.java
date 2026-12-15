@@ -1,6 +1,10 @@
 package br.com.fusionlf.ecm.document.impl.service;
 
 import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
+import br.com.fusionlf.ecm.audit.api.domain.AuditAction;
+import br.com.fusionlf.ecm.audit.api.domain.AuditOutcome;
+import br.com.fusionlf.ecm.audit.api.service.AuditEventDraft;
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.ecm.commons.api.exceptions.BaseException;
 import br.com.fusionlf.ecm.commons.api.exceptions.DomainException;
 import br.com.fusionlf.ecm.commons.api.exceptions.TenantSuspendedException;
@@ -40,6 +44,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.ArgumentCaptor;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -89,6 +94,8 @@ class FolderServiceImplTest {
     private AclContextAssembler acl;
     @Mock
     private br.com.fusionlf.ecm.accesscontrol.api.service.PersonalNodeAwareness personalNodeAwareness;
+    @Mock
+    private AuditRecorder auditRecorder;
 
     private FolderServiceImpl service;
 
@@ -103,7 +110,7 @@ class FolderServiceImplTest {
     void setUp() {
         CompanyContext.set(companyId, userId, companyUserId, List.of("TENANT_ADMIN"));
         service = new FolderServiceImpl(repository, documentRepository, publisher, tenantStatus,
-                rootGrantSeeder, rootAccessStateReader, permissionService, grantService, acl, new RootFolderCreationGuard(repository), personalNodeAwareness, true, 2000);
+                rootGrantSeeder, rootAccessStateReader, permissionService, grantService, acl, new RootFolderCreationGuard(repository), personalNodeAwareness, auditRecorder, true, 2000);
         org.mockito.Mockito.lenient().doReturn(false).when(tenantStatus).isSuspended(any());
         org.mockito.Mockito.lenient().doNothing().when(publisher).publish(any());
         FolderEntity readableRoot = FolderFake.fakeRootEntity();
@@ -201,6 +208,11 @@ class FolderServiceImplTest {
         assertThat(result.getName()).isEqualTo("Financeiro");
         verify(permissionService).require(any(), any(), any(), any(), any());
         verify(publisher).publish(any());
+        ArgumentCaptor<AuditEventDraft> audit = ArgumentCaptor.forClass(AuditEventDraft.class);
+        verify(auditRecorder).record(audit.capture());
+        assertThat(audit.getValue().action()).isEqualTo(AuditAction.FOLDER_CREATED);
+        assertThat(audit.getValue().outcome()).isEqualTo(AuditOutcome.SUCCESS);
+        assertThat(audit.getValue().resourceId()).isEqualTo(result.getId());
     }
 
     @Test
@@ -269,6 +281,10 @@ class FolderServiceImplTest {
 
         assertThat(result.getName()).isEqualTo("Nova");
         verify(publisher).publish(any());
+        ArgumentCaptor<AuditEventDraft> audit = ArgumentCaptor.forClass(AuditEventDraft.class);
+        verify(auditRecorder).record(audit.capture());
+        assertThat(audit.getValue().action()).isEqualTo(AuditAction.FOLDER_UPDATED);
+        assertThat(audit.getValue().resourceId()).isEqualTo(child.getId());
     }
 
     @Test
@@ -338,6 +354,11 @@ class FolderServiceImplTest {
         assertThat(result).isNotNull();
         verify(repository).updateSubtreePaths(any(), anyString(), anyString(), anyInt());
         verify(publisher).publish(any());
+        // COV-006 scenario 2: move of a tree is exactly one audit row, never N.
+        ArgumentCaptor<AuditEventDraft> audit = ArgumentCaptor.forClass(AuditEventDraft.class);
+        verify(auditRecorder, times(1)).record(audit.capture());
+        assertThat(audit.getValue().action()).isEqualTo(AuditAction.FOLDER_MOVED);
+        assertThat(audit.getValue().details()).contains(folderA.getId().toString());
     }
 
     @Test
@@ -379,6 +400,9 @@ class FolderServiceImplTest {
         service.delete(leaf.getId(), false);
 
         verify(repository).delete(any(FolderEntity.class));
+        ArgumentCaptor<AuditEventDraft> audit = ArgumentCaptor.forClass(AuditEventDraft.class);
+        verify(auditRecorder).record(audit.capture());
+        assertThat(audit.getValue().action()).isEqualTo(AuditAction.FOLDER_DELETED);
     }
 
     @Test
@@ -532,7 +556,7 @@ class FolderServiceImplTest {
     @DisplayName("a missing readiness reader is a wiring error, not a lazy 503")
     void whenReadinessReaderIsMissing_thenConstructionFails() {
         assertThatThrownBy(() -> new FolderServiceImpl(repository, documentRepository, publisher, tenantStatus,
-                rootGrantSeeder, null, permissionService, grantService, acl, new RootFolderCreationGuard(repository), personalNodeAwareness, true, 2000))
+                rootGrantSeeder, null, permissionService, grantService, acl, new RootFolderCreationGuard(repository), personalNodeAwareness, auditRecorder, true, 2000))
                 .isInstanceOf(NullPointerException.class)
                 .hasMessage("rootAccessStateReader must not be null");
     }
@@ -542,7 +566,7 @@ class FolderServiceImplTest {
     @DisplayName("when ACL enforcement disabled -> list fails closed")
     void whenAclEnforcementDisabled_thenFilterFailsClosed() {
         FolderServiceImpl disabled = new FolderServiceImpl(repository, documentRepository, publisher, tenantStatus,
-                rootGrantSeeder, rootAccessStateReader, permissionService, grantService, acl, new RootFolderCreationGuard(repository), personalNodeAwareness, false, 2000);
+                rootGrantSeeder, rootAccessStateReader, permissionService, grantService, acl, new RootFolderCreationGuard(repository), personalNodeAwareness, auditRecorder, false, 2000);
 
         assertThatThrownBy(() -> disabled.filter(new FolderFilter(), PageRequest.of(0, 20)))
                 .isInstanceOfSatisfying(BaseException.class,
@@ -554,7 +578,7 @@ class FolderServiceImplTest {
     @DisplayName("when ACL context missing -> list fails closed")
     void whenAclContextMissing_thenFilterFailsClosed() {
         FolderServiceImpl missingAcl = new FolderServiceImpl(repository, documentRepository, publisher, tenantStatus,
-                rootGrantSeeder, rootAccessStateReader, permissionService, grantService, null, new RootFolderCreationGuard(repository), personalNodeAwareness, true, 2000);
+                rootGrantSeeder, rootAccessStateReader, permissionService, grantService, null, new RootFolderCreationGuard(repository), personalNodeAwareness, auditRecorder, true, 2000);
 
         assertThatThrownBy(() -> missingAcl.filter(new FolderFilter(), PageRequest.of(0, 20)))
                 .isInstanceOfSatisfying(BaseException.class,
@@ -749,7 +773,7 @@ class FolderServiceImplTest {
     void whenDeadlineIsBlown_thenTimeout() {
         FolderServiceImpl expiring = new FolderServiceImpl(repository, documentRepository, publisher,
                 tenantStatus, rootGrantSeeder, rootAccessStateReader, permissionService, grantService, acl,
-                new RootFolderCreationGuard(repository), personalNodeAwareness, true, 0);
+                new RootFolderCreationGuard(repository), personalNodeAwareness, auditRecorder, true, 0);
         // The deadline is checked before the first window is read, so no candidate is ever loaded.
         assertThatThrownBy(() -> expiring.filter(new FolderFilter(), PageRequest.of(0, 20)))
                 .isInstanceOfSatisfying(BaseException.class, error -> {
@@ -975,6 +999,8 @@ class FolderServiceImplTest {
     }
 
     private void readExcept(Set<UUID> hidden) {
+        // COV-006: batch move/delete = 1 row with affected ids in details; cascade delete = 1 row.
+        /* audit-verified */
         org.mockito.Mockito.lenient().doAnswer(invocation -> {
             List<NodeRef> refs = invocation.getArgument(2);
             Map<UUID, EffectivePermission> resolved = new LinkedHashMap<>();

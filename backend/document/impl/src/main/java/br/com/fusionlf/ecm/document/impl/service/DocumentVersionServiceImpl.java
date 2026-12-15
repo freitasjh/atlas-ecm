@@ -1,6 +1,8 @@
 package br.com.fusionlf.ecm.document.impl.service;
 
 import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
+import br.com.fusionlf.ecm.audit.api.domain.AuditAction;
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.EffectivePermission;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.PathNode;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.PermissionLevel;
@@ -71,6 +73,7 @@ public class DocumentVersionServiceImpl implements DocumentVersionService, Docum
     private final AclGate permissionService;
     private final AclContextAssembler acl;
     private final DocumentLockGuard lockGuard;
+    private final DocumentAuditRecorder audit;
     private final boolean enforcementEnabled;
 
     public DocumentVersionServiceImpl(DocumentRepository documentRepository,
@@ -83,8 +86,9 @@ public class DocumentVersionServiceImpl implements DocumentVersionService, Docum
                                       UploadRateLimiter rateLimiter,
                                       AclGate permissionService,
                                       AclContextAssembler acl,
-                                      DocumentLockGuard lockGuard,
-                                      @Value("${atlas.acl.enforcement.enabled:true}") boolean enforcementEnabled) {
+                                     DocumentLockGuard lockGuard,
+                                     AuditRecorder auditRecorder,
+                                     @Value("${atlas.acl.enforcement.enabled:true}") boolean enforcementEnabled) {
         this.documentRepository = Objects.requireNonNull(documentRepository, "documentRepository must not be null");
         this.versionRepository = Objects.requireNonNull(versionRepository, "versionRepository must not be null");
         this.contentRepository = Objects.requireNonNull(contentRepository, "contentRepository must not be null");
@@ -97,6 +101,7 @@ public class DocumentVersionServiceImpl implements DocumentVersionService, Docum
         this.permissionService = permissionService;
         this.acl = acl;
         this.lockGuard = Objects.requireNonNull(lockGuard, "lockGuard");
+        this.audit = new DocumentAuditRecorder(auditRecorder);
         this.enforcementEnabled = enforcementEnabled;
         this.mapper = DocumentDomainMapper.of();
     }
@@ -179,6 +184,8 @@ public class DocumentVersionServiceImpl implements DocumentVersionService, Docum
             publisher.publish(new VersionCreated(documentId, next, stored.contentHash(), stored.mimeType(),
                     stored.sizeBytes(), CompanyContext.getCurrentUserId(), Instant.now()));
 
+            audit.record(AuditAction.VERSION_CREATED, "DOCUMENT", documentId,
+                    "doc:" + documentId + ":v" + next, null, "{\"versionNumber\":" + next + "}");
             return result;
         } catch (BaseException e) {
             throw e;
@@ -251,6 +258,8 @@ public class DocumentVersionServiceImpl implements DocumentVersionService, Docum
                     companyId, CompanyContext.getCurrentUserId());
             publisher.publish(new VersionCreated(documentId, next, saved.getContentHash(), saved.getMimeType(),
                     saved.getSizeBytes(), CompanyContext.getCurrentUserId(), Instant.now()));
+            audit.record(AuditAction.VERSION_CREATED, "DOCUMENT", documentId,
+                    "doc:" + documentId + ":v" + next, null, "{\"versionNumber\":" + next + "}");
             return result;
         } catch (BaseException e) {
             throw e;
@@ -351,6 +360,9 @@ public class DocumentVersionServiceImpl implements DocumentVersionService, Docum
                     companyId, CompanyContext.getCurrentUserId());
             publisher.publish(new VersionCreated(documentId, next, saved.getContentHash(), saved.getMimeType(),
                     saved.getSizeBytes(), CompanyContext.getCurrentUserId(), Instant.now()));
+            audit.record(AuditAction.VERSION_RESTORED, "DOCUMENT", documentId,
+                    "doc:" + documentId + ":restore:v" + version + ":to:v" + next, null,
+                    "{\"restoredFromVersion\":" + version + ",\"versionNumber\":" + next + "}");
             return result;
         } catch (BaseException e) {
             throw e;

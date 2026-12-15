@@ -1,6 +1,8 @@
 package br.com.fusionlf.ecm.document.impl.service;
 
 import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
+import br.com.fusionlf.ecm.audit.api.domain.AuditAction;
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.atlas.ecm.impl.exception.TenantResourceNotFoundException;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.PermissionLevel;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.ResourceType;
@@ -52,6 +54,7 @@ public class DocumentLockServiceImpl implements DocumentLockService {
     private final DocumentLockEventPublisher events;
     private final ObjectProvider<DocumentVersionCheckInWriter> versionWriterProvider;
     private final MeterRegistry meterRegistry;
+    private final DocumentAuditRecorder audit;
     private final long ttlMinutes;
 
     public DocumentLockServiceImpl(DocumentRepository documentRepository,
@@ -61,6 +64,7 @@ public class DocumentLockServiceImpl implements DocumentLockService {
                                    DocumentLockEventPublisher events,
                                    ObjectProvider<DocumentVersionCheckInWriter> versionWriterProvider,
                                    MeterRegistry meterRegistry,
+                                   AuditRecorder auditRecorder,
                                    @Value("${atlas.document.lock-ttl-minutes:480}") long ttlMinutes) {
         this.documentRepository = Objects.requireNonNull(documentRepository, "documentRepository");
         this.lockRepository = Objects.requireNonNull(lockRepository, "lockRepository");
@@ -69,6 +73,7 @@ public class DocumentLockServiceImpl implements DocumentLockService {
         this.events = Objects.requireNonNull(events, "events");
         this.versionWriterProvider = Objects.requireNonNull(versionWriterProvider, "versionWriterProvider");
         this.meterRegistry = Objects.requireNonNull(meterRegistry, "meterRegistry");
+        this.audit = new DocumentAuditRecorder(auditRecorder);
         if (ttlMinutes <= 0) {
             throw new IllegalArgumentException("atlas.document.lock-ttl-minutes must be positive");
         }
@@ -101,6 +106,8 @@ public class DocumentLockServiceImpl implements DocumentLockService {
         if (lockRepository.insertIfAbsent(candidate) > 0) {
             meterRegistry.counter(CHECKOUT_SUCCESS_METRIC).increment();
             DocumentLock lock = toDomain(candidate, now);
+            audit.record(AuditAction.DOCUMENT_CHECKED_OUT, "DOCUMENT", documentId,
+                    "document:" + documentId + ":check-out:" + lock.lockToken(), null, null);
             events.checkedOut(companyId, lock, now);
             return lock;
         }
@@ -124,6 +131,8 @@ public class DocumentLockServiceImpl implements DocumentLockService {
             meterRegistry.counter(CHECKOUT_SUCCESS_METRIC).increment();
             DocumentLock lock = toDomain(newLock(documentId, companyId, holder, newToken,
                     baseVersionId, comment, now, expiresAt), now);
+            audit.record(AuditAction.DOCUMENT_CHECKED_OUT, "DOCUMENT", documentId,
+                    "document:" + documentId + ":check-out:" + newToken, null, null);
             events.checkedOut(companyId, lock, now);
             return lock;
         }
@@ -185,6 +194,9 @@ public class DocumentLockServiceImpl implements DocumentLockService {
         }
         events.checkedIn(companyId, documentId, actor, effectiveToken, lock.getBaseVersionId(),
                 created.getVersionNumber(), effectiveKind, comment, now);
+        audit.record(AuditAction.DOCUMENT_CHECKED_IN, "DOCUMENT", documentId,
+                "document:" + documentId + ":check-in:" + effectiveToken, null,
+                "{\"versionNumber\":" + created.getVersionNumber() + "}");
         incrementCheckinSuccess();
         return created;
     }
@@ -203,6 +215,8 @@ public class DocumentLockServiceImpl implements DocumentLockService {
         if (!lockRepository.deleteByDocumentAndToken(documentId, lock.getLockToken())) {
             throw new DocumentLockConflictException();
         }
+        audit.record(AuditAction.DOCUMENT_LOCK_RELEASED, "DOCUMENT", documentId,
+                "document:" + documentId + ":discard:" + lock.getLockToken(), null, null);
         events.discarded(companyId, documentId, holder, lock.getLockToken(), Instant.now());
     }
 
@@ -225,6 +239,8 @@ public class DocumentLockServiceImpl implements DocumentLockService {
         }
         events.forceReleased(companyId, documentId, requireCompanyUserId(),
                 lock.getHolderCompanyUserId(), lock.getLockToken(), reason, Instant.now());
+        audit.record(AuditAction.DOCUMENT_FORCE_UNLOCKED, "DOCUMENT", documentId,
+                "document:" + documentId + ":force-unlock:" + lock.getLockToken(), null, null);
         meterRegistry.counter(FORCE_UNLOCK_SUCCESS_METRIC).increment();
     }
 

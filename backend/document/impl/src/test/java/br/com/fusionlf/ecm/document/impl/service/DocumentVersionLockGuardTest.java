@@ -1,5 +1,6 @@
 package br.com.fusionlf.ecm.document.impl.service;
 
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.EffectivePermission;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.NodeSubject;
@@ -80,6 +81,8 @@ class DocumentVersionLockGuardTest {
     private AclContextAssembler acl;
     @Mock
     private DocumentLockGuard lockGuard;
+    @Mock
+    private AuditRecorder auditRecorder;
 
     private DocumentVersionServiceImpl service;
 
@@ -93,7 +96,7 @@ class DocumentVersionLockGuardTest {
     void setUp() {
         CompanyContext.set(companyId, UUID.randomUUID(), companyUserId, List.of("COMPANY_MEMBER"));
         service = new DocumentVersionServiceImpl(documentRepository, versionRepository, contentRepository,
-                storage, typeValidator, malwareScanner, publisher, rateLimiter, aclGate, acl, lockGuard, true);
+                storage, typeValidator, malwareScanner, publisher, rateLimiter, aclGate, acl, lockGuard, auditRecorder, true);
         lenient().doReturn(subject).when(acl).currentSubject();
         lenient().doReturn(List.of()).when(acl).documentChain(any(UUID.class), eq(companyId));
     }
@@ -122,6 +125,9 @@ class DocumentVersionLockGuardTest {
 
         verify(lockGuard, atLeast(6)).assertNotLocked(eq(documentId), eq(companyId));
         verifyNoInteractions(storage, contentRepository, versionRepository);
+        // COV-006 scenario 3: lock-blocked write persists nothing and records zero SUCCESS rows.
+        verify(auditRecorder, org.mockito.Mockito.never())
+                .record(any(br.com.fusionlf.ecm.audit.api.service.AuditEventDraft.class));
     }
 
     @Test

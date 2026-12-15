@@ -188,13 +188,13 @@ graph TD
   - **Then** 0 chamadas ao recorder
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/metadata/impl/src/test/java/br/com/fusionlf/ecm/metadata/impl/service/DocumentTypeServiceImplTest.java`: estender com mock `AuditRecorder` nos caminhos persistidos (cenários 1–3) — **antes** da chamada.
-- [ ] `backend/metadata/impl/src/main/java/br/com/fusionlf/ecm/metadata/impl/service/DocumentTypeServiceImpl.java`: injetar `AuditRecorder` por construtor; 1 chamada por escrita feliz.
-- [ ] `./mvnw -pl metadata/impl -am test`: verde.
+- [x] `backend/metadata/impl/src/test/java/br/com/fusionlf/ecm/metadata/impl/service/DocumentTypeServiceImplTest.java`: estender com mock `AuditRecorder` nos caminhos persistidos (cenários 1–3) — **antes** da chamada.
+- [x] `backend/metadata/impl/src/main/java/br/com/fusionlf/ecm/metadata/impl/service/DocumentTypeServiceImpl.java`: injetar `AuditRecorder` por construtor; 1 chamada por escrita feliz.
+- [x] `./mvnw -pl metadata/impl -am test`: verde.
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Unit estendida verde; literais só do enum `AuditAction`.
-- [ ] Controller `DocumentTypeController` sem nenhuma chamada ao recorder.
+- [x] Unit estendida verde; literais só do enum `AuditAction`.
+- [x] Controller `DocumentTypeController` sem nenhuma chamada ao recorder.
 
 ---
 
@@ -234,13 +234,13 @@ graph TD
   - **Then** `details` sem `password` — só ids/resultado
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/identity/impl/src/test/java/br/com/fusionlf/ecm/identity/impl/service/CompanyUserServiceImplTest.java`, `UserServiceImplTest.java`, `AuthServiceImplTest.java`: estender com mock do recorder (cenários 1–3) — **antes** das chamadas.
-- [ ] `backend/identity/impl/src/main/java/br/com/fusionlf/ecm/identity/impl/service/CompanyUserServiceImpl.java`, `UserServiceImpl.java`, `AuthServiceImpl.java` (só `changePassword`): injetar e chamar após persistir.
-- [ ] `./mvnw -pl identity/impl -am test`: verde.
+- [x] `backend/identity/impl/src/test/java/br/com/fusionlf/ecm/identity/impl/service/CompanyUserServiceImplTest.java`, `UserServiceImplTest.java`, `AuthServiceImplTest.java`: estender com mock do recorder (cenários 1–3) — **antes** das chamadas.
+- [x] `backend/identity/impl/src/main/java/br/com/fusionlf/ecm/identity/impl/service/CompanyUserServiceImpl.java`, `UserServiceImpl.java`, `AuthServiceImpl.java` (só `changePassword`): injetar e chamar após persistir.
+- [x] `./mvnw -pl identity/impl -am test`: verde.
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Unit verde; `login`/`logout` sem nenhuma chamada ao recorder (grep de revisão).
-- [ ] Nenhum `details` com chave proibida.
+- [x] Unit verde; `login`/`logout` sem nenhuma chamada ao recorder (grep de revisão).
+- [x] Nenhum `details` com chave proibida.
 
 ---
 
@@ -280,12 +280,12 @@ graph TD
   - **Then** 0 chamadas ao recorder
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/organization/impl/src/test/java/br/com/fusionlf/ecm/organization/impl/service/GroupServiceImplTest.java` + `GroupMemberServiceImplTest.java`: estender com mock (cenários 1–3) — **antes** das chamadas.
-- [ ] `backend/organization/impl/src/main/java/br/com/fusionlf/ecm/organization/impl/service/GroupServiceImpl.java` + `GroupMemberServiceImpl.java`: injetar e chamar após persistir.
-- [ ] `./mvnw -pl organization/impl -am test`: verde.
+- [x] `backend/organization/impl/src/test/java/br/com/fusionlf/ecm/organization/impl/service/GroupServiceImplTest.java` + `GroupMemberServiceImplTest.java`: estender com mock (cenários 1–3) — **antes** das chamadas.
+- [x] `backend/organization/impl/src/main/java/br/com/fusionlf/ecm/organization/impl/service/GroupServiceImpl.java` + `GroupMemberServiceImpl.java`: injetar e chamar após persistir.
+- [x] `./mvnw -pl organization/impl -am test`: verde.
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Unit verde; nenhuma chamada via `safePublish`.
+- [x] Unit verde; nenhuma chamada via `safePublish`.
 
 ---
 
@@ -372,13 +372,13 @@ graph TD
   - **Then** 1 evento com ator do contexto; `COMPANY_DELETED` respeita o RESTRICT da FK (empresa com eventos não apaga)
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/access-control/impl/src/test/java/br/com/fusionlf/ecm/accesscontrol/impl/service/PermissionApplicationServiceImplTest.java`, `backend/company/impl/src/test/java/br/com/fusionlf/ecm/company/impl/service/CompanyServiceImplTest.java`, `backend/registration/impl/src/test/java/br/com/fusionlf/ecm/registration/impl/RegistrationServiceImplTest.java`: estender com mock (cenários 1–3) — **antes** das chamadas.
-- [ ] `backend/access-control/impl/src/main/java/br/com/fusionlf/ecm/accesscontrol/impl/service/PermissionApplicationServiceImpl.java`: injetar e chamar no ponto único pós-persistência.
-- [ ] `backend/company/impl/src/main/java/br/com/fusionlf/ecm/company/impl/service/CompanyServiceImpl.java` + `backend/registration/impl/src/main/java/br/com/fusionlf/ecm/registration/impl/RegistrationServiceImpl.java`: idem (registration com `companyId` do resultado).
-- [ ] `./mvnw -pl access-control/impl,company/impl,registration/impl -am test`: verde.
+- [x] `backend/access-control/impl/src/test/java/br/com/fusionlf/ecm/accesscontrol/impl/service/PermissionApplicationServiceImplTest.java`, `backend/company/impl/src/test/java/br/com/fusionlf/ecm/company/impl/service/CompanyServiceImplTest.java`, `backend/registration/impl/src/test/java/br/com/fusionlf/ecm/registration/impl/RegistrationServiceImplTest.java`: estender com mock (cenários 1–3) — **antes** das chamadas.
+- [x] `backend/access-control/impl/src/main/java/br/com/fusionlf/ecm/accesscontrol/impl/service/PermissionApplicationServiceImpl.java`: injetar e chamar no ponto único pós-persistência.
+- [x] `backend/company/impl/src/main/java/br/com/fusionlf/ecm/company/impl/service/CompanyServiceImpl.java` + `backend/registration/impl/src/main/java/br/com/fusionlf/ecm/registration/impl/RegistrationServiceImpl.java`: idem (registration com `companyId` do resultado).
+- [x] `./mvnw -pl access-control/impl,company/impl,registration/impl -am test`: verde.
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Unit verde nos três contextos; zero toque em `acl_audit_*`.
+- [x] Unit verde nos três contextos; zero toque em `acl_audit_*`.
 
 ---
 

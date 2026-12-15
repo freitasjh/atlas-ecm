@@ -1,5 +1,6 @@
 package br.com.fusionlf.ecm.document.impl.service;
 
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
 import br.com.fusionlf.atlas.ecm.impl.exception.TenantResourceNotFoundException;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.NodeSubject;
@@ -60,6 +61,8 @@ class DocumentVersionServiceAclTest {
     private AclContextAssembler acl;
     @Mock
     private DocumentLockGuard lockGuard;
+    @Mock
+    private AuditRecorder auditRecorder;
 
     private DocumentVersionServiceImpl service;
 
@@ -71,7 +74,7 @@ class DocumentVersionServiceAclTest {
         CompanyContext.set(companyId, UUID.randomUUID(), companyUserId, List.of("COMPANY_MEMBER"));
         service = new DocumentVersionServiceImpl(documentRepository, versionRepository, contentRepository,
                 storage, typeValidator, malwareScanner, publisher, rateLimiter, permissionService, acl,
-                lockGuard, true);
+                lockGuard, auditRecorder, true);
         NodeSubject subject = new NodeSubject(companyId, companyUserId, List.of());
         org.mockito.Mockito.lenient().doReturn(subject).when(acl).currentSubject();
         org.mockito.Mockito.lenient().doReturn(List.of()).when(acl)

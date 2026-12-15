@@ -1,6 +1,10 @@
 package br.com.fusionlf.ecm.document.impl.service;
 
 import br.com.fusionlf.atlas.ecm.impl.context.CompanyContext;
+import br.com.fusionlf.ecm.audit.api.domain.AuditAction;
+import br.com.fusionlf.ecm.audit.api.domain.AuditOutcome;
+import br.com.fusionlf.ecm.audit.api.service.AuditEventDraft;
+import br.com.fusionlf.ecm.audit.api.service.AuditRecorder;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.EffectivePermission;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.NodeRef;
 import br.com.fusionlf.ecm.accesscontrol.api.domain.PathNode;
@@ -44,6 +48,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.ArgumentCaptor;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -101,6 +106,8 @@ class DocumentServiceImplTest {
     private AclContextAssembler acl;
     @Mock
     private MetadataPredicateResolver metadataPredicateResolver;
+    @Mock
+    private AuditRecorder auditRecorder;
 
     private DocumentServiceImpl service;
     private final UUID companyId = DocumentFake.companyId();
@@ -112,7 +119,7 @@ class DocumentServiceImplTest {
         service = new DocumentServiceImpl(repository, versionRepository, contentRepository, storage,
                 typeValidator, malwareScanner, publisher, rateLimiter, folderRepository,
                 rootAccessStateReader, permissionService, grantService, acl, metadataPredicateResolver,
-                true, 2000);
+                auditRecorder, true, 2000);
         FolderEntity readableRoot = FolderFake.fakeRootEntity();
         readableRoot.setInheritPermissions(false);
         org.mockito.Mockito.lenient().doReturn(Optional.of(readableRoot))
@@ -178,6 +185,11 @@ class DocumentServiceImplTest {
         verify(permissionService).require(any(), any(), any(), any(), any());
         verify(contentRepository).storeReference(any(), anyString(), anyLong(), anyString(), anyString());
         verify(publisher, org.mockito.Mockito.times(2)).publish(any());
+        ArgumentCaptor<AuditEventDraft> audit = ArgumentCaptor.forClass(AuditEventDraft.class);
+        verify(auditRecorder).record(audit.capture());
+        assertThat(audit.getValue().action()).isEqualTo(AuditAction.DOCUMENT_CREATED);
+        assertThat(audit.getValue().outcome()).isEqualTo(AuditOutcome.SUCCESS);
+        assertThat(audit.getValue().resourceId()).isEqualTo(result.getId());
     }
 
     @Test
@@ -225,6 +237,10 @@ class DocumentServiceImplTest {
         Document result = service.changeStatus(existing.getId(), DocumentStatus.PUBLISHED);
 
         assertThat(result.getStatus()).isEqualTo(DocumentStatus.PUBLISHED);
+        ArgumentCaptor<AuditEventDraft> audit = ArgumentCaptor.forClass(AuditEventDraft.class);
+        verify(auditRecorder).record(audit.capture());
+        assertThat(audit.getValue().action()).isEqualTo(AuditAction.DOCUMENT_STATUS_CHANGED);
+        assertThat(audit.getValue().details()).contains("PUBLISHED");
     }
 
     @Test
@@ -262,6 +278,9 @@ class DocumentServiceImplTest {
 
         assertThat(existing.getDeletedAt()).isNotNull();
         verify(repository).update(any(DocumentEntity.class));
+        ArgumentCaptor<AuditEventDraft> audit = ArgumentCaptor.forClass(AuditEventDraft.class);
+        verify(auditRecorder).record(audit.capture());
+        assertThat(audit.getValue().action()).isEqualTo(AuditAction.DOCUMENT_DELETED);
     }
 
     @Test
@@ -339,7 +358,7 @@ class DocumentServiceImplTest {
         DocumentServiceImpl disabled = new DocumentServiceImpl(repository, versionRepository, contentRepository,
                 storage, typeValidator, malwareScanner, publisher, rateLimiter, folderRepository,
                 rootAccessStateReader, permissionService, grantService, acl, metadataPredicateResolver,
-                false, 2000);
+                auditRecorder, false, 2000);
 
         assertThatThrownBy(() -> disabled.filter(new DocumentFilter(), PageRequest.of(0, 20)))
                 .isInstanceOfSatisfying(BaseException.class,
@@ -503,7 +522,7 @@ class DocumentServiceImplTest {
         DocumentServiceImpl expiring = new DocumentServiceImpl(repository, versionRepository,
                 contentRepository, storage, typeValidator, malwareScanner, publisher, rateLimiter,
                 folderRepository, rootAccessStateReader, permissionService, grantService, acl,
-                metadataPredicateResolver, true, 0);
+                metadataPredicateResolver, auditRecorder, true, 0);
 
         // The deadline is checked before the first window is read, so no candidate is ever loaded.
         assertThatThrownBy(() -> expiring.filter(new DocumentFilter(), PageRequest.of(0, 20)))

@@ -43,6 +43,15 @@ class DocumentLockScopeTest {
             + "(?:ALTER\\s+TABLE\\s+(?:ONLY\\s+)?documents|CREATE\\s+TABLE\\s+"
             + "(?:IF\\s+NOT\\s+EXISTS\\s+)?documents)\\b[\\s\\S]*?\\block\\b");
 
+    // C-10 COV-009 (R3, ADR-002 section 3.5): the document module may USE the audit port
+    // (audit/api) but must never own audit_event DDL/entity. Split literals so this guard
+    // does not flag its own source; the table literal matches DDL/entity markers only.
+    private static final String AUDIT_TABLE = "audit" + "_event";
+    private static final Pattern AUDIT_OWNERSHIP = Pattern.compile(
+            "(?i)(?:create\\s+table\\s+(?:if\\s+not\\s+exists\\s+)?" + AUDIT_TABLE
+                    + "\\b|alter\\s+table\\s+(?:only\\s+)?" + AUDIT_TABLE + "\\b"
+                    + "|@table\\s*\\([^)]*" + AUDIT_TABLE + "|name\\s*=\\s*\"" + AUDIT_TABLE + "\")");
+
     @Test
     @DisplayName("C-09 artifacts stay inside the approved source paths")
     void c09SourcesStayInsideWhitelist() throws IOException {
@@ -78,7 +87,7 @@ class DocumentLockScopeTest {
     }
 
     @Test
-    @DisplayName("no Rabbit listener, Quartz starter or audit_event entered C-09")
+    @DisplayName("no Rabbit listener, Quartz starter or own audit table entered C-09; audit port allowed")
     void noBrokersSchedulersOrAuditTable() throws IOException {
         Path repo = repoRoot();
         Path backend = repo.resolve("backend");
@@ -104,9 +113,11 @@ class DocumentLockScopeTest {
 
         try (Stream<Path> files = Files.walk(backend.resolve("document"))) {
             assertThat(files.filter(Files::isRegularFile).filter(DocumentLockScopeTest::scanned)
-                    .filter(path -> read(path).toLowerCase(Locale.ROOT).contains("audit_event"))
-                    .map(path -> relative(repo, path) + " :: audit_event").toList())
-                    .as("audit_event is out of C-09 scope").isEmpty();
+                    // COV-009: port usage (AuditRecorder/AuditEventDraft/AuditAction imports and
+                    // record calls) is allowed; own DDL/entity/repository of the audit table is not.
+                    .filter(path -> AUDIT_OWNERSHIP.matcher(read(path)).find())
+                    .map(path -> relative(repo, path) + " :: own audit table").toList())
+                    .as("own audit_event DDL/entity under backend/document").isEmpty();
         }
     }
 
@@ -160,8 +171,13 @@ class DocumentLockScopeTest {
         // Migration-pin tests legitimately touched by C-09 to expect the new migration.
         boolean migrationPin = Set.of("AclSnapshotConsistencyIT.java", "OnPremSmokeIT.java",
                 "OnPremPackageContractTest.java", "VersionKindIT.java").contains(name);
+        // COV-009 (pre-existing C-10 naming collision): the audit catalog names its family after
+        // the lock controller in a comment; naming the controller is not a C-09 artifact.
+        boolean auditCatalog = relative.startsWith("backend/audit/api/")
+                && (name.equals("AuditAction.java") || name.equals("AuditActionTest.java"));
         return relative.startsWith("backend/") && relative.contains("/src/test/")
-                && (name.startsWith("DocumentLock") || name.equals("SchemaAlignmentTest.java") || migrationPin);
+                && (name.startsWith("DocumentLock") || name.equals("SchemaAlignmentTest.java") || migrationPin)
+                || auditCatalog;
     }
 
     private static boolean artifactName(Path path) {
