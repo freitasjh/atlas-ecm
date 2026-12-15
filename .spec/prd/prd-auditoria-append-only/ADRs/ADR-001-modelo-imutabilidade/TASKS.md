@@ -363,6 +363,8 @@ graph TD
 - [ ] `commands.suiteFull` verde integral. (Pendente: gate final COV-011; batch 2 rodou a regressao dirigida.)
 - [x] Diff sem toque em `acl_audit_*` nem em migrations aplicadas.
 
+> **Nota batch 2.1 (2026-12-15, review batch 2):** `V20261217001` corrigida na sua primeira forma aplicada — (1) `CREATE ROLE audit_event_writer` guardado por `EXCEPTION WHEN insufficient_privilege` + `WARNING` (produção `atlas_ecm` sem `CREATEROLE` abortava o Flyway na 1ª aplicação; role fica p/ provisionamento DBA, REVOKE/GRANT de `current_user` intacto, em Testcontainers o role segue criado); (2) doc honesta no cabeçalho — camada 1 (REVOKE) só morde p/ não-superuser, no on-prem versionado (`POSTGRES_USER=atlas` superuser) a prova é trigger-only até separação de roles, `audit_event_writer` é NOLOGIN/sujeito de prova em IT (owner não-superuser pode re-grantar a si → trigger é a camada dura); (3) `DROP TRIGGER IF EXISTS` antes do `CREATE TRIGGER` (PG16 sem `IF NOT EXISTS`; Flyway roda 1×). Prova: probe PG16 descartável como role não-superuser sem `CREATEROLE` (migration inteira aplica com `WARNING`, INSERT ok, UPDATE/DELETE 42501, superuser sem grant-back P0001) + `AuditAppendOnlyIT,AuditRollbackIT` dirigidos verdes.
+
 ---
 
 ## 5. Coverage Validation
