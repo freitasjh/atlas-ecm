@@ -6,6 +6,7 @@ import br.com.fusionlf.ecm.accesscontrol.impl.entity.AclAuditOperationEntity;
 import br.com.fusionlf.ecm.accesscontrol.impl.entity.NodeGrantEntity;
 import br.com.fusionlf.ecm.accesscontrol.impl.entity.NodeGrantSeedManifestEntity;
 import br.com.fusionlf.ecm.accesscontrol.impl.entity.ProcessedEventEntity;
+import br.com.fusionlf.ecm.audit.impl.entity.AuditEventEntity;
 import br.com.fusionlf.ecm.company.impl.entity.CompanyEntity;
 import br.com.fusionlf.ecm.document.impl.entity.ContentEntity;
 import br.com.fusionlf.ecm.document.impl.entity.DocumentEntity;
@@ -89,7 +90,8 @@ class SchemaAlignmentTest {
             AclAuditEventEntity.class,
             AclResolutionSnapshotEntity.class,
             ProcessedEventEntity.class,
-            OutboxEventEntity.class
+            OutboxEventEntity.class,
+            AuditEventEntity.class
     );
 
     private static final Map<String, Set<String>> CRITICAL_COLUMNS = Map.ofEntries(
@@ -130,7 +132,11 @@ class SchemaAlignmentTest {
             Map.entry("processed_event", Set.of("consumer", "idempotency_key", "event_id", "processed_at")),
             Map.entry("domain_event_outbox", Set.of("id", "company_id", "event_type", "aggregate_type",
                     "aggregate_id", "idempotency_key", "payload_json", "status", "attempts",
-                    "next_attempt_at", "created_at", "occurred_at", "delivered_at", "last_error"))
+                    "next_attempt_at", "created_at", "occurred_at", "delivered_at", "last_error")),
+            Map.entry("audit_event", Set.of("event_id", "company_id", "actor_user_id",
+                    "actor_company_user_id", "action", "resource_type", "resource_id", "outcome",
+                    "occurred_at", "correlation_id", "idempotency_key", "request_fingerprint",
+                    "payload_hash", "client_ip", "details", "retention_until"))
     );
 
     @Test
@@ -144,7 +150,8 @@ class SchemaAlignmentTest {
                         "organization_group", "group_member", "document_type", "metadata_definition",
                         "documents", "document_versions", "contents", "folders", "node_grant",
                         "node_grant_seed_manifest", "acl_audit_operation", "acl_audit_event",
-                        "acl_resolution_snapshot", "acl_grant_revision", "document_type_schema_history"));
+                        "acl_resolution_snapshot", "acl_grant_revision", "document_type_schema_history",
+                        "audit_event"));
 
         List<String> missing = new ArrayList<>();
         for (Class<?> entityClass : ENTITY_CLASSES) {
@@ -395,6 +402,20 @@ class SchemaAlignmentTest {
         }
         assertJsonField(AclAuditEventEntity.class, "subjectMetadata");
         assertJsonField(MetadataDefinitionEntity.class, "valueRules");
+        assertJsonField(AuditEventEntity.class, "details");
+    }
+
+    @Test
+    @DisplayName("whenAuditEventMapped_thenClientIpCarriesJdbcTypeCodeInet")
+    void whenAuditEventMapped_thenClientIpCarriesJdbcTypeCodeInet() throws NoSuchFieldException {
+        Field field = AuditEventEntity.class.getDeclaredField("clientIp");
+        JdbcTypeCode annotation = field.getAnnotation(JdbcTypeCode.class);
+        assertThat(annotation)
+                .as("AuditEventEntity.clientIp must carry @JdbcTypeCode(SqlTypes.INET)")
+                .isNotNull();
+        assertThat(annotation.value())
+                .as("AuditEventEntity.clientIp must map as SqlTypes.INET")
+                .isEqualTo(SqlTypes.INET);
     }
 
     private static void assertJsonField(Class<?> entityClass, String fieldName) throws NoSuchFieldException {
@@ -578,13 +599,16 @@ class SchemaAlignmentTest {
                         .resolve("dbupdate/src/main/resources/db/migration/access-control").normalize(),
                 here.resolve("..").resolve("platform")
                         .resolve("dbupdate/src/main/resources/db/migration/platform").normalize(),
+                here.resolve("..").resolve("audit")
+                        .resolve("dbupdate/src/main/resources/db/migration/audit").normalize(),
                 here.resolve("backend/company/dbupdate/src/main/resources/db/migration/company").normalize(),
                 here.resolve("backend/identity/dbupdate/src/main/resources/db/migration/identity").normalize(),
                 here.resolve("backend/organization/dbupdate/src/main/resources/db/migration/organization").normalize(),
                 here.resolve("backend/metadata/dbupdate/src/main/resources/db/migration/metadata").normalize(),
                 here.resolve("backend/document/dbupdate/src/main/resources/db/migration/document").normalize(),
                 here.resolve("backend/access-control/dbupdate/src/main/resources/db/migration/access-control").normalize(),
-                here.resolve("backend/platform/dbupdate/src/main/resources/db/migration/platform").normalize());
+                here.resolve("backend/platform/dbupdate/src/main/resources/db/migration/platform").normalize(),
+                here.resolve("backend/audit/dbupdate/src/main/resources/db/migration/audit").normalize());
     }
 
     private static final Pattern CREATE_TABLE =

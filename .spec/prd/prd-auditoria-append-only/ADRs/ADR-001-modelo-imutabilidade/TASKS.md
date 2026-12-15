@@ -81,14 +81,14 @@ graph TD
   - **Then** BUILD SUCCESS (esqueleto verde antes da migration)
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/pom.xml` + `backend/bootstrap/pom.xml`: registrar módulo/artefatos (infra; o teste é o build verde acima).
-- [ ] `backend/audit/pom.xml`, `backend/audit/api/pom.xml`, `backend/audit/impl/pom.xml`, `backend/audit/dbupdate/pom.xml`, `backend/audit/web/pom.xml`, `backend/audit/web/internal/pom.xml`: criar poms no padrão de `backend/platform/` (parent `atlas-ecm`).
-- [ ] `backend/audit/impl/pom.xml`: dependência de `atlas-ecm-commons-impl` (BaseEntity/AbstractRepository da casa) — sem Lombok.
+- [x] `backend/pom.xml` + `backend/bootstrap/pom.xml`: registrar módulo/artefatos (infra; o teste é o build verde acima).
+- [x] `backend/audit/pom.xml`, `backend/audit/api/pom.xml`, `backend/audit/impl/pom.xml`, `backend/audit/dbupdate/pom.xml`, `backend/audit/web/pom.xml`, `backend/audit/web/internal/pom.xml`: criar poms no padrão de `backend/platform/` (parent `atlas-ecm`).
+- [x] `backend/audit/impl/pom.xml`: dependência de `atlas-ecm-commons-impl` (BaseEntity/AbstractRepository da casa) — sem Lombok.
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Build `-DskipTests` verde com o módulo no reactor.
-- [ ] Nenhum pom de domínio depende de `audit/impl`/`audit/web`.
-- [ ] Nenhuma migration existente alterada.
+- [x] Build `-DskipTests` verde com o módulo no reactor.
+- [x] Nenhum pom de domínio depende de `audit/impl`/`audit/web`.
+- [x] Nenhuma migration existente alterada.
 
 ---
 
@@ -128,14 +128,14 @@ graph TD
   - **Then** `23505`; `count = 1`
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/audit/AuditAppendOnlyIT.java`: escrever **antes** as asserções de CHECK/índice/replay (Scenario 1–3) — vermelho esperado até a migration.
-- [ ] `backend/audit/dbupdate/src/main/resources/db/migration/audit/V20261217001__create_audit_event.sql`: DDL §3.1 + §3.3 em tx única.
-- [ ] Conferir: nenhum `UPDATE/DELETE/TRUNCATE` de dados no arquivo (grep de revisão).
+- [x] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/audit/AuditAppendOnlyIT.java`: escrever **antes** as asserções de CHECK/índice/replay (Scenario 1–3) — vermelho esperado até a migration.
+- [x] `backend/audit/dbupdate/src/main/resources/db/migration/audit/V20261217001__create_audit_event.sql`: DDL §3.1 + §3.3 em tx única.
+- [x] Conferir: nenhum `UPDATE/DELETE/TRUNCATE` de dados no arquivo (grep de revisão).
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Migration aplica limpa em Testcontainers (Flyway) como `atlas_ecm`.
-- [ ] 4 índices + trigger + REVOKE presentes; tabela vazia ao nascer.
-- [ ] Zero edição em migrations existentes.
+- [x] Migration aplica limpa em Testcontainers (Flyway) como `atlas_ecm`. (Batch 1: provada em PostgreSQL 16 descartável como `atlas_ecm` + IT vermelho→estrutura pronta; boot via Flyway location é AU-006.)
+- [x] 4 índices + trigger + REVOKE presentes; tabela vazia ao nascer.
+- [x] Zero edição em migrations existentes.
 
 ---
 
@@ -175,13 +175,13 @@ graph TD
   - **Then** nenhum campo além dos 16 congelados (sem `created_at/updated_at` de `BaseEntity`)
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/audit/impl/src/test/java/br/com/fusionlf/ecm/audit/impl/entity/AuditEventEntityTest.java`: teste unitário de mapeamento (reflexão, sem Spring) — **antes** da entidade.
-- [ ] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/schema/SchemaAlignmentTest.java`: importar e alinhar `AuditEventEntity`.
-- [ ] `backend/audit/impl/src/main/java/br/com/fusionlf/ecm/audit/impl/entity/AuditEventEntity.java` + `.../repository/AuditEventRepository.java`: implementar.
+- [x] `backend/audit/impl/src/test/java/br/com/fusionlf/ecm/audit/impl/entity/AuditEventEntityTest.java`: teste unitário de mapeamento (reflexão, sem Spring) — **antes** da entidade.
+- [x] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/schema/SchemaAlignmentTest.java`: importar e alinhar `AuditEventEntity`.
+- [x] `backend/audit/impl/src/main/java/br/com/fusionlf/ecm/audit/impl/entity/AuditEventEntity.java` + `.../repository/AuditEventRepository.java`: implementar.
 
 #### 🏁 Definition of Done (DoD)
-- [ ] `AuditEventEntityTest` + `SchemaAlignmentTest` verdes.
-- [ ] Entidade sem Lombok, sem `@Autowired` em campo, construtor/getters manuais.
+- [x] `AuditEventEntityTest` + `SchemaAlignmentTest` verdes.
+- [x] Entidade sem Lombok, sem `@Autowired` em campo, construtor/getters manuais.
 
 ---
 
