@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-15
 decision-makers: owner do produto (humano) — aprovação no merge, não neste rascunho
 consulted: RESEARCH.md (parecer técnico, 2026-12-14, Alternativa A recomendada; B/C descartadas com prova) e SPIKE.md (GO com condições A1/A2/A3, absorvidas pelo ADR-001)
