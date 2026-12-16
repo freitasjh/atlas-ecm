@@ -167,7 +167,9 @@ Backfill efetivo: **nenhum** p/ trilhas (toda linha já nasce com `retention_unt
 ## 9. Fontes
 
 - Interno (observado com arquivo:linha em §1/§2): PRD beta §8.1/§9.1/§9.2/§12.2; especificação RF20/RF30/RF32/RF-SEC-16/RNF06/decisões 9 e 13; migrations `V20261217001`, `V20260924002`, `V20260910003`, `V20260903002`; `AclAuditRetentionIT`; spike C-10 S1–S4 + ADR-001/002 arquivados; ADENDO-03.
-- Externo: nenhum consultado nesta sessão (brain_search indisponível; mecanismo ancorado no spike PG 16.9 do C-10, F11).
+- Externo (verificado por fetch em 2026-12-15, status 200 e conteúdo conferido):
+  - https://www.postgresql.org/docs/current/sql-createfunction.html — `SECURITY DEFINER` executa a função com os privilégios do dono; seção “Writing SECURITY DEFINER Functions Safely”: `search_path` deve excluir schemas graváveis por usuários não confiáveis (guarda de A2, §2).
+  - https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-publicacaooriginal-156212-pl.html — texto integral da Lei nº 13.709/2018 (LGPD): art. 16 (eliminação após o término do tratamento; conservação por obrigação legal/regulatória, inciso I, ou com anonimização, inciso IV) e art. 18, IV (anonimização, bloqueio ou eliminação a pedido do titular) — base legal de §5. O espelho canônico em planalto.gov.br resetou a conexão (ECONNRESET) nas 3 tentativas desta sessão; a Câmara/LexML entrega o mesmo texto oficial.
 
 ---
 
@@ -177,7 +179,7 @@ Backfill efetivo: **nenhum** p/ trilhas (toda linha já nasce com `retention_unt
 - **Viabilidade**: ALTA p/ A2+J1 (§2–§3): fronteira §8.1 cumprida por construção, duas trilhas cobertas, aciclicidade demonstrável. Condicionada ao spike S1 no caminho real (Flyway+Testcontainers) e à confirmação das premissas PRE-01..07 — em especial PRE-01 (piso 7y), que o CHECK da §7 torna estrutural, não opcional.
 - **Riscos (top)**: R1 predicado de purge errado apaga prova (RF30) — mitigação A2 (guarda no banco) + dry-run default + run auditado; R2 dono da função SECURITY DEFINER vira superuser permanente no on-prem atual — mitigação EXECUTE restrito + separação de roles como pré-condição de deploy (PRE-06); R3 ordem binário/banco deixa dangling pointer ou órfão de FS — mitigação §4.4 + spike S3; R4 erasure por soft-delete vaza por referência (ADENDO-03) — mitigação §5 (purge físico é o único completion); R5 confirmação dupla mal escopada trava o agendamento ou vira teatro — DV-2 no PRD.
 - **Premissas**: PRE-01..07 (§8), todas inferidas com parada; divergências DV-1..DV-5 (§8).
-- **Fontes**: §9 (internas com arquivo:linha medidas em 2026-12-15; externas: nenhuma — brain_search indisponível).
+- **Fontes**: §9 (internas com arquivo:linha medidas em 2026-12-15; 2 externas verificadas por fetch em 2026-12-15 — PostgreSQL CREATE FUNCTION e texto integral da LGPD).
 - **HITL pendente**: aprovação humana do PRD §16 (campos Decisor/Aprovador/Data são do PM — **em branco** por desenho: engineer não aprova); autorização do spike S1–S3; decisão owner/DPO sobre base legal LGPD e destino de `client_ip`/status `ERASED` (DV-3); confirmação de PRE-01 (piso 7 anos) e do escopo da confirmação dupla (DV-2).
 - **Recomendação em 3 linhas**: Adotar **A2** (SECURITY DEFINER guardada + DISABLE em janela auditada, fallback A1 pelo spike S1) com job e política no módulo **`audit`** (J1), `@Scheduled` single-instance dry-run-first, apagando binários→documents→`acl_audit_*`→`audit_event` em lotes idempotentes retomáveis. Política por tipo **bloqueia** purge (piso CHECK de 7 anos inegociável, §7); anonimização = tombstone de `app_user` com trilha intacta — nunca mutar ator, nunca confundir soft-delete com erasure (ADENDO-03). A3-runbook só como break-glass; spike S1–S3 de 4h fecha a única incógnita real antes dos ADRs (a)/(b).
 
