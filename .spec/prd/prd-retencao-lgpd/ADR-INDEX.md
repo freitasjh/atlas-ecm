@@ -17,8 +17,8 @@
 
 | order | id | title | status | depends_on | dir | branch | merge |
 |---|---|---|---|---|---|---|---|
-| 1 | ADR-001 | Politica de retencao, legal hold e purge auditado (C-11) | todo | — | ADRs/ADR-001-politica-purge/ | adr/prd-retencao-lgpd/01-politica-purge | aguardando revisão humana |
-| 2 | ADR-002 | LGPD: tombstone de app_user, trilha intacta e client_ip guardado (C-11) | todo | ADR-001 | ADRs/ADR-002-anonimizacao-lgpd/ | adr/prd-retencao-lgpd/02-anonimizacao-lgpd | aguardando revisão humana |
+| 1 | ADR-001 | Politica de retencao, legal hold e purge auditado (C-11) | merged | — | ADRs/ADR-001-politica-purge/ | adr/prd-retencao-lgpd/01-politica-purge | merged local b9d4b03 (2026-12-15, aprovado pelo owner) |
+| 2 | ADR-002 | LGPD: tombstone de app_user, trilha intacta e client_ip guardado (C-11) | merged | ADR-001 | ADRs/ADR-002-anonimizacao-lgpd/ | adr/prd-retencao-lgpd/02-anonimizacao-lgpd | merged local 5251126 (2026-12-15, aprovado pelo owner) |
 
 > **Nota de rito — branch 01 existe; branch 02 planejada não criada.** Este índice nasce em
 > 2026-12-15 junto com os 2 dirs reais (`ADRs/ADR-001-politica-purge/`,

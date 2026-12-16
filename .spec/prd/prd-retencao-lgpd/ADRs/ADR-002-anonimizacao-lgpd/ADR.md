@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-15
 decision-makers: owner do produto (humano) — aprovação no merge, não neste rascunho
 consulted: RESEARCH.md §5 (anonimização recomendada) e SPIKE.md S1–S3 (2026-12-15, GO condicionado B1/B3 — janela reutilizada); parecer jurídico: NENHUM (pendência DPO, §6); emendas R1–R6 da revisão architect de 2026-12-15 incorporadas ao rascunho, antes de qualquer aceitação
