@@ -2,6 +2,7 @@ package br.com.fusionlf.ecm.audit.impl.service;
 
 import br.com.fusionlf.ecm.audit.api.domain.RunKind;
 import br.com.fusionlf.ecm.audit.api.domain.RunStatus;
+import br.com.fusionlf.ecm.audit.api.exception.RetentionRunClaimException;
 import br.com.fusionlf.ecm.audit.api.service.RetentionRunView;
 import br.com.fusionlf.ecm.audit.impl.entity.RetentionPurgeRunEntity;
 import br.com.fusionlf.ecm.audit.impl.repository.RetentionPurgeRunRepository;
@@ -28,6 +29,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -62,6 +64,9 @@ class RetentionRunPortImplTest {
     void setUp() {
         Clock clock = Clock.fixed(FIXED_INSTANT, ZoneOffset.UTC);
         port = new RetentionRunPortImpl(repository, clock);
+        // F1(d) CAS: default claim succeeds; tests that simulate a lost race override to 0.
+        lenient().when(repository.claimStatus(any(UUID.class), any(RunStatus.class), any()))
+                .thenReturn(1);
     }
 
     private static Map<String, Object> counts(Object... pairs) {
@@ -331,6 +336,52 @@ class RetentionRunPortImplTest {
     }
 
     // ---- transactional posture (reflection, precedent AuditRecorderImplTest) --
+
+    @Test
+    @DisplayName("F1(d): completeRun claims only from RUNNING/FAILED; losing the CAS => 409 and no write")
+    void completeRunLostClaimThrowsConflict() {
+        RetentionPurgeRunEntity running = existingRun(RunStatus.RUNNING, true,
+                counts("run_kind", "PURGE", "binaries_deleted", 3L));
+        when(repository.findById(RUN_ID)).thenReturn(Optional.of(running));
+        when(repository.claimStatus(RUN_ID, RunStatus.COMPLETED, java.util.List.of(RunStatus.RUNNING, RunStatus.FAILED)))
+                .thenReturn(0);
+
+        assertThatThrownBy(() -> port.completeRun(RUN_ID, APPROVED_BY, Map.of("run_kind", "PURGE")))
+                .isInstanceOf(RetentionRunClaimException.class);
+        assertThat(running.getStatus()).isEqualTo(RunStatus.RUNNING);
+        assertThat(running.getApprovedBy()).isNull();
+        verify(repository, never()).save(any(RetentionPurgeRunEntity.class));
+    }
+
+    @Test
+    @DisplayName("F1(d): rejectRun claims only from RUNNING — a FAILED run cannot be erased by a stale reject")
+    void rejectRunGuardsRunningOnly() {
+        RetentionPurgeRunEntity failed = existingRun(RunStatus.FAILED, false,
+                counts("run_kind", "ERASURE", "client_ip_erased", 2L));
+        when(repository.findById(RUN_ID)).thenReturn(Optional.of(failed));
+        when(repository.claimStatus(RUN_ID, RunStatus.REJECTED, java.util.List.of(RunStatus.RUNNING)))
+                .thenReturn(0);
+
+        assertThatThrownBy(() -> port.rejectRun(RUN_ID, "HASH_MISMATCH"))
+                .isInstanceOf(RetentionRunClaimException.class);
+        assertThat(failed.getStatus()).isEqualTo(RunStatus.FAILED);
+    }
+
+    @Test
+    @DisplayName("F1(d): failRun/resume claim allows the non-terminal FAILED status")
+    void failRunClaimAllowsFailedResume() {
+        RetentionPurgeRunEntity failed = existingRun(RunStatus.FAILED, false,
+                counts("run_kind", "ERASURE", "client_ip_erased", 2L));
+        when(repository.findById(RUN_ID)).thenReturn(Optional.of(failed));
+
+        port.failRun(RUN_ID, APPROVED_BY, "CLIENT_IP", "window failed",
+                counts("client_ip_erased", 4L));
+
+        verify(repository).claimStatus(RUN_ID, RunStatus.FAILED,
+                java.util.List.of(RunStatus.RUNNING, RunStatus.FAILED));
+        assertThat(failed.getStatus()).isEqualTo(RunStatus.FAILED);
+        assertThat(failed.getCounts()).containsEntry("client_ip_erased", 4L);
+    }
 
     @Test
     @DisplayName("createRun/completeRun/failRun/rejectRun are @Transactional(REQUIRES_NEW) — own committed tx per SPEC §5.2")

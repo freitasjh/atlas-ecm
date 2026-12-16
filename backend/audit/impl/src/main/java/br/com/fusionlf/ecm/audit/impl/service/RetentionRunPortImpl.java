@@ -2,6 +2,7 @@ package br.com.fusionlf.ecm.audit.impl.service;
 
 import br.com.fusionlf.ecm.audit.api.domain.RunKind;
 import br.com.fusionlf.ecm.audit.api.domain.RunStatus;
+import br.com.fusionlf.ecm.audit.api.exception.RetentionRunClaimException;
 import br.com.fusionlf.ecm.audit.api.service.RetentionRunPort;
 import br.com.fusionlf.ecm.audit.api.service.RetentionRunView;
 import br.com.fusionlf.ecm.audit.impl.entity.RetentionPurgeRunEntity;
@@ -16,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -99,7 +101,9 @@ public class RetentionRunPortImpl implements RetentionRunPort {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void completeRun(UUID runId, UUID approvedBy, Map<String, Object> counts) {
         Objects.requireNonNull(counts, "counts must not be null");
-        RetentionPurgeRunEntity entity = requireRun(runId);
+        requireRun(runId); // missing-run fails loudly as before (IllegalArgumentException)
+        claim(runId, RunStatus.COMPLETED, java.util.List.of(RunStatus.RUNNING, RunStatus.FAILED));
+        RetentionPurgeRunEntity entity = requireRun(runId); // fresh after the claim's context clear
         Map<String, Object> finalCounts = new LinkedHashMap<>(counts);
         finalCounts.put(KEY_RUN_KIND, kindOf(entity).name());
         entity.setStatus(RunStatus.COMPLETED);
@@ -115,6 +119,8 @@ public class RetentionRunPortImpl implements RetentionRunPort {
     public void failRun(UUID runId, UUID approvedBy, String failedStep, String reason,
                         Map<String, Object> counts) {
         Objects.requireNonNull(failedStep, "failedStep must not be null");
+        requireRun(runId);
+        claim(runId, RunStatus.FAILED, java.util.List.of(RunStatus.RUNNING, RunStatus.FAILED));
         RetentionPurgeRunEntity entity = requireRun(runId);
         Map<String, Object> merged = new HashMap<>(storedCounts(entity));
         if (counts != null) {
@@ -134,6 +140,8 @@ public class RetentionRunPortImpl implements RetentionRunPort {
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void rejectRun(UUID runId, String reason) {
+        requireRun(runId);
+        claim(runId, RunStatus.REJECTED, java.util.List.of(RunStatus.RUNNING));
         RetentionPurgeRunEntity entity = requireRun(runId);
         Map<String, Object> merged = new HashMap<>(storedCounts(entity));
         merged.put(KEY_REJECTION_REASON, reason);
@@ -194,6 +202,14 @@ public class RetentionRunPortImpl implements RetentionRunPort {
         return repository.findById(runId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "retention run not found: " + runId));
+    }
+
+    /** F1(d): CAS guard — 0 rows means a concurrent closer already won; no write. */
+    private void claim(UUID runId, RunStatus target, Collection<RunStatus> allowed) {
+        if (repository.claimStatus(runId, target, allowed) == 0) {
+            log.warn("retention run claim lost runId={} target={}", runId, target);
+            throw new RetentionRunClaimException();
+        }
     }
 
     private OffsetDateTime now() {

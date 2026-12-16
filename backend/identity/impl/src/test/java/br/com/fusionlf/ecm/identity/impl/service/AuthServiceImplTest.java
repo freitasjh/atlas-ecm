@@ -33,6 +33,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.http.HttpStatus;
 
 import java.util.List;
 import java.util.Optional;
@@ -44,6 +45,7 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
@@ -217,6 +219,32 @@ class AuthServiceImplTest {
 
         assertThatThrownBy(() -> service.login("u@example.com", "Secret123", UUID.randomUUID(), "1.2.3.4"))
                 .isInstanceOf(GloballyBlockedException.class);
+    }
+
+    @Test
+    void whenLogin_thenErasedReturnsGenericInvalidCredentials401(CapturedOutput output) {
+        // C-11 / LG-005 (SPEC-002 §7.3): erased must NEVER be reported as globally blocked
+        // (403 would distinguish it from a locked account) and must never reach matches().
+        UUID userId = UUID.randomUUID();
+        UserEntity user = activeUser(userId);
+        user.setGlobalStatus(UserStatus.ERASED);
+        doReturn(true).when(rateLimiter).tryAcquireByIp(any());
+        doReturn(false).when(loginAttemptService).isLocked("u@example.com");
+        doReturn(Optional.of(user)).when(userRepository).findByEmailLower("u@example.com");
+
+        assertThatThrownBy(() -> service.login("u@example.com", "Secret123", UUID.randomUUID(), "1.2.3.4"))
+                .isInstanceOf(InvalidCredentialsException.class)
+                .isNotInstanceOf(GloballyBlockedException.class)
+                .hasMessage("Invalid email or password")
+                .satisfies(ex -> assertThat(((InvalidCredentialsException) ex).getHttpStatus())
+                        .isEqualTo(HttpStatus.UNAUTHORIZED));
+
+        verify(authenticationProvider, never()).matches(any(), any());
+        verify(loginAttemptService).recordFailure("u@example.com");
+        verify(companyUserRepository, never()).findByCompanyIdAndUserId(any(), any());
+        verify(companyUserRepository, never()).findByUserId(any());
+        assertThat(output.getOut()).contains("auth_failure reason=INVALID_CREDENTIALS");
+        assertThat(output.getOut()).doesNotContain("ERASED");
     }
 
     @Test

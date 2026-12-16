@@ -117,6 +117,17 @@ public class AuthServiceImpl implements AuthService {
                 logAuthFailure(LoginFailureReason.BLOCKED_GLOBAL, companyId);
                 throw new GloballyBlockedException();
             }
+            // C-11 / LG-005 (SPEC-002 §7.3, anti-oráculo): ERASED ⇒ 401 genérico, IDÊNTICO ao de
+            // senha errada. Nunca reusar GloballyBlockedException (403 distinguiria erased de
+            // bloqueado). Nenhum literal novo em LoginFailureReason: a falha é registrada como
+            // INVALID_CREDENTIALS, exatamente como a credencial inválida.
+            if (user.getGlobalStatus() == UserStatus.ERASED) {
+                // Mesmos efeitos da credencial inválida (inclusive o contador de falhas):
+                // nenhum oráculo por lockout ao sondar repetidamente um titular erased.
+                loginAttemptService.recordFailure(normalized);
+                logAuthFailure(LoginFailureReason.INVALID_CREDENTIALS, companyId);
+                throw new InvalidCredentialsException();
+            }
             if (!authenticationProvider.matches(rawPassword, userEntity.getPasswordHash())) {
                 loginAttemptService.recordFailure(normalized);
                 logAuthFailure(LoginFailureReason.INVALID_CREDENTIALS, companyId);

@@ -37,6 +37,13 @@
             <groupId>br.com.fusionlf.atlas.ecm</groupId>
             <artifactId>atlas-ecm-commons-api</artifactId>
         </dependency>
+
+        <!-- Testes unitarios (padrao da casa; ausencia pre-existente — LG-001) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
 </project>
