@@ -9,6 +9,7 @@ import br.com.fusionlf.ecm.commons.api.vo.Email;
 import br.com.fusionlf.ecm.identity.api.domain.User;
 import br.com.fusionlf.ecm.identity.api.domain.UserStatus;
 import br.com.fusionlf.ecm.identity.api.exception.UserAlreadyExistsException;
+import br.com.fusionlf.ecm.identity.api.exception.UserInactiveException;
 import br.com.fusionlf.ecm.identity.api.exception.UserNotFoundException;
 import br.com.fusionlf.ecm.identity.api.service.AuthenticationProvider;
 import br.com.fusionlf.ecm.identity.impl.entity.UserEntity;
@@ -21,6 +22,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
 
 import java.util.List;
 import java.util.Optional;
@@ -30,6 +32,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
@@ -80,6 +83,15 @@ class UserServiceImplTest {
         entity.setUsername("foobar");
         entity.setPasswordHash("$2a$10$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZ012");
         entity.setGlobalStatus(UserStatus.ACTIVE);
+        return entity;
+    }
+
+    private UserEntity erasedEntity(UUID id) {
+        UserEntity entity = fakeEntity(id);
+        entity.setEmail("erased+" + UUID.randomUUID() + "@removed.invalid");
+        entity.setName("[titular removido]");
+        entity.setPasswordHash(null);
+        entity.setGlobalStatus(UserStatus.ERASED);
         return entity;
     }
 
@@ -160,6 +172,26 @@ class UserServiceImplTest {
         verify(repository).update(any(UserEntity.class));
     }
 
+    @Test
+    void whenUpdate_thenErasedUserReturns403WithoutWrites() {
+        UUID id = UUID.randomUUID();
+        UUID tenant = UUID.randomUUID();
+        CompanyContext.set(tenant, UUID.randomUUID(), List.of("COMPANY_ADMIN"));
+        UserEntity erased = erasedEntity(id);
+        doReturn(Optional.of(erased)).when(repository).findById(id);
+        doReturn(true).when(companyUserRepository).existsByCompanyIdAndUserId(tenant, id);
+
+        assertThatThrownBy(() -> service.update(id, "New Name", "newuser"))
+                .isInstanceOf(UserInactiveException.class)
+                .satisfies(ex -> assertThat(((UserInactiveException) ex).getHttpStatus())
+                        .isEqualTo(HttpStatus.FORBIDDEN));
+
+        verify(repository, never()).update(any(UserEntity.class));
+        verify(auditRecorder, never()).record(any(AuditEventDraft.class));
+        assertThat(erased.getName()).isEqualTo("[titular removido]");
+        assertThat(erased.getGlobalStatus()).isEqualTo(UserStatus.ERASED);
+    }
+
     @AfterEach
     void clearContext() {
         CompanyContext.clear();
@@ -179,6 +211,25 @@ class UserServiceImplTest {
     }
 
     @Test
+    void whenBlockGlobal_thenErasedUserReturns403WithoutWrites() {
+        UUID id = UUID.randomUUID();
+        UserEntity erased = erasedEntity(id);
+        doReturn(true).when(rateLimiter).tryAcquireByIp(any());
+        doReturn(Optional.of(erased)).when(repository).findById(id);
+
+        assertThatThrownBy(() -> service.blockGlobal(id, "spam"))
+                .isInstanceOf(UserInactiveException.class)
+                .satisfies(ex -> assertThat(((UserInactiveException) ex).getHttpStatus())
+                        .isEqualTo(HttpStatus.FORBIDDEN));
+
+        verify(repository, never()).update(any(UserEntity.class));
+        verify(companyUserRepository, never()).findActiveByUserId(any());
+        verify(cascader, never()).cascade(any(), any(), any());
+        verify(auditRecorder, never()).record(any(AuditEventDraft.class));
+        assertThat(erased.getGlobalStatus()).isEqualTo(UserStatus.ERASED);
+    }
+
+    @Test
     void whenUnblockGlobal_thenUpdateStatus() {
         UUID id = UUID.randomUUID();
         UserEntity entity = fakeEntity(id);
@@ -188,6 +239,24 @@ class UserServiceImplTest {
         service.unblockGlobal(id);
 
         assertThat(entity.getGlobalStatus()).isEqualTo(UserStatus.ACTIVE);
+    }
+
+    @Test
+    void whenUnblockGlobal_thenErasedUserReturns403WithoutResurrection() {
+        // C-11 / LG-005: unblockGlobal sets ACTIVE unconditionally today — the real
+        // ERASED → ACTIVE resurrection path. The guard must run before that setter.
+        UUID id = UUID.randomUUID();
+        UserEntity erased = erasedEntity(id);
+        doReturn(Optional.of(erased)).when(repository).findById(id);
+
+        assertThatThrownBy(() -> service.unblockGlobal(id))
+                .isInstanceOf(UserInactiveException.class)
+                .satisfies(ex -> assertThat(((UserInactiveException) ex).getHttpStatus())
+                        .isEqualTo(HttpStatus.FORBIDDEN));
+
+        verify(repository, never()).update(any(UserEntity.class));
+        verify(auditRecorder, never()).record(any(AuditEventDraft.class));
+        assertThat(erased.getGlobalStatus()).isEqualTo(UserStatus.ERASED);
     }
 
     // COV-004 audit coverage for global user writes.

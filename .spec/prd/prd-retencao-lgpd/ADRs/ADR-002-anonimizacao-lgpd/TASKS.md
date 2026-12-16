@@ -88,13 +88,13 @@ graph TD
   - **Then** 0 linhas mudam de status (sem UPDATE de dado)
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/identity/api/src/test/java/br/com/fusionlf/ecm/identity/api/domain/UserStatusTest.java`: pin exato {ACTIVE, INVITED, BLOCKED_GLOBAL, ERASED} — **antes** do enum (vermelho até LG-001).
-- [ ] `backend/identity/api/src/main/java/br/com/fusionlf/ecm/identity/api/domain/UserStatus.java`: adicionar `ERASED`.
-- [ ] `backend/identity/dbupdate/src/main/resources/db/migration/identity/V20261218002__app_user_erased_status.sql`: bloco `DO` de §6.1 da SPEC (descoberta nome-primeiro `app_user_status_check` + fallback `LIKE`, drop do inline + add nomeado, guard de idempotência).
-- [ ] `./mvnw -pl identity/api -am test`: verde. (Prova `pg_get_constraintdef` do CHECK: `LgpdErasureIT` (b) em LG-008 — **sem** `SchemaAlignmentTest` como prova, D-I.)
+- [x] `backend/identity/api/src/test/java/br/com/fusionlf/ecm/identity/api/domain/UserStatusTest.java`: pin exato {ACTIVE, INVITED, BLOCKED_GLOBAL, ERASED} — **antes** do enum (vermelho até LG-001).
+- [x] `backend/identity/api/src/main/java/br/com/fusionlf/ecm/identity/api/domain/UserStatus.java`: adicionar `ERASED`.
+- [x] `backend/identity/dbupdate/src/main/resources/db/migration/identity/V20261218002__app_user_erased_status.sql`: bloco `DO` de §6.1 da SPEC (descoberta nome-primeiro `app_user_status_check` + fallback `LIKE`, drop do inline + add nomeado, guard de idempotência).
+- [x] `./mvnw -pl identity/api -am test`: verde. (Prova `pg_get_constraintdef` do CHECK: `LgpdErasureIT` (b) em LG-008 — **sem** `SchemaAlignmentTest` como prova, D-I.)
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Unit pin verde; bloco `DO` nome-primeiro presente; reaplicação provada sem erro.
+- [x] Unit pin verde; bloco `DO` nome-primeiro presente; reaplicação provada sem erro.
 
 ---
 
@@ -134,12 +134,12 @@ graph TD
   - **Then** `alreadyErased=true` e contagens lidas (execute será skip registrado)
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/identity/api/src/test/java/br/com/fusionlf/ecm/identity/api/service/ErasureHashTest.java`: hash canônico (estabilidade, sensibilidade a cada contagem, formato 64 hex) — **antes** da porta.
-- [ ] `backend/identity/api/src/main/java/br/com/fusionlf/ecm/identity/api/service/UserErasureService.java` + `ErasurePreview.java` + `ErasureResult.java` + exceções em `.../exception/`: interface + records congelados de §6.2; helper `confirmationHash(...)` estático.
-- [ ] `./mvnw -pl identity/api -am test`: verde.
+- [x] `backend/identity/api/src/test/java/br/com/fusionlf/ecm/identity/api/service/ErasureHashTest.java`: hash canônico (estabilidade, sensibilidade a cada contagem, formato 64 hex) — **antes** da porta.
+- [x] `backend/identity/api/src/main/java/br/com/fusionlf/ecm/identity/api/service/UserErasureService.java` + `ErasurePreview.java` + `ErasureResult.java` + exceções em `.../exception/`: interface + records congelados de §6.2; helper `confirmationHash(...)` estático.
+- [x] `./mvnw -pl identity/api -am test`: verde.
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Unit do hash verde; API sem campos de PII original; `execute` sem `userId`.
+- [x] Unit do hash verde; API sem campos de PII original; `execute` sem `userId`.
 
 ---
 
@@ -179,13 +179,13 @@ graph TD
   - **Then** (a) `SameAdminException` + `rejectRun(SAME_ADMIN)`, zero escrita; (b) `ErasureHashMismatchException` + `rejectRun(HASH_MISMATCH)`; (c) `ErasureRunNotFoundException`, **nenhum** `rejectRun`; (d) skip no tombstone, janela do restante, `completeRun`; log só `userId`/contagens/`runId` em todos
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/identity/impl/src/test/java/br/com/fusionlf/ecm/identity/impl/service/UserErasureServiceImplTest.java`: unit com fakes (cenários 1–3 + aritmética D-D) — **antes** do impl.
-- [ ] `backend/identity/impl/src/main/java/br/com/fusionlf/ecm/identity/impl/service/UserErasureServiceImpl.java`: implementar (construtor com `UserRepository` + `CompanyUserRepository` + `AuditErasurePort` + `RetentionRunPort`; **sem** `@Transactional` na classe; sem Lombok).
-- [ ] `backend/identity/impl/src/main/java/br/com/fusionlf/ecm/identity/impl/service/UserTombstoneWriter.java`: `@Transactional(REQUIRED)` tombstone campo a campo (já-`ERASED` ⇒ skip sem UPDATE).
-- [ ] `./mvnw -pl identity/impl -am test`: verde.
+- [x] `backend/identity/impl/src/test/java/br/com/fusionlf/ecm/identity/impl/service/UserErasureServiceImplTest.java`: unit com fakes (cenários 1–3 + aritmética D-D) — **antes** do impl.
+- [x] `backend/identity/impl/src/main/java/br/com/fusionlf/ecm/identity/impl/service/UserErasureServiceImpl.java`: implementar (construtor com `UserRepository` + `CompanyUserRepository` + `AuditErasurePort` + `RetentionRunPort`; **sem** `@Transactional` na classe; sem Lombok).
+- [x] `backend/identity/impl/src/main/java/br/com/fusionlf/ecm/identity/impl/service/UserTombstoneWriter.java`: `@Transactional(REQUIRED)` tombstone campo a campo (já-`ERASED` ⇒ skip sem UPDATE).
+- [x] `./mvnw -pl identity/impl -am test`: verde.
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Unit verde cobrindo os 3 cenários (+ aritmética D-D); orquestrador sem `@Transactional`; nenhum log com email/nome original.
+- [x] Unit verde cobrindo os 3 cenários (+ aritmética D-D); orquestrador sem `@Transactional`; nenhum log com email/nome original.
 
 ---
 
@@ -225,13 +225,13 @@ graph TD
   - **Then** retorna 0 novas linhas (idempotente), sem erro; na falha, `AuditErasureException.erasedSoFar` = linhas nulled **nesta** execução
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/audit/impl/src/test/java/br/com/fusionlf/ecm/audit/impl/service/AuditErasurePortImplTest.java`: unit com fakes (DISTINCT + sobreposição informacional, lista vazia actor-only, delegação à janela, `erasedSoFar`) — **antes** do impl. (A prova `42501`/`P0001` fora da janela é do IT LG-008 — aqui o unit afirma a chamada à janela.)
-- [ ] `backend/audit/api/src/main/java/br/com/fusionlf/ecm/audit/api/service/AuditErasurePort.java` + `ErasureCounts.java`: interface congelada de §6.3 da SPEC (**sem** params de run).
-- [ ] `backend/audit/impl/src/main/java/br/com/fusionlf/ecm/audit/impl/service/AuditErasurePortImpl.java`: implementar sobre `AuditEventRepository` (contagens) + delegação a `RetentionBatchExecutor.eraseAuditIpWindow` (ADR-001) / função `erase_audit_client_ip_batch`.
-- [ ] `./mvnw -pl audit/impl -am test`: verde.
+- [x] `backend/audit/impl/src/test/java/br/com/fusionlf/ecm/audit/impl/service/AuditErasurePortImplTest.java`: unit com fakes (DISTINCT + sobreposição informacional, lista vazia actor-only, delegação à janela, `erasedSoFar`) — **antes** do impl. (A prova `42501`/`P0001` fora da janela é do IT LG-008 — aqui o unit afirma a chamada à janela.)
+- [x] `backend/audit/api/src/main/java/br/com/fusionlf/ecm/audit/api/service/AuditErasurePort.java` + `ErasureCounts.java`: interface congelada de §6.3 da SPEC (**sem** params de run).
+- [x] `backend/audit/impl/src/main/java/br/com/fusionlf/ecm/audit/impl/service/AuditErasurePortImpl.java`: implementar sobre `AuditEventRepository` (contagens) + delegação a `RetentionBatchExecutor.eraseAuditIpWindow` (ADR-001) / função `erase_audit_client_ip_batch`.
+- [x] `./mvnw -pl audit/impl -am test`: verde.
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Unit verde; predicado duplo + DISTINCT presentes em count e erase; zero escrita fora da janela; zero params de run.
+- [x] Unit verde; predicado duplo + DISTINCT presentes em count e erase; zero escrita fora da janela; zero params de run.
 
 ---
 
@@ -271,12 +271,12 @@ graph TD
   - **Then** `resolveLoginWithoutCompany`/`changePassword`/`ActiveAdminReader`/`TenantAdminRecoveryServiceImpl` sem toque (só comentários/testes se houver)
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] Estender (cenários 1–2) **antes** do código: `LocalAuthenticationProviderTest`, `AuthServiceImplTest`, `CompanyUserServiceImplTest`, `UserServiceImplTest` (`identity/impl/.../service/` + `.../infra/auth/`).
-- [ ] Inserir as guardas nos pontos exatos de §7.3 (provider após :51 `BLOCKED_GLOBAL`; login após :116-119; **accept: mover load de `userEntity` para antes de `:232` e guardar antes de `:243-244`**; invite/createDirectMember após resolver `existing` por email; createDirect após o load por id (:289-292); grant após carregar membership; update/block/unblock após `findById`).
-- [ ] `./mvnw -pl identity/impl -am test`: verde (CA-05).
+- [x] Estender (cenários 1–2) **antes** do código: `LocalAuthenticationProviderTest`, `AuthServiceImplTest`, `CompanyUserServiceImplTest`, `UserServiceImplTest` (`identity/impl/.../service/` + `.../infra/auth/`).
+- [x] Inserir as guardas nos pontos exatos de §7.3 (provider após :51 `BLOCKED_GLOBAL`; login após :116-119; **accept: mover load de `userEntity` para antes de `:232` e guardar antes de `:243-244`**; invite/createDirectMember após resolver `existing` por email; createDirect após o load por id (:289-292); grant após carregar membership; update/block/unblock após `findById`).
+- [x] `./mvnw -pl identity/impl -am test`: verde (CA-05).
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Unit dos 4 arquivos verde com os 3 cenários; diff sem toque nos caminhos seguros; reordenação de `accept` presente.
+- [x] Unit dos 4 arquivos verde com os 3 cenários; diff sem toque nos caminhos seguros; reordenação de `accept` presente.
 
 ---
 
@@ -316,13 +316,13 @@ graph TD
   - **Then** 0 ocorrências como afirmação vigente (só menção histórica datada, se houver)
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/security/impl/src/test/java/br/com/fusionlf/ecm/security/impl/permission/PermissionCatalogTest.java`: estender para 30 (`ALL_CODES` += `USER_ERASE`, `PLATFORM_ONLY` += `USER_ERASE`, `hasSize(29)→30` em :34 e :118) — **antes** do catálogo (vermelho esperado até o put).
-- [ ] `backend/security/impl/src/test/java/br/com/fusionlf/ecm/security/impl/permission/GlobalBlockPermissionTest.java:143`: `hasSize(29)→30` + comentário da cadeia sequencial.
-- [ ] `backend/security/impl/src/main/java/br/com/fusionlf/ecm/security/impl/permission/PermissionCatalog.java`: 30º `catalog.put("USER_ERASE", adminOnly)` + comentário da sequência.
-- [ ] `./mvnw -pl security/impl -am test`: verde (CA-06).
+- [x] `backend/security/impl/src/test/java/br/com/fusionlf/ecm/security/impl/permission/PermissionCatalogTest.java`: estender para 30 (`ALL_CODES` += `USER_ERASE`, `PLATFORM_ONLY` += `USER_ERASE`, `hasSize(29)→30` em :34 e :118) — **antes** do catálogo (vermelho esperado até o put).
+- [x] `backend/security/impl/src/test/java/br/com/fusionlf/ecm/security/impl/permission/GlobalBlockPermissionTest.java:143`: `hasSize(29)→30` + comentário da cadeia sequencial.
+- [x] `backend/security/impl/src/main/java/br/com/fusionlf/ecm/security/impl/permission/PermissionCatalog.java`: 30º `catalog.put("USER_ERASE", adminOnly)` + comentário da sequência.
+- [x] `./mvnw -pl security/impl -am test`: verde (CA-06).
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Unit verde (30 códigos, os 3 cenários, nos **dois** arquivos); zero `hasSize(28)`/`hasSize(29)` residual como verdade.
+- [x] Unit verde (30 códigos, os 3 cenários, nos **dois** arquivos); zero `hasSize(28)`/`hasSize(29)` residual como verdade.
 
 ---
 
@@ -362,12 +362,12 @@ graph TD
   - **Then** (a) 403 em qualquer endpoint; (b) 404 genérico; (c) preview `alreadyErased=true`, confirm 200 skip com run registrado; (d) 502 `ERASURE_IP_PARTIAL`, run `FAILED` (`failed_step=CLIENT_IP`)
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] Fluxo coberto **antes** do controller pelo unit de LG-003 + IT de LG-009 — **sem** `UserErasureControllerTest` novo (padrão congelado acima: zero `@WebMvcTest` no repo; não inventar o primeiro).
-- [ ] `backend/identity/web/internal/src/main/java/br/com/fusionlf/ecm/identity/web/internal/controller/UserErasureController.java` + DTOs em `.../dto/`: implementar os 2 POSTs delegando à porta (request sem body; confirm com `ErasureConfirmDTO{confirmationHash}` `@Valid`).
-- [ ] `./mvnw -pl identity/web/internal -am test`: verde (compilação + testes existentes do módulo, sem suíte web nova).
+- [x] Fluxo coberto **antes** do controller pelo unit de LG-003 + IT de LG-009 — **sem** `UserErasureControllerTest` novo (padrão congelado acima: zero `@WebMvcTest` no repo; não inventar o primeiro).
+- [x] `backend/identity/web/internal/src/main/java/br/com/fusionlf/ecm/identity/web/internal/controller/UserErasureController.java` + DTOs em `.../dto/`: implementar os 2 POSTs delegando à porta (request sem body; confirm com `ErasureConfirmDTO{confirmationHash}` `@Valid`).
+- [x] `./mvnw -pl identity/web/internal -am test`: verde (compilação + testes existentes do módulo, sem suíte web nova).
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Controller/DTOs verdes; 403-antes-do-lookup provado no IT (LG-009); diff de `AuditAction.java`/`AuditActionTest.java` = **zero**; nenhum `details` com PII (não há `details` — D-G).
+- [x] Controller/DTOs verdes; 403-antes-do-lookup provado no IT (LG-009); diff de `AuditAction.java`/`AuditActionTest.java` = **zero**; nenhum `details` com PII (não há `details` — D-G).
 
 ---
 
@@ -407,11 +407,11 @@ graph TD
   - **Then** skip registrado (200), nenhum campo volta a dado real, `clientIpRowsNulled=0` se nada resta
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `LgpdErasureIT.java`: escrever (a)–(e) — o IT é TDD-first por natureza (vermelho até LG-003/LG-005/LG-007); rodar dirigido `./mvnw -pl bootstrap -am verify -Dit.test=LgpdErasureIT` confirmando vermelho pelo motivo certo antes de fechar as tasks de código.
-- [ ] `./mvnw -pl bootstrap -am verify -Dit.test=LgpdErasureIT`: verde nas partes (a)–(e) (CA-01/CA-02/CA-03 parciais).
+- [x] `LgpdErasureIT.java`: escrever (a)–(e) — o IT é TDD-first por natureza (vermelho até LG-003/LG-005/LG-007); rodar dirigido `./mvnw -pl bootstrap -am verify -Dit.test=LgpdErasureIT` confirmando vermelho pelo motivo certo antes de fechar as tasks de código.
+- [x] `./mvnw -pl bootstrap -am verify -Dit.test=LgpdErasureIT`: verde nas partes (a)–(e) (CA-01/CA-02/CA-03 parciais).
 
 #### 🏁 Definition of Done (DoD)
-- [ ] (a)–(e) verdes no caminho real; nenhum assert relaxado.
+- [x] (a)–(e) verdes no caminho real; nenhum assert relaxado.
 
 ---
 
@@ -451,13 +451,13 @@ graph TD
   - **Then** `AGENTS.md` com 44/terminal/`V20261218002`; D-16 com exceção C-11; zero toque em `application.properties`; zero diff em `AuditAction.java`/`AuditActionTest.java`
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `LgpdErasureIT.java`: adicionar (f)–(g) (vermelho até LG-003/LG-007 na retomada/recusas — já coberto por LG-008 (a)–(e)); rodar dirigido `./mvnw -pl bootstrap -am verify -Dit.test=LgpdErasureIT`: verde completo.
-- [ ] Estender o teste de arquitetura do ADR-001 (ou `DocumentLockScopeTest` irmão em `it/retention/`): afirmar `audit/impl` sem escrita em `app_user` e `identity/impl` sem chamada direta à função SQL — plantar vazamento temporário e confirmar vermelho **antes** de afrouxar qualquer literal (padrão LG/COV-009).
-- [ ] Aplicar SPEC §14: `AGENTS.md` (parágrafo C-11 ADR-002 + contagem) e `.agents/rules/security-standard.md` (D-16 exceção).
-- [ ] `./mvnw clean install`: gate integral (CA-07).
+- [x] `LgpdErasureIT.java`: adicionar (f)–(g) (vermelho até LG-003/LG-007 na retomada/recusas — já coberto por LG-008 (a)–(e)); rodar dirigido `./mvnw -pl bootstrap -am verify -Dit.test=LgpdErasureIT`: verde completo.
+- [x] Estender o teste de arquitetura do ADR-001 (ou `DocumentLockScopeTest` irmão em `it/retention/`): afirmar `audit/impl` sem escrita em `app_user` e `identity/impl` sem chamada direta à função SQL — plantar vazamento temporário e confirmar vermelho **antes** de afrouxar qualquer literal (padrão LG/COV-009).
+- [x] Aplicar SPEC §14: `AGENTS.md` (parágrafo C-11 ADR-002 + contagem) e `.agents/rules/security-standard.md` (D-16 exceção).
+- [x] `./mvnw clean install`: gate integral (CA-07) — BUILD SUCCESS, 1028/0/0 (2026-12-16).
 
 #### 🏁 Definition of Done (DoD)
-- [ ] `LgpdErasureIT` (a)–(g) verde; suiteFull verde (ou ressalva ambiental literal e nomeada, nunca silenciosa); gate de arquitetura verde com a terceira porta; deltas aplicados nos 2 docs.
+- [x] `LgpdErasureIT` (a)–(g) verde (6/6); suiteFull verde (1028/0/0) com sandbox amplo para o buildx do smoke; gate de arquitetura verde com a terceira porta (RetentionScopeTest 8/8); deltas aplicados nos 2 docs.
 
 ---
 

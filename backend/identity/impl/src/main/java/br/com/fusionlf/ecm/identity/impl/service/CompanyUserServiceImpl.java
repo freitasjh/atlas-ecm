@@ -21,6 +21,7 @@ import br.com.fusionlf.ecm.identity.api.exception.InviteNotFoundException;
 import br.com.fusionlf.ecm.identity.api.exception.LastCompanyAdminRequiredException;
 import br.com.fusionlf.ecm.identity.api.exception.TooManyRequestsException;
 import br.com.fusionlf.ecm.identity.api.exception.UserAlreadyExistsException;
+import br.com.fusionlf.ecm.identity.api.exception.UserInactiveException;
 import br.com.fusionlf.ecm.identity.api.exception.UserNotFoundException;
 import br.com.fusionlf.ecm.identity.api.service.AuthenticationProvider;
 import br.com.fusionlf.ecm.identity.api.service.CompanyUserService;
@@ -159,6 +160,11 @@ public class CompanyUserServiceImpl implements CompanyUserService {
             Optional<UserEntity> existing = userRepository.findByEmailLower(lower);
             if (existing.isPresent()) {
                 userEntity = existing.get();
+                // C-11 / LG-005 (§7.3): defense-in-depth — só dispara no endereço literal do
+                // tombstone; o email original erra o lookup e cria nova identidade (D-H).
+                if (userEntity.getGlobalStatus() == UserStatus.ERASED) {
+                    throw new UserInactiveException();
+                }
                 if (companyUserRepository.existsByCompanyIdAndUserId(companyId, userEntity.getId())) {
                     throw new UserAlreadyExistsException(lower, companyId.toString());
                 }
@@ -229,17 +235,25 @@ public class CompanyUserServiceImpl implements CompanyUserService {
             if (inviteService.isExpired(entity.getInviteExpiresAt())) {
                 throw new InviteExpiredException();
             }
+            // C-11 / LG-005 (R-03, §7.3): reordenação LOAD → GUARD → ACTIVATE. O load do
+            // usuário acontece ANTES de qualquer escrita na membership: um invite pendente
+            // pré-erasure NÃO ressuscita. Sem isso, :232 ativava a membership antes de saber
+            // que o titular estava ERASED e o rollback da tx era a única defesa.
+            Optional<UserEntity> userOpt = userRepository.findById(entity.getUserId());
+            if (userOpt.isEmpty()) {
+                log.error("Invite accept failed: user not found userId={} companyUserId={}",
+                        entity.getUserId(), entity.getId());
+                throw new UserNotFoundException("User not found for invite: " + entity.getUserId());
+            }
+            UserEntity userEntity = userOpt.get();
+            if (userEntity.getGlobalStatus() == UserStatus.ERASED) {
+                // Mesmo literal de "invite já usado" (404): nenhuma distinção para erased.
+                throw new InviteNotFoundException("Invite already used");
+            }
             entity.setStatus(CompanyUserStatus.ACTIVE);
             entity.setInviteTokenHash(null);
             entity.setInviteExpiresAt(null);
             CompanyUserEntity saved = companyUserRepository.update(entity);
-            Optional<UserEntity> userOpt = userRepository.findById(saved.getUserId());
-            if (userOpt.isEmpty()) {
-                log.error("Invite accept failed: user not found userId={} companyUserId={}",
-                        saved.getUserId(), saved.getId());
-                throw new UserNotFoundException("User not found for invite: " + saved.getUserId());
-            }
-            UserEntity userEntity = userOpt.get();
             userEntity.setPasswordHash(authenticationProvider.hash(rawPassword));
             userEntity.setGlobalStatus(UserStatus.ACTIVE);
             userRepository.update(userEntity);
@@ -289,6 +303,10 @@ public class CompanyUserServiceImpl implements CompanyUserService {
             Optional<br.com.fusionlf.ecm.identity.impl.entity.UserEntity> userOpt = userRepository.findById(userId);
             if (userOpt.isEmpty()) {
                 throw new UserNotFoundException("User not found: " + userId);
+            }
+            // C-11 / LG-005 (§7.3): guarda real por endereçamento via id — antes da membership.
+            if (userOpt.get().getGlobalStatus() == UserStatus.ERASED) {
+                throw new UserInactiveException();
             }
             CompanyUserEntity entity = new CompanyUserEntity();
             entity.setCompanyId(companyId);
@@ -352,6 +370,11 @@ public class CompanyUserServiceImpl implements CompanyUserService {
             Optional<UserEntity> existing = userRepository.findByEmailLower(lower);
             if (existing.isPresent()) {
                 userEntity = existing.get();
+                // C-11 / LG-005 (§7.3): mesma defesa do invite — só o email tombstone literal
+                // alcança a linha ERASED (D-H); email original ⇒ nova identidade.
+                if (userEntity.getGlobalStatus() == UserStatus.ERASED) {
+                    throw new UserInactiveException();
+                }
                 if (companyUserRepository.existsByCompanyIdAndUserId(companyId, userEntity.getId())) {
                     throw new UserAlreadyExistsException(lower, companyId.toString());
                 }
@@ -577,6 +600,11 @@ public class CompanyUserServiceImpl implements CompanyUserService {
             Optional<CompanyUserEntity> membership = companyUserRepository.findById(companyUserId);
             if (membership.isEmpty()) {
                 throw new CompanyUserNotFoundException("CompanyUser not found: " + companyUserId);
+            }
+            // C-11 / LG-005 (§7.3): papel de plataforma nunca renasce sobre tombstone.
+            Optional<UserEntity> owner = userRepository.findById(membership.get().getUserId());
+            if (owner.isPresent() && owner.get().getGlobalStatus() == UserStatus.ERASED) {
+                throw new UserInactiveException();
             }
             Optional<RoleEntity> role = roleRepository.findByCode(code);
             if (role.isEmpty() || role.get().getId() == null) {

@@ -52,6 +52,13 @@ public class LocalAuthenticationProvider implements AuthenticationProvider {
             log.warn("Authentication failed: user blocked globally {}", masked);
             return AuthResult.failure();
         }
+        // C-11 / LG-005 (SPEC-002 §7.3, R-02): o gate é o STATUS explícito, nunca o hash NULL.
+        // A falha é idêntica à de credencial inválida (mesmo AuthResult.failure(), sem vazar
+        // "erased" nem distinguir da senha errada — anti-oráculo). Log com email mascarado.
+        if (entity.getGlobalStatus() == UserStatus.ERASED) {
+            log.warn("Authentication failed: invalid credentials for {}", masked);
+            return AuthResult.failure();
+        }
         String hash = entity.getPasswordHash();
         if (hash == null || !passwordEncoder.matches(rawPassword, hash)) {
             log.warn("Authentication failed: invalid password for {}", masked);

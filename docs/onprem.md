@@ -124,7 +124,7 @@ docker compose --project-name atlas-ecm-onprem \
   "SELECT (SELECT COUNT(*) FROM flyway_schema_history), (SELECT COUNT(*) FROM flyway_schema_history WHERE success = true), (SELECT version FROM flyway_schema_history WHERE success = true ORDER BY installed_rank DESC LIMIT 1);"
 ```
 
-Esperado exato: `43|43|20261218001`.
+Esperado exato: `44|44|20261218002`.
 
 ### 4.3 Registro do administrador inicial
 
@@ -301,13 +301,13 @@ Os papéis `purge_dba`/`retention_job` e os grants podem permanecer (inertes com
 remova-os apenas deliberadamente. Depois do rollback, volte a `ATLAS_RETENTION_ENABLED=false`
 antes de reciclar a aplicação.
 
-**Nota de contagem:** com `V20261218001` aplicada, a saída de `4.2` passou a
-`43|43|20261218001`; o pin (e os asserts do smoke) já foi atualizado no archive do ciclo
+**Nota de contagem:** com `V20261218002` aplicada, a saída de `4.2` passou a
+`44|44|20261218002`; o pin (e os asserts do smoke) já foi atualizado no archive do ciclo
 (SPEC §14) — o valor esperado desta máquina é o terminal atual.
 
 ## 7. Registro da execução humana (HITL)
 
 O operador deve anotar, fora deste arquivo: versão do Docker/Compose, horário de início e fim,
-duração total, resultado de cada verificação (health, `43|43|20261218001`, registro, login,
+duração total, resultado de cada verificação (health, `44|44|20261218002`, registro, login,
 pasta, upload) e eventual desvio. O limite é ≤ 30 min. Enquanto essa execução não for feita, o
 estado do ciclo registra a pendência HITL; o green do `OnPremSmokeIT` não substitui a assinatura humana.

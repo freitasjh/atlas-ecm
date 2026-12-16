@@ -13,6 +13,7 @@ import br.com.fusionlf.ecm.identity.api.domain.UserStatus;
 import br.com.fusionlf.ecm.identity.api.domain.GlobalBlockOrigin;
 import br.com.fusionlf.ecm.identity.api.exception.TooManyRequestsException;
 import br.com.fusionlf.ecm.identity.api.exception.UserAlreadyExistsException;
+import br.com.fusionlf.ecm.identity.api.exception.UserInactiveException;
 import br.com.fusionlf.ecm.identity.api.exception.UserNotFoundException;
 import br.com.fusionlf.ecm.identity.api.service.AuthenticationProvider;
 import br.com.fusionlf.ecm.identity.api.service.UserService;
@@ -242,6 +243,11 @@ public class UserServiceImpl implements UserService {
             requireWithinCallerTenant(id);
 
             UserEntity userBeforeUpdate = userSaved.get();
+            // C-11 / LG-005 (§7.3): recusa sem efeito sobre tombstone; depois do guard de
+            // tenant para não transformar sondagem cross-tenant em 403 (anti-oráculo preservado).
+            if (userBeforeUpdate.getGlobalStatus() == UserStatus.ERASED) {
+                throw new UserInactiveException();
+            }
             if (name != null) {
                 validateName(name);
                 userBeforeUpdate.setName(name);
@@ -311,6 +317,10 @@ public class UserServiceImpl implements UserService {
             }
 
             UserEntity entity = userSaved.get();
+            // C-11 / LG-005 (§7.3): nunca escrever BLOCKED_GLOBAL sobre tombstone.
+            if (entity.getGlobalStatus() == UserStatus.ERASED) {
+                throw new UserInactiveException();
+            }
             entity.setGlobalStatus(UserStatus.BLOCKED_GLOBAL);
             repository.update(entity);
 
@@ -355,6 +365,11 @@ public class UserServiceImpl implements UserService {
             }
 
             UserEntity userBeforeUpdate = userSaved.get();
+            // C-11 / LG-005 (§7.3): este é o caminho REAL de ressurreição (seta ACTIVE
+            // incondicionalmente). A guarda corre antes do setter — nenhum ERASED → ACTIVE.
+            if (userBeforeUpdate.getGlobalStatus() == UserStatus.ERASED) {
+                throw new UserInactiveException();
+            }
             userBeforeUpdate.setGlobalStatus(UserStatus.ACTIVE);
             repository.update(userBeforeUpdate);
             log.info("User unblocked globally id={}", id);

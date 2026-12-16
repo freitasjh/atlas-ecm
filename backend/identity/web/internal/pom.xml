@@ -39,6 +39,14 @@
             <groupId>br.com.fusionlf.atlas.ecm</groupId>
             <artifactId>atlas-ecm-identity-api</artifactId>
         </dependency>
+        <!-- C-11/ADR-002: controller reads RetentionRunPort.findRun at confirm time
+             to enforce SPEC §6.4.1 step 2 (run subject must equal path userId).
+             audit/api is a narrow acyclic dependency (commons/api + Spring only). -->
+        <dependency>
+            <groupId>br.com.fusionlf.atlas.ecm</groupId>
+            <artifactId>atlas-ecm-audit-api</artifactId>
+            <version>${project.version}</version>
+        </dependency>
         <dependency>
             <groupId>br.com.fusionlf.atlas.ecm</groupId>
             <artifactId>atlas-ecm-identity-impl</artifactId>

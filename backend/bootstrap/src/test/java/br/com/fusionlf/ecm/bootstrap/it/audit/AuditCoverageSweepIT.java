@@ -116,6 +116,10 @@ class AuditCoverageSweepIT extends AbstractIT {
                 Set.of("RETENTION_PURGE_CONFIRMED", "RETENTION_PURGE_REJECTED"));
         inv.put("POST /internal/audit/legal-holds", Set.of("LEGAL_HOLD_PLACED"));
         inv.put("POST /internal/audit/legal-holds/{holdId}/release", Set.of("LEGAL_HOLD_RELEASED"));
+        // C-11/ADR-002: erasure suspends AuditRecorder literals by design (D-G) — the
+        // retention_purge_run row via RetentionRunPort is the trail (zero AuditAction literals).
+        inv.put("POST /internal/users/{userId}/erasure-requests", Set.of());
+        inv.put("POST /internal/users/{userId}/erasure-requests/{runId}/confirm", Set.of());
         return inv;
     }
 

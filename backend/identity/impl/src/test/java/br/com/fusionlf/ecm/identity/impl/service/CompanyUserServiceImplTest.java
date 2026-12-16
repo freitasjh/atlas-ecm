@@ -12,6 +12,7 @@ import br.com.fusionlf.ecm.identity.api.exception.InviteExpiredException;
 import br.com.fusionlf.ecm.identity.api.exception.InviteNotFoundException;
 import br.com.fusionlf.ecm.identity.api.exception.TooManyRequestsException;
 import br.com.fusionlf.ecm.identity.api.exception.UserAlreadyExistsException;
+import br.com.fusionlf.ecm.identity.api.exception.UserInactiveException;
 import br.com.fusionlf.ecm.identity.api.exception.UserNotFoundException;
 import br.com.fusionlf.ecm.identity.api.service.AuthenticationProvider;
 import br.com.fusionlf.ecm.identity.api.service.CompanyUserService;
@@ -35,6 +36,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.http.HttpStatus;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -44,7 +46,10 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
 class CompanyUserServiceImplTest {
@@ -95,6 +100,17 @@ class CompanyUserServiceImplTest {
         return entity;
     }
 
+    /** Titular tombstonado (C-11/LG-005): email literal, nome e status congelados, hash nulo. */
+    private UserEntity erasedUser(String email, String originalHash) {
+        UserEntity entity = new UserEntity();
+        entity.setId(UUID.randomUUID());
+        entity.setEmail(email);
+        entity.setName("[titular removido]");
+        entity.setPasswordHash(originalHash);
+        entity.setGlobalStatus(UserStatus.ERASED);
+        return entity;
+    }
+
     @Test
     void whenInvite_thenReturnPendingWithToken() {
         UUID companyId = UUID.randomUUID();
@@ -124,6 +140,63 @@ class CompanyUserServiceImplTest {
 
         assertThatThrownBy(() -> service.invite(companyId, "g@e.com", "Guest", List.of(), null))
                 .isInstanceOf(UserAlreadyExistsException.class);
+    }
+
+    @Test
+    void whenInvite_thenErasedTombstoneEmailReturns403WithoutWrites() {
+        UUID companyId = UUID.randomUUID();
+        CompanyContext.set(companyId, UUID.randomUUID(), List.of("COMPANY_ADMIN"));
+        String tombstoneEmail = "erased+" + UUID.randomUUID() + "@removed.invalid";
+        UserEntity erased = erasedUser(tombstoneEmail, null);
+        doReturn(false).when(companyUserRepository).existsByCompanyIdAndEmail(any(), any());
+        doReturn(Optional.of(erased)).when(userRepository).findByEmailLower(tombstoneEmail);
+
+        assertThatThrownBy(() -> service.invite(companyId, tombstoneEmail, "Guest", List.of(), UUID.randomUUID()))
+                .isInstanceOf(UserInactiveException.class)
+                .satisfies(ex -> assertThat(((UserInactiveException) ex).getHttpStatus())
+                        .isEqualTo(HttpStatus.FORBIDDEN));
+
+        verify(userRepository, never()).save(any(UserEntity.class));
+        verify(companyUserRepository, never()).save(any(CompanyUserEntity.class));
+        verify(companyUserRoleRepository, never()).save(any());
+        verify(inviteService, never()).generate();
+        assertThat(erased.getGlobalStatus()).isEqualTo(UserStatus.ERASED);
+        assertThat(erased.getEmail()).isEqualTo(tombstoneEmail);
+    }
+
+    @Test
+    void whenInvite_thenOriginalEmailOfErasedCreatesNewIdentity() {
+        UUID companyId = UUID.randomUUID();
+        CompanyContext.set(companyId, UUID.randomUUID(), List.of("COMPANY_ADMIN"));
+        String originalEmail = "original@example.com";
+        UserEntity tombstone = erasedUser("erased+" + UUID.randomUUID() + "@removed.invalid", null);
+        UUID newId = UUID.randomUUID();
+        doReturn(false).when(companyUserRepository).existsByCompanyIdAndEmail(any(), any());
+        // O lookup pelo email original ERRA a linha tombstonada (política D-H).
+        doReturn(Optional.empty()).when(userRepository).findByEmailLower(originalEmail);
+        doAnswer(invocation -> {
+            UserEntity created = invocation.getArgument(0);
+            created.setId(newId);
+            return created;
+        }).when(userRepository).save(any(UserEntity.class));
+        doReturn(new CompanyUserInviteService.InviteToken(
+                "a".repeat(64), "b".repeat(64), LocalDateTime.now().plusHours(72)))
+                .when(inviteService).generate();
+        CompanyUserEntity saved = pendingEntity(UUID.randomUUID(), "b".repeat(64));
+        doReturn(saved).when(companyUserRepository).save(any(CompanyUserEntity.class));
+        doReturn(Optional.empty()).when(roleRepository).findByCode("COMPANY_MEMBER");
+
+        service.invite(companyId, originalEmail, "Guest", List.of(), UUID.randomUUID());
+
+        org.mockito.ArgumentCaptor<UserEntity> captor =
+                org.mockito.ArgumentCaptor.forClass(UserEntity.class);
+        verify(userRepository).save(captor.capture());
+        UserEntity created = captor.getValue();
+        assertThat(created.getId()).isEqualTo(newId).isNotEqualTo(tombstone.getId());
+        assertThat(created.getEmail()).isEqualTo(originalEmail);
+        assertThat(created.getGlobalStatus()).isEqualTo(UserStatus.INVITED);
+        assertThat(tombstone.getGlobalStatus()).isEqualTo(UserStatus.ERASED);
+        assertThat(tombstone.getEmail()).isNotEqualTo(originalEmail);
     }
 
     @Test
@@ -213,6 +286,38 @@ class CompanyUserServiceImplTest {
 
         assertThat(result.getStatus()).isEqualTo(CompanyUserStatus.ACTIVE);
         assertThat(result.getInviteTokenHash()).isNull();
+    }
+
+    @Test
+    void whenAccept_thenErasedUserReturns404WithoutActivationOrEvents() {
+        // C-11 / LG-005 (R-03, D-H): load→guard→activate. O invite pendente pré-erasure
+        // NÃO ressuscita: membership permanece PENDING_INVITE e o usuário permanece ERASED.
+        String raw = "a".repeat(64);
+        String hash = "b".repeat(64);
+        CompanyUserEntity entity = pendingEntity(UUID.randomUUID(), hash);
+        UserEntity erased = erasedUser("erased+" + UUID.randomUUID() + "@removed.invalid", null);
+        erased.setId(entity.getUserId());
+        doReturn(hash).when(inviteService).hash(raw);
+        doReturn(true).when(rateLimiter).tryAcquireByToken(hash);
+        doReturn(Optional.of(entity)).when(companyUserRepository).findByInviteTokenHash(hash);
+        doReturn(false).when(inviteService).isExpired(any());
+        doReturn(Optional.of(erased)).when(userRepository).findById(entity.getUserId());
+
+        assertThatThrownBy(() -> service.accept(raw, "Secret123"))
+                .isInstanceOf(InviteNotFoundException.class)
+                .hasMessage("Invite already used")
+                .satisfies(ex -> assertThat(((InviteNotFoundException) ex).getHttpStatus())
+                        .isEqualTo(HttpStatus.NOT_FOUND));
+
+        assertThat(entity.getStatus()).isEqualTo(CompanyUserStatus.PENDING_INVITE);
+        assertThat(entity.getInviteTokenHash()).isEqualTo(hash);
+        assertThat(erased.getGlobalStatus()).isEqualTo(UserStatus.ERASED);
+        assertThat(erased.getPasswordHash()).isNull();
+        verify(companyUserRepository, never()).update(any(CompanyUserEntity.class));
+        verify(userRepository, never()).update(any(UserEntity.class));
+        verify(authenticationProvider, never()).hash(any());
+        verify(publisher, never()).publishEvent(any(Object.class));
+        verify(auditRecorder, never()).record(any(AuditEventDraft.class));
     }
 
     @Test
@@ -503,6 +608,28 @@ class CompanyUserServiceImplTest {
     }
 
     @Test
+    void whenCreateDirect_thenErasedUserByIdReturns403WithoutWrites() {
+        UUID companyId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        CompanyContext.set(companyId, UUID.randomUUID(), List.of("COMPANY_ADMIN"));
+        doReturn(Optional.of(adminRole())).when(roleRepository).findByCode("COMPANY_ADMIN");
+        doReturn(false).when(companyUserRepository).existsByCompanyIdAndUserId(companyId, userId);
+        UserEntity erased = erasedUser("erased+" + UUID.randomUUID() + "@removed.invalid", null);
+        erased.setId(userId);
+        doReturn(Optional.of(erased)).when(userRepository).findById(userId);
+
+        assertThatThrownBy(() -> service.createDirect(companyId, userId, List.of("COMPANY_ADMIN"), null))
+                .isInstanceOf(UserInactiveException.class)
+                .satisfies(ex -> assertThat(((UserInactiveException) ex).getHttpStatus())
+                        .isEqualTo(HttpStatus.FORBIDDEN));
+
+        verify(companyUserRepository, never()).save(any(CompanyUserEntity.class));
+        verify(companyUserRoleRepository, never()).save(any());
+        verify(publisher, never()).publishEvent(any(Object.class));
+        verify(auditRecorder, never()).record(any(AuditEventDraft.class));
+    }
+
+    @Test
     void whenCreateDirect_thenThrowWhenRoleMissing() {
         UUID companyId = UUID.randomUUID();
         UUID userId = UUID.randomUUID();
@@ -591,6 +718,28 @@ class CompanyUserServiceImplTest {
     }
 
     @Test
+    void whenGrantPlatformRole_thenErasedUserReturns403WithoutWrites() {
+        UUID membershipId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        CompanyUserEntity membership = new CompanyUserEntity();
+        membership.setId(membershipId);
+        membership.setUserId(userId);
+        doReturn(Optional.of(membership)).when(companyUserRepository).findById(membershipId);
+        UserEntity erased = erasedUser("erased+" + UUID.randomUUID() + "@removed.invalid", null);
+        erased.setId(userId);
+        doReturn(Optional.of(erased)).when(userRepository).findById(userId);
+
+        assertThatThrownBy(() -> service.grantPlatformRole(membershipId, "PLATFORM_ADMIN", null))
+                .isInstanceOf(UserInactiveException.class)
+                .satisfies(ex -> assertThat(((UserInactiveException) ex).getHttpStatus())
+                        .isEqualTo(HttpStatus.FORBIDDEN));
+
+        verify(companyUserRoleRepository, never()).save(any());
+        verify(companyUserRoleRepository, never()).existsById(any());
+        verify(auditRecorder, never()).record(any(AuditEventDraft.class));
+    }
+
+    @Test
     void whenCreateDirectMember_thenReturnActiveWithFlagAndDefaultPassword() {
         UUID companyId = UUID.randomUUID();
         CompanyContext.set(companyId, UUID.randomUUID(), List.of("COMPANY_ADMIN"));
@@ -654,6 +803,65 @@ class CompanyUserServiceImplTest {
 
         assertThatThrownBy(() -> service.createDirectMember(companyId, "Name", "e@x.com", List.of("COMPANY_MEMBER"), null))
                 .isInstanceOf(UserAlreadyExistsException.class);
+    }
+
+    @Test
+    void whenCreateDirectMember_thenErasedTombstoneEmailReturns403WithoutWrites() {
+        UUID companyId = UUID.randomUUID();
+        CompanyContext.set(companyId, UUID.randomUUID(), List.of("COMPANY_ADMIN"));
+        String tombstoneEmail = "erased+" + UUID.randomUUID() + "@removed.invalid";
+        UserEntity erased = erasedUser(tombstoneEmail, null);
+        doReturn(Optional.of(adminRole())).when(roleRepository).findByCode("COMPANY_MEMBER");
+        doReturn(false).when(companyUserRepository).existsByCompanyIdAndEmail(companyId, tombstoneEmail);
+        doReturn(Optional.of(erased)).when(userRepository).findByEmailLower(tombstoneEmail);
+
+        assertThatThrownBy(() -> service.createDirectMember(companyId, "Name", tombstoneEmail, List.of(), null))
+                .isInstanceOf(UserInactiveException.class)
+                .satisfies(ex -> assertThat(((UserInactiveException) ex).getHttpStatus())
+                        .isEqualTo(HttpStatus.FORBIDDEN));
+
+        verify(userRepository, never()).save(any(UserEntity.class));
+        verify(companyUserRepository, never()).save(any(CompanyUserEntity.class));
+        verify(companyUserRoleRepository, never()).save(any());
+        verify(publisher, never()).publishEvent(any(Object.class));
+        verify(auditRecorder, never()).record(any(AuditEventDraft.class));
+        assertThat(erased.getGlobalStatus()).isEqualTo(UserStatus.ERASED);
+    }
+
+    @Test
+    void whenCreateDirectMember_thenOriginalEmailOfErasedCreatesNewIdentity() {
+        UUID companyId = UUID.randomUUID();
+        CompanyContext.set(companyId, UUID.randomUUID(), List.of("COMPANY_ADMIN"));
+        String originalEmail = "original@example.com";
+        UserEntity tombstone = erasedUser("erased+" + UUID.randomUUID() + "@removed.invalid", null);
+        UUID newId = UUID.randomUUID();
+        doReturn(Optional.of(adminRole())).when(roleRepository).findByCode("COMPANY_MEMBER");
+        doReturn(false).when(companyUserRepository).existsByCompanyIdAndEmail(companyId, originalEmail);
+        doReturn(Optional.empty()).when(userRepository).findByEmailLower(originalEmail);
+        doReturn("$2a$10$hash").when(authenticationProvider).hash(CompanyUserServiceImpl.DEFAULT_PASSWORD);
+        doAnswer(invocation -> {
+            UserEntity created = invocation.getArgument(0);
+            created.setId(newId);
+            return created;
+        }).when(userRepository).save(any(UserEntity.class));
+        CompanyUserEntity saved = new CompanyUserEntity();
+        saved.setId(UUID.randomUUID());
+        saved.setCompanyId(companyId);
+        saved.setUserId(newId);
+        saved.setStatus(CompanyUserStatus.ACTIVE);
+        doReturn(saved).when(companyUserRepository).save(any(CompanyUserEntity.class));
+
+        service.createDirectMember(companyId, "New Guy", originalEmail, List.of(), null);
+
+        org.mockito.ArgumentCaptor<UserEntity> captor =
+                org.mockito.ArgumentCaptor.forClass(UserEntity.class);
+        verify(userRepository).save(captor.capture());
+        UserEntity created = captor.getValue();
+        assertThat(created.getId()).isEqualTo(newId).isNotEqualTo(tombstone.getId());
+        assertThat(created.getEmail()).isEqualTo(originalEmail);
+        assertThat(created.getGlobalStatus()).isEqualTo(UserStatus.ACTIVE);
+        assertThat(tombstone.getGlobalStatus()).isEqualTo(UserStatus.ERASED);
+        assertThat(tombstone.getEmail()).isNotEqualTo(originalEmail);
     }
 
     @Test
@@ -1263,7 +1471,12 @@ class CompanyUserServiceImplTest {
         String raw = "a".repeat(64);
         String hash = "b".repeat(64);
         CompanyUserEntity entity = pendingEntity(UUID.randomUUID(), hash);
-        stubAcceptLookup(raw, hash, entity);
+        // Load→guard→activate: o load do usuário falha ANTES da escrita na membership,
+        // então o update da membership não é mais chamado neste caminho (D-H / R-03).
+        doReturn(hash).when(inviteService).hash(raw);
+        doReturn(true).when(rateLimiter).tryAcquireByToken(hash);
+        doReturn(Optional.of(entity)).when(companyUserRepository).findByInviteTokenHash(hash);
+        doReturn(false).when(inviteService).isExpired(any());
         doReturn(Optional.empty()).when(userRepository).findById(entity.getUserId());
 
         assertThatThrownBy(() -> service.accept(raw, "Secret123"))
