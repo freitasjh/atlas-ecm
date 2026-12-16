@@ -1,0 +1,117 @@
+$ node .agents/skills/product-discovery-prd/scripts/check-prd.mjs .spec/prd/prd-retencao-lgpd/PRD.md
+PASS H1 — seção 1 presente
+PASS H2 — seção 2 presente
+PASS H3 — seção 3 presente
+PASS H4 — seção 4 presente
+PASS H5 — seção 5 presente
+PASS H6 — seção 6 presente
+PASS H7 — seção 7 presente
+PASS H8 — seção 8 presente
+PASS H9 — seção 9 presente
+PASS H10 — seção 10 presente
+PASS ordem — seções 1..10 em ordem
+PASS cabecalho.Status — Status preenchido
+PASS cabecalho.Decisor — Decisor preenchido
+PASS cabecalho.Aprovador — Aprovador preenchido
+PASS cabecalho.Data — Data preenchido
+PASS cabecalho.Release alvo — Release alvo preenchido
+PASS cabecalho.Fontes — Fontes preenchido
+PASS sucesso.Métrica de sucesso — Métrica de sucesso preenchido
+PASS sucesso.Sinal de rollback — Sinal de rollback preenchido
+PASS G5.fora-de-escopo — fora de escopo tem ao menos um item
+PASS G2.evidencia — oportunidade com fonte, data e sinal
+PASS G3.premissas — premissa com categoria, teste e parada
+PASS G1.requisitos — requisito RF-nn com critério observável
+PASS perguntas-abertas — pergunta aberta com dono
+PASS G6.desvios — nenhum desvio declarado
+PASS aprovacao — aprovação com nome e data
+PASS sem-placeholders — nenhum placeholder ou TBD pendente
+OK: 27 verificações de forma passaram.
+exit:0
+
+$ node --input-type=module -e "import {runPrdChecks} from './.agents/skills/prd-adr-pipeline/checks.mjs'; console.log(JSON.stringify(runPrdChecks(process.cwd()),null,2))"
+{
+  "ok": true,
+  "results": [
+    {
+      "id": "PRD-01",
+      "status": "PASS",
+      "detail": "PRD.md com as 7 seções obrigatórias conformes"
+    },
+    {
+      "id": "ADR-01",
+      "status": "PASS",
+      "detail": "ADR-INDEX.md 1:1 com ADRs/<dir>/ (sem órfãos)"
+    },
+    {
+      "id": "ADR-02",
+      "status": "PASS",
+      "detail": "ADR-INDEX.md: sequência e branch conformes"
+    }
+  ]
+}
+exit:0
+
+# Leitura do gate (2026-12-15, pós-carimbo §16)
+# check-prd: 27/27 PASS (exit 0). runPrdChecks: PRD-01 PASS (ok:true); ADR-01/ADR-02 PASS (sem ADRs — vacuous-safe). Stop condition cumprida: check-prd 27/27 + runPrdChecks PRD-01 PASS.
+
+===== P1 C-11 — pós-criação ADR-INDEX + ADR-001 + ADR-002 (2026-12-15, sem commit/push) =====
+
+$ node --input-type=module -e "import {runPrdChecks} from './.agents/skills/prd-adr-pipeline/checks.mjs'; console.log(JSON.stringify(runPrdChecks(process.cwd()),null,2))"
+{
+  "ok": false,
+  "results": [
+    {
+      "id": "PRD-01",
+      "status": "PASS",
+      "detail": "PRD.md com as 7 seções obrigatórias conformes"
+    },
+    {
+      "id": "ADR-01",
+      "status": "FAIL",
+      "detail": "prd-retencao-lgpd: RESEARCH.md com 0 fonte(s) (mínimo 2)"
+    },
+    {
+      "id": "ADR-02",
+      "status": "PASS",
+      "detail": "ADR-INDEX.md: sequência e branch conformes"
+    }
+  ]
+}
+
+$ node .agents/skills/product-discovery-prd/scripts/check-prd.mjs .spec/prd/prd-retencao-lgpd/PRD.md
+PASS H1 — seção 1 presente
+PASS H2 — seção 2 presente
+PASS H3 — seção 3 presente
+PASS H4 — seção 4 presente
+PASS H5 — seção 5 presente
+PASS H6 — seção 6 presente
+PASS H7 — seção 7 presente
+PASS H8 — seção 8 presente
+PASS H9 — seção 9 presente
+PASS H10 — seção 10 presente
+PASS ordem — seções 1..10 em ordem
+PASS cabecalho.Status — Status preenchido
+PASS cabecalho.Decisor — Decisor preenchido
+PASS cabecalho.Aprovador — Aprovador preenchido
+PASS cabecalho.Data — Data preenchido
+PASS cabecalho.Release alvo — Release alvo preenchido
+PASS cabecalho.Fontes — Fontes preenchido
+PASS sucesso.Métrica de sucesso — Métrica de sucesso preenchido
+PASS sucesso.Sinal de rollback — Sinal de rollback preenchido
+PASS G5.fora-de-escopo — fora de escopo tem ao menos um item
+PASS G2.evidencia — oportunidade com fonte, data e sinal
+PASS G3.premissas — premissa com categoria, teste e parada
+PASS G1.requisitos — requisito RF-nn com critério observável
+PASS perguntas-abertas — pergunta aberta com dono
+PASS G6.desvios — nenhum desvio declarado
+PASS aprovacao — aprovação com nome e data
+PASS sem-placeholders — nenhum placeholder ou TBD pendente
+OK: 27 verificações de forma passaram.
+exit:0
+
+# Leitura do gate (2026-12-15, P1 C-11 — INDEX + 2 ADRs criados, proposed/todo, sem commit/push)
+# check-prd: 27/27 PASS (exit 0). runPrdChecks: PRD-01 PASS; ADR-02 PASS (índice 1:1 + sequência/branch); ADR-01 FAIL por bloqueio pré-existente fora do escopo de escrita desta fase:
+#   RESEARCH.md tem 0 fontes http(s):// e o checker ADR-01 exige >=2 quando ADRs/ existe (.agents/skills/prd-adr-pipeline/checks.mjs:337-346).
+#   RESEARCH.md declara 'externo: nenhum consultado' (RESEARCH.md:170) — corrigir exige editar RESEARCH.md, vedado nesta fase (NÃO edite PRD/RESEARCH/SPIKE).
+#   Desbloqueio para o lead: autorizar append de 2 fontes externas ao RESEARCH.md §9 (ou registrar exceção no checker) e re-rodar. Arquivos desta fase: ADR-INDEX.md + ADRs/ADR-001-politica-purge/ADR.md + ADRs/ADR-002-anonimizacao-lgpd/ADR.md (untracked, sem commit).
