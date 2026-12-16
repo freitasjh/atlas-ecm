@@ -72,5 +72,13 @@ public enum AuditAction {
     COMPANY_UPDATED,
 
     // registration -- RegistrationController
-    COMPANY_REGISTERED
+    COMPANY_REGISTERED,
+
+    // audit -- RetentionPurgeController + LegalHoldController (C-11 ADR-001;
+    // the purge execution itself is not a literal -- the run row is the trail)
+    RETENTION_PURGE_REQUESTED,
+    RETENTION_PURGE_CONFIRMED,
+    RETENTION_PURGE_REJECTED,
+    LEGAL_HOLD_PLACED,
+    LEGAL_HOLD_RELEASED
 }

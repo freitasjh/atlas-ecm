@@ -111,6 +111,11 @@ class AuditCoverageSweepIT extends AbstractIT {
         inv.put("PUT /internal/companies/{id}", Set.of("COMPANY_UPDATED"));
         inv.put("PATCH /internal/companies/{id}/status", Set.of("COMPANY_UPDATED"));
         inv.put("POST /internal/registrations", Set.of("COMPANY_REGISTERED"));
+        inv.put("POST /internal/audit/retention/purge-runs", Set.of("RETENTION_PURGE_REQUESTED"));
+        inv.put("POST /internal/audit/retention/purge-runs/{runId}/confirm",
+                Set.of("RETENTION_PURGE_CONFIRMED", "RETENTION_PURGE_REJECTED"));
+        inv.put("POST /internal/audit/legal-holds", Set.of("LEGAL_HOLD_PLACED"));
+        inv.put("POST /internal/audit/legal-holds/{holdId}/release", Set.of("LEGAL_HOLD_RELEASED"));
         return inv;
     }
 

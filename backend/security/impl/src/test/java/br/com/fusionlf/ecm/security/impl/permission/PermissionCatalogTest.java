@@ -19,7 +19,9 @@ class PermissionCatalogTest {
             "DOCUMENT_VERSION_RESTORE",
             "TYPE_READ", "TYPE_WRITE", "TYPE_BLOCK", "TYPE_DELETE",
             // C-10 COV-010 (ADR-002 section 3.6): the 28th code, tenant-admin granted.
-            "AUDIT_READ");
+            "AUDIT_READ",
+            // C-11 ADR-001 section 3: the 29th code, tenant-admin granted (set `all`).
+            "RETENTION_PURGE");
 
     /**
      * Codes reserved to the platform. {@code app_user} and {@code company} are global rows, so
@@ -31,11 +33,22 @@ class PermissionCatalogTest {
     @Test
     void whenCatalog_thenAuditReadIsThe28thCodeGrantedToTenantAdminOnly() {
         PermissionCatalog catalog = new PermissionCatalog("A");
-        assertThat(catalog.allCodes()).hasSize(28);
+        assertThat(catalog.allCodes()).hasSize(29);
         assertThat(catalog.grantsRole("AUDIT_READ", "COMPANY_ADMIN")).isTrue();
         assertThat(catalog.grantsRole("AUDIT_READ", "PLATFORM_ADMIN")).isTrue();
         assertThat(catalog.grantsRole("AUDIT_READ", "COMPANY_MEMBER")).isFalse();
         assertThat(catalog.grantsRole("AUDIT_READ", "PLATFORM_SUPPORT")).isFalse();
+    }
+
+    @Test
+    void whenCatalog_thenRetentionPurgeIsThe29thCodeGrantedToTenantAdminOnly() {
+        PermissionCatalog catalog = new PermissionCatalog("A");
+        assertThat(catalog.allCodes()).hasSize(29);
+        assertThat(catalog.allCodes()).contains("RETENTION_PURGE");
+        assertThat(catalog.grantsRole("RETENTION_PURGE", "COMPANY_ADMIN")).isTrue();
+        assertThat(catalog.grantsRole("RETENTION_PURGE", "PLATFORM_ADMIN")).isTrue();
+        assertThat(catalog.grantsRole("RETENTION_PURGE", "COMPANY_MEMBER")).isFalse();
+        assertThat(catalog.grantsRole("RETENTION_PURGE", "PLATFORM_SUPPORT")).isFalse();
     }
 
     @Test
@@ -115,7 +128,7 @@ class PermissionCatalogTest {
         PermissionCatalog stageB = new PermissionCatalog("B");
         Set<String> sensitive = Set.of("FOLDER_WRITE", "FOLDER_MOVE", "DOCUMENT_WRITE");
         String[] roles = {"PLATFORM_ADMIN", "PLATFORM_SUPPORT", "COMPANY_ADMIN", "COMPANY_MEMBER"};
-        assertThat(stageA.allCodes()).hasSize(28);
+        assertThat(stageA.allCodes()).hasSize(29);
         assertThat(stageB.allCodes()).containsExactlyInAnyOrderElementsOf(stageA.allCodes());
         for (String code : stageA.allCodes()) {
             if (sensitive.contains(code)) {

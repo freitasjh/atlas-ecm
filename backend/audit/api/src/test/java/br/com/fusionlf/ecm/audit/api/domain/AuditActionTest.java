@@ -52,13 +52,17 @@ class AuditActionTest {
             // via COMPANY_UPDATED -- batch 5.1 removed the dead COMPANY_DELETED literal)
             AuditAction.COMPANY_CREATED, AuditAction.COMPANY_UPDATED,
             // registration -- RegistrationController (1)
-            AuditAction.COMPANY_REGISTERED);
+            AuditAction.COMPANY_REGISTERED,
+            // C-11 ADR-001 -- retention purge + legal holds (5; execution itself is not a literal)
+            AuditAction.RETENTION_PURGE_REQUESTED, AuditAction.RETENTION_PURGE_CONFIRMED,
+            AuditAction.RETENTION_PURGE_REJECTED, AuditAction.LEGAL_HOLD_PLACED,
+            AuditAction.LEGAL_HOLD_RELEASED);
 
     @Test
-    @DisplayName("enum freezes exactly the ADR-002 section 3.2 literals minus dead ones (42)")
+    @DisplayName("enum freezes exactly the ADR-002 section 3.2 literals minus dead ones (42) plus C-11 (5) = 47")
     void whenInspected_thenExactlyFrozenLiterals() {
         assertThat(EnumSet.allOf(AuditAction.class)).isEqualTo(EXPECTED);
-        assertThat(AuditAction.values()).hasSize(42);
+        assertThat(AuditAction.values()).hasSize(47);
     }
 
     @Test

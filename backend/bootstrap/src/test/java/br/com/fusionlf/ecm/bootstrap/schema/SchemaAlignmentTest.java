@@ -7,6 +7,9 @@ import br.com.fusionlf.ecm.accesscontrol.impl.entity.NodeGrantEntity;
 import br.com.fusionlf.ecm.accesscontrol.impl.entity.NodeGrantSeedManifestEntity;
 import br.com.fusionlf.ecm.accesscontrol.impl.entity.ProcessedEventEntity;
 import br.com.fusionlf.ecm.audit.impl.entity.AuditEventEntity;
+import br.com.fusionlf.ecm.audit.impl.entity.LegalHoldEntity;
+import br.com.fusionlf.ecm.audit.impl.entity.RetentionPolicyEntity;
+import br.com.fusionlf.ecm.audit.impl.entity.RetentionPurgeRunEntity;
 import br.com.fusionlf.ecm.company.impl.entity.CompanyEntity;
 import br.com.fusionlf.ecm.document.impl.entity.ContentEntity;
 import br.com.fusionlf.ecm.document.impl.entity.DocumentEntity;
@@ -91,7 +94,10 @@ class SchemaAlignmentTest {
             AclResolutionSnapshotEntity.class,
             ProcessedEventEntity.class,
             OutboxEventEntity.class,
-            AuditEventEntity.class
+            AuditEventEntity.class,
+            RetentionPolicyEntity.class,
+            LegalHoldEntity.class,
+            RetentionPurgeRunEntity.class
     );
 
     private static final Map<String, Set<String>> CRITICAL_COLUMNS = Map.ofEntries(
@@ -137,6 +143,15 @@ class SchemaAlignmentTest {
                     "actor_company_user_id", "action", "resource_type", "resource_id", "outcome",
                     "occurred_at", "correlation_id", "idempotency_key", "request_fingerprint",
                     "payload_hash", "client_ip", "details", "retention_until"))
+            ,
+            Map.entry("retention_policy", Set.of("policy_id", "company_id", "document_type_id",
+                    "scope", "retention_interval", "enabled")),
+            Map.entry("legal_hold", Set.of("hold_id", "company_id", "resource_type", "resource_id",
+                    "document_type_id", "reason", "placed_by", "placed_at", "expires_at",
+                    "released_at", "released_by")),
+            Map.entry("retention_purge_run", Set.of("run_id", "company_id", "dry_run", "status",
+                    "requested_by", "approved_by", "confirmation_hash", "counts", "started_at",
+                    "finished_at"))
     );
 
     @Test
@@ -151,7 +166,7 @@ class SchemaAlignmentTest {
                         "documents", "document_versions", "contents", "folders", "node_grant",
                         "node_grant_seed_manifest", "acl_audit_operation", "acl_audit_event",
                         "acl_resolution_snapshot", "acl_grant_revision", "document_type_schema_history",
-                        "audit_event"));
+                        "audit_event", "retention_policy", "legal_hold", "retention_purge_run"));
 
         List<String> missing = new ArrayList<>();
         for (Class<?> entityClass : ENTITY_CLASSES) {
@@ -403,6 +418,7 @@ class SchemaAlignmentTest {
         assertJsonField(AclAuditEventEntity.class, "subjectMetadata");
         assertJsonField(MetadataDefinitionEntity.class, "valueRules");
         assertJsonField(AuditEventEntity.class, "details");
+        assertJsonField(RetentionPurgeRunEntity.class, "counts");
     }
 
     @Test

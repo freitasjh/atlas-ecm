@@ -67,4 +67,30 @@ public class ContentRepository extends AbstractRepository<ContentEntity, Content
                 .setParameter("hash", hash)
                 .executeUpdate();
     }
+
+    /**
+     * C-11/RT-005 (§5.5/D-D) + F4: the purge-only contents-row delete,
+     * CONDITIONAL on a single atomic statement — the row goes only while
+     * {@code ref_count = 0} AND no version still references the pair, both
+     * predicates re-evaluated under the row lock against a concurrent
+     * increment/insert transaction. Returns 1 only when the row was deleted
+     * (the sole gate for the binary delete); 0 means the race was lost and
+     * the blob must be kept. Purge NEVER calls {@link #decrementRefCount}.
+     * Method name kept ({@code *ForPurge} token scanned by RetentionScopeTest).
+     * The version probe joins {@code documents} for the tenant predicate:
+     * {@code document_versions} carries no {@code company_id} (same shape as
+     * {@code DocumentVersionRepository.existsByCompanyAndHash}).
+     */
+    @Transactional(propagation = Propagation.REQUIRED)
+    public int deleteByCompanyAndHashForPurge(UUID companyId, String hash) {
+        return entityManager.createNativeQuery(
+                        "DELETE FROM contents WHERE company_id = :companyId AND content_hash = :hash"
+                                + " AND ref_count = 0"
+                                + " AND NOT EXISTS (SELECT 1 FROM document_versions v"
+                                + "   JOIN documents d ON d.id = v.document_id"
+                                + "   WHERE d.company_id = :companyId AND v.content_hash = :hash)")
+                .setParameter("companyId", companyId)
+                .setParameter("hash", hash)
+                .executeUpdate();
+    }
 }

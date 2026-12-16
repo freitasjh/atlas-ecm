@@ -62,4 +62,46 @@ public class DocumentVersionRepository extends AbstractRepository<DocumentVersio
         Long total = countQuery.getSingleResult();
         return new PageImpl<>(content, pageable, total == null ? 0 : total);
     }
+
+    /**
+     * C-11/RT-005 (§5.5/D-D step 1): distinct {@code (company_id, content_hash)}
+     * pairs of the batch's versions — company comes from the owning document,
+     * so a cross-tenant id can never ride along.
+     */
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    @SuppressWarnings("unchecked")
+    public List<Object[]> findDistinctCompanyHashesByDocuments(List<UUID> documentIds) {
+        if (documentIds == null || documentIds.isEmpty()) {
+            return List.of();
+        }
+        return entityManager.createNativeQuery(
+                        "SELECT DISTINCT d.company_id, v.content_hash FROM documents d"
+                                + " JOIN document_versions v ON v.document_id = d.id"
+                                + " WHERE d.id IN :ids")
+                .setParameter("ids", documentIds)
+                .getResultList();
+    }
+
+    @Transactional(propagation = Propagation.REQUIRED)
+    public int deleteByDocumentsForPurge(List<UUID> documentIds) {
+        if (documentIds == null || documentIds.isEmpty()) {
+            return 0;
+        }
+        return entityManager.createNativeQuery(
+                        "DELETE FROM document_versions WHERE document_id IN :ids")
+                .setParameter("ids", documentIds)
+                .executeUpdate();
+    }
+
+    /** Any remaining version (any document) referencing the hash in this tenant (D-D surviving-reference probe). */
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public boolean existsByCompanyAndHash(UUID companyId, String contentHash) {
+        Long total = entityManager.createNativeQuery(
+                        "SELECT COUNT(*) FROM documents d JOIN document_versions v ON v.document_id = d.id"
+                                + " WHERE d.company_id = :companyId AND v.content_hash = :hash")
+                .setParameter("companyId", companyId)
+                .setParameter("hash", contentHash)
+                .getSingleResult() instanceof Number n ? n.longValue() : 0L;
+        return total > 0;
+    }
 }

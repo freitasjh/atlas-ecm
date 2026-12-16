@@ -26,14 +26,21 @@ class TenantScopedRouteSweepIT extends AbstractIT {
     /**
      * Routes intentionally outside the tenant guard: management plane
      * (company registration), authentication, public onboarding and the
-     * authenticated self endpoint.
+     * authenticated self endpoint. The retention purge ({@code /internal/
+     * audit/retention/**}) and legal-hold ({@code /internal/audit/
+     * legal-holds/**}) surfaces are platform-tenantless by design (F1/F2):
+     * a global/tenant-wide actor's JWT may carry no company claim, so the
+     * guard cannot run at the boundary — tenant scope is enforced inside
+     * the services (anti-oracle 404 / platform-admin 403).
      */
     static final Set<String> ALLOWLIST = Set.of(
             "/internal/companies",
             "/internal/registrations",
             "/internal/auth",
             "/internal/company-users/accept",
-            "/internal/users/me");
+            "/internal/users/me",
+            "/internal/audit/retention",
+            "/internal/audit/legal-holds");
 
     @Autowired
     private RequestMappingHandlerMapping handlerMapping;

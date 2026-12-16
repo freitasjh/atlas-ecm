@@ -125,4 +125,19 @@ public class DocumentLockRepository extends AbstractRepository<DocumentLockEntit
                 .setParameter("lockToken", lockToken)
                 .executeUpdate() > 0;
     }
+
+    /**
+     * C-11/RT-005 (§5.5 step 6): purge deletes the batch's locks BEFORE its
+     * versions — {@code base_version_id} is RESTRICT (V20261216001:8), so this
+     * order is what unblocks the version delete.
+     */
+    @Transactional(propagation = Propagation.REQUIRED)
+    public int deleteByDocumentsForPurge(List<UUID> documentIds) {
+        if (documentIds == null || documentIds.isEmpty()) {
+            return 0;
+        }
+        return entityManager.createNativeQuery("DELETE FROM document_lock WHERE document_id IN :ids")
+                .setParameter("ids", documentIds)
+                .executeUpdate();
+    }
 }
