@@ -726,6 +726,11 @@ class RetentionPurgeJobIT extends AbstractIT {
              PreparedStatement lockStatement = lockConnection.prepareStatement(
                      "SELECT pg_advisory_lock(hashtext('atlas.retention.purge'))")) {
             lockStatement.execute();
+            // Test-hygiene (exposed by LgpdErasureIT): connection.close() only returns the
+            // session to the pool; a session-level advisory lock would survive into the next
+            // IT and make every erasure confirm answer a false 409. Release it explicitly
+            // on THIS connection before the try-with-resources returns it to the pool.
+            try {
 
             assertThatThrownBy(() -> confirmAs(UUID.randomUUID(), runId, hash))
                     .isInstanceOfSatisfying(RetentionPurgeRejectedException.class, refusal ->
@@ -739,6 +744,12 @@ class RetentionPurgeJobIT extends AbstractIT {
             assertThat(countRows("retention_purge_run"))
                     .as("the scheduler skipped before creating any run row")
                     .isEqualTo(runsBefore);
+            } finally {
+                try (PreparedStatement unlock = lockConnection.prepareStatement(
+                        "SELECT pg_advisory_unlock(hashtext('atlas.retention.purge'))")) {
+                    unlock.executeQuery();
+                }
+            }
         }
 
         // Once released, the very same confirm proceeds (lock is not sticky).

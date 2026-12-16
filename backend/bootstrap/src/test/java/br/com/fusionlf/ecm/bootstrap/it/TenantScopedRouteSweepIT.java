@@ -31,7 +31,12 @@ class TenantScopedRouteSweepIT extends AbstractIT {
      * legal-holds/**}) surfaces are platform-tenantless by design (F1/F2):
      * a global/tenant-wide actor's JWT may carry no company claim, so the
      * guard cannot run at the boundary — tenant scope is enforced inside
-     * the services (anti-oracle 404 / platform-admin 403).
+     * the services (anti-oracle 404 / platform-admin 403). The LGPD erasure
+     * surface ({@code /internal/users/{userId}/erasure-requests/**}) is the
+     * same case (C-11/ADR-002): erasure is GLOBAL over an app_user id, the
+     * actor is a tenantless PLATFORM_ADMIN, and the platform-only
+     * {@code USER_ERASE} code plus the confirm-time subject check decide scope
+     * before/inside the service — never a tenant claim at this boundary.
      */
     static final Set<String> ALLOWLIST = Set.of(
             "/internal/companies",
@@ -40,7 +45,8 @@ class TenantScopedRouteSweepIT extends AbstractIT {
             "/internal/company-users/accept",
             "/internal/users/me",
             "/internal/audit/retention",
-            "/internal/audit/legal-holds");
+            "/internal/audit/legal-holds",
+            "/internal/users/{userId}/erasure-requests");
 
     @Autowired
     private RequestMappingHandlerMapping handlerMapping;

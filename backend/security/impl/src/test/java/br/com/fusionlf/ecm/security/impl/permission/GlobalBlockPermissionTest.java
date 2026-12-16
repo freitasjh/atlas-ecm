@@ -27,6 +27,7 @@ class GlobalBlockPermissionTest {
     private static final String USER_BLOCK = "USER_BLOCK";
     private static final String USER_BLOCK_GLOBAL = "USER_BLOCK_GLOBAL";
     private static final String USER_CREATE_GLOBAL = "USER_CREATE_GLOBAL";
+    private static final String USER_ERASE = "USER_ERASE";
 
     @Test
     @DisplayName("USER_BLOCK_GLOBAL is a known code, otherwise PermissionInterceptor denies fail-closed")
@@ -120,11 +121,13 @@ class GlobalBlockPermissionTest {
         // USER_CREATE_GLOBAL joined the set with acl-global-row-scope (A-3): creating a
         // membership-less app_user is a global operation by nature, the same reasoning as
         // USER_BLOCK_GLOBAL, and the tenant-scoped creation paths are untouched.
+        // USER_ERASE joined with C-11 ADR-002 (R2): erasing a GLOBAL app_user is a platform
+        // operation, so tenant administrators are refused by code (403, never 404).
         assertThat(catalog.allCodes().stream()
                 .filter(code -> !catalog.grantsRole(code, "COMPANY_ADMIN"))
                 .toList())
                 .as("COMPANY_ADMIN must lack only the platform-only codes")
-                .containsExactlyInAnyOrder("COMPANY_SUSPEND", USER_BLOCK_GLOBAL, USER_CREATE_GLOBAL);
+                .containsExactlyInAnyOrder("COMPANY_SUSPEND", USER_BLOCK_GLOBAL, USER_CREATE_GLOBAL, USER_ERASE);
 
         // read codes for members and support are untouched
         assertThat(catalog.codesFor("COMPANY_MEMBER")).containsExactlyInAnyOrder(
@@ -138,12 +141,27 @@ class GlobalBlockPermissionTest {
     void whenAddingGlobalBlockCode_thenCatalogGrewByOne() {
         PermissionCatalog catalog = new PermissionCatalog("A");
 
-        // 26 after USER_BLOCK_GLOBAL, 27 after USER_CREATE_GLOBAL (A-3),
-        // 28 after AUDIT_READ (C-10 COV-010), 29 after RETENTION_PURGE (C-11 ADR-001).
-        assertThat(catalog.allCodes()).hasSize(29).contains(USER_BLOCK_GLOBAL, USER_CREATE_GLOBAL, "AUDIT_READ", "RETENTION_PURGE");
+        // Catalog chain: 26 after USER_BLOCK_GLOBAL, 27 after USER_CREATE_GLOBAL (A-3),
+        // 28 after AUDIT_READ (C-10 COV-010), 29 after RETENTION_PURGE (C-11 ADR-001),
+        // 30 after USER_ERASE (C-11 ADR-002).
+        assertThat(catalog.allCodes()).hasSize(30).contains(
+                USER_BLOCK_GLOBAL, USER_CREATE_GLOBAL, "AUDIT_READ", "RETENTION_PURGE", USER_ERASE);
         assertThat(Set.copyOf(catalog.allCodes())).containsAll(Set.of(
                 "COMPANY_READ", "COMPANY_WRITE", "COMPANY_SUSPEND",
                 "USER_READ", "USER_WRITE", USER_BLOCK, USER_BLOCK_GLOBAL, USER_CREATE_GLOBAL,
                 "USER_INVITE"));
+    }
+
+    @Test
+    @DisplayName("USER_ERASE (30th code) is PLATFORM_ADMIN-only -- app_user is a GLOBAL row")
+    void whenUserEraseCode_thenGrantedToPlatformAdminOnly() {
+        PermissionCatalog catalog = new PermissionCatalog("A");
+
+        assertThat(catalog.isKnownCode(USER_ERASE)).isTrue();
+        assertThat(catalog.grantsRole(USER_ERASE, "PLATFORM_ADMIN")).isTrue();
+        assertThat(catalog.codesFor("PLATFORM_ADMIN")).contains(USER_ERASE);
+        assertThat(catalog.grantsRole(USER_ERASE, "COMPANY_ADMIN")).isFalse();
+        assertThat(catalog.grantsRole(USER_ERASE, "COMPANY_MEMBER")).isFalse();
+        assertThat(catalog.grantsRole(USER_ERASE, "PLATFORM_SUPPORT")).isFalse();
     }
 }

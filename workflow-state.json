@@ -119,7 +119,7 @@
       "note": "G9B PASS; 1 atencao resolvida (atribuicao/escopo), 1 justificada (perf write-path N+1)"
     }
   },
-  "current_feature": "c-11-retencao-lgpd",
+  "current_feature": "c-12-taxonomia",
   "current_phase": "Discovery",
   "hitl_pending": "C-07 critério (i): docs/onprem.md ainda não foi executado literalmente por operador humano com cronômetro e registro de versões do Docker/Compose. Smoke automatizado 6/0/0/0 não reivindica a bancada; VERIFY C-07 é APROVADO COM RESSALVA HITL. C-08 não adicionou HITL próprio.",
   "harness_final": "B7.3-UX-A APPROVED (sub-batch A). 745 testes / 93 arquivos / 0 falhas; build limpo; harness 17/18 com o unico FAIL sendo o UX-B83-P1-01 aberto e medido (alvos 44x44 mas left=505..601 em viewport 375, inalcancaveis). O P1-09 do parecer foi REFUTADO por medicao e a recusa a corrigir as cegas evitou um stopPropagation que quebraria Esc nos outros 3 overlays; o defeito real (aria-modal duplicado por ConfirmDialog sem Teleport) foi corrigido e o bug doc reescrito. O stub Teleport que fabricava o bug foi removido. P1-05/06/07/08 + P2-05/06 corrigidos e medidos em browser real (backend + Postgres), com a captura-gate de P2-12 em 375. Proximo: sub-batch B (BaseDataTable + Drive). Brain MCP restaurado; H5.2 e H6 satisfeitos.",
@@ -668,7 +668,7 @@
     },
     "status": "passed"
   },
-  "last_update": "2026-12-15",
+  "last_update": "2026-12-16",
   "code_review_status": "passed",
   "harness_status": "passed",
   "ratification_2026_09_16": {
@@ -798,7 +798,7 @@
     },
     "plan_tasks": "PLAN 190l + TASKS 269l, 5 fases, 28 microtasks"
   },
-  "next_phase": "C-11 — Retenção e LGPD (13/01→25/01) — depende de C-10 [D]",
+  "next_phase": "C-12 — Taxonomia (26/01→05/02) — depende de C-03/C-04 [D]",
   "previous_phase": "Testing",
   "type": "feature",
   "roadmap_program": {

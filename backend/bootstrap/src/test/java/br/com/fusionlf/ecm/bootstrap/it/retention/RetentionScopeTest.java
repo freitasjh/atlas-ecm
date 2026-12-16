@@ -59,6 +59,8 @@ class RetentionScopeTest {
 
     private static final String AUDIT_MAIN = "backend/audit/impl/src/main/java/";
     private static final String AUDIT_TEST = "backend/audit/impl/src/test/java/";
+    private static final String IDENTITY_MAIN = "backend/identity/impl/src/main/java/";
+    private static final String IDENTITY_TEST = "backend/identity/impl/src/test/java/";
     private static final String DOC_MAIN = "backend/document/impl/src/main/java/";
     private static final String ACL_MAIN = "backend/access-control/impl/src/main/java/";
 
@@ -263,6 +265,37 @@ class RetentionScopeTest {
         }
         assertThat(violations)
                 .as("audit/impl must never reference the user table or UserEntity (no whitelist)")
+                .isEmpty();
+    }
+
+    @Test
+    @DisplayName("identity/impl: no direct call to the guarded SQL functions and no audit.impl import (LG-009 third port)")
+    void identityImplNeverCallsAuditSqlDirectly() throws IOException {
+        Path repo = repoRoot();
+        List<String> violations = new ArrayList<>();
+        for (String main : List.of(IDENTITY_MAIN, IDENTITY_TEST)) {
+            for (Path path : javaFiles(repo.resolve(main))) {
+                String relative = relative(repo, path);
+                String code = stripped(path);
+                for (String token : List.of(PURGE_FN, ERASE_FN)) {
+                    if (code.contains(token)) {
+                        violations.add(relative + " :: " + token);
+                    }
+                }
+                // The only identity -> audit bridge is the audit/api port; importing audit.impl
+                // (or issuing trail SQL here) would bypass the frozen boundary.
+                for (String line : code.split("\\R")) {
+                    String trimmed = line.strip();
+                    if (trimmed.startsWith("import ") && trimmed.contains("audit.impl")) {
+                        violations.add(relative + " :: " + trimmed);
+                    }
+                }
+            }
+        }
+        assertThat(violations)
+                .as("identity/impl must reach the audit trail only through audit/api ports "
+                        + "(AuditErasurePort/RetentionRunPort), never via the guarded SQL functions "
+                        + "or audit.impl imports")
                 .isEmpty();
     }
 

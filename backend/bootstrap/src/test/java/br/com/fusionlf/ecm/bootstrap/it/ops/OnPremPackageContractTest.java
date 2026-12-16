@@ -359,10 +359,10 @@ class OnPremPackageContractTest {
                 .contains("GET /actuator/health")
                 .contains("\"status\":\"UP\"");
         assertThat(raw)
-                .as("as 43 migrations e a versão terminal precisam ser verificadas no banco")
+                .as("as 44 migrations e a versão terminal precisam ser verificadas no banco")
                 .contains("flyway_schema_history")
-                .contains("20261218001")
-                .contains("43|43|20261218001");
+                .contains("20261218002")
+                .contains("44|44|20261218002");
 
         assertThat(raw)
                 .as("o registro e o login precisam ser verificados com seus status e papel")

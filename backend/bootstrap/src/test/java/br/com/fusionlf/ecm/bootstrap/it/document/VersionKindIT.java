@@ -201,7 +201,7 @@ class VersionKindIT extends AbstractIT {
     }
 
     @Test
-    @DisplayName("IT-f: restores stay dense 1..N with UNIQUE/catalog intact and 43 migrations")
+    @DisplayName("IT-f: restores stay dense 1..N with UNIQUE/catalog intact and 44 migrations")
     void whenRestoreRepeated_thenDenseIdentityAndCatalogPinsHold() throws Exception {
         createFirstVersionWithoutKind();
         versionService.createMetadataOnlyVersion(FIXTURE_DRAFT, "{}");
@@ -217,7 +217,7 @@ class VersionKindIT extends AbstractIT {
 
         Integer appliedMigrations = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM flyway_schema_history WHERE success = TRUE", Integer.class);
-        assertThat(appliedMigrations).as("pino atual de migrations (C-11/ADR-001 adiciona a 43ª, V20261218001)").isEqualTo(43);
+        assertThat(appliedMigrations).as("pino atual de migrations (C-11/ADR-002 adiciona a 44ª, V20261218002)").isEqualTo(44);
         Integer versionKindMigration = jdbcTemplate.queryForObject("""
                 SELECT COUNT(*) FROM flyway_schema_history
                  WHERE version = '20261123001' AND success = TRUE

@@ -187,3 +187,17 @@ Reservas: Q-01..Q-06 decididas e AFIRMADAS pelo owner (§9/§16); PRE-01/PRE-04/
 - **Reservas**: PRE-01/PRE-04/PRE-05 fechadas pelas decisões acima (§5). PRE-02/PRE-03/PRE-06 seguem como desenho a provar no spike/ADR — o spike C-10 S4/A2 provou a janela em 2 passos em PG 16.9 descartável; ainda NÃO provado: função via Flyway no caminho real (Testcontainers), lote com FK RESTRICT `acl_audit_event`→`operation` e idempotência de `ContentStorage.delete`.
 
 > ❓ Validação: o owner já aprovou antes de qualquer ADR? (sim — §16 carimbado APROVADO em 2026-12-15; nenhum ADR criado por esta entrega)
+
+---
+
+## 17. Arquivamento — SDD per ADR complete (C-11)
+
+- **Data do arquivamento**: 2026-12-16.
+- **Duração**: 2026-12-15 14:00 → 2026-12-16 ~12:00 (America/Sao_Paulo) ≈ 22h decorridas entre sessões.
+- **Artefatos**: `.spec/archive/20261216-prd-retencao-lgpd/` — PRD, RESEARCH, SPIKE, `ADR-INDEX.md` e os dois `ADRs/**` (ADR, SPEC, TASKS, VERIFY). Nada ficou em `.spec/prd/`.
+- **Arquivos alterados (grupos)**: 2 migrations (`V20261218001__create_retention_purge.sql` em `db/migration/audit`; `V20261218002__app_user_erased_status.sql` em `db/migration/identity` — 44ª, terminal `v20261218002` no smoke); módulos `audit`, `document`, `access-control`, `security`, `identity` (portas, serviços, controllers, DTOs, ITs); docs vivos `AGENTS.md` (parágrafos C-11 ADR-001/ADR-002 + contagem 44 migrations), `.agents/rules/security-standard.md` (D-16 — exceções nomeadas C-11), `docs/onprem.md` (§6 — passo DBA obrigatório pós-migration), `application.properties` (bloco `atlas.retention.*`) e `application-it.properties` (`atlas.retention.enabled=false`).
+- **suiteFull** (`mvn clean install` em `backend/`, JDK 21 + Docker): **1028 / 0 / 0** (BUILD SUCCESS).
+- **Gates**: `ADR-INDEX.md` 1:1 com o disco (2 linhas / 2 dirs); `ADR-001` e `ADR-002` com `status: accepted` e `VERIFY.md` **APPROVED**; `TASKS.md` sem checkboxes abertos; `check-prd` 27/27; `runPrdChecks` `ok:true` (PRD-01/ADR-01/ADR-02 PASS).
+- **Delta Specs**: §14 de ambos os ADRs mesclados na implementação e conferidos no archive — nenhum delta pendente.
+
+> Arquivado por `sdd-compiler` modo `archive` em 2026-12-16. Nenhum commit executado nesta etapa (fica a cargo do lead).

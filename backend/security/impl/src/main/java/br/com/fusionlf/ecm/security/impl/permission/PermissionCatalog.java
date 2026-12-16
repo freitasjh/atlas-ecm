@@ -131,14 +131,20 @@ public class PermissionCatalog {
         catalog.put("TYPE_WRITE", all);
         catalog.put("TYPE_BLOCK", all);
         catalog.put("TYPE_DELETE", all);
-        // C-10 COV-010 (ADR-002 section 3.6): 28th code. Tenant-admin grants AUDIT_READ
+        // C-10 COV-010 (ADR-002 section 3.6): AUDIT_READ. Tenant-admin grants AUDIT_READ
         // (PLATFORM_ADMIN too, via `all`); COMPANY_MEMBER and PLATFORM_SUPPORT never hold
         // it, so the trail is read with least privilege and without a platform back door.
         catalog.put("AUDIT_READ", all);
-        // C-11 ADR-001 section 3: 29th code. Tenant-admin grants RETENTION_PURGE
+        // C-11 ADR-001 section 3: RETENTION_PURGE is the 29th code in the sequential catalog.
+        // Tenant-admin grants RETENTION_PURGE
         // (PLATFORM_ADMIN too, via `all`); COMPANY_MEMBER and PLATFORM_SUPPORT never hold
         // it, so the destructive purge endpoint stays with tenant administrators.
         catalog.put("RETENTION_PURGE", all);
+        // C-11 ADR-002 (R2): USER_ERASE is the 30th code, sequential after RETENTION_PURGE.
+        // app_user is a GLOBAL row (no tenant_id), so erasure cannot be delegated to a tenant
+        // administrator: adminOnly = {PLATFORM_ADMIN}. A COMPANY_ADMIN gets 403 by code,
+        // never a 404 by tenant.
+        catalog.put("USER_ERASE", adminOnly);
         return catalog;
     }
 

@@ -359,11 +359,14 @@ class RetentionPolicyIT extends AbstractIT {
                 COMPANY, hash, contentsKey, refCount);
         // Purge must delete by the CONTENTS key: make the version key differ on purpose.
         UUID docId = UUID.randomUUID();
+        // Deterministic relative to the frozen NOW constant: NOW() (wall clock) drifts past
+        // the fixture's cutoff over time and makes the 31d/30d case flaky (fails after 12:00Z).
+        java.sql.Timestamp deletedAt = deletedDaysAgo == null ? null
+                : java.sql.Timestamp.from(NOW.minusDays(
+                        Long.parseLong(deletedDaysAgo.split(" ")[0])).toInstant());
         jdbcTemplate.update("INSERT INTO documents (id, company_id, document_type_id, title, status, "
-                        + "parent_folder_id, deleted_at, inherit_permissions) VALUES (?, ?, ?, ?, 'DRAFT', ?, "
-                        + (deletedDaysAgo == null ? "NULL" : "NOW() - INTERVAL '" + deletedDaysAgo + "'")
-                        + ", FALSE)",
-                docId, COMPANY, typeId, "Retention doc " + hash.substring(0, 6), FOLDER);
+                        + "parent_folder_id, deleted_at, inherit_permissions) VALUES (?, ?, ?, ?, 'DRAFT', ?, ?, FALSE)",
+                docId, COMPANY, typeId, "Retention doc " + hash.substring(0, 6), FOLDER, deletedAt);
         UUID versionId = insertVersion(docId, 1, hash);
         jdbcTemplate.update("UPDATE document_versions SET storage_key = ? WHERE id = ?", versionKey, versionId);
         jdbcTemplate.update("UPDATE documents SET current_version_id = ? WHERE id = ?", versionId, docId);
