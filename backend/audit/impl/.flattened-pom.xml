@@ -37,6 +37,16 @@
     </dependency>
     <dependency>
       <groupId>br.com.fusionlf.atlas.ecm</groupId>
+      <artifactId>atlas-ecm-document-api</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>br.com.fusionlf.atlas.ecm</groupId>
+      <artifactId>atlas-ecm-access-control-api</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>br.com.fusionlf.atlas.ecm</groupId>
       <artifactId>atlas-ecm-commons-impl</artifactId>
     </dependency>
     <dependency>

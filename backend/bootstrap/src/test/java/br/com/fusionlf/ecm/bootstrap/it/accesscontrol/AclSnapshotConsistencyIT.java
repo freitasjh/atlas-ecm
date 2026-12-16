@@ -380,7 +380,8 @@ class AclSnapshotConsistencyIT extends AbstractIT {
         // C-08 adds 40 (V20261203001, domain_event_outbox).
         // C-09 adds 41 (V20261216001, document_lock).
         // C-10 adds 42 (V20261217001, audit_event append-only trail).
-        assertThat(applied).isEqualTo(42);
+        // C-11/ADR-001 adds 43 (V20261218001, retention tables + guarded purge functions).
+        assertThat(applied).isEqualTo(43);
         assertThat(failed).isZero();
         assertThat(snapshot).isOne();
         assertThat(ownerEnabler)

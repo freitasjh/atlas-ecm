@@ -36,6 +36,20 @@
             <artifactId>atlas-ecm-audit-api</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <!-- RT-007 orchestrator ports (api-only contracts, SPEC section 5.5):
+             DocumentPurgePort + AclAuditPurgePort. No impl dependency: the
+             orchestrator never reaches document/access-control impls (SPEC
+             section 9 RetentionScopeTest gate). -->
+        <dependency>
+            <groupId>br.com.fusionlf.atlas.ecm</groupId>
+            <artifactId>atlas-ecm-document-api</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>br.com.fusionlf.atlas.ecm</groupId>
+            <artifactId>atlas-ecm-access-control-api</artifactId>
+            <version>${project.version}</version>
+        </dependency>
         <dependency>
             <groupId>br.com.fusionlf.atlas.ecm</groupId>
             <artifactId>atlas-ecm-commons-impl</artifactId>

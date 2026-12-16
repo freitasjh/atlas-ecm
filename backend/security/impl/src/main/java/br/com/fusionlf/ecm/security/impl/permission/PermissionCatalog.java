@@ -135,6 +135,10 @@ public class PermissionCatalog {
         // (PLATFORM_ADMIN too, via `all`); COMPANY_MEMBER and PLATFORM_SUPPORT never hold
         // it, so the trail is read with least privilege and without a platform back door.
         catalog.put("AUDIT_READ", all);
+        // C-11 ADR-001 section 3: 29th code. Tenant-admin grants RETENTION_PURGE
+        // (PLATFORM_ADMIN too, via `all`); COMPANY_MEMBER and PLATFORM_SUPPORT never hold
+        // it, so the destructive purge endpoint stays with tenant administrators.
+        catalog.put("RETENTION_PURGE", all);
         return catalog;
     }
 

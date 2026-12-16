@@ -107,14 +107,14 @@ graph TD
   - **Then** `false` nos dois (EXECUTE so chamador/datasource; CREATE negado a aplicacao)
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/retention/RetentionPurgeJobIT.java`: escrever **antes** os cenarios (a)(g) crus de SQL (migration aplicada via Flyway, donos/grants via `SET LOCAL ROLE`) — vermelho esperado ate a migration existir.
-- [ ] `backend/audit/dbupdate/src/main/resources/db/migration/audit/V20261218001__create_retention_purge.sql`: DDL §3.1 + funcoes §3.2 + grants do tripe em tx unica.
-- [ ] Conferir no arquivo: nenhum `UPDATE/DELETE` de dados (grep de revisao) — so `UPDATE client_ip` **dentro** do corpo da funcao `erase_*`.
+- [x] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/retention/RetentionPurgeJobIT.java`: escrever **antes** os cenarios (a)(g) crus de SQL (migration aplicada via Flyway, donos/grants via `SET LOCAL ROLE`) — vermelho esperado ate a migration existir.
+- [x] `backend/audit/dbupdate/src/main/resources/db/migration/audit/V20261218001__create_retention_purge.sql`: DDL §3.1 + funcoes §3.2 + grants do tripe em tx unica.
+- [x] Conferir no arquivo: nenhum `UPDATE/DELETE` de dados (grep de revisao) — so `UPDATE client_ip` **dentro** do corpo da funcao `erase_*`.
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Migration aplica limpa no Testcontainers (Flyway JVM) com as 3 tabelas vazias e as 2 funcoes com `search_path` fixo.
-- [ ] CHECKs de forma/motivo/intervalo e grants minimos afirmados pelo IT.
-- [ ] Zero edicao em migrations aplicadas; nenhuma location Flyway nova.
+- [x] Migration aplica limpa no Testcontainers (Flyway JVM) com as 3 tabelas vazias e as 2 funcoes com `search_path` fixo.
+- [x] CHECKs de forma/motivo/intervalo e grants minimos afirmados pelo IT.
+- [x] Zero edicao em migrations aplicadas; nenhuma location Flyway nova.
 
 ---
 
@@ -155,13 +155,13 @@ graph TD
   - **Then** nenhum campo alem dos congelados (sem `created_at/updated_at` de `BaseEntity` — a trilha de autoria e coluna propria da DDL)
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/audit/impl/src/test/java/br/com/fusionlf/ecm/audit/impl/entity/RetentionPolicyEntityTest.java` + `LegalHoldEntityTest.java` + `RetentionPurgeRunEntityTest.java`: mapeamento por reflexao (sem Spring) + invariantes §7.1 — **antes** das entidades.
-- [ ] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/schema/SchemaAlignmentTest.java`: registrar as 3 entidades e os asserts do §5.6.
-- [ ] `backend/audit/impl/src/main/java/br/com/fusionlf/ecm/audit/impl/entity/{RetentionPolicyEntity,LegalHoldEntity,RetentionPurgeRunEntity}.java` + `.../repository/{RetentionPolicyRepository,LegalHoldRepository,RetentionPurgeRunRepository}.java`: implementar.
+- [x] `backend/audit/impl/src/test/java/br/com/fusionlf/ecm/audit/impl/entity/RetentionPolicyEntityTest.java` + `LegalHoldEntityTest.java` + `RetentionPurgeRunEntityTest.java`: mapeamento por reflexao (sem Spring) + invariantes §7.1 — **antes** das entidades.
+- [x] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/schema/SchemaAlignmentTest.java`: registrar as 3 entidades e os asserts do §5.6.
+- [x] `backend/audit/impl/src/main/java/br/com/fusionlf/ecm/audit/impl/entity/{RetentionPolicyEntity,LegalHoldEntity,RetentionPurgeRunEntity}.java` + `.../repository/{RetentionPolicyRepository,LegalHoldRepository,RetentionPurgeRunRepository}.java`: implementar.
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Os 3 testes de entidade + `SchemaAlignmentTest` verdes.
-- [ ] `AuditEventEntity`/repositorio intocados (mutators seguem lancando).
+- [x] Os 3 testes de entidade + `SchemaAlignmentTest` verdes.
+- [x] `AuditEventEntity`/repositorio intocados (mutators seguem lancando).
 
 ---
 
@@ -206,13 +206,13 @@ graph TD
   - **Then** `EXPECTED` tem 47 (42+5, passo explicito); todos casam `^[A-Z][A-Z0-9_]{0,63}$` (nenhum INSERT de trilha quebra no CHECK)
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/security/impl/src/test/java/br/com/fusionlf/ecm/security/impl/permission/PermissionCatalogTest.java` + `GlobalBlockPermissionTest.java` + `backend/audit/api/src/test/java/br/com/fusionlf/ecm/audit/api/domain/AuditActionTest.java`: atualizar asserts/inventario do D-F — **antes** do catalogo/enum (vermelho esperado).
-- [ ] `backend/security/impl/src/main/java/br/com/fusionlf/ecm/security/impl/permission/PermissionCatalog.java`: 1 linha apos `AUDIT_READ` — `catalog.put("RETENTION_PURGE", all);`
-- [ ] `backend/audit/api/src/main/java/br/com/fusionlf/ecm/audit/api/domain/RetentionScope.java` + `RunStatus.java` + `RunKind.java` (enum `PURGE, ERASURE`, D-A — espelha `counts.run_kind`) + os 5 literais em `AuditAction.java`.
+- [x] `backend/security/impl/src/test/java/br/com/fusionlf/ecm/security/impl/permission/PermissionCatalogTest.java` + `GlobalBlockPermissionTest.java` + `backend/audit/api/src/test/java/br/com/fusionlf/ecm/audit/api/domain/AuditActionTest.java`: atualizar asserts/inventario do D-F — **antes** do catalogo/enum (vermelho esperado).
+- [x] `backend/security/impl/src/main/java/br/com/fusionlf/ecm/security/impl/permission/PermissionCatalog.java`: 1 linha apos `AUDIT_READ` — `catalog.put("RETENTION_PURGE", all);`
+- [x] `backend/audit/api/src/main/java/br/com/fusionlf/ecm/audit/api/domain/RetentionScope.java` + `RunStatus.java` + `RunKind.java` (enum `PURGE, ERASURE`, D-A — espelha `counts.run_kind`) + os 5 literais em `AuditAction.java`.
 
 #### 🏁 Definition of Done (DoD)
-- [ ] `PermissionCatalogTest` + `GlobalBlockPermissionTest` verdes com 29; `AuditActionTest` verde com 47 (EXPECTED +5) na forma.
-- [ ] Nenhum endpoint ainda referencia o codigo (teaser de RT-007) — contrato compilavel isolado.
+- [x] `PermissionCatalogTest` + `GlobalBlockPermissionTest` verdes com 29; `AuditActionTest` verde com 47 (EXPECTED +5) na forma.
+- [x] Nenhum endpoint ainda referencia o codigo (teaser de RT-007) — contrato compilavel isolado.
 
 ---
 
@@ -253,13 +253,13 @@ graph TD
   - **Then** predicates do purge/funcao ignoram o expirado (prova final no IT) e `release` do liberado ⇒ `ALREADY_RELEASED` (→409)
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/audit/impl/src/test/java/br/com/fusionlf/ecm/audit/impl/service/LegalHoldServiceImplTest.java`: matriz §3 (platform/tenant-admin/outro-tenant/tenant-wide/expirado) com fakes de repositorio/recorder — **antes** do impl.
-- [ ] `backend/audit/api/src/main/java/br/com/fusionlf/ecm/audit/api/service/LegalHoldService.java` + records `LegalHoldPlaceCommand`/`LegalHoldView` + `.../exception/LegalHoldException.java`.
-- [ ] `backend/audit/impl/src/main/java/br/com/fusionlf/ecm/audit/impl/service/LegalHoldServiceImpl.java`.
+- [x] `backend/audit/impl/src/test/java/br/com/fusionlf/ecm/audit/impl/service/LegalHoldServiceImplTest.java`: matriz §3 (platform/tenant-admin/outro-tenant/tenant-wide/expirado) com fakes de repositorio/recorder — **antes** do impl.
+- [x] `backend/audit/api/src/main/java/br/com/fusionlf/ecm/audit/api/service/LegalHoldService.java` + records `LegalHoldPlaceCommand`/`LegalHoldView` + `.../exception/LegalHoldException.java`.
+- [x] `backend/audit/impl/src/main/java/br/com/fusionlf/ecm/audit/impl/service/LegalHoldServiceImpl.java`.
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Matriz de autorizacao verde no unit; trilha dupla afirmada (linha + evento).
-- [ ] `AuditRecorder` so chamado dentro da tx do servico (nunca sem tx).
+- [x] Matriz de autorizacao verde no unit; trilha dupla afirmada (linha + evento).
+- [x] `AuditRecorder` so chamado dentro da tx do servico (nunca sem tx).
 
 ---
 
@@ -304,13 +304,13 @@ graph TD
   - **Then** resultado zero (no-op idempotente); `deleteIfExists` nao lanca
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/retention/RetentionPolicyIT.java`: **primeiro arquivo** — cenarios (a)(c) de documents + (e) refcount D-D (hash compartilhado vivo/purgado preserva blob+linha; multi-versao mesmo hash conta 1) contra a porta real (fixture SQL) — vermelho ate o impl.
-- [ ] `backend/document/api/src/main/java/br/com/fusionlf/ecm/document/api/port/DocumentPurgePort.java` + record `DocumentPurgeResult` (contrato — o impl consome).
-- [ ] `backend/document/impl/src/main/java/br/com/fusionlf/ecm/document/impl/service/DocumentPurgePortImpl.java`: os passos do §5.5/D-D em uma tx `REQUIRES_NEW` (sem decremento de `ref_count`).
+- [x] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/retention/RetentionPolicyIT.java`: **primeiro arquivo** — cenarios (a)(c) de documents + (e) refcount D-D (hash compartilhado vivo/purgado preserva blob+linha; multi-versao mesmo hash conta 1) contra a porta real (fixture SQL) — vermelho ate o impl.
+- [x] `backend/document/api/src/main/java/br/com/fusionlf/ecm/document/api/port/DocumentPurgePort.java` + record `DocumentPurgeResult` (contrato — o impl consome).
+- [x] `backend/document/impl/src/main/java/br/com/fusionlf/ecm/document/impl/service/DocumentPurgePortImpl.java`: os passos do §5.5/D-D em uma tx `REQUIRES_NEW` (sem decremento de `ref_count`).
 
 #### 🏁 Definition of Done (DoD)
-- [ ] `RetentionPolicyIT` (a)(c)(e) verde; `ref_count` intocado pelo purge e blob compartilhado preservado provados.
-- [ ] Nenhum outro caminho de `document/impl` alterado (diff restrito a porta + impl).
+- [x] `RetentionPolicyIT` (a)(c)(e) verde; `ref_count` intocado pelo purge e blob compartilhado preservado provados.
+- [x] Nenhum outro caminho de `document/impl` alterado (diff restrito a porta + impl).
 
 ---
 
@@ -351,13 +351,13 @@ graph TD
   - **Then** preservado na 1a; purgado na 2a (sinal de retomada sem estado escondido)
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/access-control/api/src/main/java/br/com/fusionlf/ecm/accesscontrol/api/service/AclAuditPurgePort.java` + record `AclAuditPurgeResult` (contrato primeiro).
-- [ ] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/retention/RetentionPurgeJobIT.java`: parte (f) do passo ACL (fixture SQL acl_audit_*) — vermelho ate o impl.
-- [ ] `backend/access-control/impl/src/main/java/br/com/fusionlf/ecm/accesscontrol/impl/service/AclAuditPurgePortImpl.java`.
+- [x] `backend/access-control/api/src/main/java/br/com/fusionlf/ecm/accesscontrol/api/service/AclAuditPurgePort.java` + record `AclAuditPurgeResult` (contrato primeiro).
+- [x] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/retention/RetentionPurgeJobIT.java`: parte (f) do passo ACL (fixture SQL acl_audit_*) — vermelho ate o impl.
+- [x] `backend/access-control/impl/src/main/java/br/com/fusionlf/ecm/accesscontrol/impl/service/AclAuditPurgePortImpl.java`.
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Par misto preservado e par vencido purgado provados no IT; zero DDL novo em `access-control/dbupdate`.
-- [ ] `AclAuditRetentionIT` segue verde (job inerte no fixture — RT-011).
+- [x] Par misto preservado e par vencido purgado provados no IT; zero DDL novo em `access-control/dbupdate`.
+- [x] `AclAuditRetentionIT` segue verde (job inerte no fixture — RT-011).
 
 ---
 
@@ -398,15 +398,15 @@ graph TD
   - **Then** scheduler = no-op **sem run**; manual = `RUN_IN_PROGRESS` (409) com o run `RUNNING`-dry intacto; dry = contagens iguais ao elegivel real, zero DELETE, zero janela
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/audit/impl/src/test/java/br/com/fusionlf/ecm/audit/impl/service/RetentionPurgeServiceImplTest.java`: vetores do canonico do hash, fluxos RUNNING→COMPLETED/FAILED/REJECTED e lock ocupado com fakes de portas/gateway/executor — **antes** do impl.
-- [ ] `backend/audit/api/src/main/java/br/com/fusionlf/ecm/audit/api/service/{RetentionPurgeService,RetentionPurgeRequest,RetentionPurgeRunView}.java` + excecoes em `.../api/exception/` (assinaturas congeladas da SPEC §5.5).
-- [ ] `backend/audit/impl/src/main/java/br/com/fusionlf/ecm/audit/impl/repository/AuditEventPurgeRepository.java` (JdbcTemplate) + `.../service/RetentionBatchExecutor.java` (REQUIRES_NEW, DISABLE/ENABLE — `purgeAuditBatchWindow` aqui; `eraseAuditIpWindow` e da RT-012).
-- [ ] `backend/audit/impl/src/main/java/br/com/fusionlf/ecm/audit/impl/service/RetentionPurgeServiceImpl.java` (orquestrador sem tx ambiente; toda escrita de run via `RetentionRunPort` da RT-012).
-- [ ] `backend/audit/impl/src/main/java/br/com/fusionlf/ecm/audit/impl/service/RetentionPurgeScheduler.java` + `.../audit/impl/RetentionPurgeConfiguration.java`: `@Bean` com `@Value` (`atlas.retention.enabled:false`, `dry-run:true`, `batch-size:500`, `poll-interval-ms:3600000`), `fixedDelayString` — nunca espera de relogio nos testes.
+- [x] `backend/audit/impl/src/test/java/br/com/fusionlf/ecm/audit/impl/service/RetentionPurgeServiceImplTest.java`: vetores do canonico do hash, fluxos RUNNING→COMPLETED/FAILED/REJECTED e lock ocupado com fakes de portas/gateway/executor — **antes** do impl.
+- [x] `backend/audit/api/src/main/java/br/com/fusionlf/ecm/audit/api/service/{RetentionPurgeService,RetentionPurgeRequest,RetentionPurgeRunView}.java` + excecoes em `.../api/exception/` (assinaturas congeladas da SPEC §5.5).
+- [x] `backend/audit/impl/src/main/java/br/com/fusionlf/ecm/audit/impl/repository/AuditEventPurgeRepository.java` (JdbcTemplate) + `.../service/RetentionBatchExecutor.java` (REQUIRES_NEW, DISABLE/ENABLE — `purgeAuditBatchWindow` aqui; `eraseAuditIpWindow` e da RT-012).
+- [x] `backend/audit/impl/src/main/java/br/com/fusionlf/ecm/audit/impl/service/RetentionPurgeServiceImpl.java` (orquestrador sem tx ambiente; toda escrita de run via `RetentionRunPort` da RT-012).
+- [x] `backend/audit/impl/src/main/java/br/com/fusionlf/ecm/audit/impl/service/RetentionPurgeScheduler.java` + `.../audit/impl/RetentionPurgeConfiguration.java`: `@Bean` com `@Value` (`atlas.retention.enabled:false`, `dry-run:true`, `batch-size:500`, `poll-interval-ms:3600000`), `fixedDelayString` — nunca espera de relogio nos testes.
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Vetores de hash + fluxos de estado verdes no unit; dry-run provado sem DELETE/janela via fakes.
-- [ ] Nenhum `@Transactional` de classe no orquestrador; nenhum `audit_event` escrito dentro da janela; scheduler-global sem literal novo (D-E).
+- [x] Vetores de hash + fluxos de estado verdes no unit; dry-run provado sem DELETE/janela via fakes.
+- [x] Nenhum `@Transactional` de classe no orquestrador; nenhum `audit_event` escrito dentro da janela; scheduler-global sem literal novo (D-E).
 
 ---
 
@@ -447,14 +447,14 @@ graph TD
   - **Then** `company_id` NULL + `run_kind=ERASURE` discriminam; nenhum literal novo em `audit_event` (D-E)
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/audit/impl/src/test/java/br/com/fusionlf/ecm/audit/impl/service/RetentionRunPortImplTest.java`: ciclo create→complete/fail/reject + flip `dry_run` + `findRun`/view com fakes de repositorio — **antes** do impl.
-- [ ] `backend/audit/api/src/main/java/br/com/fusionlf/ecm/audit/api/service/{RetentionRunPort,RetentionRunView}.java` (assinaturas literais da SPEC §5.5).
-- [ ] `backend/audit/impl/src/main/java/br/com/fusionlf/ecm/audit/impl/service/RetentionRunPortImpl.java` + `RetentionBatchExecutor.eraseAuditIpWindow` (REQUIRES_NEW, lock compartilhado, fatia por `batch-size`, retorna total).
-- [ ] Prova do lock compartilhado no IT (CA-04(h)) vai em RT-010; aqui o unit afirma a negacao tipada com o lock ocupado simulado.
+- [x] `backend/audit/impl/src/test/java/br/com/fusionlf/ecm/audit/impl/service/RetentionRunPortImplTest.java`: ciclo create→complete/fail/reject + flip `dry_run` + `findRun`/view com fakes de repositorio — **antes** do impl.
+- [x] `backend/audit/api/src/main/java/br/com/fusionlf/ecm/audit/api/service/{RetentionRunPort,RetentionRunView}.java` (assinaturas literais da SPEC §5.5).
+- [x] `backend/audit/impl/src/main/java/br/com/fusionlf/ecm/audit/impl/service/RetentionRunPortImpl.java` + `RetentionBatchExecutor.eraseAuditIpWindow` (REQUIRES_NEW, lock compartilhado, fatia por `batch-size`, retorna total).
+- [x] Prova do lock compartilhado no IT (CA-04(h)) vai em RT-010; aqui o unit afirma a negacao tipada com o lock ocupado simulado.
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Ciclo de run + janela de IP verdes no unit; nenhuma escrita em `retention_purge_run` fora da porta (grep).
-- [ ] Signature `eraseAuditIpWindow(UUID, UUID[])` exatamente como a SPEC §5.5 (array, D-C); porta sem nenhum literal de `AuditRecorder`.
+- [x] Ciclo de run + janela de IP verdes no unit; nenhuma escrita em `retention_purge_run` fora da porta (grep).
+- [x] Signature `eraseAuditIpWindow(UUID, UUID[])` exatamente como a SPEC §5.5 (array, D-C); porta sem nenhum literal de `AuditRecorder`.
 
 ---
 
@@ -495,13 +495,13 @@ graph TD
   - **Then** 404 (run alheio) e 403 do `PermissionInterceptor` (sem run criado)
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/retention/RetentionPurgeJobIT.java`: parte (e) via MockMvc (pedido/confirmacao/recusas) — vermelho ate os controllers.
-- [ ] `backend/audit/web/internal/src/main/java/br/com/fusionlf/ecm/audit/web/internal/controller/{RetentionPurgeController,LegalHoldController}.java` + DTOs em `.../dto/`.
-- [ ] Mapear `Reason` → HTTP exatamente como §8.1 (contract test dos status no mesmo IT).
+- [x] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/retention/RetentionPurgeJobIT.java`: parte (e) via MockMvc (pedido/confirmacao/recusas) — vermelho ate os controllers.
+- [x] `backend/audit/web/internal/src/main/java/br/com/fusionlf/ecm/audit/web/internal/controller/{RetentionPurgeController,LegalHoldController}.java` + DTOs em `.../dto/`.
+- [x] Mapear `Reason` → HTTP exatamente como §8.1 (contract test dos status no mesmo IT).
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Fluxo dupla-confirmacao + recusas + 404/403 provados via MockMvc no IT.
-- [ ] Nenhuma regra de negocio fora dos servicos (controller fino — revisao de diff).
+- [x] Fluxo dupla-confirmacao + recusas + 404/403 provados via MockMvc no IT.
+- [x] Nenhuma regra de negocio fora dos servicos (controller fino — revisao de diff).
 
 ---
 
@@ -542,12 +542,12 @@ graph TD
   - **Then** ignorado (suffixos escaneados + whitelist de docs do precedente)
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/retention/RetentionScopeTest.java`: escrever o guard **primeiro** (apos RT-002; ele nasce vermelho/sem whitelist completa e fica verde quando RT-005/RT-006/RT-012 aterrissam).
-- [ ] Ajustar a whitelist aos paths reais das tasks anteriores (sem afrouxar tokens).
+- [x] `backend/bootstrap/src/test/java/br/com/fusionlf/ecm/bootstrap/it/retention/RetentionScopeTest.java`: escrever o guard **primeiro** (apos RT-002; ele nasce vermelho/sem whitelist completa e fica verde quando RT-005/RT-006/RT-012 aterrissam).
+- [x] Ajustar a whitelist aos paths reais das tasks anteriores (sem afrouxar tokens).
 
 #### 🏁 Definition of Done (DoD)
-- [ ] Guard verde no Surefire sem Docker; vazamento plantado reprova (provado uma vez, removido em seguida); gate verde reafirmado em RT-011.
-- [ ] `DocumentLockScopeTest.violations` continua vazio (as tasks nao poluem o guard do C-09).
+- [x] Guard verde no Surefire sem Docker; vazamento plantado reprova (provado uma vez, removido em seguida); gate verde reafirmado em RT-011.
+- [x] `DocumentLockScopeTest.violations` continua vazio (as tasks nao poluem o guard do C-09).
 
 ---
 
@@ -588,13 +588,13 @@ graph TD
   - **Then** fora: erro (`P0001`); dentro: so o ator do predicado perde o IP, o outro preserva, contagem de linhas identica
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `RetentionPolicyIT.java` (a-d) + `LegalHoldIT.java` (a-d): escritos scenario-primeiro contra as portas/servicos (vermelho ate RT-004..RT-006).
-- [ ] `RetentionPurgeJobIT.java` (a-j): coreografia §5.3 + injecoes; o arquivo nasce em RT-001 com os cenarios crus e completa aqui (h = lock compartilhado purge×IP, i = scheduler sem `audit_event`, j = retomada `CLIENT_IP`).
-- [ ] Habilitar o job **so** neste contexto: `@TestPropertySource(properties = {"atlas.retention.enabled=true", "atlas.retention.dry-run=false", "atlas.retention.poll-interval-ms=3600000"})`; perfil `it` segue inerte (RT-011).
+- [x] `RetentionPolicyIT.java` (a-d) + `LegalHoldIT.java` (a-d): escritos scenario-primeiro contra as portas/servicos (vermelho ate RT-004..RT-006).
+- [x] `RetentionPurgeJobIT.java` (a-j): coreografia §5.3 + injecoes; o arquivo nasce em RT-001 com os cenarios crus e completa aqui (h = lock compartilhado purge×IP, i = scheduler sem `audit_event`, j = retomada `CLIENT_IP`).
+- [x] Habilitar o job **so** neste contexto: `@TestPropertySource(properties = {"atlas.retention.enabled=true", "atlas.retention.dry-run=false", "atlas.retention.poll-interval-ms=3600000"})`; perfil `it` segue inerte (RT-011).
 
 #### 🏁 Definition of Done (DoD)
-- [ ] CA-02, CA-03, CA-04 verdes dirigidos; `AclAuditRetentionIT` verde sem afrouxar o CHECK.
-- [ ] Nenhum papel/dono vazado apos a suíte (rerun do trio na mesma JVM verde).
+- [x] CA-02, CA-03, CA-04 verdes dirigidos; `AclAuditRetentionIT` verde sem afrouxar o CHECK.
+- [x] Nenhum papel/dono vazado apos a suíte (rerun do trio na mesma JVM verde).
 
 ---
 
@@ -635,14 +635,14 @@ graph TD
   - **Then** BUILD SUCCESS integral (unit + Failsafe `it/retention/` + regressao ACL/C-10)
 
 #### 🛠️ Implementation Steps (TDD - Test First)
-- [ ] `backend/bootstrap/src/main/resources/application.properties`: bloco `atlas.retention.*` apos `atlas.audit.trusted-proxy` (o teste e o gate de boot + `RetentionPurgeSchedulerTest` de RT-007).
-- [ ] `backend/bootstrap/src/test/resources/application-it.properties`: `atlas.retention.enabled=false` (a prova e `AclAuditRetentionIT` verde).
-- [ ] `docs/onprem.md`: secao "C-11 — retencao/purge: passo DBA obrigatorio pos-migration" com o SQL literal do §5.3.
-- [ ] `./mvnw clean install` (JDK 21 + Docker): gate final; qualquer vermelho de regressao (ACL, C-10, scope) reprova o PR.
+- [x] `backend/bootstrap/src/main/resources/application.properties`: bloco `atlas.retention.*` apos `atlas.audit.trusted-proxy` (o teste e o gate de boot + `RetentionPurgeSchedulerTest` de RT-007).
+- [x] `backend/bootstrap/src/test/resources/application-it.properties`: `atlas.retention.enabled=false` (a prova e `AclAuditRetentionIT` verde).
+- [x] `docs/onprem.md`: secao "C-11 — retencao/purge: passo DBA obrigatorio pos-migration" com o SQL literal do §5.3.
+- [x] `./mvnw clean install` (JDK 21 + Docker): gate final; qualquer vermelho de regressao (ACL, C-10, scope) reprova o PR. Evidencia: BUILD SUCCESS, 1022 testes, 0 falhas (2026-12-16).
 
 #### 🏁 Definition of Done (DoD)
-- [ ] `commands.suiteFull` verde integral; diff de migrations = so `V20261218001` novo; zero toque em `acl_audit_*`/`audit_event` DDL.
-- [ ] Delta Specs do §14 confirmados prontos para o archive (AGENTS.md/contagem/security-standard/onprem — aplicacao e do archive, nao desta task).
+- [x] `commands.suiteFull` verde integral; diff de migrations = so `V20261218001` novo; zero toque em `acl_audit_*`/`audit_event` DDL.
+- [x] Delta Specs do §14 confirmados prontos para o archive (AGENTS.md/contagem/security-standard/onprem — aplicacao e do archive, nao desta task).
 
 ---
 

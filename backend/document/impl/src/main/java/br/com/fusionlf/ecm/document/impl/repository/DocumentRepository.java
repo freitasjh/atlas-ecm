@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -252,6 +253,121 @@ public class DocumentRepository extends AbstractRepository<DocumentEntity, UUID>
                         + "WHERE d.companyId = :companyId AND d.id IN :ids")
                 .setParameter("companyId", companyId)
                 .setParameter("ids", List.copyOf(ids))
+                .executeUpdate();
+    }
+
+    // ---------------------------------------------------------------------------
+    // C-11 / ADR-001 (RT-005): purge eligibility — ONE frozen predicate (SPEC
+    // §5.5 D-D) shared verbatim by batch selection, the dry-run count mirror and
+    // the dangling-blob probe of DocumentPurgePortImpl. Resolution
+    // TYPE > TENANT > GLOBAL is computed in SQL; the 30-day trash default is
+    // the sole fail-closed exception (§3.1): it applies only when NO enabled
+    // policy row matches the document at all. All intervals are SQL INTERVALs
+    // over timestamptz columns; Java never computes a cutoff.
+    // ---------------------------------------------------------------------------
+
+    private static String eligibleFromWhere(boolean tenantScoped) {
+        return eligibleFromWhere(tenantScoped, "", false);
+    }
+
+    private static String eligibleFromWhere(boolean tenantScoped, String joinClause, boolean dbNow) {
+        String nowExpr = dbNow ? "clock_timestamp()" : ":now";
+        StringBuilder sql = new StringBuilder(
+                " FROM documents d" + joinClause
+                        + " WHERE d.deleted_at IS NOT NULL"
+                        + " AND d.deleted_at + COALESCE("
+                        + " (SELECT p.retention_interval FROM retention_policy p"
+                        + "   WHERE p.enabled AND p.scope = 'TYPE'"
+                        + "     AND p.company_id = d.company_id AND p.document_type_id = d.document_type_id),"
+                        + " (SELECT p.retention_interval FROM retention_policy p"
+                        + "   WHERE p.enabled AND p.scope = 'TENANT' AND p.company_id = d.company_id),"
+                        + " (SELECT p.retention_interval FROM retention_policy p"
+                        + "   WHERE p.enabled AND p.scope = 'GLOBAL'),"
+                        + " INTERVAL '30 days') <= " + nowExpr
+                        + " AND NOT EXISTS (SELECT 1 FROM legal_hold h"
+                        + "   WHERE h.company_id = d.company_id AND h.released_at IS NULL"
+                        + "     AND (h.expires_at IS NULL OR h.expires_at > " + nowExpr + ")"
+                        + "     AND ((h.resource_type IS NULL AND h.resource_id IS NULL AND h.document_type_id IS NULL)"
+                        + "       OR (h.resource_type = 'DOCUMENT' AND h.resource_id = d.id)"
+                        + "       OR (h.document_type_id IS NOT NULL AND h.document_type_id = d.document_type_id)))");
+        if (tenantScoped) {
+            sql.append(" AND d.company_id = :companyId");
+        }
+        return sql.toString();
+    }
+
+    /**
+     * Eligible document ids of one purge batch, keyset {@code (deleted_at, id)}
+     * (SPEC §5.5 step 1). {@code companyId == null} = global (all tenants).
+     */
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    @SuppressWarnings("unchecked")
+    public List<UUID> findPurgeEligibleIds(OffsetDateTime now, UUID companyId, int batchLimit) {
+        String sql = "SELECT d.id" + eligibleFromWhere(companyId != null)
+                + " ORDER BY d.deleted_at ASC, d.id ASC";
+        jakarta.persistence.Query query = entityManager.createNativeQuery(sql);
+        query.setParameter("now", now);
+        if (companyId != null) {
+            query.setParameter("companyId", companyId);
+        }
+        return (List<UUID>) query.setMaxResults(batchLimit).getResultList();
+    }
+
+    /** Dry-run mirror of {@link #findPurgeEligibleIds} selection (SPEC §7.2 parity obligation). */
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    public long countPurgeEligible(OffsetDateTime now, UUID companyId) {
+        String sql = "SELECT COUNT(*)" + eligibleFromWhere(companyId != null);
+        jakarta.persistence.Query query = entityManager.createNativeQuery(sql);
+        query.setParameter("now", now);
+        if (companyId != null) {
+            query.setParameter("companyId", companyId);
+        }
+        Object total = query.getSingleResult();
+        return total == null ? 0 : ((Number) total).longValue();
+    }
+
+    /**
+     * DISTINCT {@code [companyId, contentHash]} pairs of versions of eligible
+     * documents (F5) — the population {@code countDanglingBlobs} probes for a
+     * missing blob (§5.4 dangling B4 window definition), one row PER HASH
+     * (SQL DISTINCT), never one row per version. The eligibility predicate is
+     * the SAME builder text as selection/count (no duplication); its clock is
+     * SQL {@code clock_timestamp()} because this probe's signature carries no
+     * {@code now} parameter — never a Java-computed cutoff (SPEC §5 header).
+     * Replaces the unbounded per-version-rows probe.
+     */
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+    @SuppressWarnings("unchecked")
+    public List<Object[]> findDistinctPurgeEligibleCompanyHashes(UUID companyId) {
+        String sql = "SELECT DISTINCT d.company_id, v.content_hash"
+                + eligibleFromWhere(companyId != null,
+                        " JOIN document_versions v ON v.document_id = d.id", true);
+        jakarta.persistence.Query query = entityManager.createNativeQuery(sql);
+        if (companyId != null) {
+            query.setParameter("companyId", companyId);
+        }
+        return (List<Object[]>) query.getResultList();
+    }
+
+    /** Frozen step 5 of §5.5: null the RESTRICT pointer before versions go (also flushed by bulk delete). */
+    @Transactional(propagation = Propagation.REQUIRED)
+    public int nullCurrentVersionForPurge(List<UUID> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return 0;
+        }
+        return entityManager.createNativeQuery(
+                        "UPDATE documents SET current_version_id = NULL WHERE id IN :ids")
+                .setParameter("ids", ids)
+                .executeUpdate();
+    }
+
+    @Transactional(propagation = Propagation.REQUIRED)
+    public int deleteByIdsForPurge(List<UUID> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return 0;
+        }
+        return entityManager.createNativeQuery("DELETE FROM documents WHERE id IN :ids")
+                .setParameter("ids", ids)
                 .executeUpdate();
     }
 }

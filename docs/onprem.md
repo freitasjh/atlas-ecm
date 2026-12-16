@@ -124,7 +124,7 @@ docker compose --project-name atlas-ecm-onprem \
   "SELECT (SELECT COUNT(*) FROM flyway_schema_history), (SELECT COUNT(*) FROM flyway_schema_history WHERE success = true), (SELECT version FROM flyway_schema_history WHERE success = true ORDER BY installed_rank DESC LIMIT 1);"
 ```
 
-Esperado exato: `42|42|20261217001`.
+Esperado exato: `43|43|20261218001`.
 
 ### 4.3 Registro do administrador inicial
 
@@ -207,9 +207,107 @@ rm -f .env /tmp/atlas-runbook.txt
 um tenant novo, sem resíduo do anterior. Se quiser preservar dados, não use `-v` e faça backup antes;
 o critério desta capacidade é a reinstalação limpa.
 
-## 6. Registro da execução humana (HITL)
+## 6. C-11 — retenção/purge: passo DBA obrigatório pós-migration
+
+O purge da trilha `audit_event` (C-11/ADR-001, migration `V20261218001`) só acontece pelas funções
+guardadas `purge_audit_event_batch(int, uuid)` e `erase_audit_client_ip_batch(uuid, uuid[], int)`
+(`SECURITY DEFINER`, predicado de elegibilidade dentro da função), chamadas dentro da janela auditada
+por lote. As funções nascem com dono = usuário do Flyway; o dono correto é o papel DBA dedicado
+`purge_dba` (**nunca** o owner sob REVOKE). A migration sozinha **não** entrega a função pronta em
+mundo com separação de papéis — este passo é parte obrigatória do deploy.
+
+**Mundos:** no Testcontainers e no on-prem de usuário único (superuser dono de tudo), o dono nasce
+superuser por acidente de ambiente e o purge funciona sem este passo. Em produção com papéis
+separados (datasource ≠ dono das funções), o passo é **exigido** — sem ele, o purge falha fechado
+(ver "Modo de falha" abaixo), nunca aberto.
+
+**Pré-condição:** backup verificado antes de qualquer `ATLAS_RETENTION_ENABLED=true`. O purge é
+irreversível por desenho; os defaults são seguros (`enabled=false`, `dry-run=true` — o primeiro
+contato apenas conta, nunca apaga).
+
+Execute como superuser/admin do banco (não como o usuário da aplicação), após a migration
+`V20261218001` aplicada:
+
+```bash
+docker compose --project-name atlas-ecm-onprem \
+  -f docker/docker-compose.onprem.yml \
+  --env-file .env exec -T postgres \
+  psql -U atlas -d atlas_ecm -v ON_ERROR_STOP=1 <<'SQL'
+-- Papéis do tripé (NOLOGIN; criados só se ausentes — o chamador nominal
+-- retention_job pode já ter sido provisionado pelo DBA antes da migration).
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'purge_dba') THEN
+    CREATE ROLE purge_dba NOLOGIN;
+  END IF;
+  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'retention_job') THEN
+    CREATE ROLE retention_job NOLOGIN;
+  END IF;
+END $$;
+
+-- Dono das funções: SELECT é necessário além de DELETE/UPDATE — o statement 1
+-- de cada função lê a trilha (materializa os ids) e lê retention_policy/legal_hold.
+GRANT SELECT, DELETE, UPDATE ON audit_event TO purge_dba;
+GRANT SELECT ON retention_policy, legal_hold TO purge_dba;
+GRANT USAGE ON SCHEMA public TO purge_dba, retention_job;
+
+-- Dono das funções = purge_dba (nunca o owner sob REVOKE). ALTER ... OWNER
+-- reseta o ACL da função para o dono: os EXECUTE abaixo são obrigatórios.
+ALTER FUNCTION purge_audit_event_batch(int, uuid) OWNER TO purge_dba;
+ALTER FUNCTION erase_audit_client_ip_batch(uuid, uuid[], int) OWNER TO purge_dba;
+
+-- Chamadores: retention_job (nominal) e o usuário do datasource da aplicação
+-- (current_user/atlas_ecm; conceda também se o datasource ≠ usuário da migration).
+GRANT EXECUTE ON FUNCTION purge_audit_event_batch(int, uuid) TO retention_job, atlas_ecm;
+GRANT EXECUTE ON FUNCTION erase_audit_client_ip_batch(uuid, uuid[], int) TO retention_job, atlas_ecm;
+SQL
+```
+
+**Verificação** (todas devem retornar o esperado):
+
+```bash
+docker compose --project-name atlas-ecm-onprem \
+  -f docker/docker-compose.onprem.yml \
+  --env-file .env exec -T postgres \
+  psql -U atlas -d atlas_ecm -tAc "
+SELECT
+  (SELECT rolname FROM pg_roles r JOIN pg_proc p ON p.proowner = r.oid
+    WHERE p.proname = 'purge_audit_event_batch'),
+  has_table_privilege('purge_dba', 'audit_event', 'SELECT,DELETE,UPDATE'),
+  has_function_privilege('atlas_ecm', 'purge_audit_event_batch(int, uuid)', 'EXECUTE'),
+  has_function_privilege('retention_job', 'erase_audit_client_ip_batch(uuid, uuid[], int)', 'EXECUTE'),
+  has_schema_privilege('retention_job', 'public', 'CREATE');"
+```
+
+Esperado: `purge_dba|t|t|t|f`. Confira também a segunda função com a mesma consulta trocando
+`purge_audit_event_batch(int, uuid)` por `erase_audit_client_ip_batch(uuid, uuid[], int)`.
+Fora da janela, um `DELETE` direto em `audit_event` como usuário da aplicação deve ser recusado
+(`42501` — REVOKE do C-10 + trigger `P0001`); se passar, pare e corrija os grants antes de ligar o job.
+
+**Modo de falha se o passo for omitido:** o dono nasce sob REVOKE ⇒ a chamada falha `42501` **por
+dentro** da função ⇒ o run é registrado `FAILED` e zero linha é apagada — purge **negado**, nunca
+aberto. Falha fechada e visível no `retention_purge_run`; corrija o passo e reagende (a retomada é
+idempotente e recomputa da linha mais antiga).
+
+**Rollback do passo:** devolva o dono ao usuário da migration e reconceda `EXECUTE` ao chamador:
+
+```sql
+ALTER FUNCTION purge_audit_event_batch(int, uuid) OWNER TO atlas_ecm;
+ALTER FUNCTION erase_audit_client_ip_batch(uuid, uuid[], int) OWNER TO atlas_ecm;
+GRANT EXECUTE ON FUNCTION purge_audit_event_batch(int, uuid) TO atlas_ecm;
+GRANT EXECUTE ON FUNCTION erase_audit_client_ip_batch(uuid, uuid[], int) TO atlas_ecm;
+```
+
+Os papéis `purge_dba`/`retention_job` e os grants podem permanecer (inertes com o dono devolvido);
+remova-os apenas deliberadamente. Depois do rollback, volte a `ATLAS_RETENTION_ENABLED=false`
+antes de reciclar a aplicação.
+
+**Nota de contagem:** com `V20261218001` aplicada, a saída de `4.2` passou a
+`43|43|20261218001`; o pin (e os asserts do smoke) já foi atualizado no archive do ciclo
+(SPEC §14) — o valor esperado desta máquina é o terminal atual.
+
+## 7. Registro da execução humana (HITL)
 
 O operador deve anotar, fora deste arquivo: versão do Docker/Compose, horário de início e fim,
-duração total, resultado de cada verificação (health, `42|42|20261217001`, registro, login,
+duração total, resultado de cada verificação (health, `43|43|20261218001`, registro, login,
 pasta, upload) e eventual desvio. O limite é ≤ 30 min. Enquanto essa execução não for feita, o
 estado do ciclo registra a pendência HITL; o green do `OnPremSmokeIT` não substitui a assinatura humana.

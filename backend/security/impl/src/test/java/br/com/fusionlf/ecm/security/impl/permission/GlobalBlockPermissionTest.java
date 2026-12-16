@@ -139,8 +139,8 @@ class GlobalBlockPermissionTest {
         PermissionCatalog catalog = new PermissionCatalog("A");
 
         // 26 after USER_BLOCK_GLOBAL, 27 after USER_CREATE_GLOBAL (A-3),
-        // 28 after AUDIT_READ (C-10 COV-010).
-        assertThat(catalog.allCodes()).hasSize(28).contains(USER_BLOCK_GLOBAL, USER_CREATE_GLOBAL, "AUDIT_READ");
+        // 28 after AUDIT_READ (C-10 COV-010), 29 after RETENTION_PURGE (C-11 ADR-001).
+        assertThat(catalog.allCodes()).hasSize(29).contains(USER_BLOCK_GLOBAL, USER_CREATE_GLOBAL, "AUDIT_READ", "RETENTION_PURGE");
         assertThat(Set.copyOf(catalog.allCodes())).containsAll(Set.of(
                 "COMPANY_READ", "COMPANY_WRITE", "COMPANY_SUSPEND",
                 "USER_READ", "USER_WRITE", USER_BLOCK, USER_BLOCK_GLOBAL, USER_CREATE_GLOBAL,
