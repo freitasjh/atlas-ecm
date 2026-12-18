@@ -78,25 +78,38 @@ public class AuditErasurePortImpl implements AuditErasurePort {
         List<UUID> memberships = List.copyOf(
                 Objects.requireNonNull(actorCompanyUserIds, "actorCompanyUserIds must not be null"));
 
-        String membershipBranch = memberships.isEmpty()
-                ? ""
-                : " OR actor_company_user_id IN (:memberships)";
-        String byMembershipSelect = memberships.isEmpty()
-                ? "0"
-                : "(SELECT COUNT(*) FROM audit_event WHERE actor_company_user_id IN (:memberships))";
-        String sql = "SELECT "
-                + "(SELECT COUNT(*) FROM audit_event WHERE actor_user_id = :actorUserId) AS by_actor_user_id, "
-                + byMembershipSelect + " AS by_actor_company_user_id, "
-                + "(SELECT COUNT(DISTINCT event_id) FROM audit_event WHERE client_ip IS NOT NULL "
-                + "AND (actor_user_id = :actorUserId" + membershipBranch + ")) AS ip_rows";
+        String membershipBranch = "";
+        String byMembershipSelect = "0";
+
+        if (!memberships.isEmpty()) {
+            membershipBranch = " OR actor_company_user_id IN (:memberships)" ;
+        }
+
+         if (!memberships.isEmpty()) {
+             byMembershipSelect = "(SELECT COUNT(*) FROM audit_event WHERE actor_company_user_id IN (:memberships))";
+         }
+
+        StringBuilder sql = new StringBuilder("SELECT ");
+                sql.append("(SELECT COUNT(*) FROM audit_event WHERE actor_user_id = :actorUserId) AS by_actor_user_id, ");
+                sql.append(byMembershipSelect);
+                sql.append(" AS by_actor_company_user_id, ");
+                sql.append("(SELECT COUNT(DISTINCT event_id) FROM audit_event WHERE client_ip IS NOT NULL ");
+                sql.append("AND (actor_user_id = :actorUserId");
+                sql.append(membershipBranch);
+                sql.append(")) AS ip_rows");
 
         MapSqlParameterSource params = new MapSqlParameterSource().addValue("actorUserId", actorUserId);
         if (!memberships.isEmpty()) {
             params.addValue("memberships", memberships);
         }
-        ErasureCounts counts = namedJdbc.queryForObject(sql, params,
+        ErasureCounts counts = namedJdbc.queryForObject(sql.toString(), params,
                 (rs, rowNum) -> new ErasureCounts(rs.getLong(1), rs.getLong(2), rs.getLong(3)));
-        return counts == null ? new ErasureCounts(0L, 0L, 0L) : counts;
+
+        if (counts == null) {
+            return new ErasureCounts(0L, 0L, 0L);
+        }
+
+        return counts;
     }
 
     /**
